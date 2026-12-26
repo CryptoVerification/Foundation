@@ -18,10 +18,16 @@ from audit_axioms import MANIFEST, ROOT
 from check_public_imports import additional_targets
 
 PINS = ("flake.nix", "flake.lock", "lean-toolchain", "lakefile.toml", "lake-manifest.json")
+EXTRA = ROOT / "docs/additional-build-targets.txt"
 
 
 def pins():
     return {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PINS}
+
+
+def targets():
+    files = [MANIFEST, EXTRA, *sorted((ROOT / "docs").glob("*-axioms.lean"))]
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
 def output(*args):
@@ -60,7 +66,8 @@ def main():
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     logs = ROOT / ".lake/verification" / run_id
     logs.mkdir(parents=True)
-    summary = {"run": run_id, "result": "incomplete", "commands": [], "pins": pins()}
+    summary = {"run": run_id, "result": "incomplete", "commands": [], "pins": pins(),
+               "targets": targets()}
     print(f"Writing reports to {logs.relative_to(ROOT)}", flush=True)
 
     def save():
@@ -95,6 +102,8 @@ def main():
             raise subprocess.CalledProcessError(result.returncode, args)
         if pins() != summary["pins"]:
             raise ValueError(f"Dependency pins changed during {label}")
+        if targets() != summary["targets"]:
+            raise ValueError(f"Build or audit targets changed during {label}")
         return contents
 
     save()
@@ -104,7 +113,7 @@ def main():
                        toolchain=(ROOT / "lean-toolchain").read_text().strip(),
                        threads=os.environ.get("LEAN_NUM_THREADS"))
         shutil.copyfile(MANIFEST, logs / MANIFEST.name)
-        shutil.copyfile("docs/additional-build-targets.txt", logs / "additional-build-targets.txt")
+        shutil.copyfile(EXTRA, logs / EXTRA.name)
         required = summary["toolchain"].split(":v")[-1]
         check_version("lean", run("lean", "lean", "--version"), required)
         check_version("lake", run("lake", "lake", "--version"), required)
