@@ -27,6 +27,6 @@
 
 [一回暗号化の実験](../Foundation/Constructions/Symmetric/BoundedRejectionPad.lean) は幅 `w` に対して法 `2^w` で有限サンプラを実行し、成功時に下位 `w` ビットを鍵として既存の XOR コードを実行する。比較相手は `OneTimePad.Native.ciphertext_uniform` で一様性が証明済みの新しい暗号文である。失敗は公開される。`advantage_le` は識別差を `Native.goal` の識別差と `2^(-r)` の和で抑える。帰着先の識別差は 0。幅 1 では失敗の有無だけを観測してこの上界を達成できる。
 
-[帰着の証明書](../Foundation/Constructions/Symmetric/BoundedRejectionPadCertificate.lean) の `certified` は恒等コンパイラで観測者のコード、全分岐の時間上界、入力長の証拠を帰着先に保つ。要求は失敗タグか幅 `w` の暗号文で、公開入力とパラメータを含む機械入力長は `n + 8w + 7` 以下。`linear_security` は多項式幅と `r(n)=n+1` で二つの呼出しの時間上界、要求全体の入力長上界、安全性を与える。実験が担当する鍵の変換、入力の組み立て、実行の切替えを含めた単一プログラムの時間までは主張しない。
+[帰着の証明書](../Foundation/Constructions/Symmetric/BoundedRejectionPadCertificate.lean) の `certified` は恒等コンパイラで観測者のコード、全分岐の時間上界、入力長の証拠を帰着先に保つ。`target_resources` は同じ観測者を両側で実現する一つのプログラムについて、任意入力での停止と、各要求での安全性パラメータに対する多項式上界を与える。要求は失敗タグか幅 `w` の暗号文で、公開入力とパラメータを含む機械入力長は `n + 8w + 7` 以下。`linear_security` は多項式幅と `r(n)=n+1` で二つの呼出しの時間上界、要求全体の入力長上界、安全性を与える。実験が担当する鍵の変換、入力の組み立て、実行の切替えを含めた単一プログラムの時間までは主張しない。
 
 [具体例](../Foundation/Examples/BoundedRejectionSampling.lean) は法 3 で二回棄却して 107 遷移以内で停止する場合、二回目に受理して 89 遷移以内で停止する場合、二回失敗する確率 `1/16`、適応的な法の選択、幅 1 の識別差を含む。[公理検査](issue15-axioms.lean) は実行、分布、資源、帰着の宣言を列挙する。

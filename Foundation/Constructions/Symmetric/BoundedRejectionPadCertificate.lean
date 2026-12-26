@@ -85,10 +85,20 @@ theorem target_resources (length r : Nat → Nat)
     (F : InstanceFamily (goal length r)) (D : AdversaryFamily (goal length r) F)
     (h : (source length r).adversaries.admissible F D) :
     let J := (target length).interface
-    ∃ (p : Program) (b : Nat → Nat), PolynomiallyBounded b ∧
-      ∀ n (x : J.Request n (F n)), HaltsWithin p (J.machineInput n (F n) x) (b n) :=
-  (target length).interface.pptClass_haltsWithin_securityPolynomial
-    ((preserves length r).preserves F D h)
+    ∃ (p : Program) (q b : Nat → Nat) (size : J.InputSizeBound F),
+      J.Realizes F p q D ∧ (source length r).interface.Realizes F p q D ∧
+      PolynomiallyBounded q ∧ (∀ input, HaltsWithin p input (q input.length)) ∧
+      PolynomiallyBounded size.limit ∧ PolynomiallyBounded b ∧
+      ∀ n (x : J.Request n (F n)), HaltsWithin p (J.machineInput n (F n) x) (b n) := by
+  obtain ⟨p, q, size, hq, halts, hsize, realizes⟩ := (preserves length r).preserves F D h
+  obtain ⟨c, k, hall⟩ := MachineAdversaryInterface.global_monomial_of_polynomiallyBounded hq
+  let b := fun n => c * (size.limit n + 1) ^ k
+  have hb : PolynomiallyBounded b :=
+    (PolynomiallyBounded.const c).mul ((hsize.add (PolynomiallyBounded.const 1)).pow k)
+  refine ⟨p, q, b, size, realizes, realizes, hq, halts, hsize, hb, ?_⟩
+  intro n x
+  exact (halts _).mono ((hall _).trans
+    (Nat.mul_le_mul_left c (Nat.pow_le_pow_left (Nat.succ_le_succ (size.length_le n x)) k)))
 
 noncomputable def certified (length r : Nat → Nat) (hr : ∀ᶠ n in atTop, n+1 ≤ r n) :
     CertifiedReduction (source length r) (target length) where
