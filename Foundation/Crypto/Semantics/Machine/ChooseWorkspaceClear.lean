@@ -73,7 +73,7 @@ theorem runs_bits (beforeBits remaining : List Bool) (input : Tape) :
   have hEraseStart : eraseOutputBlockStart input [] (beforeBits ++ remaining) [none] = backed.resumeAt 0 := by
     simp [eraseOutputBlockStart, backed, sought, before, GuardedCompiler.seekScratchInputFinish,
       Configuration.swapTapes, Configuration.resumeAt, Tape.moveLeft,
-      List.reverse_append, List.map_append, List.append_assoc]
+      List.reverse_append]
     change (
       { inputTape := input
         outputTape :=
@@ -143,7 +143,7 @@ theorem runs_any (input output : Tape) :
   · exact hInput₂.trans hInput₁
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 /-- The shaped erasure result also enjoys the universal physical-storage
 bound. Both certificates refer to the same deterministic native execution. -/
@@ -163,7 +163,8 @@ theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (300*(raw.length
   have hHalts : HaltsWith program raw target.outputBits used := ⟨target, run, hHalt, rfl⟩
   apply (hHalts.haltsWithin_of_no_randomBit no_randomBit).mono
   have hCells : (Tape.ofBits raw).cells ≤ raw.length+1 := by
-    cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hEmpty : ({} : Tape).cells = 1 := rfl
   omega
 

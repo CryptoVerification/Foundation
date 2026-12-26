@@ -15,13 +15,13 @@ theorem length : program.length = 41 := by decide
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 private theorem final_halt (c : Configuration) :
     RunsFor program (c.resumeAt 40)
       { c.resumeAt 40 with halted := true } 1 := by
   apply (RunsFor.zero _).succ
-  have hLookup : program[40]? = some .halt := by native_decide
+  have hLookup : program[40]? = some .halt := by decide_cbv
   simp [Step, successors, next, Configuration.resumeAt, hLookup,
     Instruction.next]
 
@@ -208,7 +208,8 @@ private theorem initial_storage (raw : List Bool) :
     Machine.GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length + 2 := by
   cases raw <;>
     simp [Machine.GuardedCompiler.sourceStorage, Configuration.initial,
-      Tape.cells, Tape.ofBits] <;> omega
+      Tape.cells, Tape.ofBits]
+  omega
 
 def budget (length : Nat) : Nat := 100 * (length + 1) + 100
 

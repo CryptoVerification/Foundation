@@ -30,11 +30,11 @@ belonging to a retained request. The output separator controls the scan. -/
 example :
     (rewindStoredGuessFinish [some true] [some false] (some false) [true, false] 3 2).inputTape =
       { left := [some false, some true], current := some true,
-        right := [some false, none, none, none, none] } := by native_decide
+        right := [some false, none, none, none, none] } := by decide_cbv
 
 example :
     (rewindStoredGuessFinish [some true] [some false] (some false) [] 3 2).inputTape =
-      { left := [some false, some true], right := [none, none, none] } := by native_decide
+      { left := [some false, some true], right := [none, none, none] } := by decide_cbv
 
 example (before : List (Option Bool)) (boundary : Option Bool)
     (front back : List (List Bool)) (challenge : Bool) (bits : List Bool) (inBlanks outBlanks : Nat) :

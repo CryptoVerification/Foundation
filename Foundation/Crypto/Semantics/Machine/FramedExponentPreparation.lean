@@ -181,7 +181,8 @@ theorem runs_any_suffix (raw : List Bool) :
       Nat.add_assoc] using embedded₃
   have hStorage := GuardedCompiler.sourceStorage_le_of_run run₁
   have hInitial : GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length + 2 := by
-    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   have hLeft : prepared.outputTape.left.length ≤ prepared.outputTape.cells := by simp [Tape.cells]; omega
   simp only [GuardedCompiler.sourceStorage] at hStorage hInitial
   refine ⟨{ copied.resumeAt finalReturn with halted := true }, v₁ + v₂ + v₃ + 1,
@@ -189,7 +190,7 @@ theorem runs_any_suffix (raw : List Bool) :
     ((r₁.trans r₂).trans r₃).succ (final_step _ rfl rfl), rfl, hInput₃, by omega⟩
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (10000 * (raw.length + 1)) := by
   obtain ⟨target, used, remaining, before, hUsed, run, hHalt, _hInput, _hLength⟩ := runs_any_suffix raw

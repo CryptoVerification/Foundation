@@ -139,14 +139,15 @@ theorem runs_any (input output : Tape) :
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (300 * (raw.length + 1)) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any (Tape.ofBits raw) ({} : Tape)
   have hHalts : HaltsWith program raw target.outputBits used := ⟨target, run, hHalt, rfl⟩
   apply (hHalts.haltsWithin_of_no_randomBit no_randomBit).mono
   have hCells : (Tape.ofBits raw).cells ≤ raw.length + 1 := by
-    cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hEmpty : ({} : Tape).cells = 1 := rfl
   omega
 

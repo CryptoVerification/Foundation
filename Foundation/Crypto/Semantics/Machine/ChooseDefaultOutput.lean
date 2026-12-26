@@ -111,12 +111,14 @@ theorem runs_any (raw : List Bool) :
   have r₂ : RunsFor program tagged (copied.resumeAt finalPc) used' := embedded
   refine ⟨{ copied.resumeAt finalPc with halted := true }, 2+used'+1, ?_,
     (r₁.trans r₂).succ (final_step _ rfl rfl), rfl⟩
-  have hCells : (Tape.ofBits raw).cells ≤ raw.length+1 := by cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+  have hCells : (Tape.ofBits raw).cells ≤ raw.length+1 := by
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hOutput : ({ left := [some false] } : Tape).cells = 2 := rfl
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (10000*(raw.length+1)) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any raw
