@@ -1968,3 +1968,17 @@ import Foundation.Crypto.Logic.Presented.TerminalLegacy
 import Foundation.Constructions.Symmetric.OneTimePadTerminal
 import Foundation.Constructions.Symmetric.PRGTerminal
 import Foundation.Examples.TerminalSecurity
+
+import Foundation.Crypto.Semantics.Machine.TruncatedExecution
+import Foundation.Crypto.Semantics.Machine.TruncatedAdaptive
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionSampling
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionCounter
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionTrial
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionLoop
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionSemantics
+import Foundation.Crypto.Semantics.Machine.RejectionResources
+import Foundation.Crypto.Semantics.Machine.RejectionApproximation
+import Foundation.Crypto.Semantics.Machine.RejectionAdaptive
+import Foundation.Constructions.Symmetric.BoundedRejectionPad
+import Foundation.Constructions.Symmetric.BoundedRejectionPadCertificate
+import Foundation.Examples.BoundedRejectionSampling
