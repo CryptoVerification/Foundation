@@ -1,5 +1,5 @@
 import Foundation.Logic.Polygraph.Interpretation
-import Foundation.Crypto.Logic.Presented.Syntax
+import Foundation.Crypto.Logic.Presented.Compilation
 
 /-! Pure logical diagrams over the existing cryptographic rule presentation.
 Code extraction does not require a security signature or interpretation. -/
@@ -24,6 +24,18 @@ variable {K : CodeSystem} {L : General.Language.{a, b} K}
 def toPresented {X F} (d : Derivation P Γ X F) : Presented.Derivation P Γ X F :=
   d.toDerivation
 
+/-- A diagram determines a morphism in the same category as ordinary proofs. -/
+def cell {X F} (d : Derivation P Γ X F) : Presented.Proof Γ X F :=
+  Foundation.Logic.Polygraph.Cell.ofDiagram d
+
+theorem cell_eq_arrow {X F} (d : Derivation P Γ X F) :
+    cell d = (toPresented d).arrow := by
+  apply Foundation.Logic.Polygraph.Cell.ext
+  rw [Foundation.Logic.Derivation.forest_arrow]
+  funext i
+  rw [Fin.eq_zero i]
+  rfl
+
 def ofPresented {X F} (d : Presented.Derivation P Γ X F) : Derivation P Γ X F :=
   Foundation.Logic.Polygraph.Diagram.ofDerivation d
 
@@ -45,7 +57,11 @@ def binary {X Y Z} (e : L.Binary X Y Z) (F : P.Family X)
     (Fin.cases left (fun _ => right)))
     (.generator (T := Presented.presentation P) (Presented.Rule.binary e F))
 
-def plan {X F} (d : Derivation P Γ X F) := Presented.Derivation.plan (toPresented d)
+def plan {X F} (d : Derivation P Γ X F) :=
+  (Presented.compile P).map (cell d) (0 : Fin 1)
+
+theorem plan_eq {X F} (d : Derivation P Γ X F) :
+    plan d = Presented.Derivation.plan (toPresented d) := rfl
 
 def run {X F} (d : Derivation P Γ X F) (code : K.Code (L.machine X)) :=
   Presented.Derivation.run (toPresented d) code
@@ -66,7 +82,7 @@ theorem plan_substitute {Δ : Presented.Context P} {X F}
     (d : Derivation P Γ X F)
     (replacement : ∀ i, Derivation P Δ (Γ.claim i).object (Γ.claim i).family) :
     plan (substitute d replacement) = (plan d).substitute (fun i => plan (replacement i)) := by
-  simp only [plan, toPresented_substitute]
+  simp only [plan_eq, toPresented_substitute]
   exact Presented.Derivation.plan_substitute _ _
 
 @[simp] theorem run_ofPresented {X F} (d : Presented.Derivation P Γ X F)

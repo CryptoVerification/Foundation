@@ -52,12 +52,14 @@ def runPacket (T : QuantitativeReduction X Y) (packet : X.Packet) : Y.Packet :=
   ⟨T.reduction.mapFamily packet.1, T.reduction.mapAdversaryFamily packet.1 packet.2.1,
     T.mapWitness packet.1 packet.2.1 packet.2.2⟩
 
+theorem preserves (T : QuantitativeReduction X Y) :
+    T.reduction.PreservesAdmissibility X.adversaries Y.adversaries :=
+  ⟨T.toTransform.admissible⟩
+
 theorem bounded (T : QuantitativeReduction X Y) (F epsilon)
     (hypothesis : Y.Bounded (T.reduction.mapFamily F) epsilon) :
-    X.Bounded F (fun n => T.reduction.loss.eval n (epsilon n)) := by
-  intro A admissible n
-  exact (T.reduction.advantageProfile_le F A n).trans
-    (T.reduction.loss.monotone n (hypothesis _ (T.toTransform.admissible F A admissible) n))
+    X.Bounded F (fun n => T.reduction.loss.eval n (epsilon n)) :=
+  T.reduction.boundedOnWithin F T.preserves hypothesis
 
 end QuantitativeReduction
 

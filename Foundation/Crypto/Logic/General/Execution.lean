@@ -82,6 +82,14 @@ theorem witness_nonempty (X : SecurityObject.{u, v} K m) (F A)
 def Secure (X : SecurityObject.{u, v} K m) (F : InstanceFamily X.goal) : Prop :=
   SecureOnWithin X.goal X.adversaries F
 
+open scoped ENNReal
+
+/-- A common advantage bound inside the object's certified resource class. -/
+def Bounded (X : SecurityObject.{u, v} K m) (F : InstanceFamily X.goal)
+    (ε : Nat → ℝ≥0∞) : Prop := BoundedByOnWithin X.goal X.adversaries F ε
+
+def problem (X : SecurityObject.{u, v} K m) : Problem := ⟨X.goal, X.adversaries⟩
+
 end SecurityObject
 
 /-- A typed compiler and evidence for precisely its emitted code. -/
@@ -169,12 +177,18 @@ def comp (first : CertifiedReduction X Y) (second : CertifiedReduction Y Z) :
   code_eq := by intros; rw [second.code_eq, first.code_eq]; rfl
   negligible := AdvantageBound.comp_preservesNegligible _ _ first.negligible second.negligible
 
+/-- The map on represented witnesses justifies the arrow of problems. -/
+def asHom (T : CertifiedReduction X Y) : Problem.Hom X.problem Y.problem :=
+  ⟨T.reduction, ⟨T.toTransform.admissible⟩, T.negligible⟩
+
 theorem secure (T : CertifiedReduction X Y) (F) (h : Y.Secure (T.reduction.mapFamily F)) :
-    X.Secure F := by
-  apply T.reduction.secureOnWithin X.adversaries Y.adversaries F
-  · exact ⟨T.toTransform.admissible⟩
-  · exact T.negligible
-  · exact h
+    X.Secure F :=
+  Problem.secure_pull (X := X.problem) (Y := Y.problem) T.asHom F h
+
+theorem bounded (T : CertifiedReduction X Y) (F ε)
+    (h : Y.Bounded (T.reduction.mapFamily F) ε) :
+    X.Bounded F (fun n => T.reduction.loss.eval n (ε n)) :=
+  Problem.bounded_pull (X := X.problem) (Y := Y.problem) T.asHom ε F h
 
 end CertifiedReduction
 
@@ -201,11 +215,18 @@ variable {K : CodeSystem} {m n k : K.Machine}
 
 theorem secure (T : CertifiedBinaryReduction X Y Z) (F)
     (hY : Y.Secure (T.left.transform.mapFamily F))
-    (hZ : Z.Secure (T.right.transform.mapFamily F)) : X.Secure F := by
-  intro A hA
-  have hl := T.leftNegligible _ (hY _ (T.left.admissible F A hA))
-  have hr := T.rightNegligible _ (hZ _ (T.right.admissible F A hA))
-  exact Negligible.mono (T.advantage_le F A) (hl.add hr)
+    (hZ : Z.Secure (T.right.transform.mapFamily F)) : X.Secure F :=
+  T.left.transform.secure₂ T.right.transform (C := X.adversaries) (D := Y.adversaries)
+    (E := Z.adversaries) F T.leftLoss T.rightLoss (T.left.admissible F) (T.right.admissible F)
+    (T.advantage_le F) T.leftNegligible T.rightNegligible hY hZ
+
+theorem bounded (T : CertifiedBinaryReduction X Y Z) (F ε δ)
+    (hY : Y.Bounded (T.left.transform.mapFamily F) ε)
+    (hZ : Z.Bounded (T.right.transform.mapFamily F) δ) :
+    X.Bounded F (fun n => T.leftLoss.eval n (ε n) + T.rightLoss.eval n (δ n)) :=
+  T.left.transform.bounded₂ T.right.transform (C := X.adversaries) (D := Y.adversaries)
+    (E := Z.adversaries) F T.leftLoss T.rightLoss (T.left.admissible F) (T.right.admissible F)
+    (T.advantage_le F) hY hZ
 
 end CertifiedBinaryReduction
 end CryptoLogic.General

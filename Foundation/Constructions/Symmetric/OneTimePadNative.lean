@@ -1,5 +1,6 @@
 import Foundation.Crypto.Semantics.Machine.OneTimePad
 import Foundation.Constructions.Symmetric.PRGLogic
+import Foundation.Probability.Secrecy
 
 /-! A complete one-time pad: native key generation, native encryption and
 decryption, a native generation/encryption experiment, and unconditional zero
@@ -36,12 +37,20 @@ theorem ciphertext_uniform {width : Nat} (message : Bits width) :
   simp only [Foundation.Symmetric.OneTimePad.ciphertext, PMF.map_comp, Function.comp_def] at h
   exact (ciphertext_eq_encrypt message).trans h
 
+/-- The factorization is for the native execution, including its optional
+result and the original time budget. -/
+theorem independent (width : Nat) :
+    InputIndependent (X := Stoch.of (Bits width)) (Y := Stoch.of (Option (List Bool))) ciphertext :=
+  (InputIndependent.stoch_iff _).mpr
+    ⟨(uniform (Bits width)).map (fun bits : Bits width => some (Bits.toList bits)),
+      ciphertext_uniform (width := width)⟩
+
 /-- Every probabilistic observer of the actual native output has the same
 law in both one-time worlds, with no computational hardness hypothesis. -/
 theorem perfect_secrecy {width : Nat} (left right : Bits width)
     (observer : Option (List Bool) → ProbComp Bool) :
-    (ciphertext left).bind observer = (ciphertext right).bind observer := by
-  rw [ciphertext_uniform, ciphertext_uniform]
+    (ciphertext left).bind observer = (ciphertext right).bind observer :=
+  ((independent width).post (Z := Stoch.of Bool) observer).equal_laws left right
 
 /-- The security goal is defined from native executions, not ideal ciphertexts. -/
 noncomputable def goal (length : Nat → Nat) : CryptoGoal where

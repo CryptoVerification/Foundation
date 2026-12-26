@@ -1,5 +1,5 @@
 import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
-import Foundation.Logic.Polygraph.Structural
+import Foundation.Logic.Category
 
 /-! Statistical experiment transformations interpret as genuine finite-arity
 inference diagrams. The only closed rules are certified exact transformations
@@ -56,12 +56,12 @@ def model : Foundation.Logic.Model theory where
 
 def derivation : {l r : Observed.{u}} → {ε : ℝ≥0∞} → Hop l r ε →
     Foundation.Logic.Derivation theory (Foundation.Logic.Context.empty theory) ⟨l, r, ε⟩
-  | _, _, _, .exact path event => .apply (T := theory) (Rule.exact path event) (fun i => Fin.elim0 i)
+  | _, _, _, .exact path event => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.exact path event) (fun i => Fin.elim0 i)
   | _, _, _, .coupling joint pl pr hl hr bad agree =>
-      .apply (T := theory) (Rule.coupling _ _ joint pl pr hl hr bad agree) (fun i => Fin.elim0 i)
-  | _, _, _, .comp p q => .apply (T := theory) (Rule.triangle _ _ _ _ _)
+      Foundation.Logic.Derivation.cutRule (T := theory) (Rule.coupling _ _ joint pl pr hl hr bad agree) (fun i => Fin.elim0 i)
+  | _, _, _, .comp p q => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.triangle _ _ _ _ _)
       (Fin.cases (derivation p) (fun _ => derivation q))
-  | _, _, _, .weaken p h => .apply (T := theory) (Rule.weaken _ _ _ _ h) (fun _ => derivation p)
+  | _, _, _, .weaken p h => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.weaken _ _ _ _ h) (fun _ => derivation p)
 
 def diagram {l r : Observed.{u}} {ε : ℝ≥0∞} (hop : Hop l r ε) :
     Diagram theory (Foundation.Logic.Context.empty theory)
@@ -69,7 +69,7 @@ def diagram {l r : Observed.{u}} {ε : ℝ≥0∞} (hop : Hop l r ε) :
 
 theorem sound {l r : Observed.{u}} {ε : ℝ≥0∞} (hop : Hop l r ε) :
     probabilityGap l.probability r.probability ≤ ε :=
-  (diagram hop).eval model (fun i => Fin.elim0 i) 0
+  (model.semantics.map (Cell.ofDiagram (diagram hop)) (PLift.up fun i => Fin.elim0 i)).down 0
 
 /-- Composition becomes a two-premise triangle inference, with no discarded
 intermediate obligation and with the two error terms in their original order. -/

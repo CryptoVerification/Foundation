@@ -77,7 +77,7 @@ theorem sound
     left.publicCost input = right.publicCost input ∧
       left.procedure.budget input = left.init.budget input + left.cap input ∧
       right.procedure.budget input = right.init.budget input + right.cap input :=
-  proof.eval (Γ := context) (model left right input times keysAt)
+  proof.denote (Γ := context) (model left right input times keysAt)
     (fun i => by fin_cases i; exact hGenerated; exact hSuffix)
 
 end CryptoLogic.Initialization

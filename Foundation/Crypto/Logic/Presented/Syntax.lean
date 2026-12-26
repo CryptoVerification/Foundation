@@ -1,5 +1,5 @@
-import Foundation.Logic.Presentation
-import Foundation.Crypto.Logic.General.Derivation
+import Foundation.Logic.Category
+import Foundation.Crypto.Logic.General.Syntax
 
 /-! The cryptographic rule language as a finite-arity presentation. Public
 parameter types and their pullbacks are opaque data here: this module does not
@@ -53,12 +53,14 @@ variable {K : CodeSystem} {L : General.Language.{a, b} K} {P : Parameters.{a, b,
 
 def transport {X Y} (r : General.ReductionExpr L X Y) (F : P.Family X)
     (child : Derivation P Γ Y (P.unary r F)) : Derivation P Γ X F :=
-  Foundation.Logic.Derivation.apply (T := presentation P) (Rule.transport r F) (fun _ => child)
+  Foundation.Logic.Derivation.cutRule (T := presentation P) (Γ := Γ)
+    (Rule.transport r F) (fun _ => child)
 
 def binary {X Y Z} (e : L.Binary X Y Z) (F : P.Family X)
     (left : Derivation P Γ Y (P.left e F))
     (right : Derivation P Γ Z (P.right e F)) : Derivation P Γ X F :=
-  Foundation.Logic.Derivation.apply (T := presentation P) (Rule.binary e F) (Fin.cases left (fun _ => right))
+  Foundation.Logic.Derivation.cutRule (T := presentation P) (Γ := Γ)
+    (Rule.binary e F) (Fin.cases left (fun _ => right))
 
 def machines (Γ : Context P) : Fin Γ.length → K.Machine :=
   fun i => L.machine (Γ.claim i).object

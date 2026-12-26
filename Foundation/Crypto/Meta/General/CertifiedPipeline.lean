@@ -1,4 +1,5 @@
 import Foundation.Crypto.Logic.General.ResourceImprovement
+import Foundation.Crypto.Meta.General.CompilerCategory
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-! Finite prefixes of certified compiler chains retain their actual emitted
@@ -18,6 +19,14 @@ structure Entry (X : SecurityObject.{u, v} K m) where
   family : InstanceFamily X.goal
   adversary : AdversaryFamily X.goal family
   witness : X.Witness family adversary
+
+/-- The entry retains exactly the data on which the witness functor acts. -/
+def Entry.equiv (X : SecurityObject.{u, v} K m) :
+    Entry X ≃ (ExecutionObject.witnesses.{u, v} K).obj ⟨m, X⟩ where
+  toFun e := ⟨e.family, e.adversary, e.witness⟩
+  invFun w := ⟨w.1, w.2.1, w.2.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 -- Entry itself is independent of a particular index in the chain.
 end CryptoLogic.General.CertifiedPipeline
@@ -45,14 +54,44 @@ def compiler : (i : Nat) → Compiler K (machine 0) (machine i)
   | 0 => .identity (machine 0)
   | i + 1 => .comp (compiler i) (stage i).compiler
 
-theorem code (input : Entry (X 0)) (i : Nat) :
-    (run stage input i).witness.code = (compiler stage i).run input.witness.code := by
+open CategoryTheory
+
+abbrev object (i : Nat) : ExecutionObject.{u, v} K := ⟨machine i, X i⟩
+
+def stepArrow (i : Nat) : object (X := X) i ⟶ object (X := X) (i + 1) :=
+  ExecutionObject.Hom.ofTransform (stage i)
+
+/-- The first i stages as a single composable implementation. -/
+def arrow : (i : Nat) → object (X := X) 0 ⟶ object (X := X) i
+  | 0 => 𝟙 _
+  | i + 1 => arrow i ≫ stepArrow stage i
+
+theorem map_arrow (input : Entry (X 0)) (i : Nat) :
+    (ExecutionObject.witnesses K).map (arrow stage i) (Entry.equiv _ input) =
+      Entry.equiv _ (run stage input i) := by
   induction i with
   | zero => rfl
   | succ i ih =>
-      change ((stage i).mapWitness _ _ (run stage input i).witness).code = _
-      rw [(stage i).code_eq, ih]
+      rw [arrow, Functor.map_comp, ConcreteCategory.comp_apply, ih]
       rfl
+
+theorem chain_arrow (i : Nat) :
+    (arrow stage i).chain = (compiler stage i).chain := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+      change (arrow stage i).chain.append (stage i).compiler.chain =
+        (compiler stage i).chain.append (stage i).compiler.chain
+      rw [ih]
+
+theorem code (input : Entry (X 0)) (i : Nat) :
+    (run stage input i).witness.code = (compiler stage i).run input.witness.code := by
+  have h := ConcreteCategory.congr_hom
+    ((ExecutionObject.emitted K).naturality (arrow stage i)) (Entry.equiv _ input)
+  rw [ConcreteCategory.comp_apply, map_arrow] at h
+  have heq : (run stage input i).witness.code =
+      (arrow stage i).chain.run input.witness.code := congrArg ULift.down h
+  rw [heq, chain_arrow, Compiler.chain_run]
 
 /-- Execution and realization refer to the very same emitted code; the
 original resource value and admissibility proof are carried by run.witness. -/

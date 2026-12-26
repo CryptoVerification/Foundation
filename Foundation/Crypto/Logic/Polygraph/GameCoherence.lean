@@ -1,4 +1,5 @@
 import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+import Foundation.Crypto.Semantics.Probability.Relational
 
 /-! Proof-relevant, directed probabilistic game transformations. A step
 retains its conditional state kernel, not just its endpoint laws. Four-cells
@@ -17,7 +18,7 @@ theorem eval_map {A B : Type u} (program : Program A) (f : A → B) :
     (program.map f).eval = program.eval.map f := rfl
 
 structure Step (left right : Observed.{u}) where
-  kernel : left.Outcome → PMF right.Outcome
+  kernel : Kernel left.Outcome right.Outcome
   preserve : left.program.eval.bind kernel = right.program.eval
   bad : left.Outcome × right.Outcome → Prop
   agree : ∀ x ∈ left.program.eval.support, ∀ y ∈ (kernel x).support,
@@ -31,17 +32,11 @@ variable {left right : Observed.{u}} (step : Step left right)
 noncomputable def joint : PMF (left.Outcome × right.Outcome) :=
   left.program.eval.bind fun x => (step.kernel x).map fun y => (x, y)
 
-theorem joint_left : step.joint.map Prod.fst = left.program.eval := by
-  simp only [joint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.program.eval.bind fun x => (step.kernel x).map
-    (Function.const right.Outcome x)) = _
-  simp only [PMF.map_const, PMF.bind_pure]
+theorem joint_left : step.joint.map Prod.fst = left.program.eval :=
+  (Coupling.transport left.program.eval step.kernel).left
 
-theorem joint_right : step.joint.map Prod.snd = right.program.eval := by
-  simp only [joint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.program.eval.bind fun x => (step.kernel x).map id) = _
-  simp only [PMF.map_id]
-  exact step.preserve
+theorem joint_right : step.joint.map Prod.snd = right.program.eval :=
+  (Coupling.transport left.program.eval step.kernel).right.trans step.preserve
 
 noncomputable def hop : Hop left right step.loss :=
   (Hop.coupling step.joint Prod.fst Prod.snd step.joint_left step.joint_right step.bad (by
@@ -119,18 +114,12 @@ noncomputable def joint {left right : Observed.{u}} (path : Path left right) :
   left.program.eval.bind fun x => (path.kernel x).map fun y => (x, y)
 
 theorem joint_left {left right : Observed.{u}} (path : Path left right) :
-    path.joint.map Prod.fst = left.program.eval := by
-  simp only [joint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.program.eval.bind fun x => (path.kernel x).map
-    (Function.const right.Outcome x)) = _
-  simp only [PMF.map_const, PMF.bind_pure]
+    path.joint.map Prod.fst = left.program.eval :=
+  (Coupling.transport left.program.eval path.kernel).left
 
 theorem joint_right {left right : Observed.{u}} (path : Path left right) :
-    path.joint.map Prod.snd = right.program.eval := by
-  simp only [joint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.program.eval.bind fun x => (path.kernel x).map id) = _
-  simp only [PMF.map_id]
-  exact path.preserve
+    path.joint.map Prod.snd = right.program.eval :=
+  (Coupling.transport left.program.eval path.kernel).right.trans path.preserve
 
 end Path
 
@@ -170,9 +159,9 @@ theorem sound {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 
         rw [ih.kernel_eq x]
         exact congrArg (PMF.bind _) (funext ik.kernel_eq)
       · exact congrArg₂ (· + ·) ih.loss_eq ik.loss_eq
-  | assoc p q r => exact ⟨fun x => PMF.bind_bind _ _ _, add_assoc _ _ _⟩
-  | leftUnit p => exact ⟨fun x => PMF.pure_bind _ _, zero_add _⟩
-  | rightUnit p => exact ⟨fun x => PMF.bind_pure _, add_zero _⟩
+  | assoc p q r => exact ⟨congrFun (Kernel.seq_assoc p.kernel q.kernel r.kernel), add_assoc _ _ _⟩
+  | leftUnit p => exact ⟨congrFun (Kernel.id_seq p.kernel), zero_add _⟩
+  | rightUnit p => exact ⟨congrFun (Kernel.seq_id p.kernel), add_zero _⟩
 
 theorem joint_eq {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 p q) :
     p.joint = q.joint := by

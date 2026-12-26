@@ -513,6 +513,7 @@ import Foundation.Crypto.Semantics.Machine.CertifiedReduction
 import Foundation.Crypto.Logic.Reduction
 import Foundation.Crypto.Logic.Derivation
 import Foundation.Crypto.Meta.Extraction
+import Foundation.Crypto.Meta.RegisteredPaths
 import Foundation.Crypto.Meta.Soundness
 import Foundation.Crypto.Meta.NormalForm
 import Foundation.Crypto.Semantics.Machine.BinaryReduction
@@ -524,6 +525,7 @@ import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
 import Foundation.Crypto.Semantics.Oracle.WholeAttack
 import Foundation.Crypto.Semantics.Security.ThreeGames
+import Foundation.Crypto.Logic.MultiSyntax
 import Foundation.Crypto.Logic.MultiDerivation
 import Foundation.Crypto.Meta.MultiExtraction
 import Foundation.Constructions.ElGamal.Logic
@@ -548,9 +550,12 @@ import Foundation.Constructions.Symmetric.PRGEncryption
 import Foundation.Constructions.Symmetric.PRGResource
 import Foundation.Examples.PRGEncryption
 import Foundation.Crypto.Logic.General.Execution
+import Foundation.Crypto.Logic.General.Syntax
+import Foundation.Crypto.Logic.General.PlanCategory
 import Foundation.Crypto.Logic.General.Derivation
 import Foundation.Crypto.Logic.General.Backends
 import Foundation.Crypto.Meta.General.Extraction
+import Foundation.Crypto.Logic.General.LegacySyntax
 import Foundation.Crypto.Logic.General.Legacy
 import Foundation.Examples.GeneralExecution
 import Foundation.Constructions.Symmetric.PRGLogic
@@ -559,6 +564,9 @@ import Foundation.Crypto.Meta.General.ResourceSecurity
 import Foundation.Crypto.Meta.General.Metatheory
 import Foundation.Examples.GeneralResources
 import Foundation.Crypto.Meta.General.Normalization
+import Foundation.Crypto.Meta.General.CompilerCategory
+import Foundation.Crypto.Meta.General.RefinementCategory
+import Foundation.Crypto.Meta.General.ComparisonCategory
 import Foundation.Examples.GeneralNormalization
 import Foundation.Crypto.Meta.General.FiniteHybrid
 import Foundation.Examples.FiniteHybrid
@@ -588,6 +596,7 @@ import Foundation.Logic.Representation
 import Foundation.Logic.Predicate
 import Foundation.Logic.PredicateFunctor
 import Foundation.Crypto.Logic.Presented.Syntax
+import Foundation.Crypto.Logic.Presented.Compilation
 import Foundation.Crypto.Logic.Presented.Interpretation
 import Foundation.Crypto.Logic.Presented.Reconstruction
 import Foundation.Crypto.Logic.Presented.Resources
@@ -598,6 +607,8 @@ import Foundation.Examples.PresentedLogic
 import Foundation.Examples.LogicAudit
 import Foundation.Logic.Translation
 import Foundation.Crypto.Logic.Presented.Translation
+import Foundation.Crypto.Logic.Presented.Category
+import Foundation.Crypto.Logic.Presented.Representation
 import Foundation.Crypto.Logic.Presented.CompositeRule
 import Foundation.Logic.Polygraph.Basic
 import Foundation.Logic.Polygraph.Presentation
@@ -1419,6 +1430,11 @@ import Foundation.Constructions.Symmetric.RandomFunctionMACSchedules
 import Foundation.Examples.ScheduleCertificate
 import Foundation.Crypto.Logic.Polygraph.MaskedTransport
 import Foundation.Crypto.Logic.Polygraph.GameCoherence
+import Foundation.Crypto.Logic.Polygraph.GameCategory
+import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
+import Foundation.Crypto.Logic.Polygraph.GameMetric
+import Foundation.Crypto.Logic.Polygraph.GameTensor
+import Foundation.Crypto.Logic.Polygraph.GameFrames
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
@@ -1643,6 +1659,7 @@ import Foundation.Examples.StatefulDiagramCoherent
 import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
 import Foundation.Crypto.Logic.Polygraph.GameProofInterpretation
 import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+import Foundation.Crypto.Logic.Polygraph.GameProofCategory
 import Foundation.Examples.GameProofHigherRequirements
 import Foundation.Examples.GameProofMACRequirements
 import Foundation.Examples.GameProofBudgetBoundary
@@ -1921,3 +1938,6 @@ import Foundation.Examples.RandomFunctionMACEncodedEventBudget
 
 import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
 import Foundation.Crypto.Semantics.Oracle.WholeRuntime
+import Foundation.Crypto.Meta.LossTreeOrder
+import Foundation.Examples.Categorical
+import Foundation.Examples.CategoricalFrames

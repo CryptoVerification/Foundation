@@ -124,15 +124,10 @@ theorem advantage_le {X F} (t : MultiTree S Γ X F)
   induction t with
   | hypothesis i => exact hε i
   | transport r F child ih =>
-    intro A hA n
-    exact ((r.eval S.unary).reduction.advantageProfile_le F A n).trans
-      ((r.eval S.unary).reduction.loss.monotone n
-        (ih _ ((r.eval S.unary).admissibility.preserves F A hA) n))
+    exact (r.eval S.unary).reduction.boundedOnWithin F (r.eval S.unary).admissibility
+      (ε := child.loss.eval ε) ih
   | binary e F l r hl hr =>
-    intro A hA n
-    exact ((S.binary e).advantage_le F A n).trans (add_le_add
-      ((S.binary e).leftLoss.monotone n (hl _ ((S.binary e).left.admissible F A hA) n))
-      ((S.binary e).rightLoss.monotone n (hr _ ((S.binary e).right.admissible F A hA) n)))
+    exact (S.binary e).bounded F (ε := l.loss.eval ε) (δ := r.loss.eval ε) hl hr
 
 theorem loss_substitute {Δ : Context S.unary} {X F} (t : MultiTree S Γ X F)
     (f : ∀ i : Fin Γ.length, MultiTree S Δ (Γ[i]).object (Γ[i]).family) :

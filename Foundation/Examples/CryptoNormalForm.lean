@@ -34,6 +34,23 @@ example : Nonempty (Derivation signature context .source bitFamily) := by
   apply derivable_iff_registered_route.mpr
   exact ⟨⟨1, by decide⟩, route, rfl⟩
 
+/-- The two transports and the composite expression have the same
+registered path. Its two interpretations agree on the actual code and
+the exact budget of the last compiler. -/
+theorem registered_composite (m : Nat) :
+    Registered.path nestedTree.normalForm.route = Registered.path route ∧
+    (Registered.programs language).map (Registered.path route) randomOutputBit = haltImmediately ∧
+    BoundedProgram.budget ((Registered.bounded signature).map (Registered.path route)
+      sourceProgram) m = 1 := by
+  erw [Registered.path_program route, Registered.path_bounded signature route]
+  exact ⟨rfl, rfl, rfl⟩
+
+example : Nonempty (Derivation signature context .source bitFamily) := by
+  apply Registered.derivable_iff_path.mpr
+  refine ⟨⟨1, by decide⟩, Registered.path route, ?_⟩
+  erw [Registered.path_problem signature route]
+  rfl
+
 /- Code reconstruction from an explicit normal form remains executable even
 though the semantic signature is noncomputable. -/
 def explicitNormalForm : NormalForm signature context .source bitFamily :=

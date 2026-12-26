@@ -1,4 +1,4 @@
-import Foundation.Logic.Presentation
+import Foundation.Logic.Category
 
 /-! A pure initialization rule. Syntax contains neither machines nor
 probability distributions; its interpretation supplies executable contracts. -/
@@ -30,8 +30,7 @@ abbrev context : Context presentation where
 /-- One proof is reused for every machine, key type and observation type. -/
 def proof : Derivation presentation context
     (.experiment (.add .leftInit .leftSuffix) (.add .rightInit .rightSuffix)) :=
-  Derivation.apply (T := presentation) ()
-    (fun i => Derivation.hypothesis (T := presentation) (Γ := context) i)
+  (Derivation.generator presentation ()).forest 0
 
 def Budget.eval (leftInit rightInit leftSuffix rightSuffix : Nat) : Budget → Nat
   | .leftInit => leftInit

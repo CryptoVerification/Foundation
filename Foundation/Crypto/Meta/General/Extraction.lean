@@ -1,4 +1,5 @@
 import Foundation.Crypto.Logic.General.Derivation
+import Foundation.Crypto.Meta.MultiExtraction
 
 namespace CryptoLogic.General
 
@@ -110,16 +111,9 @@ theorem advantage_le {X F} (tree : Tree S Γ X F) (ε)
       ∀ n, advantageProfile (S.interpret X).goal F A n ≤ tree.loss.eval ε n := by
   induction tree with
   | hypothesis i => exact hε i
-  | transport r F child ih =>
-      intro A hA n
-      exact ((r.eval S).reduction.advantageProfile_le F A n).trans
-        ((r.eval S).reduction.loss.monotone n
-          (ih _ ((r.eval S).toTransform.admissible F A hA) n))
+  | transport r F child ih => exact (r.eval S).bounded F (child.loss.eval ε) ih
   | binary e F left right hl hr =>
-      intro A hA n
-      exact ((S.binary e).advantage_le F A n).trans (add_le_add
-        ((S.binary e).leftLoss.monotone n (hl _ ((S.binary e).left.admissible F A hA) n))
-        ((S.binary e).rightLoss.monotone n (hr _ ((S.binary e).right.admissible F A hA) n)))
+      exact (S.binary e).bounded F (left.loss.eval ε) (right.loss.eval ε) hl hr
 
 theorem loss_substitute {X F} (tree : Tree S Γ X F)
     (replacement : ∀ i, Tree S Δ (Γ.claim i).object (Γ.claim i).family) :

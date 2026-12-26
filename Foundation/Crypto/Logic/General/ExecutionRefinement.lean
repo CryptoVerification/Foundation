@@ -54,17 +54,42 @@ theorem refined_admissible_iff (Q : X.Certificate) (F A) :
   · rintro ⟨W, hQ⟩
     exact (attach Q F A W hQ).admissible
 
-theorem refined_secure_of_secure (Q : X.Certificate) (F) (h : X.Secure F) : (X.refine Q).Secure F := by
-  intro A hA
-  exact h A hA.1
+/-- Admissibility after refinement is an existential quantifier along
+the projection from a family of represented witnesses. -/
+theorem refined_admissible_exists (Q : X.Certificate) (F : InstanceFamily X.goal) :
+    (X.refine Q).adversaries.admissible F =
+      Foundation.Logic.Pred.existsAlong (@Sigma.fst _ (X.Witness F))
+        (fun x => Q F x.2.code x.2.resources) := by
+  rw [← Foundation.Logic.Pred.fiberExists_eq (X.Witness F)
+    (fun _ W => Q F W.code W.resources)]
+  exact funext fun A => propext (refined_admissible_iff Q F A)
 
-/-- A stronger certificate gives a smaller represented adversary class. -/
+/-- Forgetting a resource predicate keeps this very same execution. -/
+def forgetReduction (Q : X.Certificate) : CertifiedReduction (X.refine Q) X where
+  reduction := Reduction.id X.goal
+  compiler := .identity _
+  mapWitness := forget Q
+  code_eq := by intros; rfl
+  negligible := AdvantageBound.id_preservesNegligible
+
+theorem refined_secure_of_secure (Q : X.Certificate) (F) (h : X.Secure F) : (X.refine Q).Secure F :=
+  (forgetReduction Q).secure F h
+
+/-- A certificate implication acts by a zero-overhead identity compiler. -/
+def weakenReduction (Q R : X.Certificate)
+    (hQR : ∀ F code r, X.execution.ExecutesWithin F code r → Q F code r → R F code r) :
+    CertifiedReduction (X.refine Q) (X.refine R) where
+  reduction := Reduction.id X.goal
+  compiler := .identity _
+  mapWitness F A W := attach R F A (forget Q F A W)
+    (hQR F W.code W.resources W.executes.1 W.executes.2)
+  code_eq := by intros; rfl
+  negligible := AdvantageBound.id_preservesNegligible
+
 theorem refined_secure_mono (Q R : X.Certificate)
     (hQR : ∀ F code r, X.execution.ExecutesWithin F code r → Q F code r → R F code r)
-    (F) (h : (X.refine R).Secure F) : (X.refine Q).Secure F := by
-  intro A hA
-  obtain ⟨W, hQ⟩ := (refined_admissible_iff Q F A).mp hA
-  exact h A (attach R F A W (hQR F W.code W.resources W.executes hQ)).admissible
+    (F) (h : (X.refine R).Secure F) : (X.refine Q).Secure F :=
+  (weakenReduction Q R hQR).secure F h
 
 /-- Adding two conditions at once or successively defines the same class. -/
 theorem refine_conjunction_admissible (Q R : X.Certificate) (F A) :
