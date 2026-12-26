@@ -11,7 +11,7 @@
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ pkgs.elan pkgs.git pkgs.curl pkgs.zstd ];
+          packages = [ pkgs.elan pkgs.git pkgs.curl pkgs.zstd pkgs.python3 ];
         };
       });
     };

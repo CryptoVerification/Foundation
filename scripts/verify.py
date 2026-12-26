@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Build the pinned sources, check coverage, and audit the listed declarations."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+from audit_axioms import MANIFEST, ROOT
+from check_public_imports import additional_targets
+
+PINS = ("flake.nix", "flake.lock", "lean-toolchain", "lakefile.toml", "lake-manifest.json")
+
+
+def pins():
+    return {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PINS}
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True, cwd=ROOT).strip()
+
+
+def package_revisions():
+    revisions = {}
+    for pkg in json.loads((ROOT / "lake-manifest.json").read_text())["packages"]:
+        name = pkg["name"]
+        folder = ROOT / ".lake/packages" / name
+        head = output("git", "-C", str(folder), "rev-parse", "HEAD")
+        if head != pkg["rev"] or output("git", "-C", str(folder), "status", "--porcelain"):
+            raise ValueError(f"{name} does not match the clean pinned revision {pkg['rev']}")
+        revisions[name] = head
+    return revisions
+
+
+def check_version(tool, version, required):
+    pattern = (r"Lake version \S+ \(Lean version ([^)]+)\)" if tool == "lake"
+               else r"Lean \(version ([^,]+), .+\)")
+    match = re.fullmatch(pattern, version.strip())
+    if not match or match[1] != required:
+        raise ValueError(f"Expected Lean {required} in {tool}, got {version.strip()!r}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fetch-cache", action="store_true",
+                        help="Fetch the pinned mathlib binary cache before building.")
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    logs = ROOT / ".lake/verification" / run_id
+    logs.mkdir(parents=True)
+    summary = {"run": run_id, "result": "incomplete", "commands": [], "pins": pins()}
+    print(f"Writing reports to {logs.relative_to(ROOT)}", flush=True)
+
+    def save():
+        report = json.dumps(summary, indent=2) + "\n"
+        (logs / "status.json").write_text(report)
+        (logs.parent / "status.json").write_text(report)
+
+    def run(label, *args):
+        print(f"Running {label}", flush=True)
+        started = time.monotonic()
+        entry = {"label": label, "command": list(args), "exit_code": None}
+        summary["commands"].append(entry)
+        save()
+        path = logs / (label + ".log")
+        with path.open("w", encoding="utf-8") as log, subprocess.Popen(
+            args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace",
+        ) as result:
+            last = started
+            for line in result.stdout:
+                log.write(line)
+                now = time.monotonic()
+                if now - last >= 120:
+                    print(f"{label} ({now - started:.0f}s) {line.rstrip()[-200:]}", flush=True)
+                    log.flush()
+                    last = now
+        entry.update(exit_code=result.returncode, seconds=round(time.monotonic() - started, 2))
+        save()
+        contents = path.read_text(encoding="utf-8", errors="replace")
+        print(contents[-5000:] if result.returncode else contents[-380:], flush=True)
+        if result.returncode:
+            raise subprocess.CalledProcessError(result.returncode, args)
+        if pins() != summary["pins"]:
+            raise ValueError(f"Dependency pins changed during {label}")
+        return contents
+
+    save()
+    try:
+        summary.update(commit=output("git", "rev-parse", "HEAD"),
+                       dirty=bool(output("git", "status", "--porcelain")),
+                       toolchain=(ROOT / "lean-toolchain").read_text().strip(),
+                       threads=os.environ.get("LEAN_NUM_THREADS"))
+        shutil.copyfile(MANIFEST, logs / MANIFEST.name)
+        shutil.copyfile("docs/additional-build-targets.txt", logs / "additional-build-targets.txt")
+        required = summary["toolchain"].split(":v")[-1]
+        check_version("lean", run("lean", "lean", "--version"), required)
+        check_version("lake", run("lake", "lake", "--version"), required)
+        run("negative-tests", sys.executable, "scripts/test_audit.py")
+        run("coverage", sys.executable, "scripts/check_public_imports.py")
+        if args.fetch_cache:
+            run("mathlib-cache", "lake", "exe", "cache", "get")
+        check_version("lake-lean", run("lake-lean", "lake", "env", "lean", "--version"), required)
+        summary["packages"] = package_revisions()
+        run("build", "lake", "build")
+        extra = additional_targets()
+        if extra:
+            run("additional", "lake", "build", *extra)
+        run("axioms", sys.executable, "scripts/audit_axioms.py", "--logs", str(logs))
+        if package_revisions() != summary["packages"] or output("git", "rev-parse", "HEAD") != summary["commit"]:
+            raise ValueError("The checkout changed during verification")
+        summary["result"] = "passed"
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        summary.update(result="failed", error=str(error))
+        print(error, file=sys.stderr)
+        return 1
+    finally:
+        summary["pins_after"] = pins()
+        save()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

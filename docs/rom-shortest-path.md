@@ -1,16 +1,17 @@
-# ROM の最終目標への接続経路
+# ROM の問い合わせ意味論から帰着コードまで
 
-## 到達条件
+## 到達点
 
 問い合わせ意味論の `prefixFreeMD_query_indifferentiable` と
-`SecretPrefixMAC.public_constructed_security` は既に証明済み。
-以下の作業で必要なのは、同じ候補シミュレータを通常の機械命令で実現し、
-停止・費用・全状態・履歴を保持する証明を作って、そのコード生成器を認証済み論理へ登録すること。
-ホスト側の表探索、追加の実現仮定、`sorry` に置換して完成扱いにはしない。
+`SecretPrefixMAC.public_constructed_security` を起点に、固定幅の理想サービス、
+幅を実行時に読む二窓口機械、秘密接頭辞 MAC の帰着コンパイラを検証した。
+[最終定理](../Foundation/Constructions/Symmetric/SecretPrefixMACEndToEnd.lean)
+`Whole.end_to_end` は元の呼び出し側の実行証拠から、証明が生成するコード、
+その資源上界、実行で測る確率差と安全性を与える。
 
-## 最短の依存順序
+## 検証の順序
 
-1. **固定終端ガードと失敗路を完成する。今回実装・検証。**
+1. **固定終端ガードと失敗路を接続する。**
    `NativeSimulatorTerminalGuard.code` は固定の terminal に依存する。
    検査するのは terminal の反転ビット列と true マーカーのみであり、
    問い合わせの連鎖値を IV と一致させる条件は入れない。
@@ -66,7 +67,7 @@
    `ReverseOutputCopy.run` は片方のヘッドを左、もう片方を右へ動かすコピー部品を提供する。
    コピー先の空白領域は別途実際の命令で確保する必要があり、無料ではない。
 
-4. **理想ハッシュ呼出しと表更新を接続する。未完了。**
+4. **理想ハッシュ呼出しと表更新を接続する。**
    `NativeSimulatorTerminalFuel.accepted_run` は終端ガード成功路からの実行時表長計数・unary counter 初期化を接続する。
    同じ有限コードで全レコードを数え、input は `UnaryFuel.tape table.length 0 tableCells` になる。
    元 query は保持し、一時 output counter は実消去する。成功時間は
@@ -80,34 +81,32 @@
    `NativeSimulatorTerminalReconstruct.accepted_law` / `stopped_key` は終端ガードから再構成停止までを
    同一コードで接続し、外部状態・全履歴・保存キー・`terminalMessage` の結果を同時に保証する。
    コード長は `31*n+33*κ+131+rejected.length`、全途中状態の符号長も評価する。
-   回収したメッセージを公開パケットへ符号化し、元の問い合わせキーを退避してから `.call` する。
-   応答読込みが出力テープを置換するため、キーを同じテープに残したまま呼び出さない。
-   `SimulatorRemember`・応答返却の既存部品を再利用し、`compressionSimulator_eq` と
-   全分岐の分布を対応させる。ここで `admissible` を除く。
+   [固定幅のサービス](issue12.md) は復元に成功したときだけ `.call` を行う。
+   退避キーの回収、返答の読込み、表の更新、呼び出し側の再開まで含めた。
+   `SimulatorIdealService.stopped_typed` は既登録、非終端、復元失敗、復元成功の四分岐を
+   `compressionSimulator` に接続する。`stopped_law` は不正な要求の扱いも含む。
 
-5. **二窓口サービス・全攻撃・資源評価を接続する。未完了。**
-   `NativePublicWorld` 系列の service/round 契約を、完成した ideal world に対して構成する。
-   既存の `whole_result_gap` は `WholeWitness` を引数に要求する橋渡し定理。
-   新たな実現仮定を追加せず、同じ emitted code について halts/queries/realizes を構成する。
-   `WholeWitness.code` は security parameter の量化の外にあるので、固定幅の展開部品から
-   一般の family へ接続する際には幅の実行時読取りを含む uniform code が必要。
-   私有表と新規要求を同時に保持するサービスでは、既存の max 型入口サイズ仮定を
-   そのまま使わず、実際の加算サイズに合う資源契約を証明する。
+5. **二窓口と全実行を接続する。**
+   [幅に依存しない機械](issue13-hash.md) では、初期値と終端ブロックを公開スタックで受け取る。
+   `Dual.adaptive_joint` は各窓口の操作を任意の有限対話へ移し、
+   `Dual.linked_joint` と `Dual.linked_run` は元のコードから生成したプログラムに適用する。
+   `Dual.linked_resources` と `Dual.linked_peak` は要求転送、受付、復元と応答を含み、
+   待機中の呼び出し側と実行中のサービスの保存量を足し合わせる。
 
-6. **MAC の emitted code と認証済み論理へ登録する。未完了。**
-   型付きの `mergeAttack` とその意味論・問い合わせ予算証明を再利用する。
-   `WholeReduction` の `compiler`、`mapWitness`、`code_eq` を具体的に構成し、
-   `Backends.Interactive.reduction` で `interactiveObject` 間の `CertifiedReduction` へ変換する。
-   現在の interactive compiler 構文は identity/suffix/constant/comp のみ。
-   任意の caller の call site へサービスを挿入する変換を実現するには、
-   必要な有限構文コンパイラとその実行証明を追加する必要がある。
-   `Presented.Syntax` の rule の登録は単なる定理 import ではなく、
-   `Presented.Interpretation` によるコード生成・witness・security 解釈まで接続して完成とする。
+6. **MAC の帰着を認証済み論理に登録する。**
+   [秘密接頭辞 MAC の帰着](issue13.md) では、
+   `Whole.wholeReduction` の `mapWitness` が任意の元の実装証拠を変換する。
+   `code_eq` はそのコードが純粋なコンパイラの出力であることを保証する。
+   `Physical.emitted_joint` は保持表、結果、両履歴、署名リスト、最終検証を結び、
+   `physical_gap` が実行の成功確率の差を評価する。
+   `Logic.interpretation` は `Backends.Interactive.reduction` を通じて
+   `Presented` のコード・証拠・安全性の解釈を与える。
 
-## 現在の範囲
+## モデルの範囲
 
-上記の1、2の全表走査・選択キー抽出、3の入口契約からの機械再構成反復と資源評価を実装した。
-終端成功路からの実 fuel 初期化・保護キー退避・空 suffix 配置・再構成停止まで接続した。
-理想ハッシュ呼出しと保存キーの実回収・応答表更新、完全な理想世界、
-新たな WholeWitness/WholeReduction、MAC のコード生成・論理登録は未完了。
-この区別を保持したまま、2 → 3 → 4 → 5 → 6 の順に接続する。
+第4段階では幅ごとの有限命令列と転送制御を使う。
+第5、6段階では、全パラメータで同じ命令列を持つ呼び出し側と
+有限スタック制御、専用のサービス選択スロットを備えた実行系を使う。
+一つのテープ機械用の命令列への平坦化や、その変換費用の保証は含まない。
+機械の時間は外部オラクルと検証器の内部計算を含まない。
+[検査手順](../README.md#ci-と同じ検査) で実行例と公理依存をまとめて確認できる。
