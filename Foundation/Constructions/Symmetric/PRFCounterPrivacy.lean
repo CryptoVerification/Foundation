@@ -1,5 +1,4 @@
-import Foundation.Constructions.Symmetric.PRFCounter
-import Foundation.Crypto.Semantics.Probability.FiniteFunction
+import Foundation.Constructions.Symmetric.PRFCounterContext
 
 /-! Perfect ideal privacy from fresh counter inputs to a single random
 function table. Resampling is an analysis identity, never a machine operation. -/
@@ -8,14 +7,6 @@ open Foundation.Probability CryptoOracle
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-
-/-- A single random-function entry can be independently refreshed without
-changing the uniform table distribution. -/
-theorem uniform_resample {capacity length : Nat} (index : Fin capacity) :
-    (uniform (Fin capacity → Bits length)).bind (fun table =>
-      (uniform (Bits length)).map (fun pad => Function.update table index pad)) =
-    uniform (Fin capacity → Bits length) :=
-  uniform_function_resample index
 
 /-- Once the counter advances, old entries cannot affect the output law. -/
 theorem run_future_congr {capacity length : Nat} (left right : Fin capacity → Bits length)
@@ -54,20 +45,6 @@ theorem uniform_fresh {capacity length : Nat} {Result : Type}
       (uniform (Fin capacity → Bits length)).bind (f pad)) :=
   uniform_function_fresh index f h
 
-noncomputable def freshOracle (capacity length : Nat) :
-    Oracle (Request length) (Response length) Nat :=
-  fun counter _ => if counter < capacity then
-    (uniform (Bits length)).map (fun ciphertext =>
-      (counter + 1, some (counter, ciphertext)))
-  else PMF.pure (counter, none)
-
-private theorem uniform_xor_bind {length : Nat} {Result : Type} (message : Bits length)
-    (f : Bits length → ProbComp Result) :
-    (uniform (Bits length)).bind (fun pad => f (Bits.xor pad message)) =
-      (uniform (Bits length)).bind f := by
-  have h := congrArg (fun p : ProbComp (Bits length) => p.bind f) (Bits.uniform_xor message)
-  simpa only [PMF.bind_map, Function.comp_def, Bits.xor_comm] using h
-
 /-- A uniformly selected function queried at fresh counters is exactly the
 experiment that samples an independent uniform ciphertext on each success.
 The identity holds for arbitrary adaptive plaintext choices and local coins. -/
@@ -76,44 +53,9 @@ theorem ideal_fresh {capacity length : Nat} (attack : Attack length)
     (uniform (Fin capacity → Bits length)).bind (fun table =>
       (attack.run (oracle table right) counter).map Outcome.result) =
     (attack.run (freshOracle capacity length) counter).map Outcome.result := by
-  classical
-  induction attack generalizing counter with
-  | done result => simp [Program.run, PMF.pure_map]
-  | query request next ih =>
-      by_cases hc : counter < capacity
-      · simp only [Program.run, oracle, hc, dite_true, PMF.pure_bind, PMF.map_comp,
-          Function.comp_def, encrypt]
-        have hf := uniform_fresh (index := (⟨counter, hc⟩ : Fin capacity))
-          (f := fun pad table =>
-            ((next (some (counter, Bits.xor pad (selected right request)))).run
-              (oracle table right) (counter + 1)).map Outcome.result)
-          (h := by
-            intro table pad
-            apply run_future_congr
-            intro i hi
-            have hn : i ≠ (⟨counter, hc⟩ : Fin capacity) := by
-              intro he
-              have hv := congrArg Fin.val he
-              simp only at hv
-              omega
-            simp [Function.update_of_ne hn])
-        rw [hf]
-        simp_rw [ih]
-        rw [uniform_xor_bind (selected right request) (fun ciphertext =>
-          ((next (some (counter, ciphertext))).run (freshOracle capacity length)
-            (counter + 1)).map Outcome.result)]
-        simp [freshOracle, hc, PMF.map_bind, PMF.bind_map, PMF.map_comp,
-          Function.comp_def]
-      · simp only [Program.run, oracle, hc, dite_false, PMF.pure_bind, PMF.map_comp,
-          Function.comp_def]
-        rw [ih]
-        simp [freshOracle, hc, PMF.map_comp, Function.comp_def]
-  | coin next ih =>
-      simp only [Program.run, PMF.map_bind]
-      rw [PMF.bind_comm]
-      congr 1
-      funext bit
-      exact ih bit counter
+  have h := congrArg (fun law => PMF.map Outcome.result law)
+    (Adaptive.full_law capacity right counter attack)
+  simpa only [PMF.map_bind] using h
 
 /-- Exact ideal privacy includes counter exhaustion, zero capacity and
 zero-length messages. No bound on the typed attack's query count is needed. -/

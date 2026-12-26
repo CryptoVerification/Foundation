@@ -1,3 +1,4 @@
+import Foundation.Crypto.Semantics.Probability.ObserverBound
 import Foundation.Crypto.Semantics.Machine.BinaryReduction
 import Foundation.Crypto.Semantics.Probability.Comp
 
@@ -42,15 +43,8 @@ noncomputable def branch (g h j k : Game) : CertifiedTransform (object g h) (obj
     exact ⟨p, q, ⟨size.limit, fun n request => size.length_le n request⟩, hq, hp, hs, hr⟩
 
 theorem probabilityGap_triangle (p q r : ℝ≥0∞) :
-    probabilityGap p r ≤ probabilityGap p q + probabilityGap q r := by
-  apply max_le
-  · exact (tsub_le_tsub_add_tsub (a := p) (b := q) (c := r)).trans
-      (add_le_add (le_max_left _ _) (le_max_left _ _))
-  · calc
-      r - p ≤ (r - q) + (q - p) := tsub_le_tsub_add_tsub
-      _ ≤ probabilityGap q r + probabilityGap p q :=
-        add_le_add (le_max_right _ _) (le_max_right _ _)
-      _ = probabilityGap p q + probabilityGap q r := add_comm _ _
+    probabilityGap p r ≤ probabilityGap p q + probabilityGap q r :=
+  probabilityGap.triangle p q r
 
 /-- The concrete two-assumption hybrid step. No independence is needed. -/
 noncomputable def reduction (g₀ g₁ g₂ : Game) :

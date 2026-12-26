@@ -1,4 +1,5 @@
 import Foundation.Crypto.Logic.Polygraph.Experiment
+import Foundation.Probability.Markov
 import Foundation.Logic.Polygraph.Rewriting
 import Foundation.Crypto.Semantics.Probability.Coupling
 import Foundation.Crypto.Semantics.Security.ThreeGames
@@ -21,6 +22,8 @@ inductive Program : Type u → Type (u + 1) where
 
 namespace Program
 
+open CategoryTheory
+
 noncomputable def eval : {α : Type u} → Program α → PMF α
   | _, .pure a => PMF.pure a
   | _, .sample p => p
@@ -28,6 +31,19 @@ noncomputable def eval : {α : Type u} → Program α → PMF α
 
 def map {α β : Type u} (p : Program α) (f : α → β) : Program β :=
   .bind p (fun a => .pure (f a))
+
+/-- The conditional continuation is a Kleisli arrow. -/
+noncomputable def continuation {α β : Type u} (k : α → Program β) :
+    Stoch.of α ⟶ Stoch.of β := fun x => (k x).eval
+
+noncomputable def state {α : Type u} (p : Program α) :
+    Stoch.of PUnit.{u+1} ⟶ Stoch.of α := Stoch.stateEquiv α p.eval
+
+theorem state_bind {α β : Type u} (p : Program α) (k : α → Program β) :
+    (p.bind k).state = p.state ≫ continuation k := rfl
+
+theorem state_map {α β : Type u} (p : Program α) (f : α → β) :
+    (p.map f).state = p.state ≫ Stoch.deterministic.map (↾f) := rfl
 
 end Program
 
@@ -48,17 +64,30 @@ inductive ExactStep : {α : Type u} → Program α → Program α → Type (u + 
   | bindThen {α β} (p : Program α) {k h : α → Program β} (s : ∀ a, ExactStep (k a) (h a)) :
       ExactStep (.bind p k) (.bind p h)
 
-theorem ExactStep.sound {α : Type u} {p q : Program α} (s : ExactStep p q) :
-    p.eval = q.eval := by
+/-- Every exact generator is interpreted by equality of states. In
+particular the independent-sampling rule uses the symmetry of the tensor. -/
+theorem ExactStep.state_eq {α : Type u} {p q : Program α} (s : ExactStep p q) :
+    p.state = q.state := by
   induction s with
-  | leftUnit => exact PMF.pure_bind _ _
-  | rightUnit => exact PMF.bind_pure _
-  | assoc => exact PMF.bind_bind _ _ _
-  | distribution h => exact h
-  | reindex => exact PMF.bind_map _ _ _
-  | independent => exact PMF.bind_comm _ _ _
-  | bindFirst s k ih => exact congrArg (fun law => law.bind (fun a => (k a).eval)) ih
-  | bindThen p s ih => exact congrArg (PMF.bind p.eval) (funext ih)
+  | leftUnit a k =>
+      funext _
+      exact congrFun (Kernel.id_seq (Program.continuation k)) a
+  | rightUnit p => exact Kernel.seq_id p.state
+  | assoc p k h => exact Kernel.seq_assoc p.state (Program.continuation k) (Program.continuation h)
+  | distribution h => cases h; rfl
+  | reindex p e k =>
+      funext _
+      exact PMF.bind_map _ _ _
+  | independent p q k =>
+      funext _
+      exact Stoch.exchange p q (fun x y => (k x y).eval)
+  | bindFirst s k ih => rw [Program.state_bind, Program.state_bind, ih]
+  | bindThen p s ih =>
+      rw [Program.state_bind, Program.state_bind]
+      exact congrArg (Kernel.seq p.state) (funext fun x => congrFun (ih x) PUnit.unit)
+
+theorem ExactStep.sound {α : Type u} {p q : Program α} (s : ExactStep p q) :
+    p.eval = q.eval := (Stoch.stateEquiv α).injective s.state_eq
 
 abbrev ExactPath {α : Type u} (p q : Program α) := Track (@ExactStep α) p q
 
@@ -77,6 +106,11 @@ structure Observed where
 
 noncomputable def Observed.probability (o : Observed.{u}) : ℝ≥0∞ :=
   eventProb o.program.eval o.event
+
+/-- Observation pulls back the indicator of the event. -/
+theorem Observed.probability_eq_wp (o : Observed.{u}) :
+    o.probability = Kernel.wp o.program.state ({x | o.event x}.indicator fun _ => 1) PUnit.unit :=
+  eventProb_eq_wp _ _
 
 inductive Hop : Observed.{u} → Observed.{u} → ℝ≥0∞ → Type (u + 1) where
   | exact {α : Type u} {p q : Program α} (path : ExactPath p q) (event : α → Prop) :

@@ -1,6 +1,8 @@
 # Issue #8：ポリグラフによる推論と証明変形
 
-[Issue #8](https://github.com/CryptoVerification/Foundation/issues/8) の推論層、実験層、暗号への解釈を実装しています。作業ブランチは `issue-8-polygraphic-security`、Lean と mathlib は `v4.33.0` です。
+[Issue #8](https://github.com/CryptoVerification/Foundation/issues/8) の推論層、実験層、暗号への解釈を実装しています。[PR #17](https://github.com/CryptoVerification/Foundation/pull/17) で `main` に統合されました。Lean と mathlib は `v4.33.0` です。
+
+[暗号の証明を圏論で読む](categorical-logic.md) では、この推論セルの圏を使って、導出の意味、コード生成、相関を保つゲーム変形、観測確率の差を結びつけます。
 
 対象は、一つの0胞体を持つ推論層と、4次元までの生成子・変形経路です。任意次元の自由な厳密高次圏を構成する汎用ライブラリとは区別します。既存の暗号論理と実行意味論は維持し、新しい構文をそれらへ接続しています。
 
@@ -33,6 +35,11 @@
 | `Foundation/Examples/FinitePolygraphCoherence.lean` | 基本分岐と文脈内の分岐の分類、有限種類の図式からの五角形と逆経路の比較、PRG と Encrypt-then-MAC のコード・上界・証拠の保存です。 |
 | `Foundation/Examples/CartesianPolygraphCoherence.lean` | ９種類の基本図式、横合成の変形順序、複製と破棄、選択した出力内の変形、空出力、暗号の解釈の保存を検証します。 |
 | `Foundation/Examples/PolygraphResourceImprovement.lean` | 実際の２遷移から１遷移へのコード変更、資源制約、単調性がない場合の反例、図全体の改善を検証します。 |
+
+[構造変形と損失の比較](crypto-logic.md#証明の書き換えで何を保つか) も参照。
+[安全性の監査対象](security-axioms.lean) には、合流と高次の整合性、実際に生成したコードに対する実行証拠、
+PRG 暗号、有限長と可変長のハイブリッド、Encrypt-then-MAC、ElGamal の最終定理を含めた。
+[方向付き比較の監査対象](issue9-axioms.lean) は、上界の置換と反例を含む。
 
 ## セルの境界と同一視する範囲
 
@@ -165,9 +172,9 @@
 
 0本の辺の比較には `emptyPath` と `bounded_zero` を使います。空の前提から任意の暗号の安全性を導く規則は導入していません。
 
-`UniformHybrid` は安全性パラメータによって辺の本数が変わる実験列です。各パラメータで使用するすべての位置に共通する上界が必要です。多項式本の辺と共通の無視できる上界から、端点間の無視できる確率差を導きます。固定した位置ごとの無視できる上界では代用しません。
+[UniformHybrid](../Foundation/Crypto/Meta/Polygraph/UniformHybrid.lean) では、安全性パラメータ $n$ ごとに実験列の辺の本数 $\mathrm{count}(n)$ を選べます。`executed_bounded` は、その列の各辺に共通の上界 $ε(n)$ を持つ `Experiment.Hop` が存在すれば、両端の確率差が $\mathrm{count}(n)\,ε(n)$ 以下になることを示します。`executed_negligible` はさらに `PolynomiallyBounded count` と `Negligible ε` を仮定して、両端の確率差が無視できることを導きます。固定した位置ごとの無視できる上界だけでは、共通上界の条件を満たすとは限りません。
 
-`executedGame` は既存の一つの固定した8命令の問い合わせ機械の実行を、実験構文で表します。`executed_resources` はすべての実験位置で `14 * queries(n) + 6` の停止予算と正確な問い合わせ回数を保持します。可変長の図全体から任意の有限コードを新規生成する一般定理とは区別します。
+`executedGame` は全ての実験位置で同じ [8命令の問い合わせ機械](../Foundation/Crypto/Semantics/Oracle/CountedLoop.lean) を使います。各実験の入力には問い合わせ回数 $\mathrm{queries}(n)$ を一進表現で与えます。`executed_resources` は `PolynomiallyBounded queries` を仮定し、停止予算 $14\,\mathrm{queries}(n)+6$ が多項式で抑えられ、各実行がちょうど $\mathrm{queries}(n)$ 回問い合わせることを証明します。辺の本数と各実験の問い合わせ回数には、別々に多項式上界を与えます。この資源保証は上記の固定コードを対象とします。
 
 ### Encrypt-then-MAC
 

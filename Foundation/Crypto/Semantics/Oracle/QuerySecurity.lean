@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Oracle.Program
+import Foundation.Crypto.Semantics.Oracle.Category
 import Foundation.Crypto.Semantics.Machine.ResourceReduction
 
 /-! Query-restricted oracle indistinguishability and concrete reduction rules.
@@ -42,6 +42,25 @@ noncomputable def goal (P : Protocol Request Response State RightState) : Crypto
 def queryClass (P : Protocol Request Response State RightState) (q : Nat → Nat) :
     AdversaryClass (goal P) where
   admissible _ A := ∀ n, (A n).BoundedQueries (q n)
+
+theorem queryClass_iff (P : Protocol Request Response State RightState) (q : Nat → Nat)
+    (F : InstanceFamily (goal P)) (A : AdversaryFamily (goal P) F) :
+    (queryClass P q).admissible F A ↔
+      ∀ n, Interface.Within (Program.arrow (A n)) (q n) :=
+  forall_congr' fun n => (Program.arrow_within (A n) (q n)).symm
+
+/-- The same program is interpreted by the two oracle functors. Only the
+public Boolean is tested. Both functions still retain the complete state. -/
+theorem advantage_eq_test (P : Protocol Request Response State RightState) (n : Nat)
+    (I : P.Instance n) (p : Program Request Response Bool) :
+    (goal P).advantage n I p = probabilityGap
+      (Kernel.test ((Interface.semantics (P.games n I).left).map p.arrow)
+        (fun o => o.result = true) ⟨PUnit.unit, (P.games n I).leftInitial, []⟩)
+      (Kernel.test ((Interface.semantics (P.games n I).right).map p.arrow)
+        (fun o => o.result = true) ⟨PUnit.unit, (P.games n I).rightInitial, []⟩) :=
+  congrArg₂ probabilityGap
+    (p.arrow_event (P.games n I).left (P.games n I).leftInitial (· = true))
+    (p.arrow_event (P.games n I).right (P.games n I).rightInitial (· = true))
 
 /-- No-query adversaries have zero distinguishing advantage in every pair
 of oracle experiments, even if they draw local random coins. -/
@@ -112,14 +131,16 @@ variable {Request Response State RightState : Type u} {Request' Response' State'
   {JQ : MachineAdversaryInterface.{v, c, d} (goal Q)}
   {source target : ResourceBounds} {sourceQueries targetQueries : Nat → Nat}
 
+theorem preserves (T : QueryReduction P Q r JP JQ source target sourceQueries targetQueries) :
+    r.PreservesAdmissibility ((JP.resourceClass source).inter (queryClass P sourceQueries))
+      ((JQ.resourceClass target).inter (queryClass Q targetQueries)) :=
+  T.machine.preserves.inter T.queries
+
 theorem secure (T : QueryReduction P Q r JP JQ source target sourceQueries targetQueries)
     (F : InstanceFamily (goal P)) (ε : Nat → ℝ≥0∞)
     (h : ResourceQuerySecure JQ target targetQueries (r.mapFamily F) ε) :
-    ResourceQuerySecure JP source sourceQueries F (fun n => r.loss.eval n (ε n)) := by
-  intro A hA n
-  have hMapped := h (r.mapAdversaryFamily F A)
-    ⟨T.machine.mapWithin hA.1, T.queries.preserves F A hA.2⟩ n
-  exact (r.advantageProfile_le F A n).trans (r.loss.monotone n hMapped)
+    ResourceQuerySecure JP source sourceQueries F (fun n => r.loss.eval n (ε n)) :=
+  r.boundedOnWithin F T.preserves h
 
 noncomputable def id (J : MachineAdversaryInterface.{u, a, b} (goal P))
     (R : ResourceBounds) (q : Nat → Nat) :

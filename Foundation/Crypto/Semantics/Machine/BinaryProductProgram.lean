@@ -26,18 +26,23 @@ private theorem initialization_length : initialization.length = 120 := by
   simp [initialization, show BinaryProductInitialization.program.length = 119 from rfl]
 
 private theorem beforeFinish_length : beforeFinish.length = loopExit := by
-  native_decide
+  simp only [beforeFinish, List.length_append, Program.asSubroutine_length,
+    Program.swapTapes_length, initialization_length, loopExit, Nat.add_assoc]
 
 private theorem initialization_layout : program = Program.withSubroutine []
     BinaryProductInitialization.program
     (BinaryProductLoop.program.swapTapes.asSubroutine 120 loopExit ++
       BinaryProductFinalization.program.swapTapes.asSubroutine loopExit finishExit ++ [.halt]) 123 := by
-  native_decide
+  unfold program Program.withSubroutine
+  rw [beforeFinish_length]
+  simp only [beforeFinish, initialization, List.length_nil, List.nil_append, List.append_assoc]
 
 private theorem loop_layout : program = Program.withSubroutine initialization
     BinaryProductLoop.program.swapTapes
     (BinaryProductFinalization.program.swapTapes.asSubroutine loopExit finishExit ++ [.halt]) loopExit := by
-  native_decide
+  unfold program Program.withSubroutine
+  rw [beforeFinish_length, initialization_length]
+  simp only [beforeFinish, List.append_assoc]
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
   simp only [program, Program.withSubroutine, beforeFinish, initialization, List.mem_append, not_or]
@@ -122,7 +127,15 @@ theorem runs_from_components (input : List Bool)
   have last : Step program s3 { s3 with halted := true } := by
     have hp : s3.pc = finishExit := e3.1.symm
     have ha : s3.halted = false := e3.2.1.symm
-    have lookup : program[finishExit]? = some .halt := by native_decide
+    have lookup : program[finishExit]? = some .halt := by
+      have addr : finishExit = beforeFinish.length +
+          BinaryProductFinalization.program.swapTapes.length + 1 + 0 := by
+        rw [beforeFinish_length, Program.swapTapes_length, Nat.add_zero]
+        rfl
+      unfold program
+      conv => lhs; arg 2; rw [addr]
+      exact Program.withSubroutine_getElem?_suffix beforeFinish
+        BinaryProductFinalization.program.swapTapes [.halt] finishExit 0
     simp [Step, successors, next, hp, ha, lookup, Instruction.next]
   have hColumns : columns.length = rawColumns.length := by simp [columns, initialColumns]
   have hSourceSize : columns.length ≤ input.length := hColumns ▸ hWidth
@@ -228,7 +241,15 @@ theorem runs_from_components_saved (input : List Bool)
   have last : Step program s3 { s3 with halted := true } := by
     have hp : s3.pc = finishExit := e3.1.symm
     have ha : s3.halted = false := e3.2.1.symm
-    have lookup : program[finishExit]? = some .halt := by native_decide
+    have lookup : program[finishExit]? = some .halt := by
+      have addr : finishExit = beforeFinish.length +
+          BinaryProductFinalization.program.swapTapes.length + 1 + 0 := by
+        rw [beforeFinish_length, Program.swapTapes_length, Nat.add_zero]
+        rfl
+      unfold program
+      conv => lhs; arg 2; rw [addr]
+      exact Program.withSubroutine_getElem?_suffix beforeFinish
+        BinaryProductFinalization.program.swapTapes [.halt] finishExit 0
     simp [Step, successors, next, hp, ha, lookup, Instruction.next]
   have hColumns : columns.length = rawColumns.length := by simp [columns, initialColumns]
   have hSourceSize : columns.length ≤ input.length := hColumns ▸ hWidth

@@ -37,9 +37,9 @@ private theorem write_index (status : Bool) :
 private theorem selected_layout (status : Bool) : program =
     Program.withSubroutine (before status) ChooseWorkspaceClear.program (after status) (writePc status) := by
   cases status <;> simp [program, before, after, accept, reject, writePc,
-    Program.withSubroutine, before_length, entry, choose, writer,
+    Program.withSubroutine, choose, writer,
     acceptEntry, acceptWrite, rejectEntry, rejectWrite, Program.asSubroutine_length, List.append_assoc]
-  congr 1 <;> omega
+  congr 1
 
 private theorem branch_step (input output : Tape) :
     Step program ({ inputTape := input, outputTape := output } : Configuration)
@@ -144,14 +144,15 @@ theorem runs_any (input output : Tape) :
   exact ⟨_, 1+v₂+3, by omega, (r₁.trans r₂).trans r₃, rfl, hInput₂⟩
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (600*(raw.length+1)) := by
   obtain ⟨target, used, hUsed, run, hHalt, _⟩ := runs_any (Tape.ofBits raw) ({} : Tape)
   have hHalts : HaltsWith program raw target.outputBits used := ⟨target, run, hHalt, rfl⟩
   apply (hHalts.haltsWithin_of_no_randomBit no_randomBit).mono
   have hCells : (Tape.ofBits raw).cells ≤ raw.length+1 := by
-    cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hEmpty : ({} : Tape).cells = 1 := rfl
   omega
 

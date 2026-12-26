@@ -1,4 +1,10 @@
 import Foundation.Basic
+import Foundation.Probability.Kernel
+import Foundation.Probability.Category
+import Foundation.Probability.Predicate
+import Foundation.Probability.Measurable
+import Foundation.Probability.Markov
+import Foundation.Probability.Secrecy
 import Foundation.Crypto.Semantics.Probability.Comp
 import Foundation.Crypto.Semantics.Probability.FiniteFunction
 import Foundation.Crypto.Semantics.Oracle.RandomOracle
@@ -258,6 +264,8 @@ import Foundation.Crypto.Semantics.Resource.PolynomialBound
 import Foundation.Crypto.Semantics.Resource.Reduction
 import Foundation.Crypto.Semantics.Security.Asymptotic
 import Foundation.Crypto.Semantics.Security.Reduction
+import Foundation.Crypto.Semantics.Security.Quantitative
+import Foundation.Crypto.Semantics.Security.Category
 import Foundation.Crypto.Core.Relation.ReducesTo
 import Foundation.Crypto.Core.Relation.Equivalence
 import Foundation.Examples.ReductionComposition
@@ -505,16 +513,19 @@ import Foundation.Crypto.Semantics.Machine.CertifiedReduction
 import Foundation.Crypto.Logic.Reduction
 import Foundation.Crypto.Logic.Derivation
 import Foundation.Crypto.Meta.Extraction
+import Foundation.Crypto.Meta.RegisteredPaths
 import Foundation.Crypto.Meta.Soundness
 import Foundation.Crypto.Meta.NormalForm
 import Foundation.Crypto.Semantics.Machine.BinaryReduction
 import Foundation.Crypto.Semantics.Machine.ResourceSecurity
 import Foundation.Crypto.Semantics.Machine.ResourceReduction
 import Foundation.Crypto.Semantics.Oracle.Program
+import Foundation.Crypto.Semantics.Oracle.Category
 import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
 import Foundation.Crypto.Semantics.Oracle.WholeAttack
 import Foundation.Crypto.Semantics.Security.ThreeGames
+import Foundation.Crypto.Logic.MultiSyntax
 import Foundation.Crypto.Logic.MultiDerivation
 import Foundation.Crypto.Meta.MultiExtraction
 import Foundation.Constructions.ElGamal.Logic
@@ -539,9 +550,12 @@ import Foundation.Constructions.Symmetric.PRGEncryption
 import Foundation.Constructions.Symmetric.PRGResource
 import Foundation.Examples.PRGEncryption
 import Foundation.Crypto.Logic.General.Execution
+import Foundation.Crypto.Logic.General.Syntax
+import Foundation.Crypto.Logic.General.PlanCategory
 import Foundation.Crypto.Logic.General.Derivation
 import Foundation.Crypto.Logic.General.Backends
 import Foundation.Crypto.Meta.General.Extraction
+import Foundation.Crypto.Logic.General.LegacySyntax
 import Foundation.Crypto.Logic.General.Legacy
 import Foundation.Examples.GeneralExecution
 import Foundation.Constructions.Symmetric.PRGLogic
@@ -550,6 +564,9 @@ import Foundation.Crypto.Meta.General.ResourceSecurity
 import Foundation.Crypto.Meta.General.Metatheory
 import Foundation.Examples.GeneralResources
 import Foundation.Crypto.Meta.General.Normalization
+import Foundation.Crypto.Meta.General.CompilerCategory
+import Foundation.Crypto.Meta.General.RefinementCategory
+import Foundation.Crypto.Meta.General.ComparisonCategory
 import Foundation.Examples.GeneralNormalization
 import Foundation.Crypto.Meta.General.FiniteHybrid
 import Foundation.Examples.FiniteHybrid
@@ -571,7 +588,15 @@ import Foundation.Constructions.Symmetric.OneTimePadNative
 import Foundation.Examples.OneTimePadNative
 
 import Foundation.Logic.Presentation
+import Foundation.Logic.Category
+import Foundation.Logic.Products
+import Foundation.Logic.Cartesian
+import Foundation.Logic.ModelEquivalence
+import Foundation.Logic.Representation
+import Foundation.Logic.Predicate
+import Foundation.Logic.PredicateFunctor
 import Foundation.Crypto.Logic.Presented.Syntax
+import Foundation.Crypto.Logic.Presented.Compilation
 import Foundation.Crypto.Logic.Presented.Interpretation
 import Foundation.Crypto.Logic.Presented.Reconstruction
 import Foundation.Crypto.Logic.Presented.Resources
@@ -582,6 +607,8 @@ import Foundation.Examples.PresentedLogic
 import Foundation.Examples.LogicAudit
 import Foundation.Logic.Translation
 import Foundation.Crypto.Logic.Presented.Translation
+import Foundation.Crypto.Logic.Presented.Category
+import Foundation.Crypto.Logic.Presented.Representation
 import Foundation.Crypto.Logic.Presented.CompositeRule
 import Foundation.Logic.Polygraph.Basic
 import Foundation.Logic.Polygraph.Presentation
@@ -687,9 +714,13 @@ import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteSecurity
 import Foundation.Examples.EncryptThenMACConcreteSecurity
 
 import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Crypto.Semantics.Probability.Relational
+import Foundation.Crypto.Semantics.Probability.RelationalComposition
 import Foundation.Crypto.Semantics.Encoding
 import Foundation.Crypto.Semantics.VectorEncoding
 import Foundation.Crypto.Semantics.Procedure
+import Foundation.Crypto.Semantics.TimedCategory
+import Foundation.Crypto.Semantics.TimedBudgetCategory
 import Foundation.Crypto.Semantics.ProcedureBoundary
 import Foundation.Crypto.Semantics.Machine.Procedure
 import Foundation.Crypto.Semantics.Machine.ProcedureCall
@@ -1099,6 +1130,8 @@ import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionResources
 import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionSecrecy
 import Foundation.Crypto.Semantics.Machine.NativeContinuationSecurity
 import Foundation.Crypto.Semantics.Probability.ObserverBound
+import Foundation.Crypto.Semantics.Probability.Observation
+import Foundation.Crypto.Semantics.Probability.ObserverDuality
 import Foundation.Crypto.Semantics.ProcedureCostObservation
 import Foundation.Crypto.Semantics.Machine.NativeTimedObservationSecurity
 import Foundation.Crypto.Semantics.Machine.NativeBoundaryObservation
@@ -1397,6 +1430,11 @@ import Foundation.Constructions.Symmetric.RandomFunctionMACSchedules
 import Foundation.Examples.ScheduleCertificate
 import Foundation.Crypto.Logic.Polygraph.MaskedTransport
 import Foundation.Crypto.Logic.Polygraph.GameCoherence
+import Foundation.Crypto.Logic.Polygraph.GameCategory
+import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
+import Foundation.Crypto.Logic.Polygraph.GameMetric
+import Foundation.Crypto.Logic.Polygraph.GameTensor
+import Foundation.Crypto.Logic.Polygraph.GameFrames
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
 import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
@@ -1621,6 +1659,7 @@ import Foundation.Examples.StatefulDiagramCoherent
 import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
 import Foundation.Crypto.Logic.Polygraph.GameProofInterpretation
 import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+import Foundation.Crypto.Logic.Polygraph.GameProofCategory
 import Foundation.Examples.GameProofHigherRequirements
 import Foundation.Examples.GameProofMACRequirements
 import Foundation.Examples.GameProofBudgetBoundary
@@ -1644,6 +1683,7 @@ import Foundation.Examples.GameProofGeneratedSharedMAC
 import Foundation.Crypto.Logic.Polygraph.GameProofFiniteOrdinary
 
 import Foundation.Logic.SharedInferenceDerivation
+import Foundation.Logic.SharedCategory
 
 import Foundation.Crypto.Logic.Polygraph.GameProofOrdinaryErasure
 
@@ -1895,3 +1935,115 @@ import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
 import Foundation.Examples.RandomFunctionMACSharedEventBudget
 import Foundation.Examples.SharedEventBudgetIndependence
 import Foundation.Examples.RandomFunctionMACEncodedEventBudget
+
+import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
+import Foundation.Crypto.Semantics.Oracle.WholeRuntime
+import Foundation.Crypto.Meta.LossTreeOrder
+import Foundation.Examples.Categorical
+import Foundation.Examples.CategoricalFrames
+
+import Foundation.Crypto.Logic.Presented.Refinement
+import Foundation.Examples.LossRefinement
+
+import Foundation.Crypto.Semantics.Oracle.StructuredCodeEncoding
+import Foundation.Crypto.Semantics.Oracle.StructuredCodeFamilies
+import Foundation.Crypto.Semantics.Oracle.StructuredPrivateStorage
+import Foundation.Crypto.Semantics.Oracle.StructuredPacketStorage
+import Foundation.Constructions.Hash.StructuredHashCode
+import Foundation.Constructions.Hash.StructuredHashStorage
+import Foundation.Examples.InteractiveStructuredCodeEncoding
+
+import Foundation.Crypto.Semantics.Probability.ContextualEquivalence
+import Foundation.Crypto.Semantics.Oracle.ContextualTransform
+import Foundation.Crypto.Semantics.Oracle.CounterStorage
+import Foundation.Constructions.Symmetric.PRFCounterContext
+import Foundation.Crypto.Logic.Presented.ContextualRule
+import Foundation.Constructions.Symmetric.PRFCounterStorage
+import Foundation.Examples.ContextualGameHop
+
+import Foundation.Crypto.Logic.Presented.TerminalRule
+import Foundation.Crypto.Logic.Presented.TerminalInterpretation
+import Foundation.Crypto.Meta.General.TerminalExtraction
+import Foundation.Crypto.Logic.Presented.TerminalLegacy
+import Foundation.Constructions.Symmetric.OneTimePadTerminal
+import Foundation.Constructions.Symmetric.PRGTerminal
+import Foundation.Examples.TerminalSecurity
+
+import Foundation.Crypto.Semantics.Machine.TruncatedExecution
+import Foundation.Crypto.Semantics.Machine.TruncatedAdaptive
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionSampling
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionCounter
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionTrial
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionLoop
+import Foundation.Crypto.Semantics.Machine.BoundedRejectionSemantics
+import Foundation.Crypto.Semantics.Machine.RejectionResources
+import Foundation.Crypto.Semantics.Machine.RejectionApproximation
+import Foundation.Crypto.Semantics.Machine.RejectionAdaptive
+import Foundation.Constructions.Symmetric.BoundedRejectionPad
+import Foundation.Constructions.Symmetric.BoundedRejectionPadCertificate
+import Foundation.Examples.BoundedRejectionSampling
+
+import Foundation.Constructions.Hash.NativeSimulatorTerminalLayout
+import Foundation.Constructions.Hash.NativeSimulatorTerminalGuardLayout
+import Foundation.Constructions.Hash.NativeSimulatorIdealLookup
+import Foundation.Constructions.Hash.NativeSimulatorTerminalHashCall
+import Foundation.Constructions.Hash.NativeSimulatorIdealControl
+import Foundation.Constructions.Hash.NativeSimulatorIdealTransfer
+import Foundation.Constructions.Hash.NativeSimulatorIdealValidation
+import Foundation.Constructions.Hash.NativeSimulatorTerminalResponse
+import Foundation.Constructions.Hash.NativeSimulatorIdealMiss
+import Foundation.Constructions.Hash.NativeSimulatorIdealStorage
+import Foundation.Constructions.Hash.NativeSimulatorIdealGrowth
+import Foundation.Constructions.Hash.NativeSimulatorIdealService
+import Foundation.Constructions.Hash.NativeSimulatorIdealHandler
+import Foundation.Constructions.Hash.NativeSimulatorIdealHistory
+import Foundation.Constructions.Hash.NativeSimulatorIdealResources
+import Foundation.Constructions.Hash.NativeSimulatorIdealCalls
+import Foundation.Examples.NativeSimulatorIdealService
+
+import Foundation.Crypto.Semantics.Oracle.ServiceCompiler
+import Foundation.Crypto.Semantics.Oracle.ServiceExecution
+import Foundation.Crypto.Semantics.Oracle.ServicePacketBounds
+import Foundation.Crypto.Semantics.Oracle.ServiceResources
+import Foundation.Crypto.Semantics.Oracle.ServiceReachability
+import Foundation.Crypto.Semantics.Oracle.ServiceTransport
+import Foundation.Constructions.Hash.NativeSimulatorUniformReply
+import Foundation.Constructions.Hash.NativeIdealWholeExecution
+import Foundation.Constructions.Hash.NativeSimulatorUniformLimits
+import Foundation.Constructions.Hash.NativeSimulatorUniformControl
+import Foundation.Constructions.Hash.NativeSimulatorUniformTransfer
+import Foundation.Constructions.Hash.NativeSimulatorUniformResponse
+import Foundation.Constructions.Hash.NativeSimulatorUniformScan
+import Foundation.Constructions.Hash.NativeSimulatorUniformRebuild
+import Foundation.Constructions.Hash.NativeSimulatorUniform
+import Foundation.Constructions.Hash.NativeSimulatorUniformExtent
+import Foundation.Constructions.Hash.NativeSimulatorUniformSpace
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionUniform
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionAdaptive
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionResources
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionService
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionLink
+import Foundation.Constructions.Hash.NativeIdealWholeExecutionExamples
+import Foundation.Examples.ServiceCaller
+
+import Foundation.Constructions.Symmetric.SecretPrefixMACMergeJoint
+import Foundation.Constructions.Symmetric.SecretPrefixMACMergeJointGame
+import Foundation.Constructions.Symmetric.SecretPrefixMACMergeJointTrace
+import Foundation.Constructions.Symmetric.SecretPrefixMACGoal
+import Foundation.Constructions.Symmetric.SecretPrefixMACStorage
+import Foundation.Constructions.Symmetric.SecretPrefixMACLogic
+import Foundation.Constructions.Symmetric.SecretPrefixMACMergeCompression
+import Foundation.Constructions.Symmetric.SecretPrefixMACService
+import Foundation.Constructions.Symmetric.SecretPrefixMACSource
+import Foundation.Constructions.Symmetric.SecretPrefixMACLink
+import Foundation.Constructions.Symmetric.SecretPrefixMACVerification
+import Foundation.Constructions.Symmetric.SecretPrefixMACRuntime
+import Foundation.Constructions.Symmetric.SecretPrefixMACMeasures
+import Foundation.Constructions.Symmetric.SecretPrefixMACWholeReduction
+import Foundation.Constructions.Symmetric.SecretPrefixMACCosts
+import Foundation.Constructions.Symmetric.SecretPrefixMACReachability
+import Foundation.Constructions.Symmetric.SecretPrefixMACPhysical
+import Foundation.Constructions.Symmetric.SecretPrefixMACPhysicalPrefixes
+import Foundation.Constructions.Symmetric.SecretPrefixMACEndToEnd
+import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
+import Foundation.Examples.SecretPrefixMACWholeReduction

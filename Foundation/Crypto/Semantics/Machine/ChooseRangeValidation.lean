@@ -27,15 +27,23 @@ private theorem second_layout : program =
   simp [program, Program.withSubroutine, gateEntry,
     Program.asSubroutine_length]
 
+private theorem final_lookup : program[finalPc]? = some .halt := by
+  rw [second_layout]
+  simpa only [Program.asSubroutine_length, Nat.add_zero, List.getElem?_cons_zero, finalPc, gateEntry] using
+    Program.withSubroutine_getElem?_suffix
+      (ChooseTwoRanges.program.asSubroutine 0 gateEntry) ChooseRangeStatusGate.program [.halt] finalPc 0
+
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalPc)
       { c.resumeAt finalPc with halted := true } := by
-  have hLookup : program[finalPc]? = some .halt := by native_decide
+  have hLookup : program[finalPc]? = some .halt := final_lookup
   exact Step.resumeAt_halt c finalPc hLookup
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  simp only [program, List.mem_append, not_or]
+  exact ⟨⟨Program.asSubroutine_no_randomBit _ ChooseTwoRanges.no_randomBit _ _ tape,
+    Program.asSubroutine_no_randomBit _ ChooseRangeStatusGate.no_randomBit _ _ tape⟩, by simp⟩
 
 def budget (length : Nat) : Nat :=
   7 * (length + ChooseTwoRanges.budget length + 10) + 3
@@ -123,7 +131,7 @@ theorem runs_matching_layout (n width : Nat)
     simpa [Configuration.resumeAt] using hActual.1.symm
   have hActualHalt : actual.halted = false := hActual.2.1.symm
   have hLast : Step program actual { actual with halted := true } := by
-    have hLookup : program[finalPc]? = some .halt := by native_decide
+    have hLookup : program[finalPc]? = some .halt := final_lookup
     simp [Step, successors, next, hActualPc, hActualHalt, hLookup, Instruction.next]
   have hFirstStatus : firstStatus =
       decide (Binary.value first < Binary.value modulus) := by

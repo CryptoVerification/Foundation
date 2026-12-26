@@ -48,8 +48,8 @@ import Foundation.Constructions.Hash.NativeSimulatorLookupHitResponse
 import Foundation.Constructions.Hash.NativeSimulatorLookupFreshResponse
 import Foundation.Constructions.Hash.NativeSimulatorFreshAfterLookupResponse
 import Foundation.Constructions.Hash.NativeSimulatorFreshResponse
-/- Reproduce with: lake env lean docs/rom-axioms.lean
-   This prints dependencies of the checked ROM and hash-security declarations. -/
+-- Reproduce with: lake env lean docs/rom-axioms.lean
+-- This prints dependencies of the checked ROM and hash-security declarations.
 import Foundation.Constructions.Hash.NativeSimulatorRememberResponse
 import Foundation.Constructions.Hash.Indifferentiability
 import Foundation.Constructions.Hash.QueryIndifferentiability
@@ -1460,7 +1460,6 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 
 #print axioms CryptoOracle.Interactive.FixedWidthCopy.advance_output
 
-#print axioms CryptoOracle.Interactive.FixedWidthCopy.run
 
 #print axioms CryptoOracle.Interactive.FixedWidthCopy.cellCodeWith
 
@@ -2571,7 +2570,6 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 
 #print axioms Foundation.Hash.Native.SimulatorTerminalCheck.compareWithTail_run_mismatch
 
-#print axioms Foundation.Hash.Native.SimulatorTerminalCheck.reverse_record_eq_checkBitsOf
 
 #print axioms Foundation.Hash.Native.SimulatorTerminalCheck.reverse_record_length
 

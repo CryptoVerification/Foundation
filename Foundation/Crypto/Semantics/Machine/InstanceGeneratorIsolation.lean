@@ -37,7 +37,7 @@ private theorem clear_layout : program =
     Program.withSubroutine beforeClear eraseOutputBlock [.halt] finalPc := by
   simp [program, beforeClear, beforeRewind, Program.withSubroutine, clearEntry, rewindEntry,
     eraseEntry, Program.asSubroutine_length, List.append_assoc, Nat.add_assoc]
-  congr 1 <;> omega
+  congr 1
 
 private theorem mark_run (input output : Tape) :
     RunsFor program ({ inputTape := input, outputTape := output } : Configuration)
@@ -169,8 +169,7 @@ theorem runs_generator (firstBits exponent modulus generator reply : List Bool)
     · rw [← hRewound.1]
       change 0 + beforeClear.length = clearEntry
       simp [beforeClear, beforeRewind, clearEntry, rewindEntry, eraseEntry, mark,
-        Program.asSubroutine_length, Configuration.rebasePc, Configuration.resumeAt,
-        eraseOutputBlockStart, Nat.add_assoc]
+        Program.asSubroutine_length, Nat.add_assoc]
       omega
     · exact hRewound.2.1
     · exact hRewound.2.2.1
@@ -259,14 +258,15 @@ theorem runs_any (input output : Tape) :
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (30000 * (raw.length + 1)) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any (Tape.ofBits raw) ({} : Tape)
   have hHalts : HaltsWith program raw target.outputBits used := ⟨target, run, hHalt, rfl⟩
   apply (hHalts.haltsWithin_of_no_randomBit no_randomBit).mono
   have hCells : (Tape.ofBits raw).cells ≤ raw.length + 1 := by
-    cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hEmpty : ({} : Tape).cells = 1 := rfl
   omega
 

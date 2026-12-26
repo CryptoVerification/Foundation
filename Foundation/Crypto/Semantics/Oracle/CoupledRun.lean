@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.Program
-import Foundation.Crypto.Semantics.Probability.Coupling
+import Foundation.Crypto.Semantics.Probability.Relational
 
 /-! An explicit joint execution of the same adaptive program against two
 state types. Local coins are shared while answers agree. After different
@@ -13,19 +13,15 @@ variable {Request Response Result LeftState RightState : Type} [DecidableEq Resp
 
 /-- An independent joint law, used only after the continuations diverge. -/
 noncomputable def independentRuns {Left Right : Type} (left : PMF Left) (right : PMF Right) :
-    PMF (Left × Right) := left.bind fun value => right.map (value, ·)
+    PMF (Left × Right) := (Coupling.independent left right).joint
 
 @[simp] theorem independentRuns_left {Left Right : Type} (left : PMF Left) (right : PMF Right) :
-    (independentRuns left right).map Prod.fst = left := by
-  simp only [independentRuns, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.bind fun value => right.map (Function.const Right value)) = left
-  simp only [PMF.map_const, PMF.bind_pure]
+    (independentRuns left right).map Prod.fst = left :=
+  (Coupling.independent left right).left
 
 @[simp] theorem independentRuns_right {Left Right : Type} (left : PMF Left) (right : PMF Right) :
-    (independentRuns left right).map Prod.snd = right := by
-  simp only [independentRuns, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (left.bind fun _ => right.map id) = right
-  rw [PMF.bind_const, PMF.map_id]
+    (independentRuns left right).map Prod.snd = right :=
+  (Coupling.independent left right).right
 
 /-- Couple the attacker coins until a response differs. At queries the two
 kernels are sampled independently; for deterministic kernels this is their
@@ -123,5 +119,23 @@ theorem coupledRun_result_eq_of_trace_eq (left : Oracle Request Response LeftSta
         congrArg Prod.snd (List.cons.inj traces).1
       rw [if_pos same] at reachable
       exact ih answerLeft.2 answerLeft.1 answerRight.1 tail reachable (List.cons.inj traces).2
+
+/-- The joint execution is a coupling of complete outcomes, with both private
+states and both public transcripts. -/
+noncomputable def runCoupling (left : Oracle Request Response LeftState)
+    (right : Oracle Request Response RightState) (program : Program Request Response Result)
+    (leftState : LeftState) (rightState : RightState) :
+    Coupling (program.run left leftState) (program.run right rightState) :=
+  ⟨coupledRun left right leftState rightState program,
+    (coupledRun_marginals left right program leftState rightState).1,
+    (coupledRun_marginals left right program leftState rightState).2⟩
+
+theorem run_related (left : Oracle Request Response LeftState)
+    (right : Oracle Request Response RightState) (program : Program Request Response Result)
+    (leftState : LeftState) (rightState : RightState) :
+    RelLift (fun x y => x.trace = y.trace → x.result = y.result)
+      (program.run left leftState) (program.run right rightState) :=
+  ⟨runCoupling left right program leftState rightState,
+    coupledRun_result_eq_of_trace_eq left right program leftState rightState⟩
 
 end CryptoOracle.Program

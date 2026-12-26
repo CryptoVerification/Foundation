@@ -10,8 +10,13 @@ negligible advantage profile. Each adversary family has its own asymptotic
 bound; no common negligible bound is required. -/
 def SecureOnWithin (P : CryptoGoal.{u}) (C : AdversaryClass P)
     (F : InstanceFamily P) : Prop :=
-  ∀ (A : AdversaryFamily P F), C.admissible F A →
-    Negligible (advantageProfile P F A)
+  C.judgment Negligible F
+
+theorem secureOnWithin_iff (P : CryptoGoal.{u}) (C : AdversaryClass P)
+    (F : InstanceFamily P) :
+    SecureOnWithin P C F ↔
+      ∀ A, C.admissible F A → Negligible (advantageProfile P F A) :=
+  C.judgment_iff _ F
 
 namespace SecureOnWithin
 

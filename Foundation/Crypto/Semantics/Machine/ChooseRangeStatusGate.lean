@@ -170,7 +170,7 @@ theorem good_loop_any (input output : Tape) :
           rw [hBudget, evalConfigWithin_add, hCycle, PMF.pure_bind]
           exact hEval
 termination_by output.left.length
-decreasing_by simp [nextOutput, Tape.moveLeft, hLeft]
+decreasing_by simp [Tape.moveLeft, hLeft]
 
 theorem bad_loop_any (input output : Tape) :
     ∃ final, final.halted = true ∧
@@ -208,11 +208,11 @@ theorem bad_loop_any (input output : Tape) :
           rw [hBudget, evalConfigWithin_add, hCycle, PMF.pure_bind]
           exact hEval
 termination_by output.left.length
-decreasing_by simp [nextOutput, Tape.moveLeft, hLeft]
+decreasing_by simp [Tape.moveLeft, hLeft]
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem runs_any (input output : Tape) :
     ∃ final used, used ≤ 5 * output.left.length + 10 ∧
@@ -431,7 +431,7 @@ theorem eval_matching_layout (input output : Tape)
           enter_good input output (by simpa using hFirst), PMF.pure_bind]
         simpa [finish, hSecond] using
           good_loop_matching (input.write (some false)).moveRight output reversed hLeft
-      · simp [finish, goodFinish, badFinish, Tape.write]
+      · simp [finish, goodFinish, Tape.write]
       · cases hTail : (scanOutput output reversed.length).moveLeft.right <;>
           simp [finish, goodFinish, Tape.moveRight, Tape.write, hTail]
       · change (scanInput (input.write (some false)).moveRight reversed.length).write
@@ -453,7 +453,7 @@ theorem eval_matching_layout (input output : Tape)
           bad_loop_matching (input.write (some false)).moveRight output reversed hLeft,
           PMF.pure_bind]
         exact eval_halted _ 1 rfl
-      · simp [finish, goodFinish, badFinish, Tape.write]
+      · simp [finish, badFinish, Tape.write]
       · cases hTail : (scanOutput output reversed.length).moveLeft.right <;>
           simp [finish, badFinish, Tape.moveRight, Tape.write, hTail]
       · change (scanInput (input.write (some false)).moveRight reversed.length).write

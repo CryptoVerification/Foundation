@@ -26,15 +26,23 @@ private theorem second_layout : program =
   simp [program, Program.withSubroutine, compareEntry,
     Program.asSubroutine_length]
 
+private theorem final_lookup : program[finalPc]? = some .halt := by
+  rw [second_layout]
+  simpa only [Program.asSubroutine_length, Nat.add_zero, List.getElem?_cons_zero, finalPc, compareEntry] using
+    Program.withSubroutine_getElem?_suffix
+      (ChooseFirstRangePreparation.program.asSubroutine 0 compareEntry) DelimitedTapeComparison.program [.halt] finalPc 0
+
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalPc)
       { c.resumeAt finalPc with halted := true } := by
-  have hLookup : program[finalPc]? = some .halt := by native_decide
+  have hLookup : program[finalPc]? = some .halt := final_lookup
   exact Step.resumeAt_halt c finalPc hLookup
 
-private theorem no_randomBit (tape : TapeId) :
+theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  simp only [program, List.mem_append, not_or]
+  exact ⟨⟨Program.asSubroutine_no_randomBit _ ChooseFirstRangePreparation.no_randomBit _ _ tape,
+    Program.asSubroutine_no_randomBit _ DelimitedTapeComparison.no_randomBit _ _ tape⟩, by simp⟩
 
 def budget (length : Nat) : Nat :=
   9 * (length + ChooseFirstRangePreparation.budget length + 10) + 3
@@ -137,7 +145,7 @@ theorem runs_both_ranges_layout (n width : Nat)
     simpa [Configuration.resumeAt] using hActual.1.symm
   have hActualHalt : actual.halted = false := hActual.2.1.symm
   have hLast : Step program actual { actual with halted := true } := by
-    have hLookup : program[finalPc]? = some .halt := by native_decide
+    have hLookup : program[finalPc]? = some .halt := final_lookup
     simp [Step, successors, next, hActualPc, hActualHalt,
       hLookup, Instruction.next]
   refine ⟨{ actual with halted := true }, returned₁ + returned₂ + 1,
@@ -197,7 +205,7 @@ theorem runs_both_ranges_decisions (n width : Nat)
         (DelimitedTapeComparison.marked second).length none =
         some secondStatus := by
       simp [compared, DelimitedTapeComparison.done, Tape.write,
-        Tape.ofBits, List.getD_append]
+        Tape.ofBits]
     exact (hInput.2.2 _).trans (hRight.trans (by rw [hSecondStatus]))
 
 /-- Both comparisons and their tape rewinds halt on every finite input,

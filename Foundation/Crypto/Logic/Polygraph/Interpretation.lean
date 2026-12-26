@@ -1,5 +1,5 @@
 import Foundation.Crypto.Logic.Polygraph.Syntax
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Logic.Presented.Category
 
 /-! Security is transported through the selected reconstructed tree. No
 security axiom or new interpretation of an arbitrary compiler is introduced. -/
@@ -25,13 +25,13 @@ def loss (M : Presented.Interpretation P S) {X F} (d : Derivation P Γ X F) :=
 theorem sound (M : Presented.Interpretation P S) {X F} (d : Derivation P Γ X F)
     (h : ∀ i, (S.interpret (Γ.claim i).object).Secure (M.family (Γ.claim i).family)) :
     (S.interpret X).Secure (M.family F) :=
-  M.sound (toPresented d) h
+  M.map_secure (cell d) h 0
 
 theorem bounded (M : Presented.Interpretation P S) {X F} (d : Derivation P Γ X F)
     (ε) (h : ∀ i, (S.interpret (Γ.claim i).object).Bounded
       (M.family (Γ.claim i).family) (ε i)) :
     (S.interpret X).Bounded (M.family F) (fun n => (loss M d).eval ε n) :=
-  M.bounded (toPresented d) ε h
+  M.map_bounded (cell d) ε h 0
 
 @[simp] theorem tree_ofPresented (M : Presented.Interpretation P S) {X F}
     (d : Presented.Derivation P Γ X F) : tree M (ofPresented d) = M.tree d := by

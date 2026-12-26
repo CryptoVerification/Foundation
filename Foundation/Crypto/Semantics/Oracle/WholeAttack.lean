@@ -208,13 +208,16 @@ theorem realizes_emitted
   rw [← T.code_eq F A W]
   exact (T.mapWitness F A W).realizes n right
 
+theorem preserves (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries) :
+    r.PreservesAdmissibility (wholeClass JP sourceTime sourceQueries)
+      (wholeClass JQ targetTime targetQueries) :=
+  ⟨fun F A ⟨W⟩ => ⟨T.mapWitness F A W⟩⟩
+
 theorem secure (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries)
     (F : InstanceFamily (goal P)) (ε : Nat → ℝ≥0∞)
     (h : WholeSecure JQ targetTime targetQueries (r.mapFamily F) ε) :
-    WholeSecure JP sourceTime sourceQueries F (fun n => r.loss.eval n (ε n)) := by
-  intro A ⟨W⟩ n
-  exact (r.advantageProfile_le F A n).trans
-    (r.loss.monotone n (h _ ⟨T.mapWitness F A W⟩ n))
+    WholeSecure JP sourceTime sourceQueries F (fun n => r.loss.eval n (ε n)) :=
+  r.boundedOnWithin F T.preserves h
 
 noncomputable def id (J : WholeInterface P) (time queries : Nat → Nat) :
     WholeReduction P P (Reduction.id (goal P)) J J time queries time queries where

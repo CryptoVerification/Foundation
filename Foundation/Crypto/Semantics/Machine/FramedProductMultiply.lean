@@ -86,7 +86,10 @@ theorem validBudget_fixedWidth (n : Nat) (modulus q g a b : List Bool)
 /-- The concrete finite wrapper contains no random instruction. This fact is
 checked on its actual instruction list, including the embedded core. -/
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  simp only [program, withCore, first, List.mem_append, not_or]
+  exact ⟨⟨Program.asSubroutine_no_randomBit _ FramedProductInput.no_randomBit _ _ tape,
+    Program.asSubroutine_no_randomBit _ BinaryProductExternalWidth.no_randomBit _ _ tape⟩,
+    by simp⟩
 
 private theorem first_layout (core : Program) : withCore core =
     Program.withSubroutine [] FramedProductInput.program

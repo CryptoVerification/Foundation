@@ -104,7 +104,8 @@ theorem runs_valid (n : Nat) (modulus generator : List Bool) (q : Nat)
   have hColumnsCells : columns.cells = 3*width+2 := by
     simp [columns, Tape.cells, hBits]
   have hDirtyCells : dirty.cells ≤ prefixBits.length+generator.length+2 := by
-    cases generator <;> simp [dirty, Tape.cells, Tape.ofBits] <;> omega
+    cases generator <;> simp [dirty, Tape.cells, Tape.ofBits]
+    omega
   have hPrefixLength : prefixBits.length =
       n+1+(modulus.length+width+generator.length)+1+modulus.length+width := by
     simp [prefixBits, encodeSecurityParameter, instanceBits, exponent]
@@ -158,7 +159,7 @@ theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program :=
       · apply Program.followedBy_no_randomBit
         · exact FramedExponentPreparation.no_randomBit
         · exact Program.swapTapes_no_randomBit _ ChooseWorkspaceClear.no_randomBit
-      · intro selected; cases selected <;> native_decide
+      · intro selected; cases selected <;> decide_cbv
     · exact Program.swapTapes_no_randomBit _ ScalarModulusPreparation.no_randomBit
   · exact eraseOutputBlock_no_randomBit
 

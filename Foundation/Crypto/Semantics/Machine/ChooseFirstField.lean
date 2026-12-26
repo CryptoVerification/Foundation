@@ -21,15 +21,15 @@ theorem no_randomBit (tape : TapeId) :
   cases tape <;> decide
 
 private theorem lookup_tag :
-    program[0]? = some (.branch .input 20 1 20) := by native_decide
+    program[0]? = some (.branch .input 20 1 20) := by decide_cbv
 
 private theorem lookup_advance :
-    program[1]? = some (.moveRight .input) := by native_decide
+    program[1]? = some (.moveRight .input) := by decide_cbv
 
-private theorem lookup_accept : program[19]? = some .halt := by native_decide
+private theorem lookup_accept : program[19]? = some .halt := by decide_cbv
 private theorem lookup_reject_write :
-    program[20]? = some (.write .output false) := by native_decide
-private theorem lookup_reject_halt : program[21]? = some .halt := by native_decide
+    program[20]? = some (.write .output false) := by decide_cbv
+private theorem lookup_reject_halt : program[21]? = some .halt := by decide_cbv
 
 private theorem prefix_run (rest : List Bool) :
     RunsFor program (Configuration.initial (false :: rest))

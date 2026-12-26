@@ -1,4 +1,6 @@
 import Foundation.Crypto.Logic.Polygraph.GameProofNormalization
+import Foundation.Crypto.Logic.Polygraph.GameProofCategory
+import Foundation.Crypto.Meta.General.ComparisonCategory
 import Foundation.Crypto.Logic.Polygraph.ComputationalComparison
 import Foundation.Crypto.Meta.General.ResourceSecurity
 
@@ -35,31 +37,27 @@ structure HigherModel (K : CodeSystem) (layout : Layout Vertex Atom Requirement 
     (right : Holds condition ((relators label).right.needs layout)), Holds condition ((relators label).needs) →
     General.CertifiedComparison (evaluate base (relators label).left left) (evaluate base (relators label).right right)
 
+/-- The checked-plan functor uses exactly this model's comparison on generators. -/
+def HigherModel.action {K : CodeSystem} {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout} {condition : Requirement → Prop}
+    (model : HigherModel K layout relators condition) :
+    Action relators condition (General.QuantitativeObject K) where
+  obj i := General.QuantitativeObject.of (model.base.object i)
+  map p h := (evaluate model.base p h).observed
+  identity _ _ := rfl
+  seq _ _ _ := rfl
+  rule label hl hr h := (General.CertifiedReduction.observed_eq_iff _ _).mpr
+    (model.comparison label hl hr h)
+
 theorem evaluateCell {K : CodeSystem} {layout : Layout Vertex Atom Requirement Budget}
     {relators : RelatorId → Relator layout} {condition : Requirement → Prop}
     (model : HigherModel K layout relators condition) : {a b : Vertex} → {first second : Plan layout a b} →
     (cell : Cell layout relators first second) → (proof : Holds condition (cell.needs layout relators)) →
     General.CertifiedComparison
       (evaluate model.base first (proof.restrict (cell.endpoint_needs layout relators).1))
-      (evaluate model.base second (proof.restrict (cell.endpoint_needs layout relators).2))
-  | _, _, _, _, .rule label, proof => model.comparison label
-      (fun _ member => proof _ (Finset.mem_union_left _ (Finset.mem_union_left _ member)))
-      (fun _ member => proof _ (Finset.mem_union_left _ (Finset.mem_union_right _ member)))
-      (fun _ member => proof _ (Finset.mem_union_right _ member))
-  | _, _, _, _, .refl plan, proof => .refl (evaluate model.base plan proof)
-  | _, _, _, _, .symm child, proof => (evaluateCell model child proof).symm
-  | _, _, _, _, .trans first second, proof =>
-      (evaluateCell model first (proof.restrict Finset.subset_union_left)).trans
-        (evaluateCell model second (proof.restrict Finset.subset_union_right))
-  | _, _, _, _, .seq first second, proof =>
-      (evaluateCell model first (proof.restrict Finset.subset_union_left)).comp
-        (evaluateCell model second (proof.restrict Finset.subset_union_right))
-  | _, _, _, _, .assoc p q r, proof => .assoc
-      (evaluate model.base p (fun _ member => proof _ (Finset.mem_union_left _ (Finset.mem_union_left _ member))))
-      (evaluate model.base q (fun _ member => proof _ (Finset.mem_union_left _ (Finset.mem_union_right _ member))))
-      (evaluate model.base r (fun _ member => proof _ (Finset.mem_union_right _ member)))
-  | _, _, _, _, .leftUnit plan, proof => .leftUnit (evaluate model.base plan proof)
-  | _, _, _, _, .rightUnit plan, proof => .rightUnit (evaluate model.base plan proof)
+      (evaluate model.base second (proof.restrict (cell.endpoint_needs layout relators).2)) :=
+  fun cell proof => (General.CertifiedReduction.observed_eq_iff _ _).mp
+    (model.action.map_cell cell proof)
 
 theorem secure {K : CodeSystem} {layout : Layout Vertex Atom Requirement Budget} {condition : Requirement → Prop}
     (model : Model K layout condition) {a b : Vertex} (plan : Plan layout a b)

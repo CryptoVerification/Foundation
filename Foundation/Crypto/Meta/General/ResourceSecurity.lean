@@ -13,10 +13,6 @@ namespace SecurityObject
 
 variable {K : CodeSystem} {m : K.Machine}
 
-/-- A common advantage bound inside the object's certified resource class. -/
-def Bounded (X : SecurityObject.{u, v} K m) (F : InstanceFamily X.goal)
-    (ε : Nat → ℝ≥0∞) : Prop := BoundedByOnWithin X.goal X.adversaries F ε
-
 theorem Bounded.mono {X : SecurityObject.{u, v} K m} {F ε δ}
     (h : X.Bounded F ε) (hεδ : ∀ n, ε n ≤ δ n) : X.Bounded F δ := by
   intro A hA n
@@ -40,37 +36,6 @@ def reindex {X : SecurityObject.{u, v} K m} {F G : InstanceFamily X.goal}
 end Witness
 
 end SecurityObject
-
-namespace CertifiedReduction
-
-variable {K : CodeSystem} {m n : K.Machine}
-  {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}
-
-theorem bounded (T : CertifiedReduction X Y) (F ε)
-    (h : Y.Bounded (T.reduction.mapFamily F) ε) :
-    X.Bounded F (fun n => T.reduction.loss.eval n (ε n)) := by
-  intro A hA n
-  exact (T.reduction.advantageProfile_le F A n).trans
-    (T.reduction.loss.monotone n (h _ (T.toTransform.admissible F A hA) n))
-
-end CertifiedReduction
-
-namespace CertifiedBinaryReduction
-
-variable {K : CodeSystem} {m n k : K.Machine}
-  {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}
-  {Z : SecurityObject.{u, v} K k}
-
-theorem bounded (T : CertifiedBinaryReduction X Y Z) (F ε δ)
-    (hY : Y.Bounded (T.left.transform.mapFamily F) ε)
-    (hZ : Z.Bounded (T.right.transform.mapFamily F) δ) :
-    X.Bounded F (fun n => T.leftLoss.eval n (ε n) + T.rightLoss.eval n (δ n)) := by
-  intro A hA n
-  exact (T.advantage_le F A n).trans (add_le_add
-    (T.leftLoss.monotone n (hY _ (T.left.admissible F A hA) n))
-    (T.rightLoss.monotone n (hZ _ (T.right.admissible F A hA) n)))
-
-end CertifiedBinaryReduction
 
 variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
 

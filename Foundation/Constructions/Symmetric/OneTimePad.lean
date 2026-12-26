@@ -1,4 +1,5 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Secrecy
 import Mathlib.Data.List.OfFn
 
 /-! Fixed-length bitstrings and exact, information-theoretic secrecy of the
@@ -38,18 +39,8 @@ def xorEquiv {length : Nat} (message : Bits length) : Bits length ≃ Bits lengt
 
 /-- Exact equality of distributions, including length zero. -/
 theorem uniform_xor {length : Nat} (message : Bits length) :
-    (uniform (Bits length)).map (xor message) = uniform (Bits length) := by
-  classical
-  ext ciphertext
-  rw [PMF.map_apply]
-  have unique (key : Bits length) : ciphertext = xor message key ↔ key = xor message ciphertext := by
-    constructor
-    · intro h
-      rw [h, xor_self_cancel]
-    · intro h
-      rw [h, xor_self_cancel]
-  simp_rw [unique]
-  simp [uniform]
+    (uniform (Bits length)).map (xor message) = uniform (Bits length) :=
+  uniform_map_equiv (xorEquiv message)
 
 end Bits
 
@@ -69,12 +60,18 @@ theorem ciphertext_uniform {length : Nat} (message : Bits length) :
     ciphertext message = uniform (Bits length) := by
   simpa [ciphertext, encrypt, Bits.xor_comm] using Bits.uniform_xor message
 
+/-- This channel factors through the terminal object: its output is a
+single fixed state for each length, including length zero. -/
+theorem independent (length : Nat) :
+    InputIndependent (X := Stoch.of (Bits length)) (Y := Stoch.of (Bits length)) ciphertext :=
+  (InputIndependent.stoch_iff _).mpr ⟨uniform (Bits length), ciphertext_uniform⟩
+
 /-- Perfect secrecy against every probabilistic observer; there is no
 computational restriction or approximation in this statement. -/
 theorem perfect_secrecy {length : Nat} (left right : Bits length)
     (observer : Bits length → ProbComp Bool) :
-    (ciphertext left).bind observer = (ciphertext right).bind observer := by
-  rw [ciphertext_uniform, ciphertext_uniform]
+    (ciphertext left).bind observer = (ciphertext right).bind observer :=
+  ((independent length).post (Z := Stoch.of Bool) observer).equal_laws left right
 
 end OneTimePad
 end Foundation.Symmetric

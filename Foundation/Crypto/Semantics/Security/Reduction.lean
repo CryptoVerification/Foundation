@@ -15,17 +15,21 @@ theorem secureOnWithin {P : CryptoGoal.{u}} {Q : CryptoGoal.{v}}
     (hAdm : R.PreservesAdmissibility CP CQ)
     (hLoss : R.loss.PreservesNegligible)
     (hSecure : SecureOnWithin Q CQ (R.mapFamily F)) :
-    SecureOnWithin P CP F := by
-  intro A hA
-  have hMapped : CQ.admissible (R.mapFamily F) (R.mapAdversaryFamily F A) :=
-    hAdm.preserves F A hA
-  have hTarget : Negligible
-      (advantageProfile Q (R.mapFamily F) (R.mapAdversaryFamily F A)) :=
-    hSecure (R.mapAdversaryFamily F A) hMapped
-  have hLossed : Negligible
-      (fun n => R.loss.eval n
-        (advantageProfile Q (R.mapFamily F) (R.mapAdversaryFamily F A) n)) :=
-    hLoss _ hTarget
-  exact Negligible.mono (R.advantageProfile_le F A) hLossed
+    SecureOnWithin P CP F :=
+  AdversaryClass.transport (C := CP) (D := CQ) (p := Negligible) (q := Negligible)
+    (R.mapAdversaryFamily F) (hAdm.preserves F)
+    (fun A h => Negligible.mono (R.advantageProfile_le F A) (hLoss _ h)) hSecure
+
+/-- Concrete security reuses the same substitution with a different
+postcondition. There is no negligibility requirement on the loss here. -/
+theorem boundedOnWithin {P : CryptoGoal.{u}} {Q : CryptoGoal.{v}}
+    (R : Reduction P Q) {CP : AdversaryClass P} {CQ : AdversaryClass Q}
+    (F : InstanceFamily P) (hAdm : R.PreservesAdmissibility CP CQ)
+    {ε} (h : BoundedByOnWithin Q CQ (R.mapFamily F) ε) :
+    BoundedByOnWithin P CP F (fun n => R.loss.eval n (ε n)) :=
+  AdversaryClass.transport (C := CP) (D := CQ)
+    (p := fun a => ∀ n, a n ≤ R.loss.eval n (ε n)) (q := fun a => ∀ n, a n ≤ ε n)
+    (R.mapAdversaryFamily F) (hAdm.preserves F)
+    (fun A hA n => (R.advantageProfile_le F A n).trans (R.loss.monotone n (hA n))) h
 
 end Reduction

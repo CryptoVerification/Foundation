@@ -30,12 +30,12 @@ private theorem second_layout : program =
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalReturn)
       { c.resumeAt finalReturn with halted := true } := by
-  have hLookup : program[finalReturn]? = some .halt := by native_decide
+  have hLookup : program[finalReturn]? = some .halt := by decide_cbv
   exact Step.resumeAt_halt c finalReturn hLookup
 
 private theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 def budget (length : Nat) : Nat := 200000 * (length + 1) + 200000
 
@@ -100,7 +100,7 @@ theorem runs_width_status (n width : Nat) (instanceBits field tail : List Bool)
   have hActualHalt : actual.halted = false := by
     exact hActual.2.1.symm
   have hLast : Step program actual { actual with halted := true } := by
-    have hLookup : program[finalReturn]? = some .halt := by native_decide
+    have hLookup : program[finalReturn]? = some .halt := by decide_cbv
     simp [Step, successors, next, hActualPc, hActualHalt,
       hLookup, Instruction.next]
   refine ⟨{ actual with halted := true }, returned₁ + returned₂ + 1,

@@ -162,12 +162,13 @@ theorem runs_any (raw : List Bool) :
   have hs₁ := GuardedCompiler.sourceStorage_le_of_run run₁
   have hs₂ := GuardedCompiler.sourceStorage_le_of_run run₂
   have hInitial : GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length+2 := by
-    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   simp only [GuardedCompiler.sourceStorage] at hs₁ hs₂ hInitial
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (10000000000000*(raw.length+1)) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any raw

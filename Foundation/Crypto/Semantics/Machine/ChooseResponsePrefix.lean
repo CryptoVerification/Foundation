@@ -28,13 +28,13 @@ private theorem second_layout : program =
 
 private theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalReturn)
       { c.resumeAt finalReturn with halted := true } := by
   have hLookup : program[finalReturn]? = some .halt := by
-    native_decide
+    decide_cbv
   exact Step.resumeAt_halt c finalReturn hLookup
 
 /-- Native layout theorem on the exact request shape expected by the

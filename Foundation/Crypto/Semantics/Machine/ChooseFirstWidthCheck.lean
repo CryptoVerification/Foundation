@@ -24,12 +24,12 @@ private theorem check_layout : program =
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalPc)
       { c.resumeAt finalPc with halted := true } := by
-  have hLookup : program[finalPc]? = some .halt := by native_decide
+  have hLookup : program[finalPc]? = some .halt := by decide_cbv
   exact Step.resumeAt_halt c finalPc hLookup
 
 private theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 def start (beforeInput beforeOutput : List (Option Bool))
     (counter reply : List Bool) : Configuration :=
@@ -73,14 +73,14 @@ private theorem guard_reject_layout (input output : Tape)
         Instruction.next, Configuration.tape, hTrue]
   have h1 : Step program selected written := by
     have hLookup : program[rejectPc]? = some (.write .output false) := by
-      native_decide
+      decide_cbv
     simp [Step, successors, next, source, selected, written, hLookup,
       Instruction.next, Configuration.updateTape, Configuration.advance]
   have h2 : Step program written { written with halted := true } := by
-    have hLookup : program[rejectPc + 1]? = some .halt := by native_decide
+    have hLookup : program[rejectPc + 1]? = some .halt := by decide_cbv
     simp [Step, successors, next, written, hLookup, Instruction.next]
   exact ⟨_, (((RunsFor.zero _).succ h0).succ h1).succ h2, rfl,
-    by simp [written, selected, Tape.write], rfl⟩
+    by simp [written, Tape.write], rfl⟩
 
 private theorem guard_reject (input output : Tape)
     (h : input.current = none ∨ input.current = some true) :
@@ -214,7 +214,7 @@ theorem runs_width_status (beforeInput beforeOutput : List (Option Bool))
     | nil =>
         simp [input, output, DelimitedTripleWidthCheck.start,
           Configuration.rebasePc, checkEntry, Tape.moveRight,
-          Tape.ofBits, FiniteBitEncoding.delimit, List.map_append]
+          Tape.ofBits, FiniteBitEncoding.delimit]
     | cons bit rest =>
         simp [input, output, DelimitedTripleWidthCheck.start,
           Configuration.rebasePc, checkEntry, Tape.moveRight,

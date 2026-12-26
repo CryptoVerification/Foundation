@@ -32,25 +32,6 @@ structure NormalForm (S : Signature.{u, v, w} L) (Γ : Context S)
 
 namespace DerivationTree
 
-/-- Collapse all transport nodes, retaining the original association of
-certificates. The terminal identity retains even the hypothesis-only case. -/
-def route {X F} (d : DerivationTree S Γ X F) :
-    ReductionExpr L X (Γ[d.extract.index]).object :=
-  match d with
-  | .hypothesis i => .identity (Γ[i]).object
-  | .transport r _ premise => .seq r premise.route
-
-/-- This is equality of the whole certificate, including budget and loss,
-not only equality of emitted machine programs. -/
-theorem route_eval {X F} (d : DerivationTree S Γ X F) :
-    d.route.eval S = d.extract.certificate := by
-  induction d with
-  | hypothesis i => rfl
-  | transport r F premise ih =>
-      change (r.eval S).comp (premise.route.eval S) =
-        (r.eval S).comp premise.extract.certificate
-      rw [ih]
-
 def normalForm {X F} (d : DerivationTree S Γ X F) : NormalForm S Γ X F where
   index := d.extract.index
   route := d.route
@@ -162,4 +143,42 @@ theorem derivable_iff_registered_route {X F} :
   · rintro ⟨i, r, h⟩
     exact ⟨(NormalForm.mk i r h).toDerivation⟩
 
+namespace Registered
+
+variable {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
+set_option backward.isDefEq.respectTransparency false
+
+theorem selected_program (d : Derivation S Γ X F) (p : Machine.Program) :
+    (programs L).map (selected d) p = d.compiler.run p := by
+  change (programs L).map (path d.normalForm.route) p = _
+  rw [path_program, d.normalForm_compiler]
+  rfl
+
+theorem selected_budget (d : Derivation S Γ X F) (p : BoundedProgram) (m : Nat) :
+    BoundedProgram.budget ((bounded S).map (selected d) p) m = (d.runBounded p).budget m := by
+  change BoundedProgram.budget ((bounded S).map (path d.normalForm.route) p) m = _
+  rw [path_bounded]
+  exact d.normalForm_budget p m
+
+theorem selected_loss (d : Derivation S Γ X F) :
+    (Problem.Hom.reduction ((problems S).map (selected d))).loss = d.extract.certificate.reduction.loss := by
+  change (Problem.Hom.reduction ((problems S).map (path d.normalForm.route))).loss = _
+  rw [path_problem]
+  exact d.normalForm_loss
+
+/-- A registered derivation exists precisely when a path reaches an
+assumption with exactly the prescribed instance family. -/
+theorem derivable_iff_path :
+    Nonempty (Derivation S Γ X F) ↔
+      ∃ i : Fin Γ.length, ∃ p : vertex L X ⟶ vertex L (Γ[i]).object,
+        Problem.families.map ((problems S).map p) F = (Γ[i]).family := by
+  constructor
+  · rintro ⟨d⟩
+    exact ⟨d.normalForm.index, selected d, selected_family d⟩
+  · rintro ⟨i, p, h⟩
+    obtain ⟨r, rfl⟩ := path_surjective p
+    rw [path_problem] at h
+    exact derivable_iff_registered_route.mpr ⟨i, r, h⟩
+
+end Registered
 end CryptoLogic

@@ -1,5 +1,4 @@
 import Foundation.Crypto.Logic.Presented.Syntax
-import Foundation.Crypto.Meta.General.Metatheory
 
 /-! Security is an interpretation of the pure presentation. The public-family
 interpretation must commute with every parameter pullback. Code generation
@@ -43,7 +42,7 @@ def treeModel (M : Interpretation P S) (Γ : Presented.Context P) :
 def tree (M : Interpretation P S) {Γ : Presented.Context P} {A : Claim P}
     (d : Foundation.Logic.Derivation (presentation P) Γ A) :
     General.Tree S (M.context Γ) A.object (M.family A.family) :=
-  d.eval (M.treeModel Γ) (fun i => General.Tree.hypothesis (S := S) (Γ := M.context Γ) i)
+  d.denote (M.treeModel Γ) (fun i => General.Tree.hypothesis (S := S) (Γ := M.context Γ) i)
 
 /-- Family equality transports commute with replacing hypothesis trees. -/
 private theorem substitute_cast {Γ Δ : General.Context S} {X}
@@ -90,7 +89,8 @@ def securityModel (M : Interpretation P S) : Foundation.Logic.Model (presentatio
 theorem sound (M : Interpretation P S) {Γ : Presented.Context P} {A : Claim P}
     (d : Foundation.Logic.Derivation (presentation P) Γ A)
     (hypotheses : ∀ i, (S.interpret (Γ.claim i).object).Secure (M.family (Γ.claim i).family)) :
-    (S.interpret A.object).Secure (M.family A.family) := d.eval M.securityModel hypotheses
+    (S.interpret A.object).Secure (M.family A.family) :=
+  (M.securityModel.semantics.map d.arrow (PLift.up hypotheses)).down 0
 
 /-- Reindexing a semantic family changes no compiler plan. -/
 private theorem plan_cast {Γ : General.Context S} {X} {F G : InstanceFamily (S.interpret X).goal}
