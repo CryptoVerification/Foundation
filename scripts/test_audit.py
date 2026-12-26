@@ -83,6 +83,15 @@ class AuditTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_version(tool, fmt.format(other), "4.33.0")
 
+    def test_first_install(self):
+        banner = "Lean (version 4.33.0, x86_64-unknown-linux-gnu, commit abc, Release)\n"
+        installer = "info: downloading Lean\ninfo: installing /home/runner/.elan/toolchains/lean\n"
+        check_version("lean", installer + banner, "4.33.0")
+        for invalid in (installer, installer + banner.replace("4.33.0", "4.33.0-rc1"),
+                        banner + banner, banner.replace("4.33.0", "4.33.1") + banner):
+            with self.assertRaises(ValueError):
+                check_version("lean", invalid, "4.33.0")
+
     def test_manifest(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "targets"

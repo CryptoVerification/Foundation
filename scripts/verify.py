@@ -41,10 +41,13 @@ def package_revisions():
 
 
 def check_version(tool, version, required):
+    # Elan logs the first download and installation before invoking Lean.
+    # Require exactly one version banner, including the full release suffix.
     pattern = (r"Lake version \S+ \(Lean version ([^)]+)\)" if tool == "lake"
                else r"Lean \(version ([^,]+), .+\)")
-    match = re.fullmatch(pattern, version.strip())
-    if not match or match[1] != required:
+    versions = [match[1] for line in version.splitlines()
+                if (match := re.fullmatch(pattern, line.strip()))]
+    if versions != [required]:
         raise ValueError(f"Expected Lean {required} in {tool}, got {version.strip()!r}")
 
 
