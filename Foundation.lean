@@ -1941,3 +1941,6 @@ import Foundation.Crypto.Semantics.Oracle.WholeRuntime
 import Foundation.Crypto.Meta.LossTreeOrder
 import Foundation.Examples.Categorical
 import Foundation.Examples.CategoricalFrames
+
+import Foundation.Crypto.Logic.Presented.Refinement
+import Foundation.Examples.LossRefinement
