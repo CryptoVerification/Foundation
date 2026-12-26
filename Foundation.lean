@@ -1944,3 +1944,11 @@ import Foundation.Examples.CategoricalFrames
 
 import Foundation.Crypto.Logic.Presented.Refinement
 import Foundation.Examples.LossRefinement
+
+import Foundation.Crypto.Semantics.Oracle.StructuredCodeEncoding
+import Foundation.Crypto.Semantics.Oracle.StructuredCodeFamilies
+import Foundation.Crypto.Semantics.Oracle.StructuredPrivateStorage
+import Foundation.Crypto.Semantics.Oracle.StructuredPacketStorage
+import Foundation.Constructions.Hash.StructuredHashCode
+import Foundation.Constructions.Hash.StructuredHashStorage
+import Foundation.Examples.InteractiveStructuredCodeEncoding
