@@ -92,6 +92,10 @@
 
 - `active_space` は任意の到達時点で呼び出し側と保持表を数える。
   `active_stack` はサービス実行中も、待機するフレームと全スタックの合計を抑える。
+  [物理デバイスの途中状態](../Foundation/Constructions/Symmetric/SecretPrefixMACPhysicalPrefixes.lean)
+  からは `Physical.active_preimage` で型付き実行に戻せる。
+  `Physical.active_direct` と `Physical.active_stack` は、直通の返答と圧縮処理中の
+  両方で、生の行を保持したまま同じ上限を示す。
   `peak` は途中で必要になる容量を含む予約上界である。
 - `storage` はこの作業領域、生成コードの符号長、公開入力、下位通信記録、
   [同時分布の全記録の符号長](../Foundation/Constructions/Symmetric/SecretPrefixMACStorage.lean) を足す。
@@ -102,7 +106,7 @@
 - 公開ハッシュ、署名、圧縮の上限を順に $q_H,q_T,q_C$ とする。
   下位の公開ハッシュは $q_H+q_C$ 回以下、署名は $q_T$ 回以下。
   最終検証の1回を含めて $q=q_H+q_T+q_C+1$ 回以下となる。
-  ハッシュ要求の最大ブロック数は元のハッシュ長上限と $q_C$ の大きい方で抑える。
+  下位の公開ハッシュ窓口への要求の最大ブロック数は元のハッシュ長上限と $q_C$ の大きい方で抑える。
 
 ## 安全性の解釈
 
@@ -110,7 +114,11 @@
 `Backends.Interactive.reduction` が同じ `wholeReduction` を証拠の変換として解釈する。
 `certified` はこの解釈を登録し、`Logic.runWitnesses` が帰着後の攻撃者と同じコードの実行証拠を返す。
 
-1要求の展開上限を $b$ ブロック、$Q=qb$ とする。
+確率差の証明に使う `publicDistinguisher` の1要求の展開上限を $b$ ブロック、$Q=qb$ とする。
+この補助プログラムの [checkProgram](../Foundation/Constructions/Symmetric/SecretPrefixMACReduction.lean)
+は、署名済みまたは長過ぎる提出をすぐに拒否する。`publicDistinguisher_run` は判定結果の分布の一致を示す。
+一方、`Physical.checked` はこの場合も実際に検証を行う。長過ぎる提出の保存量を評価するときは、
+呼び出し側の上限 $r$ から得た `joint_answer_length` を使う。
 `physical_gap` と `physical_bound` はパラメータごとに成立する。
 
 $$

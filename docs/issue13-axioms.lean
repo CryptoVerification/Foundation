@@ -1,4 +1,5 @@
 import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
+import Foundation.Constructions.Symmetric.SecretPrefixMACPhysicalPrefixes
 
 #print axioms CryptoOracle.Interactive.ServiceCompiler.load_link
 #print axioms CryptoOracle.Interactive.ServiceCompiler.link_length
@@ -106,3 +107,12 @@ import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.forget_clock
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.forget_verdict
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.expectation
+
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.reached_store
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_preimage
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_decode
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.row_cells
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_rows
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_space
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_direct
+#print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_stack

@@ -2043,6 +2043,7 @@ import Foundation.Constructions.Symmetric.SecretPrefixMACWholeReduction
 import Foundation.Constructions.Symmetric.SecretPrefixMACCosts
 import Foundation.Constructions.Symmetric.SecretPrefixMACReachability
 import Foundation.Constructions.Symmetric.SecretPrefixMACPhysical
+import Foundation.Constructions.Symmetric.SecretPrefixMACPhysicalPrefixes
 import Foundation.Constructions.Symmetric.SecretPrefixMACEndToEnd
 import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
 import Foundation.Examples.SecretPrefixMACWholeReduction

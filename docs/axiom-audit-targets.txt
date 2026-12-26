@@ -448,6 +448,14 @@ Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.cost_observe
 Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.forget_clock
 Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.forget_verdict
 Foundation.Symmetric.SecretPrefixMAC.Whole.Semantics.expectation
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.reached_store
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_preimage
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_decode
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.row_cells
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_rows
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_space
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_direct
+Foundation.Symmetric.SecretPrefixMAC.Whole.Physical.active_stack
 
 [docs/issue13-example-axioms.lean]
 Foundation.Examples.ServiceCaller.capacity
