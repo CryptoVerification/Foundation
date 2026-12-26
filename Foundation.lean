@@ -1952,3 +1952,11 @@ import Foundation.Crypto.Semantics.Oracle.StructuredPacketStorage
 import Foundation.Constructions.Hash.StructuredHashCode
 import Foundation.Constructions.Hash.StructuredHashStorage
 import Foundation.Examples.InteractiveStructuredCodeEncoding
+
+import Foundation.Crypto.Semantics.Probability.ContextualEquivalence
+import Foundation.Crypto.Semantics.Oracle.ContextualTransform
+import Foundation.Crypto.Semantics.Oracle.CounterStorage
+import Foundation.Constructions.Symmetric.PRFCounterContext
+import Foundation.Crypto.Logic.Presented.ContextualRule
+import Foundation.Constructions.Symmetric.PRFCounterStorage
+import Foundation.Examples.ContextualGameHop
