@@ -1,4 +1,10 @@
 import Foundation.Basic
+import Foundation.Probability.Kernel
+import Foundation.Probability.Category
+import Foundation.Probability.Predicate
+import Foundation.Probability.Measurable
+import Foundation.Probability.Markov
+import Foundation.Probability.Secrecy
 import Foundation.Crypto.Semantics.Probability.Comp
 import Foundation.Crypto.Semantics.Probability.FiniteFunction
 import Foundation.Crypto.Semantics.Oracle.RandomOracle
@@ -511,6 +517,7 @@ import Foundation.Crypto.Semantics.Machine.BinaryReduction
 import Foundation.Crypto.Semantics.Machine.ResourceSecurity
 import Foundation.Crypto.Semantics.Machine.ResourceReduction
 import Foundation.Crypto.Semantics.Oracle.Program
+import Foundation.Crypto.Semantics.Oracle.Category
 import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
 import Foundation.Crypto.Semantics.Oracle.WholeAttack
@@ -571,6 +578,13 @@ import Foundation.Constructions.Symmetric.OneTimePadNative
 import Foundation.Examples.OneTimePadNative
 
 import Foundation.Logic.Presentation
+import Foundation.Logic.Category
+import Foundation.Logic.Products
+import Foundation.Logic.Cartesian
+import Foundation.Logic.ModelEquivalence
+import Foundation.Logic.Representation
+import Foundation.Logic.Predicate
+import Foundation.Logic.PredicateFunctor
 import Foundation.Crypto.Logic.Presented.Syntax
 import Foundation.Crypto.Logic.Presented.Interpretation
 import Foundation.Crypto.Logic.Presented.Reconstruction
@@ -687,9 +701,13 @@ import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteSecurity
 import Foundation.Examples.EncryptThenMACConcreteSecurity
 
 import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Crypto.Semantics.Probability.Relational
+import Foundation.Crypto.Semantics.Probability.RelationalComposition
 import Foundation.Crypto.Semantics.Encoding
 import Foundation.Crypto.Semantics.VectorEncoding
 import Foundation.Crypto.Semantics.Procedure
+import Foundation.Crypto.Semantics.TimedCategory
+import Foundation.Crypto.Semantics.TimedBudgetCategory
 import Foundation.Crypto.Semantics.ProcedureBoundary
 import Foundation.Crypto.Semantics.Machine.Procedure
 import Foundation.Crypto.Semantics.Machine.ProcedureCall
@@ -1099,6 +1117,8 @@ import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionResources
 import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionSecrecy
 import Foundation.Crypto.Semantics.Machine.NativeContinuationSecurity
 import Foundation.Crypto.Semantics.Probability.ObserverBound
+import Foundation.Crypto.Semantics.Probability.Observation
+import Foundation.Crypto.Semantics.Probability.ObserverDuality
 import Foundation.Crypto.Semantics.ProcedureCostObservation
 import Foundation.Crypto.Semantics.Machine.NativeTimedObservationSecurity
 import Foundation.Crypto.Semantics.Machine.NativeBoundaryObservation
@@ -1644,6 +1664,7 @@ import Foundation.Examples.GameProofGeneratedSharedMAC
 import Foundation.Crypto.Logic.Polygraph.GameProofFiniteOrdinary
 
 import Foundation.Logic.SharedInferenceDerivation
+import Foundation.Logic.SharedCategory
 
 import Foundation.Crypto.Logic.Polygraph.GameProofOrdinaryErasure
 

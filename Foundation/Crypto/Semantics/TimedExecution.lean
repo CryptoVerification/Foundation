@@ -13,15 +13,20 @@ noncomputable def eval (step : State → PMF State) : Nat → State → PMF Stat
   | 0, start => PMF.pure start
   | fuel + 1, start => (step start).bind (eval step fuel)
 
+/-- Time acts by powers in the category of stochastic maps. -/
+theorem eval_eq_power (step : State → PMF State) (fuel : Nat) :
+    eval step fuel = Kernel.power step fuel := by
+  induction fuel with
+  | zero => rfl
+  | succ n ih =>
+      funext start
+      change (step start).bind (eval step n) = (step start).bind (Kernel.power step n)
+      rw [ih]
+
 theorem eval_add (step : State → PMF State) (first second : Nat) (start : State) :
     eval step (first + second) start = (eval step first start).bind (eval step second) := by
-  induction first generalizing start with
-  | zero => simp [eval, PMF.pure_bind]
-  | succ first ih =>
-      simp only [Nat.succ_add, eval, PMF.bind_bind]
-      congr 1
-      funext next
-      exact ih next
+  rw [eval_eq_power, eval_eq_power, eval_eq_power]
+  exact congrFun (Kernel.power_add step first second) start
 
 noncomputable def runToBoundary (step : State → PMF State) (boundary : State → Bool) :
     Nat → State → PMF (State × Nat)

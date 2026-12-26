@@ -95,10 +95,8 @@ theorem eventProb_or_le {α : Type*} (p : PMF α) (left right : α → Prop) :
   exact MeasureTheory.measure_union_le (μ := p.toOuterMeasure) {a | left a} {a | right a}
 
 theorem eventProb_map {α β : Type*} (p : PMF α) (f : α → β) (event : β → Prop) :
-    eventProb (p.map f) event = eventProb p (fun a => event (f a)) := by
-  unfold eventProb
-  rw [PMF.toOuterMeasure_map_apply]
-  rfl
+    eventProb (p.map f) event = eventProb p (fun a => event (f a)) :=
+  congrFun (Kernel.test_det (Kernel.state p) f event) ()
 
 /-- A list of possible guesses may contain duplicates; no disjointness or
 independence assumption is needed for this union bound. -/
@@ -119,11 +117,10 @@ theorem uniform_mem_list {α : Type*} [Fintype α] [Nonempty α] (values : List 
         _ = _ := by simp [Nat.cast_add, add_mul, add_comm]
 
 /-- Exact decomposition of an event probability over a shared random branch. -/
-theorem eventProb_bind_eq {A B : Type} (law : ProbComp A) (next : A → ProbComp B)
+theorem eventProb_bind_eq {A B : Type*} (law : ProbComp A) (next : A → ProbComp B)
     (event : B → Prop) :
-    eventProb (law.bind next) event = ∑' a, law a * eventProb (next a) event := by
-  unfold eventProb
-  rw [PMF.toOuterMeasure_bind_apply]
+    eventProb (law.bind next) event = ∑' a, law a * eventProb (next a) event :=
+  congrFun (Kernel.test_seq (Kernel.state law) next event) ()
 
 /-- A continuation bound may fail on a bad event. The final error increases
 by at most that event's probability, with no factor of two. -/

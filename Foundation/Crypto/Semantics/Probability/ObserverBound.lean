@@ -7,6 +7,17 @@ namespace Foundation.Probability
 open scoped ENNReal
 universe u v
 
+theorem probabilityGap.triangle (p q r : ℝ≥0∞) :
+    probabilityGap p r ≤ probabilityGap p q + probabilityGap q r := by
+  apply max_le
+  · exact (tsub_le_tsub_add_tsub (a := p) (b := q) (c := r)).trans
+      (add_le_add (le_max_left _ _) (le_max_left _ _))
+  · calc
+      r - p ≤ (r - q) + (q - p) := tsub_le_tsub_add_tsub
+      _ ≤ probabilityGap q r + probabilityGap p q :=
+        add_le_add (le_max_right _ _) (le_max_right _ _)
+      _ = probabilityGap p q + probabilityGap q r := add_comm _ _
+
 noncomputable def observerGap {Value : Type u} (left right : PMF Value)
     (observer : Value → PMF Bool) : ℝ≥0∞ :=
   probabilityGap (eventProb (left.bind observer) (· = true))
@@ -20,7 +31,11 @@ theorem observerGap_bind {Source : Type u} {Target : Type v}
     (left right : PMF Source) (kernel : Source → PMF Target) (observer : Target → PMF Bool) :
     observerGap (left.bind kernel) (right.bind kernel) observer =
       observerGap left right (fun source => (kernel source).bind observer) := by
-  simp only [observerGap, PMF.bind_bind]
+  have compose (p : PMF Source) :
+      (p.bind kernel).bind observer = p.bind (fun x => (kernel x).bind observer) :=
+    congrFun (Kernel.seq_assoc (Kernel.state p) kernel observer) ()
+  unfold observerGap
+  rw [compose, compose]
 
 theorem ObserverBound.bind {Source : Type u} {Target : Type v}
     {sourceAllowed : (Source → PMF Bool) → Prop} {targetAllowed : (Target → PMF Bool) → Prop}
