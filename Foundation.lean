@@ -1960,3 +1960,11 @@ import Foundation.Constructions.Symmetric.PRFCounterContext
 import Foundation.Crypto.Logic.Presented.ContextualRule
 import Foundation.Constructions.Symmetric.PRFCounterStorage
 import Foundation.Examples.ContextualGameHop
+
+import Foundation.Crypto.Logic.Presented.TerminalRule
+import Foundation.Crypto.Logic.Presented.TerminalInterpretation
+import Foundation.Crypto.Meta.General.TerminalExtraction
+import Foundation.Crypto.Logic.Presented.TerminalLegacy
+import Foundation.Constructions.Symmetric.OneTimePadTerminal
+import Foundation.Constructions.Symmetric.PRGTerminal
+import Foundation.Examples.TerminalSecurity
