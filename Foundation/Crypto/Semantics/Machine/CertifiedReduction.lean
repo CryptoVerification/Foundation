@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Machine.ProgramTransformation
-import Foundation.Crypto.Semantics.Security.Reduction
+import Foundation.Crypto.Semantics.Security.Category
 
 /-! Certificates used by the small security logic. Runtime budgets are analysis
 data; only `ProgramCompiler` constructs executable code. In particular, a budget
@@ -70,6 +70,9 @@ theorem witness_nonempty (X : SecurityObject.{u, v, w})
 def Secure (X : SecurityObject.{u, v, w}) (F : InstanceFamily X.goal) : Prop :=
   SecureOnWithin X.goal X.adversaries F
 
+/-- Forget machine data while retaining the exact admissibility predicate. -/
+def problem (X : SecurityObject.{u, v, w}) : Problem := ⟨X.goal, X.adversaries⟩
+
 end SecurityObject
 
 /-- A quantitative reduction with a finite compiler and a polynomial stopping
@@ -133,11 +136,14 @@ def comp {X Y Z : SecurityObject.{u, v, w}}
     X.adversaries Y.adversaries Z.adversaries r.admissibility s.admissibility
   negligible := AdvantageBound.comp_preservesNegligible _ _ r.negligible s.negligible
 
+def asHom {X Y : SecurityObject.{u, v, w}} (r : CertifiedReduction X Y) :
+    Problem.Hom X.problem Y.problem :=
+  ⟨r.reduction, r.admissibility, r.negligible⟩
+
 theorem secure {X Y : SecurityObject.{u, v, w}}
     (r : CertifiedReduction X Y) (F : InstanceFamily X.goal)
     (h : Y.Secure (r.reduction.mapFamily F)) : X.Secure F :=
-  r.reduction.secureOnWithin X.adversaries Y.adversaries F
-    r.admissibility r.negligible h
+  Problem.secure_pull (X := X.problem) (Y := Y.problem) r.asHom F h
 
 /-- Reuse a same-input simulation certificate with independently proved class
 preservation. No all-request input-size condition is imposed on the source. -/

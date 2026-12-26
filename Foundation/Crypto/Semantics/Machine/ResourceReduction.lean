@@ -55,15 +55,17 @@ theorem mapWithin (T : r.ResourceProgramReduction JP JQ source target)
   exact ⟨T.compiler.run p, T.halts p hHalts,
     T.inputLength F hSize, T.realizes F A p hHalts hRealizes⟩
 
+theorem preserves (T : r.ResourceProgramReduction JP JQ source target) :
+    r.PreservesAdmissibility (JP.resourceClass source) (JQ.resourceClass target) :=
+  ⟨fun _ _ h => T.mapWithin h⟩
+
 /-- Concrete security transport needs monotonicity of advantage loss, but
 does not require polynomial resources or negligibility preservation. -/
 theorem resourceSecure (T : r.ResourceProgramReduction JP JQ source target)
     (F : InstanceFamily P) (ε : Nat → ℝ≥0∞)
     (h : JQ.ResourceSecure target (r.mapFamily F) ε) :
-    JP.ResourceSecure source F (fun n => r.loss.eval n (ε n)) := by
-  intro A hA n
-  exact (r.advantageProfile_le F A n).trans
-    (r.loss.monotone n (h _ (T.mapWithin hA) n))
+    JP.ResourceSecure source F (fun n => r.loss.eval n (ε n)) :=
+  r.boundedOnWithin F T.preserves h
 
 theorem resourceSecure_affine (T : r.ResourceProgramReduction JP JQ source target)
     (F : InstanceFamily P) (coefficient : Nat → Nat) (error ε : Nat → ℝ≥0∞)

@@ -264,6 +264,8 @@ import Foundation.Crypto.Semantics.Resource.PolynomialBound
 import Foundation.Crypto.Semantics.Resource.Reduction
 import Foundation.Crypto.Semantics.Security.Asymptotic
 import Foundation.Crypto.Semantics.Security.Reduction
+import Foundation.Crypto.Semantics.Security.Quantitative
+import Foundation.Crypto.Semantics.Security.Category
 import Foundation.Crypto.Core.Relation.ReducesTo
 import Foundation.Crypto.Core.Relation.Equivalence
 import Foundation.Examples.ReductionComposition
@@ -1916,3 +1918,6 @@ import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
 import Foundation.Examples.RandomFunctionMACSharedEventBudget
 import Foundation.Examples.SharedEventBudgetIndependence
 import Foundation.Examples.RandomFunctionMACEncodedEventBudget
+
+import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
+import Foundation.Crypto.Semantics.Oracle.WholeRuntime

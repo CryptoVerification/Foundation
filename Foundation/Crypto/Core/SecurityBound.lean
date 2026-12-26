@@ -1,4 +1,7 @@
 import Foundation.Crypto.Core.Reduction
+import Foundation.Logic.Predicate
+
+open Foundation.Logic
 
 open scoped ENNReal
 
@@ -6,14 +9,14 @@ universe u v
 
 /-- A concrete advantage bound uniform over all instances and adversaries. -/
 def BoundedBy (P : CryptoGoal.{u}) (ε : Nat → ℝ≥0∞) : Prop :=
-  ∀ (n : Nat) (I : P.Instance n) (A : P.Adversary n I),
-    P.advantage n I A ≤ ε n
+  ∀ n, Pred.fiberAll P.Instance (fun m =>
+    Pred.fiberAll (P.Adversary m) (fun I A => P.advantage m I A ≤ ε m)) n
 
 /-- A concrete advantage bound for one chosen instance family. -/
 def BoundedByOn (P : CryptoGoal.{u}) (F : InstanceFamily P)
     (ε : Nat → ℝ≥0∞) : Prop :=
-  ∀ (n : Nat) (A : P.Adversary n (F n)),
-    P.advantage n (F n) A ≤ ε n
+  ∀ n, Pred.fiberAll (fun m => P.Adversary m (F m))
+    (fun m A => P.advantage m (F m) A ≤ ε m) n
 
 namespace CryptoGoal
 
