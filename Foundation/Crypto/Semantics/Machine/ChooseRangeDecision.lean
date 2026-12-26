@@ -104,7 +104,7 @@ theorem runs_decisions (n width : Nat) (modulus suffix first second tail : List 
   have hCall : (source.rebasePc beforeDecision.length).Equivalent backed := by
     refine ⟨?_, rfl, Tape.Equivalent.refl _, ?_⟩
     · simp [source, beforeDecision, decisionEntry, backEntry, Program.asSubroutine_length,
-        backed, Configuration.rebasePc, Configuration.resumeAt]
+        backed, Configuration.rebasePc]
     · exact (decision_layout modulus suffix status hSuffix).trans hOutput₁.symm.moveLeft
   have r₂ : RunsFor program (source.rebasePc beforeDecision.length) (written.resumeAt finalPc) v₂ := by
     unfold program
@@ -140,7 +140,7 @@ theorem runs_any (raw : List Bool) :
   have hEntry : ({ inputTape := backed.inputTape, outputTape := backed.outputTape } : Configuration).rebasePc
       beforeDecision.length = backed := by
     simp [beforeDecision, decisionEntry, backEntry, Program.asSubroutine_length,
-      backed, Configuration.rebasePc, Configuration.resumeAt]
+      backed, Configuration.rebasePc]
   have r₂ : RunsFor program backed (written.resumeAt finalPc) v₂ := by
     unfold program
     simpa only [hEntry] using embedded₂
@@ -149,13 +149,17 @@ theorem runs_any (raw : List Bool) :
   have hs₁ := GuardedCompiler.sourceStorage_le_of_run run₁
   have hsBack := GuardedCompiler.sourceStorage_le_of_run rBack
   have hInitial : GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length+2 := by
-    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   simp only [GuardedCompiler.sourceStorage, Configuration.resumeAt] at hs₁ hsBack hInitial
   dsimp only [budget]
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  simp only [program, Program.withSubroutine, beforeDecision, List.mem_append, not_or]
+  exact ⟨⟨⟨Program.asSubroutine_no_randomBit _ ChooseRangeValidation.no_randomBit _ _ tape,
+    by simp⟩, Program.asSubroutine_no_randomBit _ ChooseDecisionOutput.no_randomBit _ _ tape⟩,
+    by simp⟩
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (budget raw.length) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any raw

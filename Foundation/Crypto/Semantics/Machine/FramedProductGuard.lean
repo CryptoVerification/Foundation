@@ -82,7 +82,7 @@ theorem length : program.length = rejectHalt + 1 := by
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 /-- The first component writes the physical three-column counter from the
 security prefix. It returns to the verifier without changing either tape. -/
@@ -283,7 +283,7 @@ private theorem second_rewind_layout : program =
 private theorem instance_branch_lookup :
     program[instanceCheckEnd]? =
       some (.branch .output secondRewindStart rejectHalt rejectHalt) := by
-  native_decide
+  decide_cbv
 
 private theorem branch_blank (pc good bad : Nat) (c : Configuration)
     (hLookup : program[pc]? = some (.branch .output good bad bad))
@@ -430,7 +430,7 @@ private theorem first_element_stage (before : List (Option Bool))
 private theorem first_element_branch_lookup :
     program[firstElementCheckEnd]? =
       some (.branch .output thirdRewindStart rejectHalt rejectHalt) := by
-  native_decide
+  decide_cbv
 
 private def beforeThirdRewind : Program :=
   beforeFirstElementCheck ++
@@ -524,10 +524,10 @@ private theorem second_element_stage (before : List (Option Bool))
 private theorem second_element_branch_lookup :
     program[secondElementCheckEnd]? =
       some (.branch .output tailCheck rejectHalt rejectHalt) := by
-  native_decide
+  decide_cbv
 
 private theorem reject_halt_lookup : program[rejectHalt]? = some .halt := by
-  native_decide
+  decide_cbv
 
 private theorem reject_halt_step (c : Configuration)
     (hPc : c.pc = rejectHalt) (hActive : c.halted = false) :
@@ -806,15 +806,15 @@ theorem erase_counter_embedded (pre suffix : Program)
 private theorem tail_branch_lookup :
     program[tailCheck]? =
       some (.branch .input eraseStart rejectWrite rejectWrite) := by
-  native_decide
+  decide_cbv
 
 private theorem reject_write_lookup :
     program[rejectWrite]? = some (.write .output true) := by
-  native_decide
+  decide_cbv
 
 private theorem reject_jump_lookup :
     program[rejectWrite + 1]? = some (.jump rejectHalt) := by
-  native_decide
+  decide_cbv
 
 private def beforeErase : Program :=
   beforeSecondElementCheck ++
@@ -924,7 +924,7 @@ private theorem input_rewind_stage (bits : List Bool)
   simpa only [beforeInputRewind_length] using run
 
 private theorem success_halt_lookup : program[inputRewindEnd]? = some .halt := by
-  native_decide
+  decide_cbv
 
 private theorem success_halt_step (c : Configuration)
     (hPc : c.pc = inputRewindEnd) (hActive : c.halted = false) :

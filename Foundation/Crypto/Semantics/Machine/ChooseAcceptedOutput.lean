@@ -93,7 +93,8 @@ theorem runs_any (raw : List Bool) :
       Configuration.rebasePc, Configuration.resumeAt] using embedded₂
   have hStorage := sourceStorage_le_of_run run₁
   have hInitial : sourceStorage (Configuration.initial raw) ≤ raw.length+2 := by
-    cases raw <;> simp [sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   refine ⟨{ copied.resumeAt finalPc with halted := true }, v₁+v₂+1, ?_,
     (r₁.trans r₂).succ (final_step _ rfl rfl), rfl⟩
   simp only [sourceStorage] at hStorage hInitial
@@ -101,7 +102,7 @@ theorem runs_any (raw : List Bool) :
   omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) : HaltsWithin program raw (10000 * (raw.length+1)) := by
   obtain ⟨target, used, hUsed, run, hHalt⟩ := runs_any raw

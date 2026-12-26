@@ -47,33 +47,33 @@ private def afterTemplate : Program :=
     FrameWidthCheck.program.asSubroutine instanceStart instanceEnd ++ afterInstance
 
 private theorem template_layout : program =
-    Program.withSubroutine [] SecurityWidthTemplate.program afterTemplate templateEnd := by native_decide
+    Program.withSubroutine [] SecurityWidthTemplate.program afterTemplate templateEnd := by decide_cbv
 private theorem rewind_layout : program = Program.withSubroutine
     (SecurityWidthTemplate.program.asSubroutine 0 templateEnd) rewindBitstring.swapTapes
-    (FrameWidthCheck.program.asSubroutine instanceStart instanceEnd ++ afterInstance) instanceStart := by native_decide
+    (FrameWidthCheck.program.asSubroutine instanceStart instanceEnd ++ afterInstance) instanceStart := by decide_cbv
 private theorem instance_layout : program =
-    Program.withSubroutine preInstance FrameWidthCheck.program afterInstance instanceEnd := by native_decide
+    Program.withSubroutine preInstance FrameWidthCheck.program afterInstance instanceEnd := by decide_cbv
 private theorem erase_layout : program =
-    Program.withSubroutine preErase eraseOutputBlock afterErase frameStart := by native_decide
+    Program.withSubroutine preErase eraseOutputBlock afterErase frameStart := by decide_cbv
 private theorem frame_layout : program =
-    Program.withSubroutine preFrame CompleteFrameCheck.program afterFrame frameEnd := by native_decide
+    Program.withSubroutine preFrame CompleteFrameCheck.program afterFrame frameEnd := by decide_cbv
 private theorem input_rewind_layout : program =
-    Program.withSubroutine preInputRewind rewindBitstring [.halt, .halt] acceptPc := by native_decide
+    Program.withSubroutine preInputRewind rewindBitstring [.halt, .halt] acceptPc := by decide_cbv
 
-private theorem preInstance_length : preInstance.length = instanceStart := by native_decide
-private theorem preErase_length : preErase.length = eraseStart := by native_decide
-private theorem preFrame_length : preFrame.length = frameStart := by native_decide
-private theorem preInputRewind_length : preInputRewind.length = inputRewindStart := by native_decide
+private theorem preInstance_length : preInstance.length = instanceStart := by decide_cbv
+private theorem preErase_length : preErase.length = eraseStart := by decide_cbv
+private theorem preFrame_length : preFrame.length = frameStart := by decide_cbv
+private theorem preInputRewind_length : preInputRewind.length = inputRewindStart := by decide_cbv
 
 private theorem instance_branch : program[instanceEnd]? =
-    some (.branch .output eraseStart rejectPc rejectPc) := by native_decide
+    some (.branch .output eraseStart rejectPc rejectPc) := by decide_cbv
 private theorem frame_branch : program[frameEnd]? =
-    some (.branch .output inputRewindStart rejectPc rejectPc) := by native_decide
-private theorem reject_lookup : program[rejectPc]? = some .halt := by native_decide
-private theorem accept_lookup : program[acceptPc]? = some .halt := by native_decide
+    some (.branch .output inputRewindStart rejectPc rejectPc) := by decide_cbv
+private theorem reject_lookup : program[rejectPc]? = some .halt := by decide_cbv
+private theorem accept_lookup : program[acceptPc]? = some .halt := by decide_cbv
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 private theorem continue_blank (pc good : Nat) (c : Configuration)
     (hLookup : program[pc]? = some (.branch .output good rejectPc rejectPc))

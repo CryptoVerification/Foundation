@@ -30,12 +30,12 @@ private theorem second_layout : program =
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalReturn)
       { c.resumeAt finalReturn with halted := true } := by
-  have hLookup : program[finalReturn]? = some .halt := by native_decide
+  have hLookup : program[finalReturn]? = some .halt := by decide_cbv
   exact Step.resumeAt_halt c finalReturn hLookup
 
 private theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 def start (beforeInput : List (Option Bool))
     (counter first second tail : List Bool) : Configuration :=
@@ -117,14 +117,14 @@ theorem runs_raw_layout (beforeInput : List (Option Bool))
         decide (pair.1.length = width) &&
           (FiniteBitEncoding.undelimit pair.2).any (fun next => decide (next.1.length = width))) = false := by
       cases hParse : FiniteBitEncoding.undelimit raw with
-      | none => simp [hParse]
+      | none => simp
       | some pair =>
           rcases pair with ⟨first, remaining⟩
           have hFirst : first.length ≠ width := by
             intro hLength
             apply hFirstDecision
             simp [hParse, hLength]
-          simp [hParse, hFirst]
+          simp [hFirst]
     obtain ⟨firstTarget, used₁, _hUsed₁, run₁, hHalt₁, hStatus₁, hLayout₁⟩ :=
       ChooseFirstWidthCheck.runs_raw_layout beforeInput [none] width counter raw hCounter
     have hFailed : firstTarget.outputTape.current = some false := by
@@ -264,7 +264,7 @@ theorem rejects_wrong_tag_layout (input output : Tape)
   · exact (firstEmbedded.trans secondEmbedded).succ (final_step finish)
   · simpa [Configuration.resumeAt] using hStatus₂
 
-  · simpa [Configuration.resumeAt, hOutput₂, hOutput₁, Tape.write]
+  · simp [Configuration.resumeAt, hOutput₂, hOutput₁, Tape.write]
 
 /-- A wrong-stage tag remains rejected through both width stages. -/
 theorem rejects_wrong_tag (input output : Tape)

@@ -65,7 +65,7 @@ theorem firstQuery_bound (coin : Bool) :
     (firstQuery mask oracle callerOracle ret callerState trace coin).budget () ≤ 146 * ret.table.length + 266 := by
   have bound := prefixed_bound (callerCode mask) oracle callerOracle ret (Native.firstCall coin) callerState trace (firstMessage coin) [] ([]) rfl (ConfiguredMACChecked.call_fetch mask 15 (by decide_cbv)) rfl 12 (Native.afterCoin coin) (ConfiguredMACChecked.first_checked mask coin)
   apply le_trans bound
-  cases coin <;> simp only [Bool.false_eq_true, if_false, if_true] at bound ⊢ <;> omega
+  omega
 
 theorem firstQuery_growth (coin : Bool) (output : Retained State × Tag)
     (supported : output ∈ ((firstQuery mask oracle callerOracle ret callerState trace coin).semantics ()).support) :
@@ -79,7 +79,7 @@ theorem secondQuery_bound (coin : Bool) (first : Tag) :
     (secondQuery mask oracle callerOracle ret callerState trace coin first).budget () ≤ 146 * ret.table.length + 266 := by
   have bound := prefixed_bound (callerCode mask) oracle callerOracle ret (Native.secondCall coin first) callerState trace (secondMessage first) [] (Native.residue first) rfl (ConfiguredMACChecked.call_fetch mask 30 (by decide_cbv)) rfl 12 (Native.returned 16 coin none first) (ConfiguredMACChecked.second_checked mask coin first)
   apply le_trans bound
-  cases coin <;> simp only [Bool.false_eq_true, if_false, if_true] at bound ⊢ <;> omega
+  omega
 
 theorem secondQuery_growth (coin : Bool) (first : Tag) (output : Retained State × Tag)
     (supported : output ∈ ((secondQuery mask oracle callerOracle ret callerState trace coin first).semantics ()).support) :

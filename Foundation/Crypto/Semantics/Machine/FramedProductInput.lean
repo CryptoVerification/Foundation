@@ -315,7 +315,8 @@ theorem runs_any_with_boundary (raw : List Bool) :
   have hInitialStorage :
       GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length + 2 := by
     cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial,
-      Tape.ofBits, Tape.cells] <;> omega
+      Tape.ofBits, Tape.cells]
+    omega
   have hStorage1 := GuardedCompiler.sourceStorage_le_of_run run1
   have hStorage2 := GuardedCompiler.sourceStorage_le_of_run run2
   have hStorage3 := GuardedCompiler.sourceStorage_le_of_run run3
@@ -354,8 +355,10 @@ theorem anyBudget_polynomiallyBounded : PolynomiallyBounded anyBudget := by
   exact (PolynomiallyBounded.const 10000000000000000).mul
     (PolynomiallyBounded.id.add (PolynomiallyBounded.const 1))
 
+set_option maxHeartbeats 1200000 in
+set_option maxRecDepth 4096 in
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 theorem haltsWithin (raw : List Bool) :
     HaltsWithin program raw (anyBudget raw.length) := by

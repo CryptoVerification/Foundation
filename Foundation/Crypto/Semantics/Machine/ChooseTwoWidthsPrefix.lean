@@ -30,12 +30,12 @@ private theorem second_layout : program =
 private theorem final_step (c : Configuration) :
     Step program (c.resumeAt finalReturn)
       { c.resumeAt finalReturn with halted := true } := by
-  have hLookup : program[finalReturn]? = some .halt := by native_decide
+  have hLookup : program[finalReturn]? = some .halt := by decide_cbv
   exact Step.resumeAt_halt c finalReturn hLookup
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by
-  cases tape <;> native_decide
+  cases tape <;> decide_cbv
 
 def budget (length : Nat) : Nat := 100000000000 * (length + 1) + 100000000000
 
@@ -81,7 +81,7 @@ theorem runs_wrong_tag_layout (n : Nat) (instanceBits reply : List Bool)
   · exact (firstRun.trans secondRun).succ (final_step finish)
   · simpa [Configuration.resumeAt] using hStatus₂
 
-  · simpa [Configuration.resumeAt, hOutput₂, hOutput₁]
+  · simp [Configuration.resumeAt, hOutput₂, hOutput₁]
 
 /-- Status-only projection of the complete native wrong-tag layout. -/
 theorem runs_wrong_tag (n : Nat) (instanceBits reply : List Bool)
@@ -158,7 +158,7 @@ theorem runs_raw_layout (n width : Nat) (instanceBits payload : List Bool)
   have hActualHalt : actual.halted = false := by
     exact hActual.2.1.symm
   have hLast : Step program actual { actual with halted := true } := by
-    have hLookup : program[finalReturn]? = some .halt := by native_decide
+    have hLookup : program[finalReturn]? = some .halt := by decide_cbv
     simp [Step, successors, next, hActualPc, hActualHalt,
       hLookup, Instruction.next]
   refine ⟨{ actual with halted := true }, returned₁ + returned₂ + 1,
@@ -322,7 +322,7 @@ theorem runs_matching_layout (n width : Nat)
     simpa [Configuration.resumeAt] using hActual.1.symm
   have hActualHalt : actual.halted = false := hActual.2.1.symm
   have hLast : Step program actual { actual with halted := true } := by
-    have hLookup : program[finalReturn]? = some .halt := by native_decide
+    have hLookup : program[finalReturn]? = some .halt := by decide_cbv
     simp [Step, successors, next, hActualPc, hActualHalt,
       hLookup, Instruction.next]
   refine ⟨{ actual with halted := true }, returned₁ + returned₂ + 1,
