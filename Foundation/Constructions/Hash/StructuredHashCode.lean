@@ -2,8 +2,9 @@ import Foundation.Constructions.Hash.NativeRuntimeLinkedHash
 import Foundation.Crypto.Semantics.Oracle.StructuredCodeFamilies
 
 /-! Structural sizes for two existing hash programs. The specialized
-straight-line code contains every block. The runtime program's code and
-absolute addresses depend on public widths only. -/
+straight-line code contains every block. The runtime program embeds the
+public initial and terminal values. Its instruction count and address
+bounds depend only on their widths. -/
 namespace Foundation.Hash.Native.Structured
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Symmetric
 open CryptoOracle.Interactive.StructuredCodeStorage
