@@ -1,10 +1,13 @@
 """Positive and deliberately failing fixtures, never added to the library."""
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
-from audit_axioms import analyse, check_file, check_probe, cross_duplicates, read_manifest
+from audit_axioms import (ROOT, analyse, analyse_modules, check_file, check_probe,
+                          cross_duplicates, module_probe, read_manifest)
 from check_public_imports import check
 from verify import check_version
 
@@ -109,6 +112,46 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing local module"):
             check(graph, ["Foundation.D"])
         self.assertEqual(check(graph, ["Foundation.C"])["covered"], 3)
+
+    def test_module_results(self):
+        valid = info("Foundation.A 5 2 1")
+        self.assertFalse(analyse_modules(["Foundation.A"], valid, 0)["errors"])
+        for data in ("", valid + "\n" + valid, info("Foundation.B 5 2 1"),
+                     info("Foundation.A 5 6 1"), info("Foundation.A 5 2")):
+            self.assertTrue(analyse_modules(["Foundation.A"], data, 0)["errors"])
+        self.assertTrue(analyse_modules(["Foundation.A"], valid, 1)["errors"])
+
+    def test_module_dependencies(self):
+        # No #print target is registered for either of these temporary modules.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "Foundation").mkdir()
+            # Elan in a clean CI runner has no default outside the checkout.
+            (root / "lean-toolchain").write_bytes((ROOT / "lean-toolchain").read_bytes())
+            env = dict(os.environ, LEAN_PATH=d)
+            for name, source in (
+                ("Clean", "private theorem clean : True := True.intro"),
+                ("Bad", "private axiom forbidden : True\n"
+                        "private theorem hidden : True := forbidden\n"
+                        "private theorem computed : 1 + 1 = 2 := by native_decide"),
+            ):
+                module = f"Foundation.{name}"
+                path = Path("Foundation") / f"{name}.lean"
+                (root / path).write_text(source + "\n", encoding="utf-8")
+                subprocess.run(["lean", "-o", path.with_suffix(".olean"), path],
+                               cwd=root, env=env, check=True)
+                result = subprocess.run(["lean", "--json", "--stdin"], cwd=root, env=env,
+                                        input=module_probe([module]), text=True, capture_output=True)
+                report = analyse_modules([module], result.stdout, result.returncode)
+                if name == "Clean":
+                    self.assertFalse(report["errors"], report)
+                    self.assertGreaterEqual(report["declarations"], 1)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertTrue(any("hidden" in e and "forbidden" in e
+                                        for e in report["errors"]), report)
+                    self.assertTrue(any("computed" in e and "native_decide" in e
+                                        for e in report["errors"]), report)
 
 
 if __name__ == "__main__":

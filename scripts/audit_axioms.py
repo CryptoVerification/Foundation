@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 
+from check_public_imports import additional_targets
+
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = frozenset({"propext", "Classical.choice", "Quot.sound"})
 MANIFEST = ROOT / "docs/axiom-audit-targets.txt"
@@ -93,12 +95,9 @@ def read_manifest(path: Path) -> dict[str, list[str]]:
     return groups
 
 
-def analyse(expected: list[str], stdout: str, status: int) -> dict:
-    errors = []
+def diagnostics(stdout: str, status: int, errors: list[str]):
     if status != 0:
         errors.append(f"Lean exited with status {status}")
-    seen = []
-    deps = {}
     for number, line in enumerate(stdout.splitlines(), 1):
         try:
             msg = json.loads(line)
@@ -111,9 +110,17 @@ def analyse(expected: list[str], stdout: str, status: int) -> dict:
         if msg.get("severity") != "information":
             errors.append(f"Lean {msg.get('severity')} on line {number}: {msg['data']}")
             continue
-        record = RECORD.fullmatch(msg["data"].strip())
+        yield number, msg["data"].strip()
+
+
+def analyse(expected: list[str], stdout: str, status: int) -> dict:
+    errors = []
+    seen = []
+    deps = {}
+    for number, text in diagnostics(stdout, status, errors):
+        record = RECORD.fullmatch(text)
         if not record:
-            errors.append(f"Unrecognised message on line {number}: {msg['data']}")
+            errors.append(f"Unrecognised message on line {number}: {text}")
             continue
         name = record["name"]
         seen.append(name)
@@ -131,13 +138,60 @@ def analyse(expected: list[str], stdout: str, status: int) -> dict:
             "unique": len(deps), "errors": errors, "axioms": deps}
 
 
-def check_file(path: Path, names: list[str], logs: Path, *, in_lake: bool = True) -> dict:
+def module_probe(roots: list[str]) -> str:
+    """Visit every local declaration, including private lemmas and generated helpers."""
+    imports = "".join(f"import {root}\n" for root in roots)
+    allowed = ", ".join("`" + name for name in sorted(ALLOWED))
+    return imports + "import Lean\nopen Lean\n" + """
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [ALLOWED_AXIOMS]
+  for mod in env.header.modules, data in env.header.moduleData do
+    if (`Foundation).isPrefixOf mod.module then
+      let mut theorems : Nat := 0
+      let mut free : Nat := 0
+      for decl in data.constNames do
+        let axioms ← collectAxioms decl
+        let bad := axioms.filter fun ax => !allowed.contains ax
+        unless bad.isEmpty do
+          logError m!"{mod.module}: {decl} uses unapproved axioms {bad}"
+        if axioms.isEmpty then free := free + 1
+        if let some (.thmInfo _) := env.find? decl then theorems := theorems + 1
+      logInfo m!"{mod.module} {data.constNames.size} {theorems} {free}"
+""".replace("ALLOWED_AXIOMS", allowed)
+
+
+def analyse_modules(expected: list[str], stdout: str, status: int) -> dict:
+    errors = []
+    seen = []
+    counts = {}
+    for number, text in diagnostics(stdout, status, errors):
+        match = re.fullmatch(rf"({NAME}) ([0-9]+) ([0-9]+) ([0-9]+)", text)
+        if not match:
+            errors.append(f"Unrecognised module result on line {number}: {text}")
+            continue
+        name = match[1]
+        seen.append(name)
+        total, theorems, free = map(int, match.groups()[1:])
+        if max(theorems, free) > total:
+            errors.append(f"Inconsistent declaration counts for {name}")
+        counts[name] = {"declarations": total, "theorems": theorems, "axiom_free": free}
+    if not expected:
+        errors.append("No expected modules")
+    errors.extend(compare(expected, seen, "module"))
+    return {"exit_code": status, "errors": errors, "counts": counts,
+            "declarations": sum(c["declarations"] for c in counts.values())}
+
+
+def check_file(path: Path, names: list[str], logs: Path, *, in_lake: bool = True,
+               parser=analyse) -> dict:
     command = (["lake", "env"] if in_lake else []) + ["lean", "--json", str(path)]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     logs.mkdir(parents=True, exist_ok=True)
     (logs / (path.stem + ".jsonl")).write_text(result.stdout, encoding="utf-8")
     (logs / (path.stem + ".stderr")).write_text(result.stderr, encoding="utf-8")
-    report = analyse(names, result.stdout, result.returncode)
+    report = parser(names, result.stdout, result.returncode)
     report["command"] = command
     if result.stderr.strip():
         report["errors"].append("Unexpected stderr, see " + path.stem + ".stderr")
@@ -169,8 +223,18 @@ def main() -> int:
     actual = {file: report["axioms"] for file, report in reports.items()}
     errors.extend(cross_duplicates(actual, "output"))
     unique = len({n for names in actual.values() for n in names})
-    output = {"allowed": sorted(ALLOWED), "unique": unique, "errors": errors, "files": reports}
     print(f"{unique} distinct declarations in {len(reports)} audit files", flush=True)
+    probe = args.logs / "all-modules.lean"
+    probe.write_text(module_probe(["Foundation", *additional_targets()]), encoding="utf-8")
+    expected = ["Foundation"] + sorted(
+        ".".join(p.relative_to(ROOT).with_suffix("").parts)
+        for p in (ROOT / "Foundation").rglob("*.lean"))
+    modules = check_file(probe, expected, args.logs, parser=analyse_modules)
+    errors.extend(modules["errors"])
+    print(f"{modules['declarations']} declarations in {len(modules['counts'])} modules "
+          f"including the root, {len(modules['errors'])} errors", flush=True)
+    output = {"allowed": sorted(ALLOWED), "unique": unique, "errors": errors,
+              "files": reports, "modules": modules}
     (args.logs / "audit.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n",
                                           encoding="utf-8")
     for message in errors:
