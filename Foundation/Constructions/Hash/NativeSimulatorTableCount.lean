@@ -6,7 +6,6 @@ same finite loop reads each original list marker and crosses exactly one
 fixed-width record; host-computed table length is used only in the proof. -/
 namespace Foundation.Hash.Native.SimulatorTableCount
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

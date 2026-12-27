@@ -6,7 +6,7 @@ share one continuing controller. Direct handoff retains tape roles and the
 prior trace. First-halt cost is genuine, not the padded analysis budget. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

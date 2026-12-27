@@ -17,7 +17,7 @@
 | 観測付きゲーム $G\to H$ | 実在する経路が与える確率核を合成し、割り当てた損失を加える | 全入力での確率核と損失が一致 |
 | 条件付きの証明計画 $a\to b$ | 条件を満たした計画を連結する | 内部の条件まで満たす比較セルが存在 |
 
-最初に [`Presented.Representation`](../Foundation/Crypto/Logic/Presented/Representation.lean) の `naturalEquiv`、[`Security.Category`](../Foundation/Crypto/Semantics/Security/Category.lean) の `secure_pull`、[`GameMetric`](../Foundation/Crypto/Logic/Polygraph/GameMetric.lean) の `approx_iff_observers` を読むと、構文、論理、確率の境界を確認できる。
+最初に [`Crypto.Representation`](../Foundation/Crypto/Representation.lean) の `naturalEquiv`、[`Security.Category`](../Foundation/Crypto/Semantics/Security/Category.lean) の `secure_pull`、[`GameMetric`](../Foundation/Crypto/Logic/Polygraph/GameMetric.lean) の `approx_iff_observers` を読むと、構文、論理、確率の境界を確認できる。
 
 ## 1. 述語の引き戻しと安全性の量化
 
@@ -81,11 +81,11 @@ $$
 
 順方向は図の評価である。逆方向は自然変換を、$Γ$ 上の自由な項モデルと、各位置で仮定そのものを返す環境に一度適用する。結果が各出力の証明木であり、自然性によって任意のモデルでの評価が元の変換に一致する。`Context.recover_comp` は自然変換の合成をカットへ戻す。
 
-暗号に特殊化した [`Presented.naturalEquiv`](../Foundation/Crypto/Logic/Presented/Representation.lean) は解釈された証明木 `General.Tree` とこの自然変換を直接往復する。`natural_plan`、`natural_loss`、`natural_witnesses` は逆変換したときにもコンパイル計画、損失式、実行証拠を保つことを確認する。`derivable_iff_all_models` は、この規則の自由な項モデルを含む全ての有限積を保つ解釈を量化する。ある特定の安全性実験が真であることだけから、登録済みの導出が得られるという意味にはならない。
+暗号に特殊化した [`Crypto.naturalEquiv`](../Foundation/Crypto/Representation.lean) は解釈された証明木 `General.Tree` とこの自然変換を直接往復する。`natural_plan`、`natural_loss`、`natural_witnesses` は逆変換したときにもコンパイル計画、損失式、実行証拠を保つことを確認する。`derivable_iff_all_models` は、この規則の自由な項モデルを含む全ての有限積を保つ解釈を量化する。ある特定の安全性実験が真であることだけから、登録済みの導出が得られるという意味にはならない。
 
 ### 証明の構文と実行の対応
 
-[`Presented.treeEquiv`](../Foundation/Crypto/Logic/Presented/Category.lean) は、登録済みの言語と公開入力を固定したとき、機械の種類を明示する `General.Tree` と一出力の射の間の全単射を与える。
+[`Crypto.treeEquiv`](../Foundation/Crypto/Category.lean) は、登録済みの言語と公開入力を固定したとき、機械の種類を明示する `General.Tree` と一出力の射の間の全単射を与える。
 
 | 保存したいもの | 確認する定理 |
 |---|---|
@@ -93,11 +93,11 @@ $$
 | 仮定の位置、出現順、重複を含むコンパイル計画 | `treeEquiv_plan`、`programs_run` |
 | 指定した証明木から計算する損失式 | `treeEquiv_loss` |
 | 指定した入力の実行証拠を変換した結果 | `treeEquiv_witnesses` |
-| 正規化後のコードと全ての実行証拠 | `Tree.normalize_paths`、`Tree.normalize_witnesses`、`Interpretation.normalized_emitted` |
+| 正規化後のコードと全ての実行証拠 | `Tree.normalize_paths`、`Tree.normalize_witnesses`、`Crypto.Model.normalized_emitted` |
 
 `proof_iff` は、指定した署名の下で、証明を表す射が存在することと型付きの木が存在することを同値にする。この同値は登録された規則に対するものだ。実行計画だけでは元の規則や損失を区別できない場合があるので、損失と実行証拠は与えた射の各成分を解釈して計算する。
 
-[`Tree.sound`](../Foundation/Crypto/Logic/Presented/Reconstruction.lean) は型付きの木を構文に戻し、[安全性モデル](../Foundation/Crypto/Logic/Presented/Interpretation.lean) に送る。`Interpretation.map_secure` は文脈の全成分の安全性を射に沿って運ぶ。次の一経路の場合には、選ばれた仮定の安全性だけで足りる。
+[`Tree.sound`](../Foundation/Crypto/Quote.lean) は型付きの木を構文に戻し、[安全性モデル](../Foundation/Crypto/Model.lean) に送る。`Crypto.Model.map_secure` は文脈の全成分の安全性を射に沿って運ぶ。次の一経路の場合には、選ばれた仮定の安全性だけで足りる。
 
 ### 共有された証明の復元
 
@@ -107,7 +107,7 @@ $$
 
 ### 出力が一つの証明と登録された帰着経路
 
-結論が一つの証明でも、二前提規則で二つのコードを出力する場合がある。ここで数えるのは、[コンパイル計画](../Foundation/Crypto/Logic/General/Syntax.lean) に現れる仮定の使用回数である。同じ位置を二度使えば出力も二つになる。
+結論が一つの証明でも、二前提規則で二つのコードを出力する場合がある。ここで数えるのは、[コンパイル計画](../Foundation/Crypto/Plan.lean) に現れる仮定の使用回数である。同じ位置を二度使えば出力も二つになる。
 
 [`General.Registered.single_iff_path`](../Foundation/Crypto/Meta/General/RegisteredPaths.lean) は、署名を固定し、公開入力に実際の族 $F$ を使うとき、次の二条件が同値であることを示す。
 
@@ -118,20 +118,20 @@ $$
 
 `programs` は経路を型付きコードの変換に、`certificates` は実行証拠を運ぶ認証済み帰着に送る。`problems` と `witnesses` は後者から安全性問題と実行証拠への作用を取り出す。自然変換 `emitted` により、変換後の証拠からコードを読む結果は、入力コードを直接コンパイルした結果と一致する。
 
-記号的な公開パラメータでも、`Interpretation.single_output` は、選ばれた位置、族の一致、出力コード、実行証拠、数値的損失を同じ一本の経路で説明する。`secure_of_single` はその位置の仮定から結論を導く。前提数がゼロの規則を含む場合は[終端の解釈](issue11.md)を使う。
+記号的な公開パラメータでも、`Crypto.Model.single_output` は、選ばれた位置、族の一致、出力コード、実行証拠、数値的損失を同じ一本の経路で説明する。`secure_of_single` はその位置の仮定から結論を導く。前提数がゼロの規則を含む場合は[終端の解釈](issue11.md)を使う。
 
 [実行例 `registered_composite`](../Foundation/Examples/RegisteredPaths.lean) では、仮定が二つあるうちの二番目を使う。最初の操作はプログラムの末尾に停止命令を加え、次の操作はプログラム全体を停止命令一つに置き換える。この順序を逆にすると停止命令が二つ残る。証明では、二段階の導出と合成した帰着が同じ経路を持ち、出力は停止命令一つ、停止予算はどの入力長でも1になることを確認する。
 
 ## 3. コードと実行証拠を保つ
 
-文脈の射 $Γ\to Δ$ を [`Presented.compile`](../Foundation/Crypto/Logic/Presented/Compilation.lean) に送ると、出力位置ごとのコンパイル計画になる。コードを与えて実行するときの向きは逆になる。結論の攻撃者を受け取り、その証明で使用した各仮定に対するコードを順に返すからである。
+文脈の射 $Γ\to Δ$ を [`Crypto.compile`](../Foundation/Crypto/Compile.lean) に送ると、出力位置ごとのコンパイル計画になる。コードを与えて実行するときの向きは逆になる。結論の攻撃者を受け取り、その証明で使用した各仮定に対するコードを順に返すからである。
 
 $$
 \mathrm{Context}^{op}\longrightarrow
 \mathrm{PlanContext}^{op}\longrightarrow\mathrm{Kl}(\mathrm{List}).
 $$
 
-[`Plan.emit_substitute`](../Foundation/Crypto/Logic/General/PlanCategory.lean) が右端の合成を `List.flatMap` と同定する。位置 $i$ を二回使えば結果にも二回現れる。コードの型は位置に依存するので、各出力を依存対で持つ。
+[`Plan.emit_substitute`](../Foundation/Crypto/PlanCategory.lean) が右端の合成を `List.flatMap` と同定する。位置 $i$ を二回使えば結果にも二回現れる。コードの型は位置に依存するので、各出力を依存対で持つ。
 
 [`CompilerCategory`](../Foundation/Crypto/Meta/General/CompilerCategory.lean) と [`ComparisonCategory`](../Foundation/Crypto/Meta/General/ComparisonCategory.lean) は、どこまで情報を保持するかを明示する。
 
@@ -175,7 +175,7 @@ $$
 | 必然性 $[K]P$ | 台の全ての $y$ で $P(y)$ | `Kernel.sure_seq`、`Stoch.sure` |
 | 可能性 $\langle K\rangle P$ | 台のある $y$ で $P(y)$ | `Kernel.possible_seq`、`Stoch.possible` |
 
-`wp` は拡張非負実数値の述語に作用する。[既存の事象確率](../Foundation/Crypto/Semantics/Probability/Comp.lean) は指示関数の期待値として書ける。`Kernel.wp_one` は全質量の保存を表す。部分確率、発散を含む意味論、一般の測度空間に拡張する場合は、ここで使った仮定を改めて確認する必要がある。
+`wp` は拡張非負実数値の述語に作用する。[既存の事象確率](../Foundation/Probability/Discrete.lean) は指示関数の期待値として書ける。`Kernel.wp_one` は全質量の保存を表す。部分確率、発散を含む意味論、一般の測度空間に拡張する場合は、ここで使った仮定を改めて確認する必要がある。
 
 [`Stoch.support`](../Foundation/Probability/Predicate.lean) は確率核を到達可能性の関係に送る関手である。$S_K=\{(x,y)\mid K(x)(y)>0\}$ とし、二つの射影を $l,r$ とすれば、$[K]P=\forall_l r^*P$、$\langle K\rangle P=\exists_l r^*P$ となる。離散分布ではそれぞれ、$P$ の確率が1であること、正であることと同値になる。決定的な核では両方が通常の `Pred.pull` に戻る。
 
@@ -279,7 +279,7 @@ PR #17 の [`GeneralInfiniteCorrelatedRecovery`](../Foundation/Crypto/Logic/Poly
 
 ## 8. 新しい規則を追加するとき
 
-1. まず、証明の入力と出力、固定する公開パラメータ、使用する仮定の順序を決める。純粋な構文は [`Presented.Syntax`](../Foundation/Crypto/Logic/Presented/Syntax.lean) で組み立てる。
+1. まず、証明の入力と出力、固定する公開パラメータ、使用する仮定の順序を決める。純粋な構文は [`Crypto.Syntax`](../Foundation/Crypto/Proof.lean) で組み立てる。
 2. 実行を伴う規則には、必要な機械、コンパイラ、許可条件を保つ証明、資源証拠を与える。上界を主張するなら優位性の不等式を、漸近安全性を主張するなら無視可能性の保存も与える。
 3. 変形の前後で一致させる情報を決める。導出の構文、生成コード、実行証拠、全入力での核、入力分布を固定した距離には、それぞれ違う判定を使う。
 4. 規則間の等式には、計画全体と内部の比較に必要な条件を登録する。`Action.functor` を使うと、基本関係式の像が等しいことから合成した比較の正当性が従う。
@@ -304,7 +304,7 @@ PR #17 の [`GeneralInfiniteCorrelatedRecovery`](../Foundation/Crypto/Logic/Poly
 リポジトリのルートで、[指定のツールチェーン](../lean-toolchain) と [固定された mathlib](../lakefile.toml) を使う。
 
 ```sh
-lake build
+lake build Foundation.All Foundation.Examples
 lake env lean docs/categorical-axioms.lean
 ```
 

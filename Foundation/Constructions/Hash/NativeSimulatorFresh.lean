@@ -8,7 +8,7 @@ prepends the runtime key/value pair to the simulator table. No host table
 update, intermediate resume or external randomness capability is executed.
 The entry layout retains the blank produced by the existing table rewind. -/
 namespace Foundation.Hash.Native.SimulatorFresh
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

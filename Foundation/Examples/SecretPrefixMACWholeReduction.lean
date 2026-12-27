@@ -63,7 +63,7 @@ def witnessFor (s : Whole.Settings) (hk : PolynomiallyBounded s.κ)
 def image : Code := link .simulate ServiceCaller.caller
 
 theorem extracted :
-    CryptoLogic.Presented.Derivation.run Whole.Logic.proof ServiceCaller.caller =
+    Crypto.Proof.run Whole.Logic.proof ServiceCaller.caller =
       [(0, ⟨CryptoLogic.General.Backends.Kind.interactive, image⟩)] :=
   Whole.Logic.run _
 
@@ -71,7 +71,7 @@ theorem load_image : load image = some (.simulate, ServiceCaller.caller) :=
   load_link _ _
 
 #guard ServiceCaller.caller.length == 18 && image.length == 19
-#guard match CryptoLogic.Presented.Derivation.run Whole.Logic.proof ServiceCaller.caller with
+#guard match Crypto.Proof.run Whole.Logic.proof ServiceCaller.caller with
   | [(0, ⟨CryptoLogic.General.Backends.Kind.interactive, code⟩)] =>
       load code == some (.simulate, ServiceCaller.caller)
   | _ => false

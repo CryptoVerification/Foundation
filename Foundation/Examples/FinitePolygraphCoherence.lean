@@ -94,15 +94,15 @@ def expression := Diagram.quoteComposition Polygraph.proof
 def comparison := routeComparison expression
 
 theorem codes (code : Machine.Program) :
-    CryptoLogic.Polygraph.Derivation.run (Diagram.denoteComposition (wrapped expression)) code =
-      CryptoLogic.Polygraph.Derivation.run Polygraph.proof code := by
+    Crypto.Diagram.run (Diagram.denoteComposition (wrapped expression)) code =
+      Crypto.Diagram.run Polygraph.proof code := by
   have preserved := CryptoLogic.Polygraph.FiniteCoherence.run_path
     (Track.ofPath (routeLeft expression)) code
   simpa only [expression, Diagram.denote_quote] using preserved
 
 theorem loss (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
     (F : InstanceFamily G.encryptionGoal) (ε : Fin 1 → Nat → ℝ≥0∞) (n : Nat) :
-    (CryptoLogic.Polygraph.Derivation.loss (Polygraph.interpretation G time F)
+    (Crypto.Diagram.loss (Polygraph.interpretation G time F)
       (Diagram.denoteComposition (wrapped expression))).eval ε n = 2 * ε 0 n := by
   have preserved := CryptoLogic.Polygraph.FiniteCoherence.loss_path
     (Track.ofPath (routeLeft expression)) (Polygraph.interpretation G time F)
@@ -114,9 +114,9 @@ theorem loss (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
 theorem witnesses (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
     (F : InstanceFamily G.encryptionGoal) (A)
     (W : (Polygraph.object G time .encryption).Witness F A) :
-    CryptoLogic.Polygraph.Derivation.runWitnesses (Polygraph.interpretation G time F)
+    Crypto.Diagram.runWitnesses (Polygraph.interpretation G time F)
       (Diagram.denoteComposition (wrapped expression)) A W =
-    CryptoLogic.Polygraph.Derivation.runWitnesses (Polygraph.interpretation G time F)
+    Crypto.Diagram.runWitnesses (Polygraph.interpretation G time F)
       Polygraph.proof A W := by
   have preserved := CryptoLogic.Polygraph.FiniteCoherence.witnesses_path
     (Track.ofPath (routeRight expression)) (Polygraph.interpretation G time F) A W
@@ -147,10 +147,10 @@ theorem loss (ε δ : ℝ≥0∞) :
   exact first.trans (second.symm.trans (Polygraph.proof_loss ε δ))
 
 universe v
-variable {K : CryptoLogic.General.CodeSystem} {auth enc mac : K.Machine}
+variable {K : Crypto.CodeSystem} {auth enc mac : K.Machine}
 
-theorem codes (cE : CryptoLogic.General.Compiler K auth enc)
-    (cM : CryptoLogic.General.Compiler K auth mac) (code : K.Code auth) :
+theorem codes (cE : Crypto.Compiler K auth enc)
+    (cM : Crypto.Compiler K auth mac) (code : K.Code auth) :
     (Diagram.denoteComposition (wrapped expression)).eval (Operational.lowerCode cE cM 2)
       (fun i input => [(i, ⟨Operational.machine (Logic.context.claim i).object, input⟩)]) 0 code =
       [(0, ⟨enc, cE.run code⟩), (1, ⟨mac, cM.run code⟩)] := by
@@ -165,7 +165,7 @@ variable {E : Encryption} {M : MAC E.Ciphertext}
   {X : Operational.Backend.{v} K auth (goal E M)}
   {Y : Operational.Backend.{v} K enc (encryptionGoal E)}
   {Z : Operational.Backend.{v} K mac (macGoal E M)}
-  {cE : CryptoLogic.General.Compiler K auth enc} {cM : CryptoLogic.General.Compiler K auth mac}
+  {cE : Crypto.Compiler K auth enc} {cM : Crypto.Compiler K auth mac}
 
 theorem witnesses (R : Operational.Realization X Y Z cE cM) (length : Nat)
     (env : Environment (Operational.lowerWitnesses R length)

@@ -1,3 +1,4 @@
+import Foundation.Bits
 import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
 
 /-! Finite code wraps an unchanged interactive attack. Its controller selects
@@ -5,6 +6,7 @@ interleaved plaintext cells, copies a unary counter, makes one PRF call,
 XORs one pad cell at a time, and resumes the original response loader.
 Counters and capacity are tape data, not parameter-dependent code. -/
 namespace CryptoOracle.CounterMasking
+open Foundation (Bits)
 open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 
@@ -147,10 +149,6 @@ def interleave : List Bool → List Bool → List Bool
   | left :: ls, right :: rs => left :: right :: interleave ls rs
   | _, _ => []
 
-def xorList : List Bool → List Bool → List Bool
-  | bit :: bits, pad :: pads => Bool.xor bit pad :: xorList bits pads
-  | _, _ => []
-
 /-- The selection cost includes both cells of each plaintext pair. -/
 theorem select_eval (code : Code) (oracle : Interactive.BitOracle Unit) (c : Configuration)
     (left right acc : List Bool) (h : left.length = right.length) :
@@ -175,12 +173,12 @@ theorem select_eval (code : Code) (oracle : Interactive.BitOracle Unit) (c : Con
 theorem masking_eval (code : Code) (oracle : Interactive.BitOracle Unit) (c : Configuration)
     (mask pad acc : List Bool) (h : mask.length = pad.length) :
     eval code oracle { c with phase := .masking mask pad acc } (mask.length + 1) =
-      PMF.pure { c with phase := .reverseCipher ((xorList mask pad).reverse ++ acc) [] } := by
+      PMF.pure { c with phase := .reverseCipher ((Bits.xorList mask pad).reverse ++ acc) [] } := by
   induction mask generalizing pad acc with
   | nil =>
       have hp : pad = [] := List.length_eq_zero_iff.mp h.symm
       subst pad
-      simp [eval, step, transition, xorList]
+      simp [eval, step, transition, Bits.xorList]
   | cons bit rest ih =>
       cases pad with
       | nil => simp at h
@@ -189,7 +187,7 @@ theorem masking_eval (code : Code) (oracle : Interactive.BitOracle Unit) (c : Co
           rw [List.length_cons, eval_head]
           simp only [step, transition, PMF.pure_bind]
           rw [ih ps _ ht]
-          simp [xorList, List.reverse_cons, List.append_assoc]
+          simp [Bits.xorList, List.reverse_cons, List.append_assoc]
 
 
 /-- Reversal and counter transfer are charged one cell at a time. -/
@@ -242,15 +240,6 @@ theorem prependCounter_eval (code : Code) (oracle : Interactive.BitOracle Unit) 
       simp [List.reverse_cons, List.append_assoc]
 
 
-theorem xorList_length (mask pad : List Bool) (h : mask.length = pad.length) :
-    (xorList mask pad).length = mask.length := by
-  induction mask generalizing pad with
-  | nil => simp [xorList]
-  | cons bit rest ih =>
-      cases pad with
-      | nil => simp at h
-      | cons p ps => simp [xorList, ih ps (by simpa using h)]
-
 theorem awaiting_eval (code : Code) (oracle : Interactive.BitOracle Unit) (c : Configuration)
     (request mask : List Bool) :
     eval code oracle { c with phase := .awaiting request mask } 1 =
@@ -267,14 +256,14 @@ theorem query_controller_eval (code : Code) (oracle : Interactive.BitOracle Unit
     (response : oracle () (c.counter.reverse ++ [false]) = PMF.pure ((), pad)) :
     eval code oracle { c with phase := .select (interleave left right) [] }
       (4 * left.length + 2 * c.counter.length + 7) =
-    PMF.pure { c with phase := .deliver true (true :: (c.counter.reverse ++ false :: xorList (if code.side then right else left) pad)), reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } := by
+    PMF.pure { c with phase := .deliver true (true :: (c.counter.reverse ++ false :: Bits.xorList (if code.side then right else left) pad)), reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } := by
   let mask := if code.side then right else left
   have hm : mask.length = left.length := by cases hs : code.side <;> simp [mask, hs, h]
   have hmp : mask.length = pad.length := hm.trans hp.symm
-  have hx := xorList_length mask pad hmp
+  have hx := Bits.xorList_length_left mask pad hmp
   have ht : 4 * left.length + 2 * c.counter.length + 7 =
       (left.length + 1) + ((mask.reverse.length + 1) + ((c.counter.length + 1) +
-      (1 + ((mask.length + 1) + (((xorList mask pad).reverse.length + 1) +
+      (1 + ((mask.length + 1) + (((Bits.xorList mask pad).reverse.length + 1) +
       (c.counter.length + 1)))))) := by simp only [List.length_reverse]; omega
   rw [ht, eval_add, select_eval code oracle c left right [] h, PMF.pure_bind]
   simp only [List.append_nil]
@@ -285,9 +274,9 @@ theorem query_controller_eval (code : Code) (oracle : Interactive.BitOracle Unit
   rw [eval_add, awaiting_eval, response, PMF.pure_map, PMF.pure_bind]
   rw [eval_add, masking_eval code oracle { c with reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } mask pad [] hmp, PMF.pure_bind]
   simp only [List.append_nil]
-  rw [eval_add, reverseCipher_eval code oracle { c with reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } (xorList mask pad).reverse [], PMF.pure_bind]
+  rw [eval_add, reverseCipher_eval code oracle { c with reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } (Bits.xorList mask pad).reverse [], PMF.pure_bind]
   simp only [List.reverse_reverse, List.append_nil]
-  rw [prependCounter_eval code oracle { c with reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } c.counter (false :: xorList mask pad)]
+  rw [prependCounter_eval code oracle { c with reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } c.counter (false :: Bits.xorList mask pad)]
 
 
 /-- Delivery resumes the existing cell-by-cell source response loader.
@@ -310,7 +299,7 @@ theorem query_success_eval (code : Code) (oracle : Interactive.BitOracle Unit)
     (control : c.source.control = .awaiting machine (interleave left right))
     (response : oracle () (c.counter.reverse ++ [false]) = PMF.pure ((), pad)) :
     eval code oracle c (4 * left.length + 2 * c.counter.length + 9) =
-    PMF.pure { c with capacity := rest, phase := .source, counter := true :: c.counter, source := { c.source with control := .loading machine (true :: (c.counter.reverse ++ false :: xorList (if code.side then right else left) pad)) {}, reverseTrace := (interleave left right, true :: (c.counter.reverse ++ false :: xorList (if code.side then right else left) pad)) :: c.source.reverseTrace }, reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } := by
+    PMF.pure { c with capacity := rest, phase := .source, counter := true :: c.counter, source := { c.source with control := .loading machine (true :: (c.counter.reverse ++ false :: Bits.xorList (if code.side then right else left) pad)) {}, reverseTrace := (interleave left right, true :: (c.counter.reverse ++ false :: Bits.xorList (if code.side then right else left) pad)) :: c.source.reverseTrace }, reverseTrace := (c.counter.reverse ++ [false], pad) :: c.reverseTrace } := by
   let base : Configuration := { c with capacity := rest }
   have hs : step code oracle c =
       PMF.pure { base with phase := .select (interleave left right) [] } := by

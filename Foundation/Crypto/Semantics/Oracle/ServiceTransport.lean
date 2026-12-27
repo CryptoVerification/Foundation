@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.ServiceExecution
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Change of representation for a linked controller. Refine only the
 state stored between calls. Preserve each physical duration and reservation

@@ -9,7 +9,7 @@ import Foundation.Crypto.Semantics.Oracle.PacketResponseServiceExactTime
 flag-erasure/response-positioning continuation, and exports the copied value.
 No host lookup or synthetic response is executed. -/
 namespace Foundation.Hash.Native.SimulatorLookupHitResponse
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

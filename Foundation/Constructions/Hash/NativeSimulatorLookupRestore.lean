@@ -7,7 +7,7 @@ input-table head, retaining all table bits and the lookup response. This
 component prepares reusable table access; it does not prepare a next request
 or implement terminal recognition. -/
 namespace Foundation.Hash.Native.SimulatorLookupRestore
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

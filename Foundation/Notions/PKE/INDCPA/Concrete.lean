@@ -1,5 +1,5 @@
 import Foundation.Notions.PKE.INDCPA.Goal
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 open Foundation.Probability
 open scoped ENNReal

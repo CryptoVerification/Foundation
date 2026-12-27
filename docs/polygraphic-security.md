@@ -21,9 +21,9 @@
 | 同ディレクトリの `RelationalInterpretation.lean` | 基本規則についての関係保存から、図全体・独立した構造変形・規則の展開についての関係保存を導きます。 |
 | `Foundation/Crypto/Logic/General/ResourceImprovement.lean` | 同じ攻撃者変換を実装する異なるコードを比較し、単調な後続への改善の合成と資源制約付き安全性への接続を証明します。 |
 | 同ディレクトリの `Translation.lean`、`Occurrences.lean` | 規則の展開、置換と展開の順序を比較する3胞体、モデルの保存、仮定の出現順と重複の保存です。 |
-| `Foundation/Crypto/Logic/Polygraph/{Syntax,Interpretation,Resources,Translation}.lean` | 純粋なコード生成、安全性、具体的上界、実行の証拠を接続します。 |
-| 同ディレクトリの `Experiment.lean`、`ExperimentSyntax.lean`、`ExperimentInterpretation.lean` | 優位性の観測の変更、確率的なプログラム、分布の完全一致、統計的な上界、認証済みの計算量的な帰着を分けます。統計的な変形から多前提の推論図への解釈も提供します。 |
-| `Foundation/Crypto/Meta/Polygraph/Normalization.lean` | 同じ構造変形経路から、コード・指定した証明木・損失式・実行証拠全体の厳密な保存を導きます。 |
+| [`Foundation/Crypto/Diagram.lean`](../Foundation/Crypto/Diagram.lean)、`Diagram/{Model,Bounds,Translation}.lean` | 純粋なコード生成、安全性、具体的上界、実行の証拠を接続します。 |
+| `Foundation/Crypto/Logic/Polygraph/Experiment.lean`、`ExperimentSyntax.lean`、`ExperimentInterpretation.lean` | 優位性の観測の変更、確率的なプログラム、分布の完全一致、統計的な上界、認証済みの計算量的な帰着を分けます。統計的な変形から多前提の推論図への解釈も提供します。 |
+| `Foundation/Crypto/Diagram/Normalize.lean` | 同じ構造変形経路から、コード・指定した証明木・損失式・実行証拠全体の厳密な保存を導きます。 |
 | 同ディレクトリの `FiniteCoherence.lean`、`CartesianCoherence.lean` | 恒等・結合の部分と全構造変形のそれぞれについて、有限種類の基本図式からの経路比較を暗号のコード・上界・実行証拠全体の保存へ接続します。 |
 | 同ディレクトリの `FiniteHybrid.lean`、`UniformHybrid.lean` | 固定有限長の純粋な推論図と、共通上界・多項式回数を要求する可変長の実験列です。可変長の具体例は一つの固定機械の実行と資源を保持します。 |
 | `Foundation/Crypto/Semantics/Machine/MaskingFused.lean`、`MaskingAdministrative.lean` | 最後のビットの書込みと制御の移譲を一つの遷移にし、１遷移を省きます。停止命令の追加による不要なコードを除去する際の分布一致も証明します。 |
@@ -144,7 +144,7 @@ PRG 暗号、有限長と可変長のハイブリッド、Encrypt-then-MAC、ElG
 
 暗号の `Derivation.plan` と `run` は、安全性の意味論を受け取らないコード生成です。`sound` と `bounded` は指定した解釈の下で安全性と具体的上界を導きます。`runWitnesses_emitted` は実際の生成コードと実行証拠のコードを対応させます。
 
-`Meta/Polygraph/Normalization.lean` の `presented_eq`、`tree_path`、`run_path`、`loss_path`、`witnesses_path` は、同じ構造変形経路から厳密な保存を導きます。`normalize_witnesses` は、正規化後も証拠のリスト全体が一致することを証明します。この一致には、元の型の資源値、停止、分布の実現、許容される攻撃者の証明を含みます。異なる機械の資源単位を一つの数値へ変換していません。
+`Crypto/Diagram/Normalize.lean` の `proof_eq`、`tree_path`、`run_path`、`loss_path`、`witnesses_path` は、同じ構造変形経路から厳密な保存を導きます。`normalize_witnesses` は、正規化後も証拠のリスト全体が一致することを証明します。この一致には、元の型の資源値、停止、分布の実現、許容される攻撃者の証明を含みます。異なる機械の資源単位を一つの数値へ変換していません。
 
 ## 実験の変形
 
@@ -490,7 +490,7 @@ C+1+B(n,\kappa,L)+(3n+4)
 受入検査では次を実行します。
 
 ```sh
-nix develop path:. -c lake build
+nix develop path:. -c lake build Foundation.All Foundation.Examples
 nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 ```
 

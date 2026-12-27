@@ -7,7 +7,8 @@ Operand relabeling puts the actual ciphertext on the export tape; it is
 compilation of fixed code, not a free runtime tape exchange. Every call
 samples a new key. This is not a same-key encryption security theorem. -/
 namespace Machine.FreshMaskResponse
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable def component := GeneratedBlockEncryption.link.component.swapTapes
@@ -23,7 +24,7 @@ theorem supported (message : List Bool) (state : Configuration)
   rw [GeneratedBlockEncryption.physical_semantics, PMF.mem_support_map_iff] at hState
   obtain ⟨key, _, rfl⟩ := hState
   change NativeCellResponse.Valid message.length
-    (GeneratedBlockEncryption.physicalCipherExit (OneTimePad.xorList key.toList message)).swapTapes
+    (GeneratedBlockEncryption.physicalCipherExit (Bits.xorList key.toList message)).swapTapes
   refine ⟨rfl, ?_, ?_⟩
   · constructor
     · rfl
@@ -35,7 +36,7 @@ theorem supported (message : List Bool) (state : Configuration)
         cases i <;> simp [GeneratedBlockEncryption.physicalCipherExit, Configuration.swapTapes,
           ResponseExport.endTape]
   · rw [output_bits]
-    exact (OneTimePad.xorList_length _ _ (Bits.length_toList key)).le
+    exact (Bits.xorList_length_right _ _ (Bits.length_toList key)).le
 
 noncomputable def execution (message : List Bool) :=
   NativeCellResponse.whole component message message.length (supported message)

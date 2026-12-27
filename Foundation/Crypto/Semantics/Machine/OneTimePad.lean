@@ -1,13 +1,14 @@
 import Foundation.Crypto.Semantics.Machine.FiniteRandomness
 import Foundation.Crypto.Semantics.Machine.PolynomialTime
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 
 /-! Fixed native bit-level programs for one-time-pad keys, XOR, and fresh
 key encryption. Length is input data, not a code-generation parameter.
 The fresh encryption program retains its generated secret on the input tape;
 only the ciphertext output tape is exposed to the observer. -/
 namespace Machine.OneTimePad
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 set_option linter.unusedSimpArgs false
@@ -90,19 +91,6 @@ def pairInput : List Bool → List Bool → List Bool
   | key :: keys, message :: messages => key :: message :: pairInput keys messages
   | _, _ => []
 
-def xorList : List Bool → List Bool → List Bool
-  | key :: keys, message :: messages => Bool.xor key message :: xorList keys messages
-  | _, _ => []
-
-theorem toList_xor {length : Nat} (key message : Bits length) :
-    (Bits.xor key message).toList = xorList key.toList message.toList := by
-  induction length with
-  | zero => simp [Bits.toList, xorList]
-  | succ length ih =>
-      simp only [Bits.toList, List.ofFn_succ, Bits.xor, xorList]
-      exact congrArg (Bool.xor (key 0) (message 0) :: ·)
-        (ih (fun i => key i.succ) (fun i => message i.succ))
-
 theorem xor_iteration (pastInput pastOutput rest : List Bool) (key message : Bool) :
     evalConfigWithin xorCode (state pastInput pastOutput (key :: message :: rest)) 8 =
       PMF.pure (state (pastInput ++ [key, message])
@@ -117,13 +105,13 @@ theorem xor_run (pastInput pastOutput key message : List Bool)
     evalConfigWithin xorCode (state pastInput pastOutput (pairInput key message))
       (8 * key.length + 2) =
       PMF.pure (finish 16 (pastInput ++ pairInput key message)
-        (pastOutput ++ xorList key message)) := by
+        (pastOutput ++ Bits.xorList key message)) := by
   induction key generalizing pastInput pastOutput message with
   | nil =>
       have hm : message = [] := List.length_eq_zero_iff.mp h.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, xorCode, state, finish,
-        Tape.ofBits, Instruction.next, Configuration.tape, pairInput, xorList]
+        Tape.ofBits, Instruction.next, Configuration.tape, pairInput, Bits.xorList]
   | cons bit keys ih =>
       cases message with
       | nil => simp at h
@@ -131,7 +119,7 @@ theorem xor_run (pastInput pastOutput key message : List Bool)
           rw [show 8 * (bit :: keys).length + 2 = 8 + (8 * keys.length + 2) by simp; omega,
             pairInput, evalConfigWithin_add, xor_iteration, PMF.pure_bind,
             ih _ _ messages (by simpa using h)]
-          simp [pairInput, xorList, List.append_assoc]
+          simp [pairInput, Bits.xorList, List.append_assoc]
 
 theorem fresh_iteration (pastKey pastCipher rest : List Bool) (message : Bool) :
     evalConfigWithin freshCode (state pastKey pastCipher (message :: rest)) 8 =
@@ -155,12 +143,12 @@ theorem fresh_iteration (pastKey pastCipher rest : List Bool) (message : Bool) :
 theorem fresh_run (pastKey pastCipher message : List Bool) :
     evalConfigWithin freshCode (state pastKey pastCipher message) (8 * message.length + 2) =
       (uniform (Bits message.length)).map (fun key =>
-        finish 16 (pastKey ++ key.toList) (pastCipher ++ xorList key.toList message)) := by
+        finish 16 (pastKey ++ key.toList) (pastCipher ++ Bits.xorList key.toList message)) := by
   induction message generalizing pastKey pastCipher with
   | nil =>
       simp [evalConfigWithin, stepPMF, next, freshCode, state, finish,
         Tape.ofBits, Instruction.next, Configuration.tape, Bits.toList,
-        xorList, PMF.map_const, Function.const_def]
+        Bits.xorList, PMF.map_const, Function.const_def]
   | cons m messages ih =>
       rw [show 8 * (m :: messages).length + 2 = 8 + (8 * messages.length + 2) by simp; omega,
         evalConfigWithin_add, fresh_iteration, PMF.bind_map]
@@ -168,7 +156,7 @@ theorem fresh_run (pastKey pastCipher message : List Bool) :
       simp only [List.length_cons]
       rw [← uniform_bits_cons]
       simp [PMF.map_bind, PMF.map_comp, Function.comp_def, Bits.toList,
-        List.ofFn_succ, xorList, List.append_assoc]
+        List.ofFn_succ, Bits.xorList, List.append_assoc]
 
 
 /-- Typed-width law avoids any change of random-bit domain by a decoder. -/
@@ -191,7 +179,7 @@ theorem keygen_typed_run (width : Nat) (pastInput pastKey : List Bool) :
 theorem fresh_typed_run {width : Nat} (message : Bits width) (pastKey pastCipher : List Bool) :
     evalConfigWithin freshCode (state pastKey pastCipher message.toList) (8 * width + 2) =
       (uniform (Bits width)).map (fun key => finish 16 (pastKey ++ key.toList)
-        (pastCipher ++ (Foundation.Symmetric.OneTimePad.encrypt key message).toList)) := by
+        (pastCipher ++ (Bits.xor key message).toList)) := by
   induction width generalizing pastKey pastCipher with
   | zero =>
       simp [evalConfigWithin, stepPMF, next, freshCode, state, finish, Tape.ofBits,
@@ -205,7 +193,7 @@ theorem fresh_typed_run {width : Nat} (message : Bits width) (pastKey pastCipher
       simp only [Function.comp_def, ih]
       rw [← uniform_bits_cons]
       simp [PMF.map_bind, PMF.map_comp, Function.comp_def, Bits.toList,
-        List.ofFn_succ, Foundation.Symmetric.OneTimePad.encrypt, Bits.xor, List.append_assoc]
+        List.ofFn_succ, Bits.xor, List.append_assoc]
       congr 1
       funext bit
       congr 1
@@ -224,16 +212,16 @@ theorem keygen_output (input : List Bool) :
 
 theorem xor_output {length : Nat} (key message : Bits length) :
     evalWithin xorCode (pairInput key.toList message.toList) (8 * length + 2) =
-      PMF.pure (some (Foundation.Symmetric.OneTimePad.encrypt key message).toList) := by
+      PMF.pure (some (Bits.xor key message).toList) := by
   have h := xor_run [] [] key.toList message.toList (by simp)
   simp only [Bits.length_toList] at h
   rw [evalWithin, ← state_initial, h]
-  simp [PMF.pure_map, Foundation.Symmetric.OneTimePad.encrypt, toList_xor]
+  simp [PMF.pure_map, Bits.toList_xor]
 
 theorem fresh_output {length : Nat} (message : Bits length) :
     evalWithin freshCode message.toList (8 * length + 2) =
       (uniform (Bits length)).map (fun key =>
-        some (Foundation.Symmetric.OneTimePad.encrypt key message).toList) := by
+        some (Bits.xor key message).toList) := by
   rw [evalWithin, ← state_initial, fresh_typed_run]
   simp only [PMF.map_comp, Function.comp_def, List.nil_append, finish_halted,
     ↓reduceIte, finish_output]
@@ -309,7 +297,7 @@ theorem roundtrip {length : Nat} (message : Bits length) :
       PMF.pure (some message.toList) := by
   rw [← state_initial, fresh_typed_run, PMF.bind_map]
   simp only [Function.comp_def, List.nil_append, finish_input, finish_output]
-  simp only [xor_output, Foundation.Symmetric.OneTimePad.encrypt, Bits.xor_self_cancel]
+  simp only [xor_output, Bits.xor_self_cancel]
   change (uniform (Bits length)).bind (fun _ => PMF.pure (some message.toList)) = _
   simp
 

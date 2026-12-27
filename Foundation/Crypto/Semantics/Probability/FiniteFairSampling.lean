@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Data.Nat.Prime.Basic
 
 /-! Exact finite fair randomness. A seed has 2^n equiprobable values, including

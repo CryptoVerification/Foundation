@@ -21,10 +21,10 @@ noncomputable def respond :=
     (fun _ machine => machine.outputBits) (fun _ output => finish_output _ output [])
     (fun input => input.first.length)
     (fun input output h => by
-      change output ∈ (PMF.pure (Machine.OneTimePad.xorList input.first input.second)).support at h
+      change output ∈ (PMF.pure (Bits.xorList input.first input.second)).support at h
       rw [PMF.mem_support_pure_iff] at h
       subst output
-      exact le_of_eq (xorList_length input.first input.second input.sameLength))
+      exact le_of_eq (Bits.xorList_length_left input.first input.second input.sameLength))
     id (fun _ => rfl)
 
 def stopped (input : Machine.PairPreparation.Input) (packet : List Bool) : PreparedCallback.Control State :=
@@ -69,7 +69,7 @@ theorem run (input : Machine.PairPreparation.Input) :
     TimedExecution.eval (PreparedCallback.step listProcedure.code NativeCallbackExamples.code oracle
       (NativeCallbackExamples.caller sourceInput) state trace request) (26 * input.first.length + 14)
       (.preparing (Machine.PairPreparation.procedure.entry input)) =
-      PMF.pure (stopped sourceInput state trace request input (Machine.OneTimePad.xorList input.first input.second)) := by
+      PMF.pure (stopped sourceInput state trace request input (Bits.xorList input.first input.second)) := by
   have h := (complete oracle sourceInput state trace request).final_run input
     (fun output _ => by
       simp [complete, stop, stopped, Procedure.seq, Procedure.reindex, Procedure.ofFixed,
@@ -84,11 +84,11 @@ theorem run (input : Machine.PairPreparation.Input) :
     Procedure.transport, Procedure.frame, Procedure.ofFixed, PMF.map, PMF.bind_bind,
     Function.comp_def] using h
 
-def operands {width : Nat} (key message : Foundation.Symmetric.Bits width)
+def operands {width : Nat} (key message : Foundation.Bits width)
     (keyTail messageTail : List (Option Bool)) : Machine.PairPreparation.Input :=
   ⟨key.toList, message.toList, keyTail, messageTail, by simp⟩
 
-theorem pad_run (width : Nat) (key message : Foundation.Symmetric.Bits width)
+theorem pad_run (width : Nat) (key message : Foundation.Bits width)
     (keyTail messageTail : List (Option Bool)) :
     TimedExecution.eval (PreparedCallback.step listProcedure.code NativeCallbackExamples.code oracle
       (NativeCallbackExamples.caller sourceInput) state trace message.toList) (26 * width + 14)
@@ -96,8 +96,8 @@ theorem pad_run (width : Nat) (key message : Foundation.Symmetric.Bits width)
         (Machine.PairPreparation.operand [] message.toList messageTail) {})) =
       PMF.pure (stopped sourceInput state trace message.toList (operands key message keyTail messageTail)
         (Foundation.Symmetric.OneTimePad.encrypt key message).toList) := by
-  simpa only [operands, Foundation.Symmetric.Bits.length_toList, Machine.PairPreparation.procedure,
-    Procedure.ofFixed, Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor] using
+  simpa only [operands, Foundation.Bits.length_toList, Machine.PairPreparation.procedure,
+    Procedure.ofFixed, Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor] using
     PreparedCallbackExamples.run oracle sourceInput state trace message.toList (operands key message keyTail messageTail)
 
 def terminal : PreparedCallback.Control State → Bool

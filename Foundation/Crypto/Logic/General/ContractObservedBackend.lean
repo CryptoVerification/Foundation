@@ -5,6 +5,8 @@ import Foundation.Crypto.Semantics.ProcedureCompletion
 contracts. The runtime fixes the concrete step relation, initial state,
 terminal predicate and observation for the exact finite code. Profiles supply
 instance-dependent contexts and real horizons; no cost is invented here. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.ContractObservedBackend
 open Foundation.Probability TimedExecution
 universe u v w

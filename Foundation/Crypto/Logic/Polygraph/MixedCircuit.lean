@@ -1,6 +1,6 @@
 import Foundation.Logic.Polygraph.StructuralTransport
 import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Mixed circuits on finite ports: opaque probabilistic boxes and pure
 routing on values already sampled. Tensor feeds each box its own port bundle;

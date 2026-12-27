@@ -6,7 +6,6 @@ whole compression transcript. The representation change is proved, not a
 security or execution axiom. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 def typedHashFinish {n κ : Nat} (pc : Nat) (input : Tape)

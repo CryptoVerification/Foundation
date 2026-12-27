@@ -1,13 +1,17 @@
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.General.Syntax
+import Foundation.Constructions.Symmetric.PRGBackend
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Bounds
 
 /-! Registration of one-time PRG encryption in the machine-independent logic.
 Both premises are PRG distinguishing goals with the original public messages.
 The source uses native bit code; both targets use the finite XOR controller.
 The inference retains the two occurrences even when one assumption is reused. -/
+open Crypto (Language Signature)
+
 namespace Foundation.Symmetric.Generator.Logic
 
-open CryptoLogic.General CryptoLogic.General.Backends
+open CategoryTheory CryptoLogic.General CryptoLogic.General.Backends
+open scoped ENNReal
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -111,5 +115,124 @@ theorem emitted_queries (G : Generator) (time : Nat → Nat) (side : Bool)
         (Machine.Masking.initial (Machine.Masking.compile side W.program) (G.header n (F n))
           (F n).1.toList (F n).2.toList challenge.toList) (G.reductionTime time n))).support) :
     outcome.trace.length = 1 := runChallenge_queries _ _ outcome h
+
+/-! One fixed syntactic proof, interpreted at any generator, time bound, and
+public message family. The proof and its code generator do not receive any of
+those semantic arguments. Two uses of one PRG assumption stay distinct. -/
+/-- The proof parameters and context contain no generator or security game. -/
+abbrev parameters := Crypto.Params.unit language
+
+abbrev twoContext : Crypto.Context parameters :=
+  .copies 2 ⟨Object.prg, ()⟩
+
+abbrev context : Crypto.Context parameters :=
+  .one ⟨Object.prg, ()⟩
+
+def twoProof : Crypto.Proof twoContext Object.encryption () :=
+  .binary Binary.encryption (.hyp 0) (.hyp 1)
+
+/-- Both positions use one assumption while retaining both output programs. -/
+def proof : Crypto.Proof context Object.encryption () := twoProof.contract
+
+theorem proof_arrow : proof.arrow =
+    Crypto.Context.diagonal (P := parameters) ⟨Object.prg, ()⟩ 2 ≫ twoProof.arrow :=
+  twoProof.contract_arrow
+
+noncomputable def interpretation (G : Generator) (time : Nat → Nat)
+    (F : InstanceFamily G.encryptionGoal) :
+    Crypto.Model parameters (signature G time) :=
+  .unit (signature G time) (fun X => match X with | .encryption => F | .prg => F)
+    (fun e => nomatch e)
+    (by intro _ _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e; rfl)
+
+theorem twoRun (program : Machine.Program) :
+    Crypto.Proof.run twoProof program =
+      [(0, ⟨Kind.masking, (reductionPrograms program).1⟩),
+       (1, ⟨Kind.masking, (reductionPrograms program).2⟩)] := rfl
+
+theorem run (program : Machine.Program) : Crypto.Proof.run proof program =
+    [(0, ⟨Kind.masking, (reductionPrograms program).1⟩),
+     (0, ⟨Kind.masking, (reductionPrograms program).2⟩)] := rfl
+
+/-- The contravariant program functor keeps the order of the two outputs
+and their common position, including the dependent type of each code. -/
+theorem programs (program : Machine.Program) :
+    (Crypto.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), program⟩ =
+      [⟨(0 : Fin 1), (reductionPrograms program).1⟩, ⟨(0 : Fin 1), (reductionPrograms program).2⟩] := rfl
+
+/-- The registered tree's loss is the sum, with no extra multiplicative
+factor hidden in either branch. -/
+theorem twoLoss (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (ε : Fin 2 → Nat → ℝ≥0∞) (n : Nat) :
+    ((interpretation G time F).loss twoProof).eval ε n = ε 0 n + ε 1 n := rfl
+
+/-- Concrete security is a specialization of general tree extraction,
+using the same tree whose plan emits the two certified programs. -/
+theorem twoBounded (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (ε₀ ε₁ : Nat → ℝ≥0∞)
+    (h₀ : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime time)) F ε₀)
+    (h₁ : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime time)) F ε₁) :
+    BoundedByOnWithin G.encryptionGoal (G.nativeClass time) F (fun n => ε₀ n + ε₁ n) := by
+  let ε : Fin 2 → Nat → ℝ≥0∞ := Fin.cases ε₀ (fun _ => ε₁)
+  exact (interpretation G time F).bounded₂ twoProof ε h₀ h₁
+
+theorem loss (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (ε : Fin 1 → Nat → ℝ≥0∞) (n : Nat) :
+    ((interpretation G time F).loss proof).eval ε n = 2 * ε 0 n := by
+  change ε 0 n + ε 0 n = 2 * ε 0 n
+  exact (two_mul _).symm
+
+theorem bounded (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (ε : Nat → ℝ≥0∞)
+    (h : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime time)) F ε) :
+    BoundedByOnWithin G.encryptionGoal (G.nativeClass time) F (fun n => 2 * ε n) := by
+  intro A hA n
+  have hb := (interpretation G time F).bounded proof (fun _ => ε) (fun _ => h) A hA n
+  change advantageProfile G.encryptionGoal F A n ≤
+    ((interpretation G time F).loss proof).eval (fun _ => ε) n at hb
+  simpa only [loss] using hb
+
+theorem secure (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (h : SecureOnWithin G.prgGoal (G.challengeClass (G.reductionTime time)) F) :
+    SecureOnWithin G.encryptionGoal (G.nativeClass time) F :=
+  (interpretation G time F).sound proof (fun _ => h)
+
+/-- Each listed output has the whole-runtime and realization certificate
+provided by the general extraction theorem, for precisely the emitted code. -/
+theorem twoExtract_emitted (G : Generator) (time : Nat → Nat)
+    (F : InstanceFamily G.encryptionGoal) (program : Machine.Program) :
+    ((interpretation G time F).tree twoProof).extract.map (fun leaf => (leaf.index.val, (leaf.emitted program).2)) =
+      [(0, ⟨Kind.masking, .masked false program⟩),
+       (1, ⟨Kind.masking, .masked true program⟩)] :=
+  ((interpretation G time F).extract_emitted twoProof program).trans (twoRun program)
+
+theorem extract_emitted (G : Generator) (time : Nat → Nat)
+    (F : InstanceFamily G.encryptionGoal) (program : Machine.Program) :
+    ((interpretation G time F).tree proof).extract.map (fun leaf => (leaf.index.val, (leaf.emitted program).2)) =
+      [(0, ⟨Kind.masking, .masked false program⟩),
+       (0, ⟨Kind.masking, .masked true program⟩)] :=
+  ((interpretation G time F).extract_emitted proof program).trans (run program)
+
+/-- Both records carry exactly the operational witnesses obtained by
+the masking simulation, including their stopping and realization proofs. -/
+theorem witnesses (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (A) (W : G.NativeWitness time F A) :
+    (interpretation G time F).runWitnesses proof A (PRG.nativeWitness W) =
+      [⟨(0 : Fin 1), _, PRG.maskingWitness (G.mapWitness time false F A W)⟩,
+       ⟨(0 : Fin 1), _, PRG.maskingWitness (G.mapWitness time true F A W)⟩] := rfl
+
+theorem twoWitnesses (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (A) (W : G.NativeWitness time F A) :
+    (interpretation G time F).runWitnesses twoProof A (PRG.nativeWitness W) =
+      [⟨(0 : Fin 2), _, PRG.maskingWitness (G.mapWitness time false F A W)⟩,
+       ⟨(1 : Fin 2), _, PRG.maskingWitness (G.mapWitness time true F A W)⟩] := rfl
+
+theorem runWitnesses (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
+    (A) (W : G.NativeWitness time F A) :
+    ((interpretation G time F).runWitnesses proof A (PRG.nativeWitness W)).map
+        CertifiedOutput.emitted =
+      Crypto.Proof.run proof W.program :=
+  (interpretation G time F).runWitnesses_emitted proof A (PRG.nativeWitness W)
 
 end Foundation.Symmetric.Generator.Logic

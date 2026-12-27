@@ -5,6 +5,8 @@ import Foundation.Constructions.Symmetric.EncryptThenMAC.Operational
 preserves compiler output and complete execution witnesses. Code models need
 only finite compiler syntax. Witness models additionally require a realized
 backend; this does not assert realizability for arbitrary host functions. -/
+open Crypto (CodeSystem Compiler Plan)
+
 namespace Foundation.Symmetric.EncryptThenMAC.Operational
 
 open CryptoLogic.General Foundation.Logic

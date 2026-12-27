@@ -8,7 +8,7 @@ law, rather than treating a padded evaluator budget as the stopping time.
 The returned configuration is a semantic observation, not a CPU decoder. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 abbrev HashInput (n κ : Nat) := CompressionTable (Bits κ) (Bits n) × List Bool

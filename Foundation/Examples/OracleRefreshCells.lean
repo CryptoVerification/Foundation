@@ -18,15 +18,15 @@ set_option backward.isDefEq.respectTransparency false
 abbrev State := SigningOutcome × (Fin 8 → Fin 256)
 def coordinate (index : Fin 8) (_past : SigningOutcome) : Fin 8 := index
 
-theorem attack_avoids_six : Avoids 6 RandomFunctionMACSchedules.Examples.attack := by
-  simp only [RandomFunctionMACSchedules.Examples.attack, Avoids]
+theorem attack_avoids_six : Avoids 6 RandomFunctionMACSchedules.ThreeQueries.attack := by
+  simp only [RandomFunctionMACSchedules.ThreeQueries.attack, Avoids]
   intro coin
   refine ⟨?_, fun tag => ⟨?_, fun second => ⟨?_, fun repeated => trivial⟩⟩⟩
   all_goals split <;> decide
 
 theorem six_fresh (out : SigningOutcome) (supported : out ∈ signingHistory.support) :
     out.state.lookup 6 = none :=
-  unqueried_fresh RandomFunctionMACSchedules.Examples.attack out supported 6
+  unqueried_fresh RandomFunctionMACSchedules.ThreeQueries.attack out supported 6
     (avoids_trace _ 6 attack_avoids_six oracle [] out supported)
 
 def swap : Refresh.Cell ([7, 6] : List (Fin 8)) [6, 7] := .exchange 7 6 []

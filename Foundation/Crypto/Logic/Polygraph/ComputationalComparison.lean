@@ -4,6 +4,8 @@ import Foundation.Crypto.Logic.General.Execution
 the instance/adversary family, emitted code, resource certificate, and actual
 advantage transformer. It asserts no coupling of the challenge distributions.
 Compiler syntax can differ by association and identities. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false

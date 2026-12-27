@@ -1,10 +1,12 @@
 import Foundation.Constructions.Symmetric.EncryptThenMAC.Security
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Bounds
 
 /-! Honest operational registration: CPU costs are not inferred from the
 semantic oracle syntax. A backend must supply execution/realization witnesses
 for the exact two finite compiled programs. This interface does not itself
 implement the encryption or signing algorithms. -/
+open Crypto (CodeSystem Compiler)
+
 namespace Foundation.Symmetric.EncryptThenMAC.Operational
 
 open CryptoLogic.General

@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 import Mathlib.Tactic.DeriveEncodable
 
 /-! A fixed finite-code bit machine. A transition reads or changes one tape

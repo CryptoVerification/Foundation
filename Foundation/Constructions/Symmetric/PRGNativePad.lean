@@ -16,8 +16,8 @@ def input {width : Nat} (pad message : Bits width) : NativePadEncryption.Input :
 
 theorem cipher_input {width : Nat} (pad message : Bits width) :
     NativePadEncryption.cipher (input pad message) = (Bits.xor message pad).toList := by
-  change OneTimePad.xorList pad.toList message.toList = (Bits.xor message pad).toList
-  rw [Bits.xor_comm message pad, OneTimePad.toList_xor]
+  change Bits.xorList pad.toList message.toList = (Bits.xor message pad).toList
+  rw [Bits.xor_comm message pad, Bits.toList_xor]
 
 noncomputable def observer (O : PolynomialObserver) {width : Nat} : Bits width → PMF Bool :=
   fun ciphertext => O.observe (FiniteBitEncoding.delimit ciphertext.toList)

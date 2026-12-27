@@ -9,9 +9,9 @@ open General.Registered
 
 set_option backward.isDefEq.respectTransparency false
 
-def nested : Presented.Derivation parameters context .source () :=
-  Presented.Derivation.transport (P := parameters) (Γ := context) first ()
-    (Presented.Derivation.transport (P := parameters) (Γ := context) second () targetHypothesis)
+def nested : Crypto.Proof context .source () :=
+  .unary first
+    (.unary second targetHypothesis)
 
 /-- The two transports and the single composite step have identical
 executions, including the actual stopping budget and the realization. -/
@@ -28,28 +28,28 @@ theorem registered_composite (p : Program) (m : Nat) :
 /-- The path criterion constructs a proof with exactly one output in
 the semantic context, at the family specified by the selected position. -/
 example :
-    ∃ f : Presented.Proof (Presented.quoteContext (interpretation.context context))
+    ∃ f : Crypto.Arrow (Crypto.quoteContext (interpretation.context context))
       .source bitFamily,
-      ((Presented.compile (Presented.parameters signature)).map f (0 : Fin 1)).paths.length = 1 := by
+      ((Crypto.compile (Crypto.Params.ofSignature signature)).map f (0 : Fin 1)).paths.length = 1 := by
   apply single_iff_path.mpr
   refine ⟨⟨1, by change 1 < 2; decide⟩, path route, ?_⟩
   rw [path_problem]
   rfl
 
 example (p : Program) :
-    Presented.Derivation.run nested p = Presented.Derivation.run proof p := rfl
+    Crypto.Proof.run nested p = Crypto.Proof.run proof p := rfl
 
 example (ε : Fin 2 → Nat → ENNReal) (n : Nat) :
     (interpretation.loss nested).eval ε n = ε 1 n := rfl
 
-def recovered : General.ReductionExpr language .source .target :=
+def recovered : Crypto.Route language .source .target :=
   reify (x := (⟨.source⟩ : Vertex language)) (y := ⟨.target⟩) (path route)
 
 /-- info: true -/
 #guard_msgs in
 #eval BEq.beq (α := Program) (recovered.compiler.run randomOutputBit) haltImmediately
 
-example : (Presented.Derivation.plan ElGamal.PrimeOrderRepresentation.logicDerivation).paths.length = 1 := by
+example : (Crypto.Proof.plan ElGamal.PrimeOrderRepresentation.logicDerivation).paths.length = 1 := by
   rw [ElGamal.PrimeOrderRepresentation.logicDerivation_paths]
   rfl
 

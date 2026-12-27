@@ -9,7 +9,6 @@ finite code is used for every finite table and runtime target; no table-length
 dependent code is generated. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorLookup
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Oracle.FreshMaskAdaptiveRoundExactTime
 This is the composed certificate law. Identifying the whole execution's
 first terminal arrival additionally requires excluding earlier termination. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveExecution
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000

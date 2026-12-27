@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Oracle.OneUseProgramInitialization
 logical query level. Observation is made only after the complete physical
 run. Its relation to the logical result is an explicit proof obligation. -/
 namespace CryptoOracle.Interactive.OneUseCallerInitialization
-open Foundation.Probability Foundation.Symmetric TimedExecution OneUseSourceRounds
+open Foundation (Bits)
+open Foundation.Probability TimedExecution OneUseSourceRounds
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} (stateSize : State → Nat) (code : Code) (oracle : BitOracle State)

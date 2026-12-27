@@ -6,7 +6,7 @@ import Foundation.Examples.LogicAudit
 terminal calculus. The observer in the zero-query rule sees just the result. -/
 namespace Foundation.Examples.TerminalSecurity
 
-open CryptoLogic.Presented.Terminal CryptoOracle Foundation.Probability
+open Crypto.Terminal CryptoOracle Foundation.Probability
 open Foundation.Symmetric
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false
@@ -100,10 +100,10 @@ theorem no_closed_prg :
   rw [Generator.Terminal.closed_iff, Generator.Terminal.closed_iff]
   constructor <;> intro h <;> cases h
 
-theorem old_no_closed {K : CryptoLogic.General.CodeSystem}
-    {L : CryptoLogic.General.Language K} (P : CryptoLogic.Presented.Parameters L)
-    (a : CryptoLogic.Presented.Claim P) :
+theorem old_no_closed {K : Crypto.CodeSystem}
+    {L : Crypto.Language K} (P : Crypto.Params L)
+    (a : Crypto.Claim P) :
     ¬ Nonempty ((ordinary P).Proof (.empty (ordinary P).syntaxOf) a) :=
-  CryptoLogic.Presented.Audit.no_unconditional_derivation P a
+  Crypto.Audit.no_unconditional_derivation P a
 
 end Foundation.Examples.TerminalSecurity

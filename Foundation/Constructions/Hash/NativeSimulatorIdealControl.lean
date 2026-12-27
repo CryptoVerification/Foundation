@@ -12,7 +12,6 @@ Invalid external packets return the empty packet and the original frame.
 -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -2,6 +2,7 @@ import Foundation.Constructions.Symmetric.PRFCounterLogic
 import Foundation.Examples.CounterMasking
 
 namespace CryptoOracle.CounterWholeExamples
+open Foundation (Bits)
 open Foundation.Probability CounterMasking CounterMasking.Whole
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
@@ -24,7 +25,7 @@ theorem one_safe (input : List Bool) (side bit : Bool) (pad : List Bool → List
           Machine.Configuration.initial, Machine.Instruction.next,
           Machine.Configuration.updateTape, Machine.Configuration.advance,
           Machine.Configuration.tape, Machine.Tape.write, Machine.Tape.moveRight,
-          Machine.Tape.moveLeft, fail, succeed, selectList, xorList, hp]
+          Machine.Tape.moveLeft, fail, succeed, selectList, Bits.xorList, hp]
         first | exact ⟨[false], [true], rfl, rfl, rfl⟩ | skip
       intro next hn
       simp [sourceStep, Interactive.transition, CounterMaskingExamples.attack, compile,
@@ -32,7 +33,7 @@ theorem one_safe (input : List Bool) (side bit : Bool) (pad : List Bool → List
           Machine.Instruction.next, Machine.Configuration.updateTape,
           Machine.Configuration.advance, Machine.Configuration.tape,
           Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-          fail, succeed, selectList, xorList, hp] at hn
+          fail, succeed, selectList, Bits.xorList, hp] at hn
       subst next)
     all_goals simp [Safe, complete, Interactive.Configuration.complete]
 
@@ -57,7 +58,7 @@ theorem one_run (input : List Bool) (side bit : Bool) (pad : List Bool → List 
         Machine.Instruction.next, Machine.Configuration.updateTape,
         Machine.Configuration.advance, Machine.Configuration.tape,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, xorList, hp, PMF.pure_bind])
+        fail, succeed, selectList, Bits.xorList, hp, PMF.pure_bind])
     rfl
 
 open Foundation.Symmetric Foundation.Symmetric.PRFCounter
@@ -154,21 +155,21 @@ def emittedPrograms (output : List (Nat × Sigma system.Code)) :
 -- The two open positions and the single reused position compile without any model.
 /-- info: true -/
 #guard_msgs in
-#eval emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.twoProof
+#eval emittedPrograms (Crypto.Proof.run Logic.twoProof
     CounterMaskingExamples.attack) ==
   [(0, compile false CounterMaskingExamples.attack),
    (1, compile true CounterMaskingExamples.attack)]
 
 /-- info: true -/
 #guard_msgs in
-#eval emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
+#eval emittedPrograms (Crypto.Proof.run Logic.proof
     CounterMaskingExamples.attack) ==
   [(0, compile false CounterMaskingExamples.attack),
    (0, compile true CounterMaskingExamples.attack)]
 
 /-- info: [(some false, 39, 1), (some true, 39, 1)] -/
 #guard_msgs in
-#eval (emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
+#eval (emittedPrograms (Crypto.Proof.run Logic.proof
     CounterMaskingExamples.attack)).map fun (_, code) =>
   let (out, used) := simulate code CounterMaskingExamples.pad false
     1809 (initial (Machine.encodeSecurityParameter 3) [true])
@@ -176,7 +177,7 @@ def emittedPrograms (output : List (Nat × Sigma system.Code)) :
 
 /-- info: [(none, 38), (none, 38)] -/
 #guard_msgs in
-#eval (emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
+#eval (emittedPrograms (Crypto.Proof.run Logic.proof
     CounterMaskingExamples.attack)).map fun (_, code) =>
   let (out, used) := simulate code CounterMaskingExamples.pad false 38 (initial (Machine.encodeSecurityParameter 3) [true])
   (result out, used)
@@ -225,7 +226,7 @@ theorem adaptive_safe (input : List Bool) (side bit₀ bit₁ : Bool)
           Machine.Configuration.initial, Machine.Instruction.next,
           Machine.Configuration.updateTape, Machine.Configuration.advance,
           Machine.Configuration.tape, Machine.Tape.write, Machine.Tape.moveRight,
-          Machine.Tape.moveLeft, fail, succeed, selectList, xorList, h₀, h₁]
+          Machine.Tape.moveLeft, fail, succeed, selectList, Bits.xorList, h₀, h₁]
         first
         | exact ⟨[false], [true], rfl, rfl, rfl⟩
         | exact ⟨[false], [false], rfl, rfl, rfl⟩
@@ -237,7 +238,7 @@ theorem adaptive_safe (input : List Bool) (side bit₀ bit₁ : Bool)
         Machine.Instruction.next, Machine.Configuration.updateTape,
         Machine.Configuration.advance, Machine.Configuration.tape,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, xorList, h₀, h₁] at hn
+        fail, succeed, selectList, Bits.xorList, h₀, h₁] at hn
       subst next)
     all_goals simp [Safe, complete, Interactive.Configuration.complete]
 
@@ -264,7 +265,7 @@ theorem adaptive_run (input : List Bool) (side bit₀ bit₁ : Bool)
         Machine.Instruction.next, Machine.Configuration.updateTape,
         Machine.Configuration.advance, Machine.Configuration.tape,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, xorList, h₀, h₁, PMF.pure_bind])
+        fail, succeed, selectList, Bits.xorList, h₀, h₁, PMF.pure_bind])
     rfl
 
 /-- The full target law, including both traces, follows from source safety. -/

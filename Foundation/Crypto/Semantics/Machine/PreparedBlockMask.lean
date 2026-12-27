@@ -9,6 +9,7 @@ The masking code is compiled for the opposite tape roles and runs on the
 actual blank-padded representation. This is an internal component, not a
 public experiment: the request/key scratch tape is still retained at exit. -/
 namespace Machine.PreparedBlockMask
+open Foundation (Bits)
 open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
@@ -86,7 +87,7 @@ theorem budget (input : Input) : link.native.execution.budget input = 42 * input
 
 theorem mask_observation (input : Input) :
     (mask.procedure.execution.semantics (maskInput input)).map (fun machine => machine.inputTape.bits) =
-      PMF.pure (OneTimePad.xorList input.key input.message) := by
+      PMF.pure (Bits.xorList input.key input.message) := by
   have h := FlaggedBlockXor.Component.component.swapTapes.equivalentEntries_observe (maskInput input)
     (fun machine => machine.inputTape.bits) (fun _ _ h => h.2.2.1.bits)
   change (mask.procedure.execution.semantics (maskInput input)).map (fun machine => machine.inputTape.bits) =
@@ -103,14 +104,14 @@ theorem semantics (input : Input) : link.native.execution.semantics input =
 
 theorem ciphertext (input : Input) :
     (link.native.execution.semantics input).map (fun machine => machine.inputTape.bits) =
-      PMF.pure (OneTimePad.xorList input.key input.message) := by
+      PMF.pure (Bits.xorList input.key input.message) := by
   rw [semantics, PMF.map_comp]
   exact mask_observation input
 
 theorem run (input : Input) (horizon : Nat) (hTime : 42 * input.message.length + 24 ≤ horizon) :
     (evalConfigWithin link.code (RetainedCopy.copying [] input.key
       ((FlaggedBlockXor.request input.message).reverse.map some)) horizon).map
-        (fun machine => machine.inputTape.bits) = PMF.pure (OneTimePad.xorList input.key input.message) := by
+        (fun machine => machine.inputTape.bits) = PMF.pure (Bits.xorList input.key input.message) := by
   have h := link.run input horizon (by change link.native.execution.budget input ≤ horizon; rw [budget]; exact hTime)
   exact (congrArg (fun distribution => distribution.map (fun machine => machine.inputTape.bits)) h).trans
     (ciphertext input)

@@ -8,7 +8,6 @@ included in this lookup component's budget. No dense random table is executed. -
 namespace Foundation.Hash.Native.SimulatorLookup.Polygraph
 
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability
-open Foundation.Symmetric
 open CryptoOracle.RandomOracle
 set_option backward.isDefEq.respectTransparency false
 

@@ -1,4 +1,4 @@
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 import Foundation.Crypto.Semantics.Security.ThreeGames
 
 /-! One-time left/right encryption from a pseudorandom generator. Messages

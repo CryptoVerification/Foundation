@@ -6,6 +6,7 @@ program. This removes one empty dispatch transition. No header cell, XOR,
 loading operation, or native random step is skipped. Nonempty prepared input
 is required; the PRG header always satisfies this condition. -/
 namespace Machine.Masking.Fused
+open Foundation (Bits)
 open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 
@@ -52,12 +53,12 @@ theorem prefix_eval (code : Code) (header mask challenge acc : List Bool) :
 theorem masking_eval (code : Code) (mask challenge acc : List Bool)
     (equalLength : mask.length = challenge.length) :
     eval code (.masking mask challenge acc) (mask.length + 1) =
-      PMF.pure (.loading ((xorList mask challenge).reverse ++ acc) {}) := by
+      PMF.pure (.loading ((Bits.xorList mask challenge).reverse ++ acc) {}) := by
   induction mask generalizing challenge acc with
   | nil =>
       have : challenge = [] := List.length_eq_zero_iff.mp equalLength.symm
       subst challenge
-      simp [eval, step, Masking.step, nextController, xorList]
+      simp [eval, step, Masking.step, nextController, Bits.xorList]
   | cons bit rest ih =>
       cases challenge with
       | nil => simp at equalLength
@@ -65,7 +66,7 @@ theorem masking_eval (code : Code) (mask challenge acc : List Bool)
           rw [List.length_cons, eval_head]
           simp only [step, Masking.step, nextController, PMF.pure_bind]
           rw [ih pads (Bool.xor bit pad :: acc) (by simpa using equalLength)]
-          simp [xorList, List.reverse_cons, List.append_assoc]
+          simp [Bits.xorList, List.reverse_cons, List.append_assoc]
 
 theorem loading_eval (code : Code) (acc rest : List Bool) (h : 0 < acc.length) :
     eval code (.loading acc (Tape.ofBits rest)) acc.length =
@@ -90,13 +91,13 @@ theorem masked_prepare (side : Bool) (p : Program) (header left right challenge 
     eval (.masked side p) (initial (.masked side p) header left right challenge)
       (overhead header.length challenge.length) =
     PMF.pure (.running (Machine.Configuration.initial
-      (header ++ xorList (if side then right else left) challenge))) := by
+      (header ++ Bits.xorList (if side then right else left) challenge))) := by
   have hm : (if side then right else left).length = challenge.length := by
     cases side <;> assumption
   let mask := if side then right else left
   have hsize : overhead header.length challenge.length =
       (header.length + 1) + (mask.length + 1) +
-        ((xorList mask challenge).reverse ++ header.reverse).length := by
+        ((Bits.xorList mask challenge).reverse ++ header.reverse).length := by
     have hml : mask.length = challenge.length := hm
     have hx := length_xorList mask challenge hm
     simp only [List.length_append, List.length_reverse]
@@ -108,11 +109,11 @@ theorem masked_prepare (side : Bool) (p : Program) (header left right challenge 
   simp only [List.append_nil, PMF.pure_bind]
   rw [masking_eval _ _ _ _ hm, PMF.pure_bind]
   change eval _ (.loading _ (Tape.ofBits [])) _ = _
-  have hLoad : 0 < ((xorList mask challenge).reverse ++ header.reverse).length := by
+  have hLoad : 0 < ((Bits.xorList mask challenge).reverse ++ header.reverse).length := by
     rw [List.length_append, List.length_reverse, List.length_reverse, length_xorList _ _ hm]
     have hml : mask.length = challenge.length := hm
     omega
-  rw [loading_eval _ ((xorList mask challenge).reverse ++ header.reverse) [] hLoad]
+  rw [loading_eval _ ((Bits.xorList mask challenge).reverse ++ header.reverse) [] hLoad]
   simp [List.reverse_append, mask]
 
 /-- After preparation the caller's original native probabilistic code is
@@ -135,7 +136,7 @@ theorem masked_eval (side : Bool) (p : Program) (header left right challenge : L
     eval (.masked side p) (initial (.masked side p) header left right challenge)
       (overhead header.length challenge.length + time) =
     eval (.native p) (initial (.native p) header left right
-      (xorList (if side then right else left) challenge)) time := by
+      (Bits.xorList (if side then right else left) challenge)) time := by
   rw [eval_add, masked_prepare side p header left right challenge hNonempty hl hr, PMF.pure_bind]
   rw [running_eval]
   change _ = eval (.native p) (.running _) time

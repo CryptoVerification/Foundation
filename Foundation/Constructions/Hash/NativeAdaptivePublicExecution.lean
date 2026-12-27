@@ -5,7 +5,6 @@ the complete physical cache; their typed views are mathematical observations,
 not instructions that construct a request or reset a machine. -/
 namespace Foundation.Hash.Native.AdaptivePublicCaller
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

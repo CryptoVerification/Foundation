@@ -4,7 +4,7 @@ import Foundation.Constructions.Hash.NativeSimulatorRewind
 sequential lookup. This is a proof-side description, not an executed search
 or a tape reset. It applies both to hits and misses, including duplicate keys. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- Include the first matching record in the consumed prefix. -/

@@ -8,7 +8,7 @@ prior transcript are retained. This is the preparation component; linking
 its actual cell-equivalent exit to the hash loop remains a separate proof. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 def runtimeTransferCode : Code := NativeCode.code Machine.NativeRequestTransfer.fixedCode

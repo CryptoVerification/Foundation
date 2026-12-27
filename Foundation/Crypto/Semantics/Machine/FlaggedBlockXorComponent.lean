@@ -6,6 +6,7 @@ import Foundation.Crypto.Semantics.Machine.ResponseExport
 The equal-length precondition is logical; it adds no runtime test or copying.
 Every caller must establish the actual combined input tape at handoff. -/
 namespace Machine.FlaggedBlockXor.Component
+open Foundation (Bits)
 open Foundation.Probability TimedExecution
 
 structure Input where
@@ -34,7 +35,7 @@ theorem semantics (input : Input) : component.procedure.execution.semantics inpu
 
 theorem output (input : Input) (target : Configuration)
     (hTarget : target ∈ (component.procedure.execution.semantics input).support) :
-    target.outputBits = OneTimePad.xorList input.key input.message := by
+    target.outputBits = Bits.xorList input.key input.message := by
   rw [semantics, PMF.mem_support_pure_iff] at hTarget
   subst target
   exact final_output _ _

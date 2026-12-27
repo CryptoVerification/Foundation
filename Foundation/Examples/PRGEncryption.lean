@@ -1,3 +1,4 @@
+import Foundation.Constructions.Symmetric.OneTimePad
 import Foundation.Constructions.Symmetric.PRGResource
 
 namespace Foundation.Symmetric.Examples

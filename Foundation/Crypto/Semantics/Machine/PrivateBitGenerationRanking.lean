@@ -8,7 +8,8 @@ phase assertions and a remaining-work rank. The proof does not assume its
 previous whole-program stopping theorem. That theorem is reused separately
 only to identify the resulting key distribution. -/
 namespace Machine.PrivateBitGeneration.Ranked
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 
 /-- A bound for unconsumed input cells; represented blank gaps are counted. -/
 def remaining (input : Tape) : Nat := input.right.length + if input.current.isSome then 1 else 0

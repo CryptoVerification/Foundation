@@ -4,6 +4,8 @@ import Foundation.Crypto.Semantics.OneUseCounter
 /-! Register query/event bounds alongside completed operational contracts.
 The counter is proof instrumentation: it preserves the original execution
 marginal and adds no runtime transition. Applicable to arbitrary runtimes. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.ContractObservedBackend.Counted
 open Foundation.Probability TimedExecution
 universe u v w

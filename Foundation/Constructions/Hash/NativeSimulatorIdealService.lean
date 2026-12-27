@@ -6,7 +6,6 @@ physical frame and the raw request. The table, parsed query and reference
 oracle equation occur on the specification side of the theorems. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

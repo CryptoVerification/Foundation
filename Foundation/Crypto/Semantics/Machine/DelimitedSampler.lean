@@ -7,7 +7,8 @@ Saved cells on either left frontier are preserved by the common frame rule.
 In particular an explicitly represented terminal blank need not be normalized
 away before reusing the fixed sampler code. -/
 namespace Machine.OneTimePad
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false

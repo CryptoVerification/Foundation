@@ -103,19 +103,19 @@ theorem initial_clock (input : NativeBitstringContext) :
 
 theorem firstArrival_joint (input : NativeBitstringContext) :
     component.firstArrival.procedure.execution.costed input =
-      ((uniform (Foundation.Symmetric.Bits input.data.length)).map (finish input)).map
+      ((uniform (Foundation.Bits input.data.length)).map (finish input)).map
         (fun state => (state, 5 * input.data.length + 2)) := by
   have h := component.firstArrival_joint_of_clock exactClock input (initial_clock_valid input)
     (by change exactClock.remaining (initial input) ≤ 5 * input.data.length + 2; rw [initial_clock])
   rw [PMF.map_comp] at h
   change component.firstArrival.procedure.execution.costed input =
-    ((uniform (Foundation.Symmetric.Bits input.data.length)).map (finish input)).map
+    ((uniform (Foundation.Bits input.data.length)).map (finish input)).map
       (fun state => (state, exactClock.remaining (initial input))) at h
   rwa [initial_clock] at h
 
 theorem firstArrival_key_time (input : NativeBitstringContext) :
     (component.firstArrival.procedure.execution.costed input).map (fun result => (readKey input result.1, result.2)) =
-      (uniform (Foundation.Symmetric.Bits input.data.length)).map (fun key => (key, 5 * input.data.length + 2)) := by
+      (uniform (Foundation.Bits input.data.length)).map (fun key => (key, 5 * input.data.length + 2)) := by
   rw [firstArrival_joint, PMF.map_comp, PMF.map_comp]
   simp only [Function.comp_def, readKey_finish]
 
@@ -128,7 +128,7 @@ theorem firstArrival_time_distribution (input : NativeBitstringContext) :
 theorem equivalentEntries_firstArrival_key_time (input : NativeComponent.EquivalentInput component) :
     (component.equivalentEntries.firstArrival.procedure.execution.costed input).map
       (fun result => (readKey input.logical result.1, result.2)) =
-    (uniform (Foundation.Symmetric.Bits input.logical.data.length)).map
+    (uniform (Foundation.Bits input.logical.data.length)).map
       (fun key => (key, 5 * input.logical.data.length + 2)) := by
   rw [component.equivalentEntries_firstArrival_observe input (readKey input.logical)
     (fun first second h => readKey_equivalent input.logical first second h)]

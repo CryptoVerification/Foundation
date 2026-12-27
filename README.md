@@ -1,36 +1,86 @@
 # Foundation
 
-暗号方式の安全性と実行資源を形式的に証明する、証明支援言語 Lean 4 のライブラリです。
+Lean 4 で暗号の安全性を証明するライブラリです。ひとつの証明から、帰着プログラム、優位性の上界、実行資源の証拠を取り出せます。
 
-暗号の証明は `CryptoLogic.Presented` で構成します。[単項帰着](Foundation/Examples/CryptoLogic.lean) と [二前提帰着](Foundation/Examples/MultiAssumption.lean) の例では、文脈の射を合成してコードを生成し、同じ証明から優位性の上界と実行証拠を得ます。対話機械の実行条件は [`WholeRuntime`](Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) で指定します。
+## 最初の証明
 
-## ビルド
+二つの仮定から結論を導く例です。`r` が登録済みの二前提規則で、`.hyp 0` と `.hyp 1` がそれぞれ左と右の仮定を選びます。
 
-Nix の開発環境でリポジトリのルートから実行します。初回は mathlib のビルド済みファイルを取得できます。
+```lean
+import Foundation
+open Crypto
+
+variable {K : CodeSystem} {L : Language K} {X Y Z : L.Object}
+
+abbrev inputs (L : Language K) (Y Z : L.Object) : Context (.unit L) :=
+  .two ⟨Y, ()⟩ ⟨Z, ()⟩
+
+def combine (r : L.Binary X Y Z) : Proof (inputs L Y Z) X () :=
+  .binary r (.hyp 0) (.hyp 1)
+
+example (r : L.Binary X Y Z) (p : K.Code (L.machine X)) :
+    ((combine (L := L) r).run p).map Prod.fst = [0, 1] := rfl
+```
+
+`Proof Γ X F` は、仮定の文脈 `Γ` から公開パラメータ `F` のもとで目標 `X` を導く証明です。上の例では公開パラメータが固定なので `()` を使います。最後の等式は、生成されたプログラムが左、右の順に仮定を使うことを確かめています。
+
+| したいこと | 書き方 |
+|---|---|
+| 登録した単項規則を使う | `.step rule child` |
+| 単項規則の列を使う | `.unary route child` |
+| 同じ仮定を二度使う | `.binary rule (.hyp 0) (.hyp 0)` |
+| 同じ仮定の複数の位置を一つにまとめる | `proof.contract` |
+| 証明と図式を相互に変換する | `Diagram.ofProof proof` と `diagram.toProof` |
+| 文脈の射を得る | `proof.arrow` と `diagram.cell` |
+| プログラムを生成する | `proof.run code` |
+| 二つの前提から安全性を導く | `model.sound₂ proof left right` |
+| 上界と実行証拠を取得する | `model.loss proof` と `model.runWitnesses proof A W` |
+
+[最初の例の全文](Foundation/Examples/Start.lean) では、図式からの復元、仮定の順序と重複、誤った番号の拒否、安全性の導出を確かめます。具体的な機械を使う場合は [単項帰着](Foundation/Examples/CryptoLogic.lean) と [二前提帰着](Foundation/Examples/MultiAssumption.lean) を参照してください。
+
+## import を選ぶ
+
+| 用途 | import |
+|---|---|
+| 標準の証明基盤 | `Foundation` |
+| 述語論理、文脈の圏、モデル | `Foundation.Logic` |
+| 固定長ビット列とリスト変換 | `Foundation.Bits` |
+| 確率核、期待値、Markov 圏、完全秘匿性 | `Foundation.Probability` |
+| 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
+| 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
+| 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
+| 公開鍵暗号や署名の安全性定義、DDH の仮定 | `Foundation.Notions`、`Foundation.Assumptions` |
+| 実行時間と資源の上界、手続きの合成 | `Foundation.Resources` |
+| 証明図式とゲーム比較 | `Foundation.Polygraph`、`Foundation.Games` |
+| 帰着規則と実行モデルの接続 | `Foundation.Backends` |
+| 具体的な実行モデル | `Foundation.Machine`、`Foundation.Oracle` |
+| 方式ごとの証明 | `Foundation.Symmetric`、`Foundation.Hash`、`Foundation.ElGamal` |
+| 使用例を除く全機能 | `Foundation.All` |
+
+[構成と依存関係](docs/architecture.md) に、各層の役割と新しい証明を追加する場所をまとめています。
+
+## 自分のプロジェクトで使う
+
+[Lean の版](lean-toolchain) を合わせ、利用側の `lakefile.toml` に次を加えます。
+
+```toml
+[[require]]
+name = "Foundation"
+git = "https://github.com/CryptoVerification/Foundation.git"
+rev = "main"
+```
+
+`lake update Foundation` の後に `lake build` を実行します。依存先を固定するには、生成した `lake-manifest.json` をプロジェクトと一緒に保存します。
+
+## このリポジトリで試す
 
 ```sh
 nix develop --no-update-lock-file .#default
 lake exe cache get
-lake build
+lake build Foundation.Examples.Start
 ```
 
-## CI と同じ検査
-
-```sh
-LEAN_NUM_THREADS=2 nix develop --no-update-lock-file .#default -c python3 scripts/verify.py --fetch-cache
-```
-
-キャッシュ取得済みの環境では `--fetch-cache` を省けます。[検査スクリプト](scripts/verify.py) は Lean と Lake が使う Lean の版、固定ファイルのハッシュ、パッケージのリビジョンと作業ツリーを確認します。検査中に依存先の版を更新しません。[CI](.github/workflows/lean.yml) は PR と `main` への push ごとに実行します。空き容量の少ない GitHub ホストの一時 VM でのみ、未使用の SDK を片付けます。
-
-1. [失敗例のテスト](scripts/test_audit.py) で、未完成の証明、未定義の対象、追加公理、重複、対象名の取り違え、不完全な出力などを確実に検出できるか確認します。
-2. Lean のパーサで import を読み、`Foundation/` 以下の全モジュールが [公開入口](Foundation.lean) か [追加ビルド対象](docs/additional-build-targets.txt) から到達できるか確認します。両方をビルドし、各モジュールの実行例や `#guard` も検査します。
-3. [監査対象一覧](docs/axiom-audit-targets.txt) の各宣言を [監査スクリプト](scripts/audit_axioms.py) で照合します。対象は ROM の既存検査、圏論的な安全性論理、PRG、Encrypt-then-MAC、ElGamal、適応的な置換、終端、符号化、有限打切り、サービスと MAC の実行証明です。追加時は一覧と該当する `docs/*-axioms.lean` の両方を更新します。検査ファイルにはライブラリの import、`#print axioms`、空行と `--` のコメント行だけを置きます。
-4. Lean の終了状態、対象名、重複、欠落、出力形式と推移的な公理依存を照合します。許可する公理は `propext`、`Classical.choice`、`Quot.sound` の3つです。公理を使わない宣言も受理し、`sorryAx` や許可外の公理は拒否します。
-5. 公開入口と追加対象を一緒に読み込み、全モジュールの宣言を `Lean.collectAxioms` で検査します。非公開の補題や自動生成された宣言も同じ基準で検査し、読み込んだモジュール名がソースの一覧と一致するか確かめます。
-
-直近の結果は `.lake/verification/status.json` にあります。`run` が示すサブディレクトリにコミット、固定ファイルのハッシュ、環境、検査対象、コマンドごとの終了状態、Lean の出力と `audit.json` を保存します。CI のログは Actions の成果物から取得できます。
-
-一覧の監査は指定した定理の削除や改名を検出します。全体の監査は一覧にない新しい宣言も検査します。`audit.json` の `files` に指定した宣言ごとの依存、`modules` に全モジュールの集計が残ります。定理の引数にある暗号学的な仮定、攻撃者クラス、観測や資源モデルの妥当性は別に吟味してください。[Lean の証明検査](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) と [公理の説明](https://lean-lang.org/doc/reference/latest/Axioms/) に、型検査と公理依存の意味が記載されています。
+`lake build` は標準入口をビルドします。全機能と使用例は `lake build Foundation.All Foundation.Examples` で検査できます。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
 
 ## ドキュメント
 

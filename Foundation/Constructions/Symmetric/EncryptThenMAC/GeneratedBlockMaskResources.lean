@@ -6,7 +6,6 @@ block-mask experiment. The encoded generator is the actual supplied code. -/
 namespace Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask.Resources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ReusableResponse.Initialized
-open Foundation.Examples
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {width : Nat}

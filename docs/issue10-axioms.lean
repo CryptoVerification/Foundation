@@ -13,11 +13,11 @@ import Foundation.Examples.ContextualGameHop
 #print axioms CryptoOracle.ContextualTransform.Contract.run
 #print axioms CryptoOracle.ContextualTransform.Contract.observe
 #print axioms CryptoOracle.ContextualTransform.Contract.bounded
-#print axioms CryptoLogic.Presented.ContextualRule.sound
-#print axioms CryptoLogic.Presented.ContextualRule.zero_gap
-#print axioms CryptoLogic.Presented.ContextualRule.under
-#print axioms CryptoLogic.Presented.ContextualRule.initialized
-#print axioms CryptoLogic.Presented.ContextualRule.firstArrival
+#print axioms Crypto.ContextualRule.sound
+#print axioms Crypto.ContextualRule.zero_gap
+#print axioms Crypto.ContextualRule.under
+#print axioms Crypto.ContextualRule.initialized
+#print axioms Crypto.ContextualRule.firstArrival
 #print axioms Foundation.Symmetric.PRFCounter.Adaptive.round
 #print axioms Foundation.Symmetric.PRFCounter.Adaptive.run_kept
 #print axioms Foundation.Symmetric.PRFCounter.Adaptive.full_law

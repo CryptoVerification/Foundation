@@ -7,7 +7,8 @@ those boundaries, and beyond the output delimiter, are retained verbatim.
 The output frontier has enough explicitly represented blank cells for the
 message. This is an entry precondition, not a runtime allocation operation. -/
 namespace Machine.FlaggedBlockXor.Contextual
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 10000
 set_option linter.unusedSimpArgs false
@@ -170,41 +171,41 @@ private theorem xor_run (before : List (Option Bool)) (pastKey pastCipher key me
     (inputSuffix outputSuffix : List (Option Bool)) (hLength : key.length = message.length) :
     evalConfigWithin code (xoring before pastKey key pastCipher message inputSuffix outputSuffix)
       (7 * key.length + 2) =
-      PMF.pure (xorFinish before (pastKey ++ key) (pastCipher ++ OneTimePad.xorList key message)
+      PMF.pure (xorFinish before (pastKey ++ key) (pastCipher ++ Bits.xorList key message)
         inputSuffix outputSuffix) := by
   induction key generalizing pastKey pastCipher message with
   | nil =>
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, xorFinish, OneTimePad.delimitedTape,
-        Instruction.next, Configuration.advance, Configuration.tape, OneTimePad.xorList, PMF.pure_bind]
+        Instruction.next, Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
       | cons m messages =>
           rw [show 7 * (bit :: rest).length + 2 = 7 + (7 * rest.length + 2) by simp; omega,
             evalConfigWithin_add, xor_bit, PMF.pure_bind, ih _ _ messages (by simpa using hLength)]
-          simp [xorFinish, OneTimePad.xorList, List.append_assoc]
+          simp [xorFinish, Bits.xorList, List.append_assoc]
 
 private theorem xor_run_before_halt (before : List (Option Bool)) (pastKey pastCipher key message : List Bool)
     (inputSuffix outputSuffix : List (Option Bool)) (hLength : key.length = message.length) :
     evalConfigWithin code (xoring before pastKey key pastCipher message inputSuffix outputSuffix)
       (7 * key.length + 1) =
-      PMF.pure {xorFinish before (pastKey ++ key) (pastCipher ++ OneTimePad.xorList key message)
+      PMF.pure {xorFinish before (pastKey ++ key) (pastCipher ++ Bits.xorList key message)
         inputSuffix outputSuffix with halted := false} := by
   induction key generalizing pastKey pastCipher message with
   | nil =>
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, xorFinish, OneTimePad.delimitedTape,
-        Instruction.next, Configuration.advance, Configuration.tape, OneTimePad.xorList, PMF.pure_bind]
+        Instruction.next, Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
       | cons m messages =>
           rw [show 7 * (bit :: rest).length + 1 = 7 + (7 * rest.length + 1) by simp; omega,
             evalConfigWithin_add, xor_bit, PMF.pure_bind, ih _ _ messages (by simpa using hLength)]
-          simp [xorFinish, OneTimePad.xorList, List.append_assoc]
+          simp [xorFinish, Bits.xorList, List.append_assoc]
 
 /-- Context outside the explicitly delimited packet is arbitrary. -/
 structure Input where
@@ -229,7 +230,7 @@ def finish (input : Input) : Configuration :=
       { left := (request input.message ++ input.key).reverse.map some ++ none :: input.inputFrame
         right := input.inputSuffix }
     outputTape :=
-      { left := (OneTimePad.xorList input.key input.message).reverse.map some
+      { left := (Bits.xorList input.key input.message).reverse.map some
         right := input.outputSuffix }
     halted := true }
 

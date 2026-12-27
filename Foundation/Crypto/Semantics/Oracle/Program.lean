@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 /-! Explicit adaptive oracle computations. Oracle calls are syntax nodes,
 not unrestricted host function calls. Local fair coins are separate nodes.

@@ -6,7 +6,6 @@ rejected data entry, and skipped terminal entry. The latter two are the only
 halts that the table-loop compiler will replace by a restart jump. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorStep
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -7,7 +7,6 @@ Together these properties bound the entire execution by its endpoint states
 without imposing a growth axiom on arbitrary calls to the ideal oracle. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

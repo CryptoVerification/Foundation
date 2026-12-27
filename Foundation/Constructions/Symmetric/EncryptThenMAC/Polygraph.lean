@@ -27,10 +27,10 @@ def expansionPath : Diagram.Cell3 (expand proof) expandedProof :=
     funext i
     simp [expand, proof, expandedProof, Translation.forest_diagram])
 
-variable {K : CryptoLogic.General.CodeSystem} {auth enc mac : K.Machine}
+variable {K : Crypto.CodeSystem} {auth enc mac : K.Machine}
 
-theorem code_preserved (cE : CryptoLogic.General.Compiler K auth enc)
-    (cM : CryptoLogic.General.Compiler K auth mac) (length : Nat)
+theorem code_preserved (cE : Crypto.Compiler K auth enc)
+    (cM : Crypto.Compiler K auth mac) (length : Nat)
     {Γ Δ : Foundation.Logic.Context Logic.higher} (d : Diagram Logic.higher Γ Δ)
     (env : Environment (Operational.higherCode cE cM length) Γ) (i : Fin Δ.length) :
     (expand d).eval (Operational.lowerCode cE cM length) env i =
@@ -61,8 +61,8 @@ theorem proof_loss (ε δ : ℝ≥0∞) :
   rw [loss_preserved]
   rfl
 
-theorem proof_codes (cE : CryptoLogic.General.Compiler K auth enc)
-    (cM : CryptoLogic.General.Compiler K auth mac) (code : K.Code auth) :
+theorem proof_codes (cE : Crypto.Compiler K auth enc)
+    (cM : Crypto.Compiler K auth mac) (code : K.Code auth) :
     (expand proof).eval (Operational.lowerCode cE cM 2)
       (fun i input => [(i, ⟨Operational.machine (Logic.context.claim i).object, input⟩)]) 0 code =
       [(0, ⟨enc, cE.run code⟩), (1, ⟨mac, cM.run code⟩)] := by
@@ -73,7 +73,7 @@ variable {E : Encryption} {M : MAC E.Ciphertext}
   {X : Operational.Backend.{v} K auth (goal E M)}
   {Y : Operational.Backend.{v} K enc (encryptionGoal E)}
   {Z : Operational.Backend.{v} K mac (macGoal E M)}
-  {cE : CryptoLogic.General.Compiler K auth enc} {cM : CryptoLogic.General.Compiler K auth mac}
+  {cE : Crypto.Compiler K auth enc} {cM : Crypto.Compiler K auth mac}
 
 theorem witnesses_preserved (R : Operational.Realization X Y Z cE cM) (length : Nat)
     {Γ Δ : Foundation.Logic.Context Logic.higher} (d : Diagram Logic.higher Γ Δ)

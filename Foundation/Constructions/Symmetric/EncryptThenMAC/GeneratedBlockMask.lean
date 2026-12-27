@@ -1,4 +1,4 @@
-import Foundation.Examples.ReusableBlockPad
+import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableBlockPad
 import Foundation.Constructions.Symmetric.PRGEncryption
 
 /-! The real block-mask experiment with any certified finite key-generation
@@ -8,7 +8,6 @@ premise, never inferred from execution or from its declared budget. -/
 namespace Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open Foundation.Examples
 open scoped ENNReal
 universe u v
 set_option backward.isDefEq.respectTransparency false

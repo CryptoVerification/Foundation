@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Simultaneous realization of selected binary couplings. Each edge by
 itself is an exact coupling of uniform games. Global realization is a separate

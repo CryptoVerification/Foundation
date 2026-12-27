@@ -4,6 +4,8 @@ import Foundation.Crypto.Meta.General.Normalization
 equipped with execution certificates. A branch transforms witnesses. A
 security reduction additionally needs a quantitative loss inequality. -/
 
+open Crypto (CodeSystem Compiler CompilerChain Language Route Signature)
+
 namespace CryptoLogic.General
 
 open CategoryTheory
@@ -240,20 +242,26 @@ theorem arrow_problem (f : CertifiedReduction X Y) :
 
 end CertifiedReduction
 
-namespace ReductionExpr
+end CryptoLogic.General
+
+namespace Crypto.Route
+
+open CryptoLogic.General CategoryTheory
+universe u v a b
+set_option linter.checkUnivs false
+
 variable {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L)
   {X Y Z : L.Object}
 
-def interpret (r : ReductionExpr L X Y) :
+def interpret (r : Route L X Y) :
     CertifiedObject.of (S.interpret X) ⟶ CertifiedObject.of (S.interpret Y) :=
   (r.eval S).arrow
 
-theorem interpret_seq (f : ReductionExpr L X Y) (g : ReductionExpr L Y Z) :
+theorem interpret_seq (f : Route L X Y) (g : Route L Y Z) :
     (f.seq g).interpret S = f.interpret S ≫ g.interpret S := rfl
 
-theorem interpret_compiler (r : ReductionExpr L X Y) :
+theorem interpret_compiler (r : Route L X Y) :
     (r.interpret S).implementation.chain = r.compiler.chain :=
   congrArg Compiler.chain (r.eval_compiler S)
 
-end ReductionExpr
-end CryptoLogic.General
+end Crypto.Route

@@ -5,6 +5,8 @@ import Foundation.Crypto.Meta.General.ComparisonCategory
 After observing the four components of the registered comparison, its
 image consists exactly of the quantitative arrows preserving negligibility. -/
 
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.Experiment.ComputationalPath
 open CategoryTheory General
 

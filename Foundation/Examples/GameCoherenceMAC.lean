@@ -19,7 +19,7 @@ abbrev FullOutcome := CryptoOracle.Outcome (Fin 8) (Fin 256) Bool
 
 def fullLaw (schedule : Schedule 8) : PMF FullOutcome :=
   (uniform (Fin 8 → Fin 256)).bind fun key =>
-    ((checkedAttack [] Foundation.Symmetric.RandomFunctionMACSchedules.Examples.attack).run
+    ((checkedAttack [] Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack).run
       Cube.coordinateOracle ((localCertificate 8 (Fin 256)).toCube.run (order schedule) (∅, key)))
 
 def fullGame (schedule : Schedule 8) : Observed :=

@@ -5,7 +5,7 @@ import Foundation.Crypto.Semantics.Oracle.PrivateEncodedStorage
 all three programs and every private runtime state. The execution clock is
 still the physical controller clock, not a bit-encoding interpreter clock. -/
 namespace CryptoLogic.General.OneUseEncodedObservedBackend
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive
+open Foundation.Probability CryptoOracle.Interactive
 universe u v
 set_option backward.isDefEq.respectTransparency false
 

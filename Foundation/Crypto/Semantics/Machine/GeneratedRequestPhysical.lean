@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Machine.GeneratedRequest
 Unlike cell equivalence, these equalities retain the saved outer blank
 introduced by the real rewind and the explicit terminal delimiter. -/
 namespace Machine.GeneratedRequest
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 def samplerPhysicalEntry (message : List Bool) : Configuration :=

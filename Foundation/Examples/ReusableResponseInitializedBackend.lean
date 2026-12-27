@@ -78,7 +78,7 @@ theorem executes : (profile c P).ExecutesWithin (runtime State) F ReusableRespon
     exact Nat.le_refl _
   · rw [completion, Completion.ofProcedure_semantics, ReusableResponseInitializedTwoQueries.semantics,
       PMF.map_comp, PMF.map_comp]
-    change (Foundation.Probability.uniform (Foundation.Symmetric.Bits c.width)).map (fun _ => false) = PMF.pure false
+    change (Foundation.Probability.uniform (Foundation.Bits c.width)).map (fun _ => false) = PMF.pure false
     exact PMF.map_const _ _
 
 /-- Contexts may vary with the security parameter, public instance and

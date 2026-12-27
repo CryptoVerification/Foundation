@@ -6,7 +6,7 @@ import Foundation.Constructions.Hash.NativeSimulatorLookupDispatchPacket
 cache-or-local-uniform native code. Observations below read actual table and
 response cells; packet export and terminal recognition are separate stages. -/
 namespace Foundation.Hash.Native.SimulatorDispatchQueryLoading
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

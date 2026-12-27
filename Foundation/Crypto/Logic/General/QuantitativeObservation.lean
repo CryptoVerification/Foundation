@@ -3,6 +3,8 @@ import Foundation.Crypto.Logic.Polygraph.Experiment
 
 /-! Quantitative changes of observation on one unchanged machine experiment.
 The advantage bound is supplied independently of the execution certificate. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.QuantitativeReduction
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false

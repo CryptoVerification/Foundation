@@ -6,7 +6,6 @@ is kept in full on the output tape. Counter allocation, transfer, clearing, and
 both table/counter scans are actual native instructions with exact costs. -/
 namespace Foundation.Hash.Native.SimulatorFuelPrepare
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

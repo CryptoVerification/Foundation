@@ -7,7 +7,7 @@ first native halt. Loading and hashing share the same physical controller;
 the joint law keeps the cache, all tapes, trace and genuine elapsed time. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

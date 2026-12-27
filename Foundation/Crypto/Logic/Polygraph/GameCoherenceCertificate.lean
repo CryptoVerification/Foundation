@@ -5,6 +5,8 @@ reduction on a separate retained witness register. The register contains the
 full witness, including resources and actual realization evidence. An optional
 representation equality connects the source game probability to the reduction's
 security goal; it is required before deriving a cryptographic advantage bound. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 open Foundation.Probability General
 open scoped ENNReal

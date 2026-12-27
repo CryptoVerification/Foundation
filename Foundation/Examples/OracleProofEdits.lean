@@ -31,7 +31,7 @@ theorem ordinary_compile_eq {Input Tag : Type} [DecidableEq Input] [DecidableEq 
       funext bit
       exact ih bit signed
 
-abbrev attack := Foundation.Symmetric.RandomFunctionMACSchedules.Examples.attack
+abbrev attack := Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack
 
 /-- The adaptive three-signing-query example includes a repeated message,
 coins, and response-dependent selection of its second message. Both routes
@@ -52,7 +52,7 @@ theorem adaptive_ideal_bound :
     after_bound attack [] [] (by intro entry member; cases member)
 
 theorem adaptive_reduction_queries : (distinguisher attack).BoundedQueries 4 :=
-  distinguisher_queries Foundation.Symmetric.RandomFunctionMACSchedules.Examples.attack_queries
+  distinguisher_queries Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack_queries
 
 theorem cached_adaptive_posterior_square :
     (uniform (Fin 8 → Fin 256)).bind (fun function =>
@@ -70,7 +70,7 @@ theorem cached_adaptive_bound :
     cached_bound attack [] [] (by intro entry member; cases member)
 
 theorem cached_adaptive_reduction_queries : (cachedDistinguisher attack).BoundedQueries 4 :=
-  cachedDistinguisher_queries Foundation.Symmetric.RandomFunctionMACSchedules.Examples.attack_queries
+  cachedDistinguisher_queries Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack_queries
 
 /-- A concrete use of the cache-dependent rule. Both actual lookups remain
 in the program; replacing the second response by the first is justified. -/

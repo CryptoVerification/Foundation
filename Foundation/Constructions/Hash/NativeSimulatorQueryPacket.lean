@@ -4,7 +4,7 @@ import Foundation.Constructions.Hash.NativeSimulatorDispatchQueryLoading
 cache-or-local-uniform code, then scans and reverses its response. The table
 is retained throughout. Terminal recognition is not implemented here. -/
 namespace Foundation.Hash.Native.SimulatorQueryPacket
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

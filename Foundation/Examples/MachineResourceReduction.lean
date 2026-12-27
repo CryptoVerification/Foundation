@@ -80,7 +80,7 @@ inductive Rule : Profile → Profile → Type where
   | guard : Rule .source .guarded
   | append (X) : Rule X X
 
-abbrev language : General.Language system where
+abbrev language : Crypto.Language system where
   Object := Profile
   machine := fun _ => Kind.native
   Unary := Rule
@@ -90,38 +90,30 @@ abbrev language : General.Language system where
   Binary := fun _ _ _ => PEmpty
   binaryCompilers := fun e => nomatch e
 
-abbrev parameters : Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun e => nomatch e
-  right := fun e => nomatch e
+abbrev parameters := Crypto.Params.unit language
 
-abbrev singleton (X : Profile) : Presented.Context parameters :=
-  Foundation.Logic.Context.singleton (T := Presented.presentation parameters) ⟨X, ()⟩
+abbrev singleton (X : Profile) : Crypto.Context parameters :=
+  .one ⟨X, ()⟩
 
-def guard : Presented.Derivation parameters (singleton .guarded) Profile.source () :=
-  Presented.Derivation.transport (P := parameters) (Γ := singleton .guarded) (.primitive Rule.guard) ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters)
-      (Γ := singleton .guarded) 0)
+def guard : Crypto.Proof (singleton .guarded) Profile.source () :=
+  .step Rule.guard (.hyp 0)
 
-def append (X : Profile) : Presented.Derivation parameters (singleton X) X () :=
-  Presented.Derivation.transport (P := parameters) (Γ := singleton X) (.primitive (Rule.append X)) ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters)
-      (Γ := singleton X) 0)
+def append (X : Profile) : Crypto.Proof (singleton X) X () :=
+  .step (Rule.append X) (.hyp 0)
 
-def proof : Presented.Derivation parameters (singleton .guarded) Profile.source () :=
+def proof : Crypto.Proof (singleton .guarded) Profile.source () :=
   guard.substitute (append .guarded).arrow.forest
 
 theorem cut : proof.arrow = (append .guarded).arrow ≫ guard.arrow :=
   Foundation.Logic.Derivation.arrow_substitute _ _
 
 theorem run (p : Program) :
-    Presented.Derivation.run proof p =
+    Crypto.Proof.run proof p =
       [(0, ⟨Kind.native, GuardedCompiler.rawCompile p ++ [.halt]⟩)] := by
   rw [proof, Foundation.Logic.Derivation.forest_arrow]
   rfl
 
-noncomputable def model : General.Signature language where
+noncomputable def model : Crypto.Signature language where
   interpret := fun X => resourceObject protocol (resources X)
   unary := by
     intro X Y e
@@ -136,19 +128,11 @@ noncomputable def model : General.Signature language where
   left_compiler := fun e => nomatch e
   right_compiler := fun e => nomatch e
 
-noncomputable def interpretation : Presented.Interpretation parameters model where
-  family := fun _ _ => ()
-  unary := by
-    intro X Y r F
-    induction r with
-    | identity => rfl
-    | primitive e => cases e <;> rfl
-    | seq first second hf hs =>
-        change _ = (second.eval model).reduction.mapFamily
-          ((first.eval model).reduction.mapFamily _)
-        rw [← hf (), ← hs ()]
-  left := fun e => nomatch e
-  right := fun e => nomatch e
+noncomputable def interpretation : Crypto.Model parameters model :=
+  .unit model (fun _ _ => ())
+    (by intro _ _ e; cases e; rfl)
+    (fun e => nomatch e)
+    (fun e => nomatch e)
 
 theorem emitted_witnesses :
     (interpretation.runWitnesses proof randomFamily twoStepWitness).map

@@ -8,7 +8,8 @@ import Foundation.Crypto.Semantics.Machine.ResponseExport
 request, rewind its preserved source, and append a uniform key using the
 source cells as length markers. The code is independent of message length. -/
 namespace Machine.GeneratedRequest
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable def writer : NativeComponent (List Bool) Configuration :=

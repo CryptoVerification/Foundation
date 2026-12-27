@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.BoundaryExactTime
 before its complete horizon. Absorption excludes every earlier halt and
 identifies the composed cumulative cost with the actual first halt. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveExecution
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000

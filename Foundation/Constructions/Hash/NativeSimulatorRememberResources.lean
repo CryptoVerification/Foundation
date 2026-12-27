@@ -6,7 +6,7 @@ Counts include finite code, both tapes, old table, external state and history
 at every supported intermediate state. Layout preparation is outside entry.
 Encoded length is not host RAM use; transitions are not wall-clock time. -/
 namespace Foundation.Hash.Native.SimulatorRemember
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type*}
 

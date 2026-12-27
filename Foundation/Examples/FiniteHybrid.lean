@@ -19,19 +19,19 @@ private def native? : Sigma system.Code → Option Machine.Program
 -- Check exact programs and indices before and after diagram normalization.
 /-- info: true -/
 #guard_msgs in
-#eval (Presented.Derivation.run (FiniteHybrid.proof 3) program).map
+#eval (Crypto.Proof.run (FiniteHybrid.proof 3) program).map
     (fun (i, c) => (i, native? c)) ==
     (List.range 4).map (fun i => (i, some program))
 
 /-- info: true -/
 #guard_msgs in
-#eval (Polygraph.Derivation.run
-    (Polygraph.Derivation.normalize (Polygraph.FiniteHybrid.proof 3)) program).map
+#eval (Crypto.Diagram.run
+    (Crypto.Diagram.normalize (Polygraph.FiniteHybrid.proof 3)) program).map
     (fun (i, c) => (i, native? c)) ==
     (List.range 4).map (fun i => (i, some program))
 
 example (k : Nat) (p : Machine.Program) :
-    Presented.Derivation.run (FiniteHybrid.proof k) p =
+    Crypto.Proof.run (FiniteHybrid.proof k) p =
       (List.range (k + 1)).map (fun i => (i, (⟨Kind.native, p⟩ : Sigma system.Code))) :=
   FiniteHybrid.run k p
 
@@ -57,11 +57,11 @@ example : ((FiniteHybrid.interpretation games).loss (FiniteHybrid.proof 3)).eval
 example (A)
     (W : (nativeObject (ThreeGames.object (games 0) (games 4))).Witness (fun _ => ()) A)
     (size : Nat) :
-    ((Polygraph.Derivation.runWitnesses (FiniteHybrid.interpretation games)
-      (Polygraph.Derivation.normalize (Polygraph.FiniteHybrid.proof 3)) A W).map
+    ((Crypto.Diagram.runWitnesses (FiniteHybrid.interpretation games)
+      (Crypto.Diagram.normalize (Polygraph.FiniteHybrid.proof 3)) A W).map
       (fun out => out.witness.resources size)).sum = 4 * W.resources size := by
-  rw [Polygraph.Derivation.normalize_witnesses, Polygraph.FiniteHybrid.proof,
-    Polygraph.Derivation.runWitnesses_ofPresented]
+  rw [Crypto.Diagram.normalize_witnesses, Polygraph.FiniteHybrid.proof,
+    Crypto.Diagram.runWitnesses_ofProof]
   exact FiniteHybrid.witnesses_budget games 3 A W size
 
 end CryptoLogic.General.FiniteHybridExamples

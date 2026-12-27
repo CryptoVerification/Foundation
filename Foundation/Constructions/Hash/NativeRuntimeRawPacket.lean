@@ -6,7 +6,7 @@ The proof-side output view retains the complete actual native frame; the
 packet has already been assembled by the executed exporter. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

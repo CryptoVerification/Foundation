@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionFirstArrival
 masking, cleanup, and every linker halt. Timing-aware secrecy below uses
 the actual ciphertext/time joint distribution, without a joint-law premise. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000

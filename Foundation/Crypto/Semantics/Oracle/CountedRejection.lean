@@ -1,12 +1,13 @@
 import Foundation.Crypto.Semantics.Oracle.CountedCaller
 import Foundation.Crypto.Semantics.Oracle.SelectedRejection
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 
 /-! One real counted rejection round, with request selection and marker
 consumption both charged. Its output retains the chosen bit in the public
 trace; the complete physical key and both caller tapes survive the round. -/
 namespace CryptoOracle.Interactive.CountedRejection
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {width : Nat} (native : Machine.Program) (oracle : BitOracle State)

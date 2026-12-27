@@ -6,6 +6,8 @@ reduction have an explicit fixed-code extraction. Depth may depend on the
 security parameter: no constant-depth or polynomial-depth premise is used.
 This result is for the specified appended-halt passes, not arbitrary passes
 or arbitrary parameter-dependent cryptographic proof families. -/
+open Crypto (Compiler)
+
 namespace Foundation.Symmetric.Generator.Optimized.Pipeline
 open Foundation.Probability CryptoLogic.General
 set_option backward.isDefEq.respectTransparency false

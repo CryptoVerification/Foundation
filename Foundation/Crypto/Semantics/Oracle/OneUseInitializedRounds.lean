@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Oracle.OneUseProgramInitialization
 native-generated key. Whole execution includes generation, all rounds and a
 real caller terminal. No concrete bit-width or query transcript is fixed. -/
 namespace CryptoOracle.Interactive.OneUseInitializedRounds
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}

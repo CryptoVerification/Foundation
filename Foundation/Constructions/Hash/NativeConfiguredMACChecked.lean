@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.NativeCheckedRelocation
-import Foundation.Examples.MixedCircuitMACLinkedGame
+import Foundation.Constructions.Symmetric.RandomFunctionMACLink
 
 /-! Accepted traces for the actual linked caller, including the physical
 analysis/head-restoration suffix. No terminal padding is used at a live

@@ -79,7 +79,7 @@ theorem semantics (spent : Bool) :
   cases spent <;> simp only [invocation, Bool.false_eq_true, ↓reduceIte, Procedure.physical_semantics]
   · rw [OneUseXorInvocation.distribution]
     simp only [result, keyStore, packet, Bool.false_eq_true, ↓reduceIte, operands,
-      Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
+      Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor]
   · rw [OneUseSource.spentInvocation_distribution]
     rfl
 

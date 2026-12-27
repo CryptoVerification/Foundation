@@ -26,8 +26,16 @@ def pins():
 
 
 def targets():
-    files = [MANIFEST, EXTRA, *sorted((ROOT / "docs").glob("*-axioms.lean"))]
+    files = [MANIFEST, EXTRA, ROOT / "README.md", *sorted((ROOT / "docs").glob("*-axioms.lean"))]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+
+def readme_examples(markdown):
+    """Read each standalone Lean example exactly as a client would copy it."""
+    blocks = re.findall(r"^```lean[ \t]*\n(.*?)^```[ \t]*$", markdown, re.MULTILINE | re.DOTALL)
+    if not blocks or any(not b.strip() for b in blocks):
+        raise ValueError("Expected a nonempty Lean example in README.md")
+    return blocks
 
 
 def output(*args):
@@ -124,6 +132,10 @@ def main():
         check_version("lake-lean", run("lake-lean", "lake", "env", "lean", "--version"), required)
         summary["packages"] = package_revisions()
         run("build", "lake", "build")
+        for i, source in enumerate(readme_examples((ROOT / "README.md").read_text()), start=1):
+            example = logs / f"Readme{i}.lean"
+            example.write_text(source, encoding="utf-8")
+            run(f"readme-{i}", "lake", "env", "lean", "-DwarningAsError=true", str(example))
         extra = additional_targets()
         if extra:
             run("additional", "lake", "build", *extra)

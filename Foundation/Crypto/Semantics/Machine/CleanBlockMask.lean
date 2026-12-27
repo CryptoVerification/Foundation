@@ -6,6 +6,7 @@ import Foundation.Crypto.Semantics.Machine.NativeBackwardErasure
 block. The ciphertext tape is retained. The full exit remains the actual
 finite representation; this does not yet construct the public experiment. -/
 namespace Machine.CleanBlockMask
+open Foundation (Bits)
 open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
@@ -76,22 +77,22 @@ theorem scratch_blank (input : Input) (target : Configuration)
 
 theorem ciphertext (input : Input) (target : Configuration)
     (hTarget : target ∈ (link.native.execution.semantics input).support) :
-    target.inputTape.bits = OneTimePad.xorList input.key input.message := by
+    target.inputTape.bits = Bits.xorList input.key input.message := by
   have h := (exit_equivalent input target hTarget).2.2.1.bits
   change target.inputTape.bits = (FlaggedBlockXor.final input.key input.message).outputBits at h
   exact h.trans (FlaggedBlockXor.final_output _ _)
 
 theorem observation (input : Input) :
     (link.native.execution.semantics input).map (fun machine => (machine.inputTape.bits, machine.outputTape.bits)) =
-      PMF.pure (OneTimePad.xorList input.key input.message, []) := by
+      PMF.pure (Bits.xorList input.key input.message, []) := by
   have h : (link.native.execution.semantics input).map (fun machine => (machine.inputTape.bits, machine.outputTape.bits)) =
-      (link.native.execution.semantics input).map (fun _ => (OneTimePad.xorList input.key input.message, [])) := by
+      (link.native.execution.semantics input).map (fun _ => (Bits.xorList input.key input.message, [])) := by
     rw [PMF.map, PMF.map, ← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
     congr 1
     funext target hTarget
     have hBlank : target.outputTape.bits = [] := (scratch_blank input target hTarget).bits
     change PMF.pure (target.inputTape.bits, target.outputTape.bits) =
-      PMF.pure (OneTimePad.xorList input.key input.message, [])
+      PMF.pure (Bits.xorList input.key input.message, [])
     rw [ciphertext input target hTarget, hBlank]
   exact h.trans (PMF.map_const _ _)
 
@@ -99,7 +100,7 @@ theorem run (input : Input) (horizon : Nat) (hTime : 54 * input.message.length +
     (evalConfigWithin link.code (RetainedCopy.copying [] input.key
       ((FlaggedBlockXor.request input.message).reverse.map some)) horizon).map
         (fun machine => (machine.inputTape.bits, machine.outputTape.bits)) =
-      PMF.pure (OneTimePad.xorList input.key input.message, []) := by
+      PMF.pure (Bits.xorList input.key input.message, []) := by
   have h := link.run input horizon (by change link.native.execution.budget input ≤ horizon; rw [budget]; exact hTime)
   exact (congrArg (fun distribution => distribution.map (fun machine => (machine.inputTape.bits, machine.outputTape.bits))) h).trans
     (observation input)

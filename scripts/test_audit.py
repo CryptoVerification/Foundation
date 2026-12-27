@@ -8,8 +8,8 @@ import unittest
 
 from audit_axioms import (ROOT, analyse, analyse_modules, check_file, check_probe,
                           cross_duplicates, module_probe, read_manifest)
-from check_public_imports import check
-from verify import check_version
+from check_public_imports import EXAMPLES, LIBRARY, check
+from verify import check_version, readme_examples
 
 
 def info(text):
@@ -104,14 +104,75 @@ class AuditTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_manifest(path)
 
+    def test_readme_examples(self):
+        code = "import Foundation\n"
+        markdown = f"```lean\n{code}```\n```sh\nlake build\n```\n```lean\n{code}```"
+        self.assertEqual(readme_examples(markdown), [code, code])
+        for empty in ["no examples", "```lean\n\n```"]:
+            with self.assertRaisesRegex(ValueError, "nonempty Lean example"):
+                readme_examples(empty)
+
     def test_public_coverage(self):
+        targets = [LIBRARY, EXAMPLES]
         graph = {"Foundation": ["Foundation.A"], "Foundation.A": ["Foundation.B"],
-                 "Foundation.B": [], "Foundation.C": []}
+                 "Foundation.B": [], "Foundation.C": [], LIBRARY: ["Foundation"],
+                 EXAMPLES: ["Foundation.Examples.Test"], "Foundation.Examples.Test": ["Foundation.C"]}
+        # Even though Test sees C, C must be independently reachable by clients.
         with self.assertRaisesRegex(ValueError, "Foundation.C"):
-            check(graph, [])
+            check(graph, targets)
+        graph[LIBRARY].append("Foundation.C")
+        report = check(graph, targets)
+        self.assertEqual(report["default_modules"], 2)
+        self.assertEqual(report["public_modules"], 4)
+        self.assertEqual(report["example_modules"], 2)
+        self.assertEqual(report["covered"], 6)
+        with self.assertRaisesRegex(ValueError, "Missing build target"):
+            check(graph, [LIBRARY])
         with self.assertRaisesRegex(ValueError, "Missing local module"):
-            check(graph, ["Foundation.D"])
-        self.assertEqual(check(graph, ["Foundation.C"])["covered"], 3)
+            check(graph, [*targets, "Foundation.D"])
+        graph[EXAMPLES] = []
+        with self.assertRaisesRegex(ValueError, "Foundation.Examples.Test"):
+            check(graph, targets)
+
+    def test_subject_coverage(self):
+        scheme = "Foundation.Constructions.Symmetric.Scheme"
+        # A direct All import would hide the omission from Symmetric.
+        graph = {"Foundation": [], LIBRARY: ["Foundation", "Foundation.Symmetric", scheme],
+                 "Foundation.Symmetric": [], scheme: [], EXAMPLES: []}
+        with self.assertRaisesRegex(ValueError, "Missing from Foundation.Symmetric"):
+            check(graph, [LIBRARY, EXAMPLES])
+        graph["Foundation.Symmetric"].append(scheme)
+        check(graph, [LIBRARY, EXAMPLES])
+
+    def test_import_boundaries(self):
+        for source, dependency, reason in [
+            ("Foundation.Bits", "Foundation.Probability.Bits", "outside Foundation.Bits"),
+            ("Foundation.Logic.A", "Foundation.Probability.B", "outside Foundation.Logic"),
+            ("Foundation.Probability.A", "Foundation.Crypto.B", "outside Foundation.Probability"),
+            ("Foundation.Crypto.Proof", "Foundation.Crypto.Model", "syntax imports semantics"),
+            ("Foundation.Crypto.Backend", "Foundation.Constructions.B", "outside Foundation.Crypto"),
+            ("Foundation.Crypto.Diagram", "Foundation.Crypto.Bounds", "syntax imports semantics"),
+            ("Foundation.Crypto.Core.A", "Foundation.Crypto.Proof", "outside Foundation.Crypto.Core"),
+            ("Foundation.Crypto.Semantics.A", "Foundation.Crypto.Model", "outside Foundation.Crypto.Semantics"),
+            ("Foundation.Crypto.Backend", "Foundation.Symmetric", "outside Foundation.Crypto"),
+            ("Foundation.Notions.PKE", "Foundation.Constructions.B", "outside Foundation.Notions"),
+            ("Foundation.A", "Foundation.Crypto.Semantics.Machine.B", "Default import"),
+            ("Foundation.A", "Foundation.Crypto.Semantics.Oracle.B", "Default import"),
+            ("Foundation.ExamplesExtra", "Foundation.Examples.Test", "imports examples"),
+        ]:
+            with self.subTest(edge=(source, dependency)):
+                graph = {"Foundation": [], source: [dependency], dependency: [],
+                         LIBRARY: ["Foundation"], EXAMPLES: []}
+                graph["Foundation" if reason == "Default import" else LIBRARY].append(source)
+                with self.assertRaisesRegex(ValueError, reason) as result:
+                    check(graph, [LIBRARY, EXAMPLES])
+                self.assertIn(f"{source} -> {dependency}", str(result.exception))
+
+    def test_duplicate_import_below_root(self):
+        graph = {"Foundation": [], LIBRARY: ["Foundation", "Foundation.A"],
+                 "Foundation.A": ["Foundation", "Foundation"], EXAMPLES: []}
+        with self.assertRaisesRegex(ValueError, "Duplicate imports in Foundation.A"):
+            check(graph, [LIBRARY, EXAMPLES])
 
     def test_module_results(self):
         valid = info("Foundation.A 5 2 1")

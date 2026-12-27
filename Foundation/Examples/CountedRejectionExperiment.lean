@@ -74,9 +74,9 @@ theorem suffix_response (key : Bits width) (result : Value State × Unit) :
     OneUseXorInvocation.final, OneUseAdaptiveSecrecyExamples.packet,
     OneUseAdaptiveSecrecyExamples.operands, Machine.Configuration.outputBits,
     ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
-    Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
-  exact (Machine.OneTimePad.toList_xor key message).symm.trans
-    ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Machine.OneTimePad.toList_xor message key))
+    Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor]
+  exact (Bits.toList_xor key message).symm.trans
+    ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Bits.toList_xor message key))
 
 noncomputable def ciphertext :=
   (TimedExecution.eval

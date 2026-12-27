@@ -196,9 +196,9 @@ theorem ciphertext_uniform : ciphertext message oracle state trace =
     intro key
     simp [OneUseAdaptiveSecrecyExamples.packet, OneUseXorInvocation.final, operands,
       Machine.Configuration.outputBits, ResponseLoading.loaded, ResponseLoading.fromCells,
-      Machine.Tape.bits, Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
-    exact (Machine.OneTimePad.toList_xor key message).symm.trans
-      ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Machine.OneTimePad.toList_xor message key))
+      Machine.Tape.bits, Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor]
+    exact (Bits.toList_xor key message).symm.trans
+      ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Bits.toList_xor message key))
   simp_rw [he]
   change (uniform (Bits width)).map (fun key => true :: (Foundation.Symmetric.OneTimePad.encrypt key message).toList) = _
   have h := congrArg (fun distribution => distribution.map (fun bits : Bits width => true :: bits.toList))

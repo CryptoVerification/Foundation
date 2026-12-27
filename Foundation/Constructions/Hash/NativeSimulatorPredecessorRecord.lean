@@ -8,7 +8,6 @@ then compare the raw response with the runtime target. No delimiter is inserted
 into the private table. Marker filtering and the table loop are separate stages. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorRecord
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

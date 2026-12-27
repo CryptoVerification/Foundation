@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.PRGPolygraph
-import Foundation.Crypto.Meta.Polygraph.Normalization
+import Foundation.Crypto.Diagram.Normalize
 import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
 
 /-! The existing local PRG proof uses the general experiment/path APIs.

@@ -9,7 +9,7 @@ import Foundation.Crypto.Semantics.Oracle.PacketResponseServiceExactTime
 export. The input table retains the full key. The redundant last output key
 cell is erased to create the exporter's adjacent blank delimiter. -/
 namespace Foundation.Hash.Native.SimulatorRememberResponse
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

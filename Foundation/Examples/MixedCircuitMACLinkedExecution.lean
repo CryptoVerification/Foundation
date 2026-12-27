@@ -1,3 +1,4 @@
+import Foundation.Constructions.Symmetric.RandomFunctionMACLink
 import Foundation.Examples.MixedCircuitMACLinkedPrefix
 
 /-! A single actual linked program: four adaptive native MAC calls, original
@@ -10,7 +11,6 @@ open RandomFunctionMACNativeCaller.Native (returned extendTrace)
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 
-def linkedCode (mask : List Bool) : Code := HaltReturn.host RandomFunctionMACNativeOptimized.code (NativeVerdictRestore.code mask)
 def budget (mask : List Bool) : Nat := 286 + (3 * mask.length + 4)
 
 def finalize {State : Type} (mask : List Bool) (frame : Configuration State) : Configuration State :=
@@ -18,10 +18,6 @@ def finalize {State : Type} (mask : List Bool) (frame : Configuration State) : C
   | .running machine => CodeRelocation.frame RandomFunctionMACNativeOptimized.code.length
       ⟨frame.state, .running (NativeVerdictRestore.finish mask machine.inputTape machine.outputTape), frame.reverseTrace⟩
   | _ => frame
-
-theorem linkedCode_length (mask : List Bool) : (linkedCode mask).length = 257 + 5 * mask.length := by
-  rw [linkedCode, HaltReturn.host_length, RandomFunctionMACNativeOptimized.code_length, NativeVerdictRestore.code_length]
-  omega
 
 theorem comparison_run {State : Type} (mask : List Bool) (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (coin : Bool) (candidate actual : Tag) :

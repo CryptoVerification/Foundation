@@ -4,6 +4,8 @@ import Foundation.Crypto.Logic.Polygraph.MixedCircuitComputational
 underlying reductions are never reversed. A basis is supplied explicitly;
 finiteness, completeness and contextual computational contracts are not
 inferred from the stochastic mixed model. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Computational
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.General

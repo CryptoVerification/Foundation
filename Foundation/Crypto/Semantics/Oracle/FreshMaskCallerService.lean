@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Machine.FreshMaskPacketService
 Input loading, random computation, physical export, caller loading and
 release are all present. The caller's next instruction is not executed. -/
 namespace CryptoOracle.Interactive.FreshMaskCallerService
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 

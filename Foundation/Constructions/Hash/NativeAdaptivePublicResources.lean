@@ -6,7 +6,6 @@ including its genuine first-halt endpoint. Time counts machine transitions
 with atomic ideal compression; encoded bits are not physical RAM usage. -/
 namespace Foundation.Hash.Native.AdaptivePublicCaller
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 variable {n κ : Nat} (marker : Bool) (payload : Bits κ) {State : Type*}

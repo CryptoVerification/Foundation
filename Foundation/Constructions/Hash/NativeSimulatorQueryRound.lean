@@ -9,7 +9,7 @@ the retained private table, and the response is loaded into the caller.
 The retained frame keeps the private table at the head of its input tape,
 so the same controller can serve the next request. -/
 namespace Foundation.Hash.Native.SimulatorQueryRound
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

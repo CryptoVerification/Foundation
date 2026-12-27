@@ -1,4 +1,4 @@
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 
 /-! Finite-domain pseudorandom-function experiments. A key is sampled once

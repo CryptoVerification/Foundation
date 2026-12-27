@@ -5,7 +5,7 @@ import Foundation.Constructions.Hash.NativeSimulatorLookupHitResponse
 The original search, both return jumps, rewind, flag erasure and packet export
 are executed on one retained machine frame. Request preparation is separate. -/
 namespace Foundation.Hash.Native.SimulatorLookupRestoredHit
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -1,11 +1,10 @@
 import Foundation.Crypto.Semantics.Probability.SelectedCouplingRepair
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 
 /-! Lift selected binary mask correspondences to entire nonempty bitstring
 responses. The first bit reflects inconsistency, while every edge remains an
 exact coupling of uniform full tags. This imports no proof-diagram syntax. -/
 namespace Foundation.Probability.SelectedCouplingGraph
-open Foundation.Symmetric
 open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 

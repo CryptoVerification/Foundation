@@ -4,7 +4,6 @@ import Foundation.Crypto.Semantics.Probability.SelectedCouplingTags
 The context is retained in each edge law. No independence of the selected masks
 from that context is assumed. This module imports no proof-diagram syntax. -/
 namespace Foundation.Probability.SelectedCouplingGraph
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 variable {Vertex Edge Context : Type} (G : Graph Vertex Edge)

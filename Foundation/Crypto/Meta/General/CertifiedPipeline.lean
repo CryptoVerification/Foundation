@@ -1,6 +1,6 @@
 import Foundation.Crypto.Logic.General.ResourceImprovement
 import Foundation.Crypto.Meta.General.CompilerCategory
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Finite prefixes of certified compiler chains retain their actual emitted
 code and all execution evidence. Additive resource envelopes allow variable
@@ -8,6 +8,8 @@ depth without a constant-depth assumption. Observations are supplied for
 each backend's original resource type; the theorem does not identify units
 between machines. Selecting a prefix by the security parameter may select
 different code, so uniform compilation is a separate obligation. -/
+open Crypto (CodeSystem Compiler)
+
 namespace CryptoLogic.General.CertifiedPipeline
 universe u v
 set_option linter.checkUnivs false

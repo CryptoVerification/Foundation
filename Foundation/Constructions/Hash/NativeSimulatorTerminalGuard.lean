@@ -6,7 +6,7 @@ It does not compare the runtime chaining value with the IV: predecessor search
 performs that test separately. Continuations are linked with relocation. -/
 namespace Foundation.Hash.Native.SimulatorTerminalGuard
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorTerminalCheck
+open SimulatorTerminalCheck
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -5,7 +5,6 @@ table. A data marker is false; a terminal marker is true. Branch targets are
 caller-supplied addresses in this component's frame. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorFilter
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -111,7 +111,7 @@ theorem firstArrival_joint (message : List Bool) :
 theorem firstArrival_key_time (message : List Bool) :
     (link.component.firstArrival.procedure.execution.costed message).map
       (fun result => (readKey message result.1, result.2)) =
-      (uniform (Foundation.Symmetric.Bits message.length)).map
+      (uniform (Foundation.Bits message.length)).map
         (fun key => (key, 15 * message.length + 12)) := by
   rw [firstArrival_joint, PMF.map_comp, ← key_distribution message, PMF.map_comp]
   rfl

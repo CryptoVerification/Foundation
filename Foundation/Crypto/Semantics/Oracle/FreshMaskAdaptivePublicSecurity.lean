@@ -5,7 +5,8 @@ plaintext after at least one fresh-key masking call. Full request traces
 are intentionally not included in this observation: they contain plaintext.
 This is an execution-level theorem, before security-class registration. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveExecution
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 

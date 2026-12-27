@@ -1,5 +1,5 @@
 import Foundation.Crypto.Meta.General.FiniteHybrid
-import Foundation.Crypto.Meta.Polygraph.Normalization
+import Foundation.Crypto.Diagram.Normalize
 import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
 
 /-! The diagram is the graphical presentation of the same finite hybrid
@@ -11,22 +11,22 @@ open General.FiniteHybrid (parameters context interpretation)
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false
 
-def proof (length : Nat) : Derivation parameters (context (length + 1)) (0, length + 1) () :=
-  Derivation.ofPresented (General.FiniteHybrid.proof length)
+def proof (length : Nat) : Crypto.Diagram (context (length + 1)) (0, length + 1) () :=
+  Crypto.Diagram.ofProof (General.FiniteHybrid.proof length)
 
 theorem cell (length : Nat) :
-    Derivation.cell (proof length) = (General.FiniteHybrid.proof length).arrow := by
-  rw [proof, Derivation.cell_eq_arrow, Derivation.toPresented_ofPresented]
+    Crypto.Diagram.cell (proof length) = (General.FiniteHybrid.proof length).arrow := by
+  rw [proof, Crypto.Diagram.cell_eq_arrow, Crypto.Diagram.toProof_ofProof]
 
 theorem run (length : Nat) (code : Machine.Program) :
-    Derivation.run (proof length) code = (List.range (length + 1)).map
+    Crypto.Diagram.run (proof length) code = (List.range (length + 1)).map
       (fun i => (i, (⟨Kind.native, code⟩ : Sigma system.Code))) := by
-  rw [proof, Derivation.run_ofPresented, General.FiniteHybrid.run]
+  rw [proof, Crypto.Diagram.run_ofProof, General.FiniteHybrid.run]
 
 theorem loss (games : Nat → ThreeGames.Game) (length : Nat)
     (ε : Fin (length + 1) → Nat → ℝ≥0∞) (n : Nat) :
-    (Derivation.loss (interpretation games) (proof length)).eval ε n = ∑ i, ε i n := by
-  rw [proof, Derivation.loss_ofPresented, General.FiniteHybrid.loss]
+    (Crypto.Diagram.loss (interpretation games) (proof length)).eval ε n = ∑ i, ε i n := by
+  rw [proof, Crypto.Diagram.loss_ofProof, General.FiniteHybrid.loss]
 
 theorem bounded (games : Nat → ThreeGames.Game) (length : Nat)
     (ε : Fin (length + 1) → Nat → ℝ≥0∞)
@@ -34,35 +34,35 @@ theorem bounded (games : Nat → ThreeGames.Game) (length : Nat)
       (fun _ => ()) (ε i)) :
     (nativeObject (ThreeGames.object (games 0) (games (length + 1)))).Bounded
       (fun _ => ()) (fun n => ∑ i, ε i n) := by
-  have hb := Derivation.bounded (interpretation games) (proof length) ε h
+  have hb := Crypto.Diagram.bounded (interpretation games) (proof length) ε h
   change (nativeObject (ThreeGames.object (games 0) (games (length + 1)))).Bounded
-    (fun _ => ()) (fun n => (Derivation.loss (interpretation games) (proof length)).eval ε n) at hb
+    (fun _ => ()) (fun n => (Crypto.Diagram.loss (interpretation games) (proof length)).eval ε n) at hb
   simpa only [loss] using hb
 
 theorem secure (games : Nat → ThreeGames.Game) (length : Nat)
     (h : ∀ i : Fin (length + 1),
       (nativeObject (ThreeGames.object (games i.val) (games (i.val + 1)))).Secure (fun _ => ())) :
     (nativeObject (ThreeGames.object (games 0) (games (length + 1)))).Secure (fun _ => ()) := by
-  apply Derivation.sound (P := parameters) (Γ := context (length + 1))
+  apply Crypto.Diagram.sound (P := parameters) (Γ := context (length + 1))
     (S := General.FiniteHybrid.signature games) (interpretation games) (proof length)
   exact h
 
 theorem witnesses_emitted (games : Nat → ThreeGames.Game) (length : Nat) (A)
     (W : (nativeObject (ThreeGames.object (games 0) (games (length + 1)))).Witness
       (fun _ => ()) A) :
-    (Derivation.runWitnesses (interpretation games) (proof length) A W).map
+    (Crypto.Diagram.runWitnesses (interpretation games) (proof length) A W).map
       General.CertifiedOutput.emitted = (List.range (length + 1)).map
         (fun i => (i, (⟨Kind.native, W.code⟩ : Sigma system.Code))) := by
-  rw [Derivation.runWitnesses_emitted, run]
+  rw [Crypto.Diagram.runWitnesses_emitted, run]
 
 /-- Extracting the composite diagram gives the certificates of its
 edge reductions in order, including resources and realization. -/
 theorem witnesses_edges (games : Nat → ThreeGames.Game) (length : Nat) (A)
     (W : (nativeObject (ThreeGames.object (games 0) (games (length + 1)))).Witness
       (fun _ => ()) A) :
-    Derivation.runWitnesses (interpretation games) (proof length) A W =
+    Crypto.Diagram.runWitnesses (interpretation games) (proof length) A W =
       List.ofFn (General.FiniteHybrid.edge games (length + 1) (length + 1) A W) := by
-  rw [proof, Derivation.runWitnesses_ofPresented, General.FiniteHybrid.witnesses_edges]
+  rw [proof, Crypto.Diagram.runWitnesses_ofProof, General.FiniteHybrid.witnesses_edges]
 
 /-- A zero-edge comparison is an exact reflexivity path. -/
 def emptyPath {α : Type} (p : Experiment.Program α) : Experiment.ExactPath p p := .refl p

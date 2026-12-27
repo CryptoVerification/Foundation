@@ -63,7 +63,7 @@ theorem physical_query_bound (out : Aliases × Changed) (supported : out ∈ gam
     out.2.2.2.trace.length ≤ 4 := by
   have bounded : target.BoundedQueries 4 := by
     rw [RandomFunctionMACNativeCaller.target_eq_checked]
-    exact RandomFunctionMACSchedules.Examples.reduction_queries
+    exact RandomFunctionMACSchedules.ThreeQueries.reduction_queries
   have decodedSupport : (Representation.Switch.decode oldCodec codecs out.2).2.2 ∈
       (target.run RandomOracle.oracle []).support := by
     rw [← final_game]

@@ -3,7 +3,6 @@ import Foundation.Constructions.Hash.NativePublicWorld
 /-! Faithfulness of the actual two-window request packets. The proofs use
 fixed payload widths; arbitrary variable-width payloads are not injective. -/
 namespace Foundation.Hash.Native
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 theorem typed_runtime_input_injective {κ : Nat} :

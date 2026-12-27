@@ -5,6 +5,8 @@ import Foundation.Constructions.Symmetric.EncryptThenMAC.Translation
 /-! A concrete two-assumption backend. Each source consists of two finite
 attack programs, and compilation selects the corresponding fixed controller.
 All CPU and game witnesses are constructed from the proved native executions. -/
+open Crypto (CodeSystem Compiler)
+
 namespace Foundation.Symmetric.EncryptThenMAC.ConcreteOperational
 open CryptoLogic.General CryptoOracle
 open scoped ENNReal

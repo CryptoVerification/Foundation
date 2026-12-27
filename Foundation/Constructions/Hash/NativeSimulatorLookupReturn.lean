@@ -5,7 +5,7 @@ import Foundation.Crypto.Semantics.Oracle.HaltReturn
 into an arbitrary continuation. Both successful and missing lookups retain
 all physical tape cells, external state and transcript. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 theorem lookupFinish_halt_instruction {n κ : Nat}

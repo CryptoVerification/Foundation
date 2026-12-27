@@ -1,8 +1,10 @@
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.Presented.Compilation
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Constructions.Symmetric.PRGBackend
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Bounds
 import Foundation.Examples.PRGEncryption
 import Foundation.Examples.WholeOracleAttack
+
+open Crypto (Compiler Language Signature)
 
 namespace CryptoLogic.General.Examples
 
@@ -52,28 +54,19 @@ abbrev language : Language system where
 
 /-- This presentation has one public family per object. Its interpretation
 will supply the message pair or the oracle instance at each parameter. -/
-abbrev parameters : Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun _ _ => ()
-  right := fun _ _ => ()
+abbrev parameters := Crypto.Params.unit language
 
-abbrev mixedContext : Presented.Context parameters where
-  length := 2
-  claim := Fin.cases ⟨.plain, ()⟩ (fun _ => ⟨.masked, ()⟩)
+abbrev mixedContext : Crypto.Context parameters :=
+  .two ⟨.plain, ()⟩ ⟨.masked, ()⟩
 
-def mixed : Presented.Derivation parameters mixedContext .plain () :=
-  Presented.Derivation.binary (P := parameters) (Γ := mixedContext) Binary.retainAndMask ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := mixedContext) 0)
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := mixedContext) 1)
+def mixed : Crypto.Proof mixedContext .plain () :=
+  .binary Binary.retainAndMask (.hyp 0) (.hyp 1)
 
-abbrev oracleContext : Presented.Context parameters where
-  length := 1
-  claim _ := ⟨.oracleTarget, ()⟩
+abbrev oracleContext : Crypto.Context parameters :=
+  .one ⟨.oracleTarget, ()⟩
 
-def oracle : Presented.Derivation parameters oracleContext .oracleSource () :=
-  Presented.Derivation.transport (P := parameters) (Γ := oracleContext) (.primitive Unary.relax) ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := oracleContext) 0)
+def oracle : Crypto.Proof oracleContext .oracleSource () :=
+  .step Unary.relax (.hyp 0)
 
 /-- Only finite backend tags and finite code are inspected here. -/
 def summary : Sigma system.Code → Kind × Bool × Nat
@@ -84,42 +77,42 @@ def summary : Sigma system.Code → Kind × Bool × Nat
 
 /-- The two positions retain different machine types in the program functor. -/
 theorem mixed_programs (code : Machine.Program) :
-    (Presented.programs parameters).map mixed.arrow.op ⟨(0 : Fin 1), code⟩ =
+    (Crypto.programs parameters).map mixed.arrow.op ⟨(0 : Fin 1), code⟩ =
       [⟨(0 : Fin 2), code⟩, ⟨(1 : Fin 2), Machine.Masking.Code.masked true code⟩] := rfl
 
 theorem mixed_run (code : Machine.Program) :
-    Presented.Derivation.run mixed code =
+    Crypto.Proof.run mixed code =
       [(0, ⟨Kind.native, code⟩), (1, ⟨Kind.masking, .masked true code⟩)] := rfl
 
 /-- info: true -/
 #guard_msgs in
-#eval (Presented.Derivation.run mixed [.randomBit .output, .halt]).map (fun (i, code) => (i, summary code)) ==
+#eval (Crypto.Proof.run mixed [.randomBit .output, .halt]).map (fun (i, code) => (i, summary code)) ==
   [(0, Kind.native, false, 2), (1, Kind.masking, true, 2)]
 
 /-- Substitute a one-step identity proof at each open position. -/
 def replacement : Foundation.Logic.Polygraph.Forest mixedContext mixedContext :=
-  fun i => Presented.Derivation.transport (P := parameters) (Γ := mixedContext)
-    (.identity (mixedContext.claim i).object) (mixedContext.claim i).family
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := mixedContext) i)
+  fun i => Crypto.Proof.unary (P := parameters) (Γ := mixedContext)
+    (F := (mixedContext.claim i).family) (.identity (mixedContext.claim i).object)
+    (Foundation.Logic.Derivation.hypothesis (T := Crypto.presentation parameters) (Γ := mixedContext) i)
 
-def substituted : Presented.Derivation parameters mixedContext .plain () :=
+def substituted : Crypto.Proof mixedContext .plain () :=
   mixed.substitute replacement
 
 theorem substituted_run (code : Machine.Program) :
-    Presented.Derivation.run substituted code = Presented.Derivation.run mixed code := rfl
+    Crypto.Proof.run substituted code = Crypto.Proof.run mixed code := rfl
 
 /-- info: true -/
 #guard_msgs in
 #eval
-  (Presented.Derivation.run substituted [.randomBit .output, .halt]).map (fun (i, c) => (i, summary c)) ==
-    (Presented.Derivation.run mixed [.randomBit .output, .halt]).map (fun (i, c) => (i, summary c))
+  (Crypto.Proof.run substituted [.randomBit .output, .halt]).map (fun (i, c) => (i, summary c)) ==
+    (Crypto.Proof.run mixed [.randomBit .output, .halt]).map (fun (i, c) => (i, summary c))
 
 theorem oracle_run (code : CryptoOracle.Interactive.Code) :
-    Presented.Derivation.run oracle code = [(0, ⟨Kind.interactive, code⟩)] := rfl
+    Crypto.Proof.run oracle code = [(0, ⟨Kind.interactive, code⟩)] := rfl
 
 /-- info: true -/
 #guard_msgs in
-#eval (Presented.Derivation.run oracle CryptoOracle.Examples.adaptiveCode).map
+#eval (Crypto.Proof.run oracle CryptoOracle.Examples.adaptiveCode).map
   (fun (i, code) => (i, summary code)) == [(0, Kind.interactive, false, 4)]
 
 abbrev G := Foundation.Symmetric.Examples.testGenerator
@@ -136,7 +129,7 @@ def time : Nat → Nat := fun _ => 2
       (Machine.Masking.initial code Foundation.Symmetric.Examples.testHeader [false, false]
         [true, false] [false, true])
     (Machine.Masking.result finish, used)
-  (Presented.Derivation.run substituted [.randomBit .output, .halt]).filterMap fun (i, packed) =>
+  (Crypto.Proof.run substituted [.randomBit .output, .halt]).filterMap fun (i, packed) =>
     match packed with
     | ⟨.native, code⟩ => some (i, run (.native code) (time 0))
     | ⟨.masking, code⟩ => some (i, run code (G.reductionTime time 0))
@@ -146,7 +139,7 @@ def time : Nat → Nat := fun _ => 2
 -- and the adaptive transcript unchanged.
 /-- info: [(some true, 25, [([false], [true]), ([true], [true])])] -/
 #guard_msgs in
-#eval (Presented.Derivation.run oracle CryptoOracle.Examples.adaptiveCode).filterMap fun (_, packed) =>
+#eval (Crypto.Proof.run oracle CryptoOracle.Examples.adaptiveCode).filterMap fun (_, packed) =>
   match packed with
   | ⟨.interactive, code⟩ =>
       let (finish, used) := CryptoOracle.Interactive.simulate code
@@ -181,22 +174,15 @@ noncomputable def signature : Signature language where
 
 def family : InstanceFamily G.encryptionGoal := fun _ => Foundation.Symmetric.Examples.testMessages
 
-noncomputable def interpretation : Presented.Interpretation parameters signature where
-  family := fun {X} _ => match X with
-    | .plain => family
-    | .masked => family
-    | .oracleSource => fun _ => ()
-    | .oracleTarget => fun _ => ()
-  unary := by
-    intro X Y r _
-    induction r with
-    | identity => rfl
-    | primitive e => cases e; rfl
-    | seq r s hr hs =>
-      change _ = (s.eval signature).reduction.mapFamily ((r.eval signature).reduction.mapFamily _)
-      rw [← hr, ← hs]
-  left := by intro X Y Z e _; cases e; rfl
-  right := by intro X Y Z e _; cases e; rfl
+noncomputable def interpretation : Crypto.Model parameters signature :=
+  .unit signature (fun X => match X with
+      | .plain => family
+      | .masked => family
+      | .oracleSource => fun _ => ()
+      | .oracleTarget => fun _ => ())
+    (by intro _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e; rfl)
 
 noncomputable def sourceWitness : (objects .plain).Witness family (fun _ _ => Foundation.Probability.sampleBit) :=
   PRG.nativeWitness (Foundation.Symmetric.Examples.randomWitness G family)

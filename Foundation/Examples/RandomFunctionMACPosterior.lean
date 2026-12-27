@@ -41,8 +41,8 @@ theorem avoids_trace {Input Tag Result State : Type} (program : Program Input Ta
       · exact avoids.1 (congrArg Prod.fst same).symm
       · exact ih answer.2 (avoids.2 answer.2) answer.1 tail reachable tag later
 
-theorem attack_avoids : Avoids 7 RandomFunctionMACSchedules.Examples.attack := by
-  simp only [RandomFunctionMACSchedules.Examples.attack, Avoids]
+theorem attack_avoids : Avoids 7 RandomFunctionMACSchedules.ThreeQueries.attack := by
+  simp only [RandomFunctionMACSchedules.ThreeQueries.attack, Avoids]
   intro coin
   refine ⟨?_, fun tag => ⟨?_, fun second => ⟨?_, fun repeated => trivial⟩⟩⟩
   all_goals split <;> decide
@@ -50,11 +50,11 @@ theorem attack_avoids : Avoids 7 RandomFunctionMACSchedules.Examples.attack := b
 abbrev SigningOutcome := Outcome (Fin 8) (Fin 256) (Fin 8 × Fin 256) (Table (Fin 8) (Fin 256))
 
 noncomputable def signingHistory : PMF SigningOutcome :=
-  RandomFunctionMACSchedules.Examples.attack.run oracle []
+  RandomFunctionMACSchedules.ThreeQueries.attack.run oracle []
 
 theorem signing_fresh (out : SigningOutcome) (supported : out ∈ signingHistory.support) :
     out.state.lookup 7 = none :=
-  unqueried_fresh RandomFunctionMACSchedules.Examples.attack out supported 7
+  unqueried_fresh RandomFunctionMACSchedules.ThreeQueries.attack out supported 7
     (avoids_trace _ 7 attack_avoids oracle [] out supported)
 
 noncomputable def keepFunction := shared signingHistory Outcome.state
@@ -88,7 +88,7 @@ theorem distinct_couplings : restoreFunction ≠ keepFunction := by
 theorem actual_eager_marginal :
     retained signingHistory Outcome.state =
       (uniform (Fin 8 → Fin 256)).bind (fun function =>
-        (RandomFunctionMACSchedules.Examples.attack.run (eager function) []).map
+        (RandomFunctionMACSchedules.ThreeQueries.attack.run (eager function) []).map
           (fun out => (out, function))) := retained_eager _
 
 /-- No procedure using only this complete signing history and independent

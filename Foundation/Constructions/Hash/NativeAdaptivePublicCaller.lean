@@ -7,7 +7,7 @@ compression with the returned digest. The second packet is built by ordinary
 single-cell tape instructions, rather than a host continuation. -/
 namespace Foundation.Hash.Native.AdaptivePublicCaller
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability TimedExecution
-open Foundation.Symmetric StraightLine
+open StraightLine
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

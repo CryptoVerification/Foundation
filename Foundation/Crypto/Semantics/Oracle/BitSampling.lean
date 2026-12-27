@@ -1,12 +1,13 @@
 import Foundation.Crypto.Semantics.Oracle.Composition
-import Foundation.Constructions.Symmetric.BitSampling
+import Foundation.Probability.Bits
 
 /-! Uniform finite bitstrings compiled into the existing fair-coin syntax.
 This sampler makes exactly `width` local draws and no oracle queries. Host
 continuations still need separate certified machine implementations. -/
 namespace CryptoOracle.Program
+open Foundation (Bits)
 
-open Foundation.Probability Foundation.Symmetric
+open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 
 variable {Request Response Result State : Type}

@@ -7,7 +7,6 @@ ownership transfer, the actual component duration, and every response load
 and release step. The saved frame at the exit is suitable for another round. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

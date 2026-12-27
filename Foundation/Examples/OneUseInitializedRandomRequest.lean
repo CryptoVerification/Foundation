@@ -5,7 +5,7 @@ import Foundation.Crypto.Semantics.Oracle.OneUseProgramInitialization
 coin, physical request handling and halt. The key width is arbitrary; requests
 whose length differs from that width follow real rejection and recovery. -/
 namespace Foundation.OneUseInitializedRandomRequestExamples
-open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
+open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} (oracle : BitOracle State) (input : List Bool) (state : State)

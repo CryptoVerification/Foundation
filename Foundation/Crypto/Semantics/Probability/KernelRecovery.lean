@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Exact recovery of a stochastic state transformation. A reverse kernel
 must recover each admitted input, not merely restore its marginal law.

@@ -5,6 +5,8 @@ import Foundation.Crypto.Meta.General.ResourceSecurity
 /-! Computational interpretation of actual directed mixed rewrite paths.
 Every contextual step requires a certified reduction, not merely equality of
 stochastic kernels. Formal inverse tracks have no interpreter here. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Computational
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.General

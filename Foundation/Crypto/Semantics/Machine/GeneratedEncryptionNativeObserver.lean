@@ -11,7 +11,8 @@ No ciphertext loader or serializer is run outside the linked machine.
 The observer receives the prefix-free ciphertext packet. Perfect secrecy
 includes the linked program's entire final state and actual first-halt time. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable (O : PolynomialObserver)
@@ -24,8 +25,8 @@ theorem nativeObserverInput_length (message : List Bool) (state : Configuration)
     (nativeObserverInput message state).data.length = message.length := by
   rw [physical_semantics, PMF.mem_support_map_iff] at hState
   obtain ⟨key, _, rfl⟩ := hState
-  change (physicalCipherExit (OneTimePad.xorList key.toList message)).inputTape.bits.length = _
-  rw [physicalCipherExit_bits, xorList_length _ _ (Bits.length_toList key)]
+  change (physicalCipherExit (Bits.xorList key.toList message)).inputTape.bits.length = _
+  rw [physicalCipherExit_bits, Bits.xorList_length_right _ _ (Bits.length_toList key)]
 
 theorem nativeObserver_handoff (message : List Bool) (state : Configuration)
     (hState : state ∈ (link.native.execution.semantics message).support) :
@@ -33,12 +34,12 @@ theorem nativeObserver_handoff (message : List Bool) (state : Configuration)
       ((NativeEndDataObservation.link O).component.procedure.execution.entry (nativeObserverInput message state)) := by
   rw [physical_semantics, PMF.mem_support_map_iff] at hState
   obtain ⟨key, _, rfl⟩ := hState
-  have hLength := xorList_length key.toList message (Bits.length_toList key)
-  change (physicalCipherExit (OneTimePad.xorList key.toList message)).resumeAt 0 |>.Equivalent
-    (NativeEndDataObservation.initial (nativeObserverInput message (physicalCipherExit (OneTimePad.xorList key.toList message))))
-  have hEq : (physicalCipherExit (OneTimePad.xorList key.toList message)).resumeAt 0 =
+  have hLength := Bits.xorList_length_right key.toList message (Bits.length_toList key)
+  change (physicalCipherExit (Bits.xorList key.toList message)).resumeAt 0 |>.Equivalent
+    (NativeEndDataObservation.initial (nativeObserverInput message (physicalCipherExit (Bits.xorList key.toList message))))
+  have hEq : (physicalCipherExit (Bits.xorList key.toList message)).resumeAt 0 =
       NativeEndDataObservation.initial
-        (nativeObserverInput message (physicalCipherExit (OneTimePad.xorList key.toList message))) := by
+        (nativeObserverInput message (physicalCipherExit (Bits.xorList key.toList message))) := by
     simp [NativeEndDataObservation.initial, NativeEndDataObservation.rewindInput, NativeEndDataObservation.scratch,
       NativeBitstringRewind.initial, nativeObserverInput, physicalCipherExit,
       Configuration.resumeAt, Tape.bits, hLength]

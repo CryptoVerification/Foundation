@@ -6,7 +6,7 @@ the actual exit reached by the original lookup. Neither the code nor its
 transition function executes a host-side List.lookup. Terminal recognition
 of previously absent queries remains a separate obligation. -/
 namespace Foundation.Hash.Native.SimulatorLookupDispatch
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

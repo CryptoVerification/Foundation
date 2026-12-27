@@ -1,4 +1,4 @@
-import Foundation.Constructions.Hash.NativeIdealWholeExecutionExamples
+import Foundation.Examples.Hash.NativeIdealWholeExecution
 
 -- NativeSimulatorUniform
 #print axioms Foundation.Hash.Native.SimulatorUniform.uniformStopped_eq

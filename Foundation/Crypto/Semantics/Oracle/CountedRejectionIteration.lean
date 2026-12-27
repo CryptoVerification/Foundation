@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.CostedIteration
 Finite iteration consumes the supplied marker list and retains all input
 data and response history. The empty case is an identity contract, not halt. -/
 namespace CryptoOracle.Interactive.CountedRejectionIteration
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 

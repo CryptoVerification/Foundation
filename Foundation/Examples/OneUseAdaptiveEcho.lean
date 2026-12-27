@@ -10,7 +10,7 @@ actual previous response as its second request, then executes native halt.
 The request is read from the physical response tape, not supplied as a new
 logical input. The second query uses the already-spent private key. -/
 namespace Foundation.OneUseAdaptiveEchoExamples
-open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
+open Foundation.Probability TimedExecution CryptoOracle.Interactive
 open OneUseSourceRounds
 universe u
 set_option backward.isDefEq.respectTransparency false
@@ -22,7 +22,7 @@ def firstMachine {width : Nat} (message : Bits width) (input : List Bool) : Mach
   { inputTape := Machine.Tape.ofBits input, outputTape := RequestExport.packetTape [] [] message.toList }
 
 def firstPacket {width : Nat} (key message : Bits width) : List Bool :=
-  true :: Machine.OneTimePad.xorList key.toList message.toList
+  true :: Bits.xorList key.toList message.toList
 
 variable {width : Nat} (key message : Bits width) (input : List Bool) (state : State)
     (trace : List (List Bool × List Bool))
@@ -108,7 +108,7 @@ def uniformExtent (width : Nat) (input : List Bool) (state : State)
     (max (stateSize state) (ControllerExtent.traceExtent trace + 2)))
 
 theorem firstPacket_length : (firstPacket key message).length = width + 1 := by
-  simp [firstPacket, ← Machine.OneTimePad.toList_xor]
+  simp [firstPacket, ← Bits.toList_xor]
 
 theorem extentCap_le_uniform : extentCap key message input state trace stateSize ≤
     uniformExtent width input state trace stateSize := by

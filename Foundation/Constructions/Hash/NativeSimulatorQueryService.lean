@@ -7,7 +7,7 @@ compression table stays on the retained machine tape, the response is loaded
 into the actual caller, and the updated frame is returned for the next
 request. No query decoding or table reconstruction is executed at runtime. -/
 namespace Foundation.Hash.Native.SimulatorQueryService
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

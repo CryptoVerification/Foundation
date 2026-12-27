@@ -6,7 +6,7 @@ exactly the same ideal capability used by native hashing, and exports the
 response. Typed requests are proof-side entry conditions, not a host decoder. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- All physical tapes, shared table and prior history are retained. The

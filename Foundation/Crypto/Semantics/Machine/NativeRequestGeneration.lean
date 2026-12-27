@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Machine.FlaggedBlockXor
 Both programs are fixed. Their logical concatenations describe actual
 cell-by-cell writes at a pre-existing output frontier, not free loaders. -/
 namespace Machine
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 
 structure NativeBitstringContext where
   before : List Bool := []

@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Data.Finset.Lattice.Union
 
 /-! A budget for events on ONE explicit joint probability space. Identical

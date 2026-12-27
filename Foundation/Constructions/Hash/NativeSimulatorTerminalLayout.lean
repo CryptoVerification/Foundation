@@ -10,7 +10,7 @@ extra invariant locates *both* separators and every counter cell even when
 the last search failed or the table contains a cycle. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorReconstruct
+open SimulatorReconstruct
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

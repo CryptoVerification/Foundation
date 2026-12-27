@@ -3,6 +3,8 @@ import Foundation.Crypto.Logic.General.QuantitativeObservation
 /-! A code-changing certified transform commutes with observation changes
 when its two quantitative routes have the same actual loss transformer.
 The square keeps the transformed resource/execution packet, not just laws. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.QuantitativeReduction
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false

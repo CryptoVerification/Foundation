@@ -67,10 +67,10 @@ theorem run (input : Input) (horizon : Nat) (hTime : 24 * input.message.length +
 
 theorem decision (input : Input) :
     (finish input).outputTape.current.getD false =
-      (OneTimePad.xorList input.key input.message).getLast?.getD false := by
+      (Bits.xorList input.key input.message).getLast?.getD false := by
   change ((FlaggedBlockXor.final input.key input.message).outputTape.moveLeft.current.getD false) = _
   rw [FlaggedBlockXor.final_outputTape, List.getLast?_eq_head?_reverse]
-  cases h : (OneTimePad.xorList input.key input.message).reverse <;> simp [Tape.moveLeft]
+  cases h : (Bits.xorList input.key input.message).reverse <;> simp [Tape.moveLeft]
 
 theorem retained_input (input : Input) :
     (finish input).inputTape = (FlaggedBlockXor.final input.key input.message).inputTape := rfl

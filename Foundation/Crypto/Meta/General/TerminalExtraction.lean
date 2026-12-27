@@ -1,14 +1,17 @@
-import Foundation.Crypto.Logic.Presented.TerminalInterpretation
+import Foundation.Crypto.Terminal.Model
 
 /-! A terminal-aware extraction has two lists. Only hypothesis occurrences
 emit reductions. Every terminal occurrence retains a full execution packet
 for its own input, even when no reductions are emitted. -/
 
-namespace CryptoLogic.Presented.Terminal
+open Crypto (CodeSystem)
+
+namespace Crypto.Terminal
+open CryptoLogic
 
 universe j r u v w
 set_option backward.isDefEq.respectTransparency false
-variable {K : General.CodeSystem} {J : Type j} {m : J → K.Machine}
+variable {K : Crypto.CodeSystem} {J : Type j} {m : J → K.Machine}
   {R : Rules.{j,r} K m} {X : ∀ a, Experiment.{u,v} K (m a)}
 
 theorem collect_mem {α : Type w} {k : Nat} {xs : Fin k → List α}
@@ -106,18 +109,19 @@ theorem execution_of_empty (E : M.Realized) (d : R.Proof Γ a) (p : (X a).Packet
   exact ⟨p.2.executes, p.2.realizes, t, h, (E t.rule t.nullary).equal t.packet⟩
 
 end Semantics
-end CryptoLogic.Presented.Terminal
+end Crypto.Terminal
 
-namespace CryptoLogic.Presented.Terminal
+namespace Crypto.Terminal
+open CryptoLogic
 
 open General
 universe a b p u v
-variable {K : CodeSystem} {L : General.Language.{a,b} K}
-  {P : Parameters.{a,b,p} L} {S : General.Signature.{u,v} L} (M : Interpretation P S)
+variable {K : CodeSystem} {L : Crypto.Language.{a,b} K}
+  {P : Params.{a,b,p} L} {S : Crypto.Signature.{u,v} L} (M : Model P S)
 
 /-- A derivation built only from ordinary rules does not silently acquire
 terminal witnesses when interpreted in the new calculus. -/
-theorem ordinary_endpoints {Γ : Presented.Context P} {a : Claim P}
+theorem ordinary_endpoints {Γ : Crypto.Context P} {a : Claim P}
     (d : (ordinary P).Proof Γ a) (p : (interpreted M a).Packet) :
     (ordinarySemantics M).endpoints d p = [] := by
   cases (ordinarySemantics M).endpoints d p with
@@ -126,10 +130,10 @@ theorem ordinary_endpoints {Γ : Presented.Context P} {a : Claim P}
     obtain ⟨r,h,_⟩ := endpoint
     cases r <;> contradiction
 
-theorem ordinary_run_ne_nil {Γ : Presented.Context P} {X F}
-    (d : Presented.Derivation P Γ X F) (code : K.Code (L.machine X)) :
+theorem ordinary_run_ne_nil {Γ : Crypto.Context P} {X F}
+    (d : Crypto.Proof Γ X F) (code : K.Code (L.machine X)) :
     Rules.run (R := ordinary P) d code ≠ [] := by
   rw [ordinary_run]
-  exact Presented.Derivation.run_ne_nil d code
+  exact Crypto.Proof.run_ne_nil d code
 
-end CryptoLogic.Presented.Terminal
+end Crypto.Terminal

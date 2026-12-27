@@ -7,7 +7,7 @@ layout supports subsequent sequential lookup; it is not a host lookup.
 The table loop, delimiter restoration and value copying remain separate. -/
 namespace Foundation.Hash.Native.SimulatorLookup
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- A record marker, one self-delimited compression input and its raw

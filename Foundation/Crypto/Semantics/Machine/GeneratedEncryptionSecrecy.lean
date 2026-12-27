@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Machine.NativeContinuationSecurity
 for the actual fixed fresh-key encryption program, at every width including
 zero. This does not expose the processing-time or encoded-layout metadata. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 universe u
 set_option backward.isDefEq.respectTransparency false
 
@@ -16,9 +17,8 @@ theorem ciphertext_uniform {width : Nat} (message : Bits width) :
   rw [hNative]
   rw [Bits.length_toList message]
   have hIdeal := congrArg (fun distribution => distribution.map (Bits.toList : Bits width → List Bool))
-    (Foundation.Symmetric.OneTimePad.ciphertext_uniform message)
-  simpa only [Foundation.Symmetric.OneTimePad.ciphertext, Foundation.Symmetric.OneTimePad.encrypt,
-    PMF.map_comp, Function.comp_def, OneTimePad.toList_xor] using hIdeal
+    (Bits.uniform_xor_right message)
+  simpa only [PMF.map_comp, Function.comp_def, Bits.toList_xor] using hIdeal
 
 theorem perfect_secrecy {width : Nat} (left right : Bits width) (observer : List Bool → PMF Bool) :
     ((link.native.execution.semantics left.toList).map (fun state => state.inputTape.bits)).bind observer =
@@ -34,11 +34,11 @@ theorem continuation_entry_equivalent (message : List Bool) (target : Configurat
   obtain ⟨key, h⟩ := supported_exit message target hTarget
   refine ⟨rfl, rfl, ?_, scratch_blank message target hTarget⟩
   have hBits := h.2.2.1.bits
-  have hCipher : target.inputTape.bits = OneTimePad.xorList key.toList message := by
-    change target.inputTape.bits = (ResponseExport.endTape (OneTimePad.xorList key.toList message)).bits at hBits
-    have hEnd : (ResponseExport.endTape (OneTimePad.xorList key.toList message)).bits =
-        OneTimePad.xorList key.toList message := by
-      change (OneTimePad.finish 0 [] (OneTimePad.xorList key.toList message)).outputBits = _
+  have hCipher : target.inputTape.bits = Bits.xorList key.toList message := by
+    change target.inputTape.bits = (ResponseExport.endTape (Bits.xorList key.toList message)).bits at hBits
+    have hEnd : (ResponseExport.endTape (Bits.xorList key.toList message)).bits =
+        Bits.xorList key.toList message := by
+      change (OneTimePad.finish 0 [] (Bits.xorList key.toList message)).outputBits = _
       exact OneTimePad.finish_output _ _ _
     exact hBits.trans hEnd
   rw [hCipher]

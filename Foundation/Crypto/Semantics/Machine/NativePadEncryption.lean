@@ -2,7 +2,6 @@ import Foundation.Crypto.Semantics.Machine.ContextualBlockXorExactTime
 import Foundation.Crypto.Semantics.Machine.BackwardErasureExactClock
 import Foundation.Crypto.Semantics.Machine.NativeLinkFirstArrival
 import Foundation.Crypto.Semantics.Machine.NativeComponentReindex
-import Foundation.Crypto.Semantics.Machine.BitstringXorLaws
 import Foundation.Crypto.Semantics.Machine.NativeFirstArrivalTimeTransport
 import Foundation.Crypto.Semantics.Machine.StructuredCodeEncoding
 
@@ -11,6 +10,7 @@ Masking and erasure form one fixed code, with no sampling assumption. The
 entry contains the delimited request and pad, plus explicit blank workspace.
 Preparing that entry or computing a PRG pad is a separate charged task. -/
 namespace Machine.NativePadEncryption
+open Foundation (Bits)
 open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
@@ -19,10 +19,10 @@ structure Input where
   message : List Bool
   sameLength : pad.length = message.length
 
-def cipher (input : Input) : List Bool := OneTimePad.xorList input.pad input.message
+def cipher (input : Input) : List Bool := Bits.xorList input.pad input.message
 
 theorem cipher_length (input : Input) : (cipher input).length = input.message.length :=
-  OneTimePad.xorList_length _ _ input.sameLength
+  Bits.xorList_length_right _ _ input.sameLength
 
 def maskInput (input : Input) : FlaggedBlockXor.Contextual.Input :=
   {key := input.pad, message := input.message, sameLength := input.sameLength, outputSuffix := [none]}

@@ -7,7 +7,7 @@ service. The returned native frame retains the shared updated cache, and the
 source response tape is populated before its original continuation resumes. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

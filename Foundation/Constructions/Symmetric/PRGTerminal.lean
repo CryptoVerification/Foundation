@@ -1,12 +1,14 @@
 import Foundation.Constructions.Symmetric.OneTimePadTerminal
-import Foundation.Constructions.Symmetric.PRGPresented
+import Foundation.Constructions.Symmetric.PRGLogic
 
 /-! A single-challenge proof with three premises. The middle premise is
 first left open, then discharged by cutting in the fresh-pad equality.
 The two outer premises require separately compiled reductions. -/
+open Crypto (Compiler)
+
 namespace Foundation.Symmetric.Generator.Terminal
 
-open Foundation.Probability CryptoLogic.Presented.Terminal
+open Foundation.Probability Crypto.Terminal
 open CryptoLogic.General CryptoLogic.General.Backends
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false
@@ -59,9 +61,9 @@ theorem run (code : Machine.Program) : Rules.run proof code =
     Rules.emit, collect_succ, collect_succ, collect_succ, collect_zero]
   rfl
 
-theorem run_eq_presented (code : Machine.Program) :
-    Rules.run proof code = CryptoLogic.Presented.Derivation.run Presented.proof code :=
-  (run code).trans (Presented.run code).symm
+theorem run_eq_logic (code : Machine.Program) :
+    Rules.run proof code = Crypto.Proof.run Logic.proof code :=
+  (run code).trans (Logic.run code).symm
 
 /-- The exact terminal cannot provide a PRG assumption. -/
 private def audit : Foundation.Logic.Model rules.syntaxOf where
@@ -189,9 +191,9 @@ theorem execution (p : (experiment G time F .encryption).Packet) :
   ⟨rfl, rfl, (OneTimePad.Terminal.realization G.outputLength time F).equal
     ((middle G time F).map p)⟩
 
-theorem loss_eq_presented (ε : Fin 1 → Nat → ℝ≥0∞) (n : Nat) :
+theorem loss_eq_logic (ε : Fin 1 → Nat → ℝ≥0∞) (n : Nat) :
     (interpretation G time F).loss proof ε n =
-      ((Presented.interpretation G time F).loss Presented.proof).eval ε n :=
-  (loss G time F ε n).trans (Presented.loss G time F ε n).symm
+      ((Logic.interpretation G time F).loss Logic.proof).eval ε n :=
+  (loss G time F ε n).trans (Logic.loss G time F ε n).symm
 
 end Foundation.Symmetric.Generator.Terminal

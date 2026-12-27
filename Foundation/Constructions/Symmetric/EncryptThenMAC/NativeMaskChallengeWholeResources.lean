@@ -6,7 +6,6 @@ loading, alignment, masking and native observation. Original caller data are
 retained explicitly, also during loading. All finite runtime codes are counted. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskChallenge.WholeResources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Examples
 open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
 open ReusableResponse.Initialized
 set_option backward.isDefEq.respectTransparency false

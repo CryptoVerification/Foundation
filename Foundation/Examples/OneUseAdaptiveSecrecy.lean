@@ -61,7 +61,7 @@ theorem normal_public_cost (publicState : Public) :
     simp only [response, normal, Procedure.ofFixed, packet, OneUseXorInvocation.final,
       operands, Machine.Configuration.outputBits, ResponseLoading.loaded, ResponseLoading.fromCells,
       Machine.Tape.bits, Foundation.Symmetric.OneTimePad.encrypt]
-    simp [Machine.OneTimePad.toList_xor]
+    simp [Bits.toList_xor]
   change (uniform (Bits width)).bind (fun key =>
     ((PMF.pure ()).map (fun _ => ((), 33 * width + 34))).map (fun result =>
       (response code oracle state trace message machine active instruction tape nextHalt key publicState result.1, result.2))) = _

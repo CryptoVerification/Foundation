@@ -7,7 +7,6 @@ Reduction membership is supplied by existing finite time/query/space
 witnesses; pseudorandomness of G remains an explicit cryptographic premise. -/
 namespace Foundation.Symmetric.EncryptThenMAC.SeededGeneratorImplementation.Expander
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Examples
 open ReusableBlockPad.NativeObserver (publicCaller)
 universe u v w
 set_option backward.isDefEq.respectTransparency false

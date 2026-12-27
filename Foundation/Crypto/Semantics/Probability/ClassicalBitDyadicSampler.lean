@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Algebra.BigOperators.Fin
 
 /-! A computable finite-interval decoder for integer-weight distributions.

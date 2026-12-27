@@ -7,7 +7,6 @@ interface used by the hash security proof. The actual lazy table is reindexed,
 not resampled or supplied to the adversary as additional information. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 /-- Fixed-width packet representation of the original compression input. -/

@@ -27,7 +27,7 @@ noncomputable def model (width : Nat) : Machine.ProcedureModel (Bits width × Bi
     intro input output _
     change (FlaggedBlockXor.final input.1.toList input.2.toList).outputBits = _
     rw [FlaggedBlockXor.final_output]
-    exact (Machine.OneTimePad.toList_xor input.1 input.2).symm
+    exact (Bits.toList_xor input.1 input.2).symm
 
 theorem model_entry {width : Nat} (key message : Bits width) :
     (model width).procedure.execution.entry (key, message) =
@@ -39,7 +39,7 @@ theorem model_tape {width : Nat} (key message : Bits width) (output : Unit)
       ResponseExport.endTape ((model width).encode (key, message) output) := by
   change (FlaggedBlockXor.final key.toList message.toList).outputTape =
     ResponseExport.endTape (encrypt key message).toList
-  rw [FlaggedBlockXor.final_outputTape, ← Machine.OneTimePad.toList_xor key message]
+  rw [FlaggedBlockXor.final_outputTape, ← Bits.toList_xor key message]
   rfl
 
 theorem model_cap {width : Nat} (key message : Bits width) (output : Unit)

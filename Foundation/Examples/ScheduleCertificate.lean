@@ -1,28 +1,12 @@
-import Foundation.Constructions.Symmetric.RandomFunctionMACSchedules
+import Foundation.Constructions.Symmetric.RandomFunctionMACQueries
 
 /-! The same chosen-message forgery claim in the shared and literal formats.
 The numerical examples count certificate structure, not kernel time or bytes. -/
 namespace Foundation.Symmetric.RandomFunctionMACSchedules.Examples
 
 open Foundation.Probability Foundation.Logic.Polygraph.ScheduleCertificate CryptoOracle
+open ThreeQueries
 open scoped ENNReal
-
-/-- Three signing queries: one depends on a local coin, one on the first tag,
-and one repeats the first query. Message 7 is then forged. -/
-def attack : Program (Fin 8) (Fin 256) (Fin 8 × Fin 256) :=
-  .coin fun coin =>
-    let first : Fin 8 := if coin then 0 else 1
-    .query first fun tag =>
-      .query (if tag.val % 2 = 0 then 2 else 3) fun second =>
-        .query first fun repeated =>
-          .done (7, if coin then repeated else second)
-
-theorem attack_queries : attack.BoundedQueries 3 :=
-  .coin _ _ (fun _ => .query _ _ 2 (fun _ => .query _ _ 1 (fun _ =>
-    .query _ _ 0 (fun _ => .done _ 0))))
-
-theorem reduction_queries : (checkedAttack [] attack).BoundedQueries 4 :=
-  checkedAttack_queries attack_queries []
 
 theorem forgery_bound : ∀ schedule : Schedule 8,
     eventProb (scheduledGame attack schedule) (· = true) ≤ (256 : ℝ≥0∞)⁻¹ := by

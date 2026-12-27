@@ -27,12 +27,12 @@ def simulate (code : Mode × Masking.Code) (fuel : Nat) : Option Bool × Nat :=
 
 /-- info: [(some false, 42), (some true, 42)] -/
 #guard_msgs in
-#eval (programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof testProgram)).map
+#eval (programs (Crypto.Diagram.run Polygraph.proof testProgram)).map
   (fun code => simulate code 42)
 
 /-- info: [(none, 41), (none, 41)] -/
 #guard_msgs in
-#eval (programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof testProgram)).map
+#eval (programs (Crypto.Diagram.run Polygraph.proof testProgram)).map
   (fun code => simulate code 41)
 
 /-- info: [(some false, 43), (some true, 43)] -/
@@ -60,7 +60,7 @@ example : ∀ n, time testGenerator (fun _ => 14) n < testGenerator.reductionTim
 
 /-- info: [((some false, 42), 100), ((some true, 42), 100)] -/
 #guard_msgs in
-#eval (programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof testProgram)).map fun code =>
+#eval (programs (Crypto.Diagram.run Polygraph.proof testProgram)).map fun code =>
   let expanded := (Pipeline.compiler 100).run code
   (simulate expanded 42, expanded.2.program.length - code.2.program.length)
 

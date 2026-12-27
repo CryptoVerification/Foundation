@@ -5,19 +5,19 @@ import Foundation.Crypto.Semantics.TimedBudgetCategory
 import Foundation.Crypto.Meta.General.RegisteredPaths
 import Foundation.Examples.RegisteredPaths
 import Foundation.Examples.MachineResourceReduction
-import Foundation.Crypto.Logic.Presented.Representation
+import Foundation.Crypto.Representation
 import Foundation.Crypto.Meta.General.RefinementCategory
 import Foundation.Probability.Measurable
 import Foundation.Examples.Categorical
 import Foundation.Examples.CategoricalFrames
 import Foundation.Constructions.Symmetric.OneTimePadNative
-import Foundation.Crypto.Logic.Presented.Category
+import Foundation.Crypto
 import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
 import Foundation.Crypto.Logic.Polygraph.GameProofComputational
 import Foundation.Crypto.Logic.Polygraph.GameProofQuantitative
 import Foundation.Crypto.Meta.General.CertifiedPipeline
 
--- Run with `lake env lean docs/categorical-axioms.lean` after `lake build`.
+-- Run with `lake env lean docs/categorical-axioms.lean` after `lake build Foundation.All Foundation.Examples`.
 -- Inspect the transitive axiom dependencies of the constructions and examples.
 
 #print axioms Foundation.Logic.Pred.existentialAdjunction
@@ -35,12 +35,38 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms Foundation.Logic.ProductModels.reconstruction
 #print axioms Foundation.Logic.Context.representation
 #print axioms Foundation.Logic.Context.recover_comp
-#print axioms CryptoLogic.Presented.naturalEquiv
-#print axioms CryptoLogic.Presented.natural_cut
-#print axioms CryptoLogic.Presented.natural_plan
-#print axioms CryptoLogic.Presented.natural_loss
-#print axioms CryptoLogic.Presented.natural_witnesses
-#print axioms CryptoLogic.Presented.derivable_iff_all_models
+#print axioms Crypto.Proof.hyp
+#print axioms Crypto.Proof.step
+#print axioms Crypto.Proof.unary
+#print axioms Crypto.Proof.binary
+#print axioms Crypto.Context.diagonal
+#print axioms Crypto.Proof.contract
+#print axioms Crypto.Proof.contract_arrow
+#print axioms Crypto.Plan.run_reindex
+#print axioms Crypto.Proof.run_contract
+#print axioms Crypto.Diagram.toProof_ofProof
+#print axioms Crypto.Diagram.toProof_unary
+#print axioms Crypto.Diagram.toProof_step
+#print axioms Crypto.Diagram.toProof_binary
+#print axioms Crypto.Diagram.toProof_substitute
+#print axioms Crypto.Diagram.cell_eq_arrow
+#print axioms Crypto.Diagram.run_ofProof
+#print axioms Crypto.Diagram.loss_ofProof
+#print axioms Crypto.Diagram.runWitnesses_ofProof
+#print axioms Crypto.Model.unit
+#print axioms Crypto.Model.symbolic
+#print axioms Crypto.Model.sound₂
+#print axioms Crypto.Model.bounded₂
+#print axioms Foundation.Bits.toList_xor
+#print axioms Foundation.Bits.xorList_length_left
+#print axioms Foundation.Bits.xorList_length_right
+#print axioms Foundation.Bits.uniform_xor_right
+#print axioms Crypto.naturalEquiv
+#print axioms Crypto.natural_cut
+#print axioms Crypto.natural_plan
+#print axioms Crypto.natural_loss
+#print axioms Crypto.natural_witnesses
+#print axioms Crypto.derivable_iff_all_models
 #print axioms CryptoLogic.Problem.secure_eq_forall
 #print axioms CryptoLogic.Problem.secure_pull
 #print axioms CryptoLogic.Problem.bounded_pull
@@ -52,11 +78,11 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms CryptoLogic.General.Registered.path_witness
 #print axioms CryptoLogic.General.Registered.emitted
 #print axioms CryptoLogic.General.Registered.single_iff_path
-#print axioms CryptoLogic.General.Plan.paths_pos
+#print axioms Crypto.Plan.paths_pos
 #print axioms CryptoLogic.General.Tree.single_path
-#print axioms CryptoLogic.Presented.Interpretation.tree_plan
-#print axioms CryptoLogic.Presented.Interpretation.single_output
-#print axioms CryptoLogic.Presented.Interpretation.secure_of_single
+#print axioms Crypto.Model.tree_plan
+#print axioms Crypto.Model.single_output
+#print axioms Crypto.Model.secure_of_single
 #print axioms CryptoLogic.Examples.compile
 #print axioms CryptoLogic.Examples.emitted
 #print axioms CryptoLogic.Examples.budget
@@ -72,13 +98,13 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms CryptoLogic.General.Tree.runWitnesses_emitted
 #print axioms CryptoLogic.General.Tree.normalize_paths
 #print axioms CryptoLogic.General.Tree.normalize_witnesses
-#print axioms CryptoLogic.General.Plan.normalizePaths_idempotent
-#print axioms CryptoLogic.General.Plan.runNormalized_eq
-#print axioms CryptoLogic.General.Plan.runNormalized_substitute
-#print axioms CryptoLogic.Presented.Derivation.runNormalized_eq
-#print axioms CryptoLogic.Presented.Interpretation.extract_emitted
-#print axioms CryptoLogic.Presented.Interpretation.runWitnesses_emitted
-#print axioms CryptoLogic.Presented.Interpretation.normalized_emitted
+#print axioms Crypto.Plan.normalizePaths_idempotent
+#print axioms Crypto.Plan.runNormalized_eq
+#print axioms Crypto.Plan.runNormalized_substitute
+#print axioms Crypto.Proof.runNormalized_eq
+#print axioms Crypto.Model.extract_emitted
+#print axioms Crypto.Model.runWitnesses_emitted
+#print axioms Crypto.Model.normalized_emitted
 #print axioms CryptoLogic.General.Examples.mixed_programs
 #print axioms CryptoLogic.General.Examples.mixed_run
 #print axioms CryptoLogic.General.Examples.substituted_run
@@ -91,14 +117,14 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms CryptoLogic.General.ResourceExamples.substituted_loss
 #print axioms CryptoLogic.General.ResourceExamples.oracle_witnesses
 #print axioms CryptoLogic.General.ResourceExamples.oracle_emitted
-#print axioms CryptoLogic.Presented.treeEquiv_cut
-#print axioms CryptoLogic.Presented.treeEquiv_plan
-#print axioms CryptoLogic.Presented.treeEquiv_loss
-#print axioms CryptoLogic.Presented.treeEquiv_witnesses
-#print axioms CryptoLogic.Presented.proof_iff
-#print axioms CryptoLogic.Presented.programs_run
-#print axioms CryptoLogic.Presented.Interpretation.map_bounded
-#print axioms CryptoLogic.Presented.Interpretation.map_secure
+#print axioms Crypto.treeEquiv_cut
+#print axioms Crypto.treeEquiv_plan
+#print axioms Crypto.treeEquiv_loss
+#print axioms Crypto.treeEquiv_witnesses
+#print axioms Crypto.proof_iff
+#print axioms Crypto.programs_run
+#print axioms Crypto.Model.map_bounded
+#print axioms Crypto.Model.map_secure
 #print axioms CryptoLogic.MultiExamples.emit_comp
 #print axioms CryptoLogic.MultiExamples.emit_proof
 #print axioms CryptoLogic.MultiExamples.hybrid_run

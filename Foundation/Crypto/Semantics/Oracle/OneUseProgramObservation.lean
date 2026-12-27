@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Oracle.OneUseProgramInitialization
 handler. The consumer supplies real physical entry/exit, time and termination
 proofs. Observation is a mathematical projection, not a charged host action. -/
 namespace CryptoOracle.Interactive.OneUseProgramInitialization
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Observed : Type v}

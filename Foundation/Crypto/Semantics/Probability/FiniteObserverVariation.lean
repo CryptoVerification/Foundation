@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Foundation.Crypto.Semantics.Probability.ObserverBound
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 

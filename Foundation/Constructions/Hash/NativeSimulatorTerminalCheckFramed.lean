@@ -82,8 +82,8 @@ This agreement statement concerns the query's own marked packet, not reconstruct
 of a predecessor chain. -/
 theorem check_after_rewind (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool))
-    (query : CompressionInput (Foundation.Symmetric.Bits κ) (Foundation.Symmetric.Bits n))
-    (table : CompressionTable (Foundation.Symmetric.Bits κ) (Foundation.Symmetric.Bits n))
+    (query : CompressionInput (Foundation.Bits κ) (Foundation.Bits n))
+    (table : CompressionTable (Foundation.Bits κ) (Foundation.Bits n))
     (beforeOutput : List (Option Bool)) (fresh : table.lookup query = none)
     (hMarker : query.2.1 = true) (successCode mismatchCode : Code) :
     TimedExecution.eval (Reification.timedStep

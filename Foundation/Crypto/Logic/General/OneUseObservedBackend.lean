@@ -10,7 +10,8 @@ Observers describe a mathematical game; their host evaluation is not charged
 as an instruction. The execution predicate charges actual native key generation
 and the complete caller. It does not claim bit-encoded storage bounds. -/
 namespace CryptoLogic.General.OneUseObservedBackend
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive
+open Foundation (Bits)
+open Foundation.Probability CryptoOracle.Interactive
 open OneUseSourceRounds
 universe u v
 set_option backward.isDefEq.respectTransparency false

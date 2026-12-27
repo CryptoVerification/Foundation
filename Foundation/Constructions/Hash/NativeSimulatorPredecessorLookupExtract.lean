@@ -6,7 +6,6 @@ The missing-predecessor halt is retained. This is one reconstruction update,
 not yet the iterative IV/fuel controller. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorLookupExtract
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

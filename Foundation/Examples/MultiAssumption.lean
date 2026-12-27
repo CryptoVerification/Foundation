@@ -1,5 +1,5 @@
 import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.Presented.Category
+import Foundation.Crypto.Category
 import Foundation.Crypto.Semantics.Security.ThreeGames
 import Foundation.Examples.MachinePPT
 
@@ -26,7 +26,7 @@ inductive Binary : Object → Object → Object → Type where
   | hybrid : Binary .endpoint .left .right
   | repeatEndpoint : Binary .endpoint .endpoint .endpoint
 
-abbrev language : General.Language system where
+abbrev language : Crypto.Language system where
   Object := Object
   machine := fun _ => Kind.native
   Unary := Unary
@@ -37,52 +37,37 @@ abbrev language : General.Language system where
     | .repeatEndpoint =>
         (.primitive (.native (.suffix [.halt])), .primitive (.native (.constant [.halt])))
 
-abbrev parameters : Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun _ _ => ()
-  right := fun _ _ => ()
+abbrev parameters := Crypto.Params.unit language
 
-abbrev context : Presented.Context parameters where
-  length := 2
-  claim := Fin.cases ⟨Object.left, ()⟩ (fun _ => ⟨Object.right, ()⟩)
+abbrev context : Crypto.Context parameters :=
+  .two ⟨Object.left, ()⟩ ⟨Object.right, ()⟩
 
 /-- Append a halt on the right branch. No game or interpretation occurs
 in the input to the compiler. -/
-def hybrid : Presented.Derivation parameters context Object.endpoint () :=
-  Presented.Derivation.binary (P := parameters) (Γ := context) Binary.hybrid ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 0)
-    (Presented.Derivation.transport (P := parameters) (Γ := context)
-      (.primitive (Unary.append .right)) ()
-      (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 1))
+def hybrid : Crypto.Proof context Object.endpoint () :=
+  .binary Binary.hybrid (.hyp 0)
+    (.step (Unary.append .right) (.hyp 1))
 
 def replaceRight : context ⟶ context :=
-  Cell.ofForest (Fin.cases
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 0)
-    (fun _ => Presented.Derivation.transport (P := parameters) (Γ := context)
-      (.primitive (Unary.append .right)) ()
-      (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 1)))
+  Cell.ofForest (Fin.cases (.hypothesis 0)
+    (fun _ => show Crypto.Proof context .right () from .step (.append .right) (.hyp 1)))
 
-abbrev copies (n : Nat) : Presented.Context parameters where
-  length := n
-  claim _ := ⟨Object.endpoint, ()⟩
+abbrev copies (n : Nat) : Crypto.Context parameters :=
+  .copies n ⟨Object.endpoint, ()⟩
 
-def repeated : Presented.Derivation parameters (copies 2) Object.endpoint () :=
-  Presented.Derivation.binary (P := parameters) (Γ := copies 2) Binary.repeatEndpoint ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := copies 2) 0)
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := copies 2) 1)
+def repeated : Crypto.Proof (copies 2) Object.endpoint () :=
+  .binary Binary.repeatEndpoint (.hyp 0) (.hyp 1)
 
 def share : copies 1 ⟶ copies 2 :=
-  Cell.ofForest fun _ => Presented.Derivation.transport (P := parameters) (Γ := copies 1)
-    (.primitive (Unary.append .endpoint)) ()
-    (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := copies 1) 0)
+  Cell.ofForest fun _ => show Crypto.Proof (copies 1) .endpoint () from
+    .step (.append .endpoint) (.hyp 0)
 
-variable {Γ Δ Θ : Presented.Context parameters}
+variable {Γ Δ Θ : Crypto.Context parameters}
 
 /-- Native code at every position allows us to expose the dependent
 outputs of the functor directly as pairs of indices and bit programs. -/
 def emit (f : Γ ⟶ Δ) (i : Fin Δ.length) (p : Program) : List (Fin Γ.length × Program) :=
-  ((Presented.programs parameters).map f.op ⟨i, p⟩).map fun out => (out.1, out.2)
+  ((Crypto.programs parameters).map f.op ⟨i, p⟩).map fun out => (out.1, out.2)
 
 theorem emit_comp (f : Γ ⟶ Δ) (g : Δ ⟶ Θ) (i : Fin Θ.length) (p : Program) :
     emit (f ≫ g) i p = (emit g i p).flatMap fun out => emit f out.1 out.2 := by
@@ -92,9 +77,9 @@ theorem emit_comp (f : Γ ⟶ Δ) (g : Δ ⟶ Θ) (i : Fin Θ.length) (p : Progr
   rw [List.map_flatMap, List.flatMap_map]
   rfl
 
-theorem emit_proof {X : Object} (d : Presented.Derivation parameters Γ X ()) (p : Program) :
-    emit d.arrow 0 p = ((Presented.Derivation.plan d).emit p).map (fun x => (x.1, x.2)) := by
-  change ((Presented.Derivation.plan (Cell.forest d.arrow 0)).emit p).map _ = _
+theorem emit_proof {X : Object} (d : Crypto.Proof Γ X ()) (p : Program) :
+    emit d.arrow 0 p = ((Crypto.Proof.plan d).emit p).map (fun x => (x.1, x.2)) := by
+  change ((Crypto.Proof.plan (Cell.forest d.arrow 0)).emit p).map _ = _
   rw [Foundation.Logic.Derivation.forest_arrow]
   rfl
 
@@ -106,8 +91,8 @@ theorem replaced_run (p : Program) :
     emit (replaceRight ≫ hybrid.arrow) 0 p = [(0, p), (1, p ++ [.halt, .halt])] := by
   rw [emit_comp, hybrid_run]
   simp only [emit, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-  change ((Presented.Derivation.plan (Cell.forest replaceRight 0)).emit p).map _ ++
-    ((Presented.Derivation.plan (Cell.forest replaceRight 1)).emit (p ++ [.halt])).map _ = _
+  change ((Crypto.Proof.plan (Cell.forest replaceRight 0)).emit p).map _ ++
+    ((Crypto.Proof.plan (Cell.forest replaceRight 1)).emit (p ++ [.halt])).map _ = _
   rw [replaceRight, Cell.forest_ofForest]
   exact congrArg (fun q : Program => [((0 : Fin 2), p), (1, q)]) (List.append_assoc p [.halt] [.halt])
 
@@ -116,8 +101,8 @@ theorem repeated_run (p : Program) :
   rw [emit_comp, emit_proof]
   change emit share 0 (p ++ [.halt]) ++ (emit share 1 [.halt] ++ []) = _
   simp only [emit, List.append_nil]
-  change ((Presented.Derivation.plan (Cell.forest share 0)).emit (p ++ [.halt])).map _ ++
-    ((Presented.Derivation.plan (Cell.forest share 1)).emit [.halt]).map _ = _
+  change ((Crypto.Proof.plan (Cell.forest share 0)).emit (p ++ [.halt])).map _ ++
+    ((Crypto.Proof.plan (Cell.forest share 1)).emit [.halt]).map _ = _
   rw [share, Cell.forest_ofForest]
   exact congrArg (fun q : Program => [((0 : Fin 1), q), (0, [.halt, .halt])])
     (List.append_assoc p [.halt] [.halt])
@@ -193,7 +178,7 @@ def finishGame (g₁ g₂ : ThreeGames.Game) : Object → ThreeGames.Game
   | .left => g₁
   | _ => g₂
 
-noncomputable def model : General.Signature language where
+noncomputable def model : Crypto.Signature language where
   interpret := fun X => nativeObject (ThreeGames.object (startGame g₀ g₁ X) (finishGame g₁ g₂ X))
   unary := by
     intro X Y e
@@ -208,31 +193,17 @@ noncomputable def model : General.Signature language where
   left_compiler := by intro X Y Z e; cases e <;> rfl
   right_compiler := by intro X Y Z e; cases e <;> rfl
 
-noncomputable def interpretation : Presented.Interpretation parameters (model g₀ g₁ g₂) where
-  family := fun _ _ => ()
-  unary := by
-    intro X Y r F
-    induction r with
-    | identity => rfl
-    | primitive e => cases e; rfl
-    | seq first second hf hs =>
-        change _ = (second.eval (model g₀ g₁ g₂)).reduction.mapFamily
-          ((first.eval (model g₀ g₁ g₂)).reduction.mapFamily _)
-        rw [← hf (), ← hs ()]
-  left := by intro X Y Z e _; cases e <;> rfl
-  right := by intro X Y Z e _; cases e <;> rfl
+noncomputable def interpretation : Crypto.Model parameters (model g₀ g₁ g₂) :=
+  .unit (model g₀ g₁ g₂) (fun _ _ => ())
+    (by intro _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e <;> rfl)
+    (by intro _ _ _ e; cases e <;> rfl)
 
 theorem hybrid_secure
     (left : (nativeObject (ThreeGames.object g₀ g₁)).Secure (fun _ => ()))
     (right : (nativeObject (ThreeGames.object g₁ g₂)).Secure (fun _ => ())) :
     (nativeObject (ThreeGames.object g₀ g₂)).Secure (fun _ => ()) := by
-  refine (interpretation g₀ g₁ g₂).map_secure hybrid.arrow ?_ 0
-  rintro ⟨i, hi⟩
-  change i < 2 at hi
-  rcases i with _ | _ | i
-  · exact left
-  · exact right
-  · omega
+  exact (interpretation g₀ g₁ g₂).sound₂ hybrid left right
 
 theorem hybrid_loss (ε : Fin 2 → Nat → ℝ≥0∞) :
     (interpretation g₀ g₁ g₂).bounds.map hybrid.arrow ε 0 = fun n => ε 0 n + ε 1 n := by
@@ -246,13 +217,7 @@ theorem hybrid_bounded (ε : Fin 2 → Nat → ℝ≥0∞)
     (right : (nativeObject (ThreeGames.object g₁ g₂)).Bounded (fun _ => ()) (ε 1)) :
     (nativeObject (ThreeGames.object g₀ g₂)).Bounded (fun _ => ()) (fun n => ε 0 n + ε 1 n) := by
   rw [← hybrid_loss g₀ g₁ g₂ ε]
-  refine (interpretation g₀ g₁ g₂).map_bounded hybrid.arrow ε ?_ 0
-  rintro ⟨i, hi⟩
-  change i < 2 at hi
-  rcases i with _ | _ | i
-  · exact left
-  · exact right
-  · omega
+  exact (interpretation g₀ g₁ g₂).bounded₂ hybrid ε left right
 
 theorem hybrid_extract :
     ((interpretation g₀ g₁ g₂).tree hybrid).extract.map (fun leaf => leaf.index.val) = [0, 1] := rfl

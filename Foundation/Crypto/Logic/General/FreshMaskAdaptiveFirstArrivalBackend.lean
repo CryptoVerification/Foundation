@@ -8,7 +8,8 @@ The fixed native component and the finite caller code are both counted.
 Observation is a semantic public event; no implementation or running-time
 bound for an arbitrary observer program is asserted. -/
 namespace CryptoLogic.General.FreshMaskAdaptiveFirstArrivalBackend
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 open CryptoOracle.Interactive
 open FirstArrivalObservedBackend
 universe u v

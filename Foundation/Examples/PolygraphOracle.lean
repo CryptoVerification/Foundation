@@ -7,7 +7,6 @@ The generic packet theorem additionally certifies admission and export costs. -/
 namespace Foundation.Hash.Native.PolygraphOracle.Examples
 
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability
-open Foundation.Symmetric
 open CryptoOracle.RandomOracle.PolygraphExamples.Native
 
 def ask (coin : Bool) (machine : Machine.Configuration) (fuel : Nat) :=

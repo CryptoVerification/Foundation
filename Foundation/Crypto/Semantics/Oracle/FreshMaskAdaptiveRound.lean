@@ -8,7 +8,8 @@ native fresh-key encryption. Counter updates, request capture/export,
 component loading/computation/export and caller resumption are charged.
 The caller's next request is the actual preceding ciphertext. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveRound
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000

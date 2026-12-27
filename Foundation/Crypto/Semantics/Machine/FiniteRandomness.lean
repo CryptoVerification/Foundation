@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Machine.Execution
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Prime.Basic
 

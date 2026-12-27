@@ -52,8 +52,8 @@ def main():
     for path in [Path(__file__).resolve(), prior,
                  ROOT / 'Foundation/Crypto/Semantics/Probability/ClassicalBitEightBitSampler.lean',
                  ROOT / 'Foundation/Crypto/Semantics/Probability/ClassicalBitDyadicSampler.lean',
-                 ROOT / 'Foundation/Crypto/Semantics/Probability/Facts.lean',
-                 ROOT / 'Foundation/Crypto/Semantics/Probability/Comp.lean']:
+                 ROOT / 'Foundation/Probability/Events.lean',
+                 ROOT / 'Foundation/Probability/Discrete.lean']:
         sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     print(json.dumps({
         'target_module': MODULE,

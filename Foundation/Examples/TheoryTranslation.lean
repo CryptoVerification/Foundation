@@ -1,4 +1,4 @@
-import Foundation.Crypto.Logic.Presented.CompositeRule
+import Foundation.Crypto.Composite
 import Foundation.Examples.PureLogic
 import Foundation.Examples.CryptoLogic
 
@@ -22,7 +22,8 @@ example : ((Translation.identity theory).translate proof).eval numeric (fun _ =>
 
 end Foundation.Logic.TranslationExamples
 
-namespace CryptoLogic.Presented.CompositeExamples
+namespace Crypto.CompositeExamples
+open CryptoLogic
 
 open General General.Backends Machine Machine.Examples
 open scoped ENNReal
@@ -45,7 +46,7 @@ def expanded := (CompositeRule.expansion (P := Examples.parameters)).translate p
 
 /-- info: true -/
 #guard_msgs in
-#eval (Presented.Derivation.run expanded randomOutputBit).map
+#eval (Crypto.Proof.run expanded randomOutputBit).map
   (fun (i, code) => match code with
     | ⟨.native, p⟩ => (i, Program.encode p == Program.encode haltImmediately)
     | _ => (i, false)) == [(1, true)]
@@ -59,7 +60,7 @@ example : first.compiler.run (second.compiler.run randomOutputBit) ≠
 example (p : Machine.Program) :
     proof.eval (CompositeRule.compactCode Examples.parameters context.length)
       (fun i code => [(i, ⟨Examples.language.machine (context.claim i).object, code⟩)]) p =
-      (Presented.Derivation.plan expanded).run p :=
+      (Crypto.Proof.plan expanded).run p :=
   congrFun (CompositeRule.code_preserved proof) p
 
 example (ε : Fin 2 → Nat → ℝ≥0∞) (n : Nat) :
@@ -74,7 +75,7 @@ example : (Examples.interpretation.runWitnesses expanded _ witness).map
 
 example : (Examples.interpretation.runWitnesses expanded _ witness).map CertifiedOutput.emitted =
     [(1, ⟨Kind.native, haltImmediately⟩)] := by
-  rw [Interpretation.runWitnesses_emitted]
+  rw [Model.runWitnesses_emitted]
   rfl
 
-end CryptoLogic.Presented.CompositeExamples
+end Crypto.CompositeExamples

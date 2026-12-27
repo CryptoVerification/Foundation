@@ -32,7 +32,7 @@ import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
 import Foundation.Examples.ScheduleCertificate
 open CryptoOracle CryptoOracle.ProofEdits Foundation.Symmetric.RandomFunctionMACProofEdits
 def padded : Nat → Program (Fin 8) (Fin 256) (Fin 8 × Fin 256)
-  | 0 => Foundation.Symmetric.RandomFunctionMACSchedules.Examples.attack
+  | 0 => Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack
   | n + 1 => .query 0 (fun _ => padded n)
 """
 PROOFS = {

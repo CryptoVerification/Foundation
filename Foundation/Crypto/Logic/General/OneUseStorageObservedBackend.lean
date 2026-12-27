@@ -6,7 +6,7 @@ external-state measure, including transient copies and original inputs.
 Integer program counters, finite-code bit encodings and host allocations
 are not included in this measure. -/
 namespace CryptoLogic.General.OneUseStorageObservedBackend
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive
+open Foundation.Probability CryptoOracle.Interactive
 open OneUseContractObservedBackend
 universe u v
 set_option backward.isDefEq.respectTransparency false

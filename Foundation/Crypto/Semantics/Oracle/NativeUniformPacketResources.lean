@@ -6,7 +6,7 @@ import Foundation.Crypto.Semantics.BoundaryReachability
 sampler. The unused capability is fixed to a deterministic inert operation;
 there is no hidden oracle table or sampling work behind that operation. -/
 namespace CryptoOracle.Interactive.NativeUniformPacket
-open Machine Foundation.Probability Foundation.Symmetric TimedExecution
+open Machine Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {State : Type*}

@@ -7,7 +7,7 @@ continuing two-window native world. Both use their existing transitions.
 Changing the representation introduces no serialization instructions. -/
 namespace Foundation.Hash.Native.Structured
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution CryptoOracle.Interactive.StructuredCodeStorage
+open TimedExecution CryptoOracle.Interactive.StructuredCodeStorage
 set_option backward.isDefEq.respectTransparency false
 
 variable {n κ : Nat}

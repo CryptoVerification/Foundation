@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-! Typed structural circuits on already sampled values. All constructors
 commute with deterministic changes of atomic representation, even on correlated
@@ -6,7 +6,6 @@ input laws. The local cell language has nine root schemata, but completeness
 or higher coherence of that basis is NOT asserted. There is no reconstruction
 rule or arbitrary semantic-equality generator. -/
 namespace Foundation.Logic.Polygraph.StructuralTransport
-open Foundation.Probability
 
 inductive Shape (Atom : Type) where
   | atom : Atom → Shape Atom

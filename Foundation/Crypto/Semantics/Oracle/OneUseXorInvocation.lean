@@ -4,6 +4,7 @@ import Foundation.Crypto.Semantics.Oracle.OneUseXorResponse
 /-! Arbitrary-width encryption begins at the actual caller's call instruction.
 The source's physical request tape and private key store supply the operands. -/
 namespace CryptoOracle.Interactive.OneUseXorInvocation
+open Foundation (Bits)
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 open Machine.OneTimePad.Prepared
 universe u
@@ -39,7 +40,7 @@ theorem distribution :
       PMF.pure (OneUseSource.Control.source true
         (Machine.PairPreparation.operand [] input.first input.firstTail)
         (NativeCallback.resumed machine.advance state trace input.second
-          (true :: Machine.OneTimePad.xorList input.first input.second))) := by
+          (true :: Bits.xorList input.first input.second))) := by
   unfold invocation
   rw [OneUseSource.invocation_distribution, OneUseXorResponse.distribution]
 theorem adaptive_resume (horizon : Nat) (hBudget : 33 * input.first.length + 33 ≤ horizon) :
@@ -73,8 +74,8 @@ theorem adaptive_resume (horizon : Nat) (hBudget : 33 * input.first.length + 33 
 def final : OneUseSource.Control State :=
   .source true (Machine.PairPreparation.operand [] input.first input.firstTail)
     ⟨state, .running { machine.advance with
-      outputTape := ResponseLoading.loaded (true :: Machine.OneTimePad.xorList input.first input.second), halted := true },
-      (input.second, true :: Machine.OneTimePad.xorList input.first input.second) :: trace⟩
+      outputTape := ResponseLoading.loaded (true :: Bits.xorList input.first input.second), halted := true },
+      (input.second, true :: Bits.xorList input.first input.second) :: trace⟩
 
 variable (hNext : code[machine.advance.pc]? = some (.native .halt))
 
@@ -82,7 +83,7 @@ noncomputable def stop : Procedure (OneUseSource.step listProcedure.code code or
   Procedure.ofFixed _
     (fun _ => .source true (Machine.PairPreparation.operand [] input.first input.firstTail)
       (NativeCallback.resumed machine.advance state trace input.second
-        (true :: Machine.OneTimePad.xorList input.first input.second)))
+        (true :: Bits.xorList input.first input.second)))
     (fun _ _ => final machine state trace input) (fun _ => PMF.pure ()) (fun _ => 1)
     (fun _ => by
       have hNextPC : code[machine.pc + 1]? = some (.native .halt) := by simpa [Machine.Configuration.advance] using hNext

@@ -7,6 +7,8 @@ Every family has one fixed finite code. Public capacity cells are limited by
 the query allowance, even when the function domain is exponentially larger.
 The source certificate concerns only source encryption-oracle execution;
 target stopping, CPU bounds and PRF query counts are derived operationally. -/
+open Crypto (CodeSystem)
+
 namespace Foundation.Symmetric.PRFCounter.Resource
 open Foundation.Probability CryptoOracle CryptoLogic.General
 open scoped ENNReal

@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Local integer adjustments conserve row sums and source-weighted columns.
 Only four corner nonnegativity obligations are needed to preserve a valid

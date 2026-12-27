@@ -21,7 +21,7 @@ inductive Primitive : Object → Object → Type where
   | constant : Primitive .middle .target
   | guard : Primitive .target .target
 
-abbrev language : General.Language system where
+abbrev language : Crypto.Language system where
   Object := Object
   machine := fun _ => .native
   Unary := Primitive
@@ -32,7 +32,7 @@ abbrev language : General.Language system where
   Binary := fun _ _ _ => PEmpty
   binaryCompilers := fun e => nomatch e
 
-noncomputable def signature : General.Signature language where
+noncomputable def signature : Crypto.Signature language where
   interpret := fun _ => nativeObject (SecurityObject.ppt bitGoal bitInterface)
   unary := fun e => match e with
     | .append => General.Backends.Native.reduction (CertifiedReduction.ofTransformation
@@ -50,41 +50,29 @@ noncomputable def signature : General.Signature language where
   left_compiler := fun e => nomatch e
   right_compiler := fun e => nomatch e
 
-abbrev parameters : Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun e => nomatch e
-  right := fun e => nomatch e
+abbrev parameters := Crypto.Params.unit language
 
-noncomputable def interpretation : Presented.Interpretation parameters signature where
-  family := fun _ => bitFamily
-  unary := by
-    intro X Y r _
-    induction r with
-    | identity => rfl
-    | primitive e => cases e <;> rfl
-    | seq r s hr hs =>
-      change _ = (s.eval signature).reduction.mapFamily ((r.eval signature).reduction.mapFamily _)
-      rw [← hr (), ← hs ()]
-  left := fun e => nomatch e
-  right := fun e => nomatch e
+noncomputable def interpretation : Crypto.Model parameters signature :=
+  .unit signature (fun _ => bitFamily)
+    (by intro _ _ e; cases e <;> rfl)
+    (fun e => nomatch e)
+    (fun e => nomatch e)
 
-def first : General.ReductionExpr language .source .middle := .primitive .append
-def second : General.ReductionExpr language .middle .target := .primitive .constant
+def first : Crypto.Route language .source .middle := .primitive .append
+def second : Crypto.Route language .middle .target := .primitive .constant
 def route := first.seq second
 
-abbrev context : Presented.Context parameters where
-  length := 2
-  claim := Fin.cases ⟨.middle, ()⟩ (fun _ => ⟨.target, ()⟩)
+abbrev context : Crypto.Context parameters :=
+  .two ⟨.middle, ()⟩ ⟨.target, ()⟩
 
-def targetHypothesis : Presented.Derivation parameters context .target () :=
-  Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 1
+def targetHypothesis : Crypto.Proof context .target () :=
+  .hyp 1
 
-def proof : Presented.Derivation parameters context .source () :=
-  Presented.Derivation.transport (P := parameters) (Γ := context) route () targetHypothesis
+def proof : Crypto.Proof context .source () :=
+  .unary route targetHypothesis
 
 theorem compile (p : Program) :
-    (Presented.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), p⟩ =
+    (Crypto.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), p⟩ =
       [⟨(1 : Fin 2), haltImmediately⟩] := rfl
 
 example : ((Program.decode (Program.encode randomOutputBit)).map
@@ -103,7 +91,7 @@ noncomputable def sourceWitness : (signature.interpret .source).Witness bitFamil
 theorem emitted :
     (interpretation.runWitnesses proof _ sourceWitness).map General.CertifiedOutput.emitted =
       [(1, ⟨Kind.native, haltImmediately⟩)] := by
-  rw [Presented.Interpretation.runWitnesses_emitted]
+  rw [Crypto.Model.runWitnesses_emitted]
   rfl
 
 theorem budget (m : Nat) :
@@ -114,38 +102,34 @@ theorem selected_secure (h : (signature.interpret .target).Secure bitFamily) :
     (signature.interpret .source).Secure bitFamily :=
   interpretation.secure_of_single proof rfl h
 
-example (Γ : Presented.Context parameters) (h : Γ.length = 0) :
-    ¬ Nonempty (Presented.Derivation parameters Γ .source ()) := by
+example (Γ : Crypto.Context parameters) (h : Γ.length = 0) :
+    ¬ Nonempty (Crypto.Proof Γ .source ()) := by
   rintro ⟨d⟩
-  have i := (Presented.Derivation.plan d).first
+  have i := (Crypto.Proof.plan d).first
   have hi := i.isLt
   omega
 
-abbrev replacementContext : Presented.Context parameters where
-  length := 2
-  claim := Fin.cases ⟨.target, ()⟩ (fun _ => ⟨.middle, ()⟩)
+abbrev replacementContext : Crypto.Context parameters :=
+  .two ⟨.target, ()⟩ ⟨.middle, ()⟩
 
-def guardedRoute : General.ReductionExpr language .target .target := .primitive .guard
+def guardedRoute : Crypto.Route language .target .target := .primitive .guard
 
-def guarded : Presented.Derivation parameters replacementContext .target () :=
-  Presented.Derivation.transport (P := parameters) (Γ := replacementContext) guardedRoute ()
-    (Foundation.Logic.Derivation.hypothesis
-      (T := Presented.presentation parameters) (Γ := replacementContext) 0)
+def guarded : Crypto.Proof replacementContext .target () :=
+  .unary guardedRoute (.hyp 0)
 
 /-- Move the selected assumption from one to zero, replacing it by a
 guarded proof. The unused assumption moves to one. -/
 def replacement : replacementContext ⟶ context :=
   Foundation.Logic.Polygraph.Cell.ofForest (Fin.cases
-    (motive := fun i => Foundation.Logic.Derivation (Presented.presentation parameters)
+    (motive := fun i => Foundation.Logic.Derivation (Crypto.presentation parameters)
       replacementContext (context.claim i))
-    (Foundation.Logic.Derivation.hypothesis
-      (T := Presented.presentation parameters) (Γ := replacementContext) 1)
+    (.hypothesis 1)
     (fun _ => guarded))
 
 def cut := replacement ≫ proof.arrow
 
 theorem cut_run (p : Program) :
-    (Presented.programs parameters).map cut.op ⟨(0 : Fin 1), p⟩ =
+    (Crypto.programs parameters).map cut.op ⟨(0 : Fin 1), p⟩ =
       [⟨(0 : Fin 2), GuardedCompiler.rawCompile haltImmediately⟩] := rfl
 
 theorem cut_budget (m : Nat) :
@@ -156,7 +140,7 @@ theorem cut_budget (m : Nat) :
 theorem cut_emitted :
     (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).map General.CertifiedOutput.emitted =
       [(0, ⟨Kind.native, GuardedCompiler.rawCompile haltImmediately⟩)] := by
-  rw [Presented.Interpretation.runWitnesses_emitted]
+  rw [Crypto.Model.runWitnesses_emitted]
   rfl
 
 example (h : (signature.interpret .target).Secure bitFamily) :
@@ -165,7 +149,7 @@ example (h : (signature.interpret .target).Secure bitFamily) :
 
 /-- Each output gives both a polynomial bound and termination on arbitrary
 raw inputs. This holds uniformly over the position of the assumption. -/
-theorem execution {Δ : Presented.Context parameters}
+theorem execution {Δ : Crypto.Context parameters}
     (out : General.CertifiedOutput (interpretation.context Δ)) :
     PolynomiallyBounded out.witness.resources ∧
       ∀ input, HaltsWithin out.witness.code input (out.witness.resources input.length) :=
@@ -182,9 +166,9 @@ theorem cut_halts (input : List Bool) :
 #guard (ProgramCompiler.comp (.suffix [.halt]) (.constant [.halt])).run [] = [.halt]
 #guard (ProgramCompiler.comp (.constant [.halt]) (.suffix [.halt])).run [] = [.halt, .halt]
 
-def evaluate {Δ : Presented.Context parameters} {X} (d : Presented.Derivation parameters Δ X ())
+def evaluate {Δ : Crypto.Context parameters} {X} (d : Crypto.Proof Δ X ())
     (p : Program) : List (Nat × Program) :=
-  ((Presented.programs parameters).map d.arrow.op ⟨(0 : Fin 1), p⟩).map
+  ((Crypto.programs parameters).map d.arrow.op ⟨(0 : Fin 1), p⟩).map
     fun x => (x.1.val, x.2)
 
 #guard evaluate targetHypothesis randomOutputBit == [(1, randomOutputBit)]
@@ -196,7 +180,7 @@ def evaluate {Δ : Presented.Context parameters} {X} (d : Presented.Derivation p
 #eval ((ElGamal.Logic.reductionExpr [.halt] [.halt]).compiler.run ([] : Program) : Program).length == 1900
 
 example (source : Program) :
-    Presented.Derivation.run ElGamal.PrimeOrderRepresentation.logicDerivation source =
+    Crypto.Proof.run ElGamal.PrimeOrderRepresentation.logicDerivation source =
       [(0, ⟨Kind.native, ElGamal.PrimeOrderRepresentation.chooseNormalizer.simulatorCode source⟩)] :=
   ElGamal.PrimeOrderRepresentation.logicDerivation_compiler source
 

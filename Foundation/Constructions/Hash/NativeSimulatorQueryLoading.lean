@@ -8,7 +8,7 @@ halt flag change at admission; the table and both old tapes are retained
 while the loader writes its separate working tape. No query decoding or
 mathematical table construction is performed by the runtime controller. -/
 namespace Foundation.Hash.Native.SimulatorQueryLoading
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.QueryMap
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Project opaque oracle state while preserving results and transcripts.
 The source controller never receives the hidden state as a branch input. -/

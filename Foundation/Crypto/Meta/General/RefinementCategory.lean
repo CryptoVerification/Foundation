@@ -6,6 +6,8 @@ import Mathlib.CategoryTheory.Category.Preorder
 Weakening and forgetting a condition leave the certified execution unchanged.
 A resource-preserving reduction gives a commuting square over its original arrow. -/
 
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General
 open CategoryTheory
 

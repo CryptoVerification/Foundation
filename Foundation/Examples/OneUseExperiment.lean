@@ -1,3 +1,4 @@
+import Foundation.Constructions.Symmetric.OneTimePad
 import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
 import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
 
@@ -106,9 +107,9 @@ theorem ciphertext_uniform : ciphertext oracle state trace message =
     intro key
     simp [response, final, OneUseXorInvocation.final, operands, Machine.Configuration.outputBits,
       ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
-      Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
-    exact (Machine.OneTimePad.toList_xor key message).symm.trans
-      ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Machine.OneTimePad.toList_xor message key))
+      Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor]
+    exact (Bits.toList_xor key message).symm.trans
+      ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Bits.toList_xor message key))
   simp only [Function.comp_def, he]
   have h := congrArg (fun distribution => distribution.map (fun bits : Bits width => true :: bits.toList))
     (Foundation.Symmetric.OneTimePad.ciphertext_uniform message)

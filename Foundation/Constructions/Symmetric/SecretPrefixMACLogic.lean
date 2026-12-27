@@ -1,12 +1,14 @@
 import Foundation.Constructions.Symmetric.SecretPrefixMACGoal
 import Foundation.Crypto.Semantics.Oracle.ServiceCompiler
 import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.Presented.Compilation
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Bounds
 
 /-! One pure inference from the ROM premise to the constructed MAC.
 The compiler is the fixed simulator link. Settings, execution witnesses,
 security hypotheses and asymptotic estimates enter only the interpretation. -/
+open Crypto (Compiler Language Signature)
+
 namespace Foundation.Symmetric.SecretPrefixMAC.Whole.Logic
 
 open CryptoLogic.General CryptoLogic.General.Backends
@@ -30,34 +32,26 @@ abbrev language : Language system where
   Binary := fun _ _ _ => PEmpty
   binaryCompilers := fun e => nomatch e
 
-abbrev parameters : CryptoLogic.Presented.Parameters language where
-  Family _ := Unit
-  unary _ _ := ()
-  left e := nomatch e
-  right e := nomatch e
+abbrev parameters := Crypto.Params.unit language
 
-abbrev context : CryptoLogic.Presented.Context parameters where
-  length := 1
-  claim _ := ⟨Object.rom, ()⟩
+abbrev context : Crypto.Context parameters :=
+  .one ⟨Object.rom, ()⟩
 
-def proof : CryptoLogic.Presented.Derivation parameters context Object.constructed () :=
-  CryptoLogic.Presented.Derivation.transport (P := parameters) (Γ := context)
-    (.primitive Rule.simulate) ()
-    (Foundation.Logic.Derivation.hypothesis
-      (T := CryptoLogic.Presented.presentation parameters) (Γ := context) 0)
+def proof : Crypto.Proof context Object.constructed () :=
+  .step Rule.simulate (.hyp 0)
 
 /-- Pure extraction emits exactly one program, addressed to the ROM premise. -/
 theorem run (code : CryptoOracle.Interactive.Code) :
-    CryptoLogic.Presented.Derivation.run proof code =
+    Crypto.Proof.run proof code =
       [(0, ⟨Kind.interactive, ServiceCompiler.link .simulate code⟩)] := rfl
 
 /-- The action of the context morphism in the List Kleisli category
 retains the typed position and the same linked code. -/
 theorem programs_run (code : CryptoOracle.Interactive.Code) :
-    (CryptoLogic.Presented.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), code⟩ =
+    (Crypto.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), code⟩ =
       [⟨(0 : Fin 1), ServiceCompiler.link .simulate code⟩] := rfl
 
-#guard match CryptoLogic.Presented.Derivation.run proof
+#guard match Crypto.Proof.run proof
     ([.native .halt] : CryptoOracle.Interactive.Code) with
   | [(0, ⟨Kind.interactive, image⟩)] =>
       ServiceCompiler.load image == some (.simulate, [.native .halt])
@@ -85,21 +79,13 @@ noncomputable def signature : Signature language where
   right_compiler := fun e => nomatch e
 
 noncomputable def interpretation :
-    CryptoLogic.Presented.Interpretation parameters (signature T he hLoss) where
-  family := fun {o} _ => match o with
-    | .constructed => Whole.family
-    | .rom => Whole.family
-  unary := by
-    intro a b r _
-    induction r with
-    | identity _ => rfl
-    | primitive e => cases e; rfl
-    | seq first second hf hs =>
-      change _ = (second.eval (signature T he hLoss)).reduction.mapFamily
-        ((first.eval (signature T he hLoss)).reduction.mapFamily _)
-      rw [← hf, ← hs]
-  left := fun e => nomatch e
-  right := fun e => nomatch e
+    Crypto.Model parameters (signature T he hLoss) :=
+  .unit (signature T he hLoss) (fun o => match o with
+      | .constructed => Whole.family
+      | .rom => Whole.family)
+    (by intro _ _ e; cases e; rfl)
+    (fun e => nomatch e)
+    (fun e => nomatch e)
 
 include T he in
 /-- The execution statement does not require an asymptotic hypothesis.

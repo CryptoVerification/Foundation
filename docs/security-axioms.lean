@@ -1,11 +1,11 @@
 import Foundation.Logic.Polygraph.FiniteConfluence
 import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionExactTime
-import Foundation.Constructions.Symmetric.PRGPresented
+import Foundation.Constructions.Symmetric.PRGLogic
 import Foundation.Crypto.Semantics.Machine.ChooseRangeStatusGate
 import Foundation.Crypto.Semantics.Machine.RetainedCopy
 import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
 import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
-import Foundation.Crypto.Meta.Polygraph.Normalization
+import Foundation.Crypto.Diagram.Normalize
 import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 import Foundation.Crypto.Meta.Polygraph.UniformHybrid
 import Foundation.Constructions.Symmetric.PRGPolygraph
@@ -19,14 +19,14 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.terminalCoherence
-#print axioms CryptoLogic.Polygraph.Derivation.sound
-#print axioms CryptoLogic.Polygraph.Derivation.bounded
-#print axioms CryptoLogic.Polygraph.Derivation.loss_substitute
-#print axioms CryptoLogic.Polygraph.Derivation.runWitnesses_emitted
-#print axioms CryptoLogic.Polygraph.Derivation.tree_path
-#print axioms CryptoLogic.Polygraph.Derivation.loss_path
-#print axioms CryptoLogic.Polygraph.Derivation.witnesses_path
-#print axioms CryptoLogic.Polygraph.Derivation.normalizePath
+#print axioms Crypto.Diagram.sound
+#print axioms Crypto.Diagram.bounded
+#print axioms Crypto.Diagram.loss_substitute
+#print axioms Crypto.Diagram.runWitnesses_emitted
+#print axioms Crypto.Diagram.tree_path
+#print axioms Crypto.Diagram.loss_path
+#print axioms Crypto.Diagram.witnesses_path
+#print axioms Crypto.Diagram.normalizePath
 #print axioms CryptoLogic.General.FiniteHybrid.run
 #print axioms CryptoLogic.General.FiniteHybrid.loss
 #print axioms CryptoLogic.General.FiniteHybrid.bounded
@@ -48,20 +48,20 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_output
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_realizes
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_queries
-#print axioms Foundation.Symmetric.Generator.Presented.proof_arrow
-#print axioms Foundation.Symmetric.Generator.Presented.twoRun
-#print axioms Foundation.Symmetric.Generator.Presented.run
-#print axioms Foundation.Symmetric.Generator.Presented.programs
-#print axioms Foundation.Symmetric.Generator.Presented.twoLoss
-#print axioms Foundation.Symmetric.Generator.Presented.twoBounded
-#print axioms Foundation.Symmetric.Generator.Presented.loss
-#print axioms Foundation.Symmetric.Generator.Presented.bounded
-#print axioms Foundation.Symmetric.Generator.Presented.secure
-#print axioms Foundation.Symmetric.Generator.Presented.twoExtract_emitted
-#print axioms Foundation.Symmetric.Generator.Presented.extract_emitted
-#print axioms Foundation.Symmetric.Generator.Presented.witnesses
-#print axioms Foundation.Symmetric.Generator.Presented.twoWitnesses
-#print axioms Foundation.Symmetric.Generator.Presented.runWitnesses
+#print axioms Foundation.Symmetric.Generator.Logic.proof_arrow
+#print axioms Foundation.Symmetric.Generator.Logic.twoRun
+#print axioms Foundation.Symmetric.Generator.Logic.run
+#print axioms Foundation.Symmetric.Generator.Logic.programs
+#print axioms Foundation.Symmetric.Generator.Logic.twoLoss
+#print axioms Foundation.Symmetric.Generator.Logic.twoBounded
+#print axioms Foundation.Symmetric.Generator.Logic.loss
+#print axioms Foundation.Symmetric.Generator.Logic.bounded
+#print axioms Foundation.Symmetric.Generator.Logic.secure
+#print axioms Foundation.Symmetric.Generator.Logic.twoExtract_emitted
+#print axioms Foundation.Symmetric.Generator.Logic.extract_emitted
+#print axioms Foundation.Symmetric.Generator.Logic.witnesses
+#print axioms Foundation.Symmetric.Generator.Logic.twoWitnesses
+#print axioms Foundation.Symmetric.Generator.Logic.runWitnesses
 #print axioms Foundation.Symmetric.Generator.Polygraph.idealPad_eq
 #print axioms Foundation.Symmetric.Generator.Polygraph.occurrences
 #print axioms Foundation.Symmetric.Generator.Polygraph.run
@@ -70,7 +70,7 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms Foundation.Symmetric.Generator.Polygraph.secure
 #print axioms Foundation.Symmetric.Generator.Polygraph.runWitnesses_emitted
 #print axioms Foundation.Symmetric.Generator.Polygraph.targetWitnesses_eq
-#print axioms Foundation.Symmetric.Generator.Polygraph.run_eq_presented
+#print axioms Foundation.Symmetric.Generator.Polygraph.run_eq_logic
 #print axioms Foundation.Symmetric.EncryptThenMAC.Polygraph.code_preserved
 #print axioms Foundation.Symmetric.EncryptThenMAC.Polygraph.loss_preserved
 #print axioms Foundation.Symmetric.EncryptThenMAC.Polygraph.proof_loss

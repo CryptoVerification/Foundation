@@ -6,7 +6,7 @@ The costed contract reports the true first physical return; its output is the
 complete physical control, rather than a normalized semantic representative. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

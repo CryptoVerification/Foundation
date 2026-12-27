@@ -110,7 +110,7 @@
 
 ## 安全性の解釈
 
-`Logic.proof` の射を `Presented.programs` で解釈すると、ROM 前提の位置 0 に向かうコードが一つ得られる。
+`Logic.proof` の射を `Crypto.programs` で解釈すると、ROM 前提の位置 0 に向かうコードが一つ得られる。
 `Backends.Interactive.reduction` が同じ `wholeReduction` を証拠の変換として解釈する。
 `certified` はこの解釈を登録し、`Logic.runWitnesses` が帰着後の攻撃者と同じコードの実行証拠を返す。
 

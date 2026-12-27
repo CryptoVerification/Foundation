@@ -1,3 +1,4 @@
+import Foundation.Constructions.Symmetric.OneTimePad
 import Foundation.Crypto.Semantics.Machine.ProcedureModel
 import Foundation.Crypto.Semantics.Machine.OneTimePad
 
@@ -30,7 +31,7 @@ noncomputable def encryption (width : Nat) : ProcedureModel (Bits width × Bits 
     (fun _ => PMF.pure ()) (fun _ => 8 * width + 2)
     (fun input => by
       have h := Machine.OneTimePad.xor_run [] [] input.1.toList input.2.toList (by simp)
-      simpa [PMF.pure_map, encrypt, Machine.OneTimePad.toList_xor] using h)
+      simpa [PMF.pure_map, encrypt, Bits.toList_xor] using h)
   ideal := fun _ => PMF.pure ()
   implements := fun _ => rfl
   encode := fun input _ => (encrypt input.1 input.2).toList

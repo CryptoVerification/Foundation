@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Data.Finset.Lattice.Union
 
 /-! Backwards observation dependencies for a finite diagram of probabilistic

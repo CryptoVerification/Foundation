@@ -6,6 +6,8 @@ morphisms record exactly the four observations used by the existing
 comparison relations and must be implemented by a quantitative reduction.
 A constant statistical loss is allowed. -/
 
+open Crypto (CodeSystem CompilerChain)
+
 namespace CryptoLogic.General
 
 open CategoryTheory

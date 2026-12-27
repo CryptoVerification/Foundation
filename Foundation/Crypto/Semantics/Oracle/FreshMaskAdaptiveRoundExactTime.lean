@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Oracle.FreshMaskCallerServiceExactTime
 /-! First selection time and the joint invocation cost for the adaptive
 native caller. The next request is still the actual preceding ciphertext. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveRound
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
