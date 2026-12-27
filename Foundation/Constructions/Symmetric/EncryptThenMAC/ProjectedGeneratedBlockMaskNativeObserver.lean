@@ -8,7 +8,8 @@ generation retains full internal state until its existing ownership transfer. -/
 namespace Foundation.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMask.NativeObserver
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine publicCaller decision observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine publicCaller decision observer)
 universe u v w x
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Result : Type w} {Output : Type x} {width : Nat}

@@ -8,7 +8,8 @@ terminate on malformed layouts. Its identity output is not a stretching PRG. -/
 namespace Foundation.Examples.SeededGeneratorResources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine)
 open TypedSeedPrecondition (generator expander)
 set_option backward.isDefEq.respectTransparency false
 

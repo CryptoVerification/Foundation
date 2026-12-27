@@ -43,7 +43,8 @@ noncomputable def freshEncryption (width : Nat) : ProcedureModel (Bits width) (B
     (fun message => Machine.OneTimePad.state [] [] message.toList)
     (fun message key => Machine.OneTimePad.finish 16 key.toList (encrypt key message).toList)
     (fun _ => uniform (Bits width)) (fun _ => 8 * width + 2)
-    (fun message => by simpa using Machine.OneTimePad.fresh_typed_run message [] [])
+    (fun message => by
+      simpa only [List.nil_append, encrypt] using Machine.OneTimePad.fresh_typed_run message [] [])
   ideal := fun _ => uniform (Bits width)
   implements := fun _ => rfl
   encode := fun message key => (encrypt key message).toList

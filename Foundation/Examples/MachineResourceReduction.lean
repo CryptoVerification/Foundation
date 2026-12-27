@@ -130,7 +130,7 @@ noncomputable def model : Crypto.Signature language where
 
 noncomputable def interpretation : Crypto.Model parameters model :=
   .unit model (fun _ _ => ())
-    (by intro _ _ e; cases e; rfl)
+    (by intro _ _ e; cases e <;> rfl)
     (fun e => nomatch e)
     (fun e => nomatch e)
 

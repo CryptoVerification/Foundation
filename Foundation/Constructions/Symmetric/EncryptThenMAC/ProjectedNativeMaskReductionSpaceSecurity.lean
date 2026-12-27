@@ -9,7 +9,7 @@ namespace Foundation.Symmetric.EncryptThenMAC.ProjectedNativeMaskReductionSpaceS
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General
-open ReusableBlockPad.NativeObserver (publicCaller observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (publicCaller observer)
 open scoped ENNReal
 universe u v w x
 set_option backward.isDefEq.respectTransparency false

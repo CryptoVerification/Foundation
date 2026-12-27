@@ -8,7 +8,8 @@ public-tape inclusion proof as the uniform-pad instance. -/
 namespace Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask.NativeObserver.Resources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ReusableResponse.Initialized
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine)
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {width : Nat}

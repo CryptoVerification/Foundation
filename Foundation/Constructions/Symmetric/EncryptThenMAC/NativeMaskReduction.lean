@@ -10,7 +10,8 @@ are all performed by the fixed reusable runtime. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReduction
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine publicCaller decision observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine publicCaller decision observer)
 universe u
 set_option backward.isDefEq.respectTransparency false
 

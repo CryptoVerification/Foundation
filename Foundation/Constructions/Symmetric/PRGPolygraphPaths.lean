@@ -18,24 +18,24 @@ noncomputable def replacementPath (G : Generator) (time : Nat → Nat) (side : B
     Experiment.ComputationalPath (object G time (.masked side)) (object G time .prg) :=
   .reduction (replacement G time side)
 
-def normalizedProof := Derivation.normalize proof
+def normalizedProof := Crypto.Diagram.normalize proof
 
-def normalizationPath : Derivation.StructuralPath proof normalizedProof :=
-  Derivation.normalizePath proof
+def normalizationPath : Crypto.Diagram.StructuralPath proof normalizedProof :=
+  Crypto.Diagram.normalizePath proof
 
 theorem normalized_run (code : _root_.Machine.Program) :
-    Derivation.run normalizedProof code = Derivation.run proof code :=
-  Derivation.normalize_run proof code
+    Crypto.Diagram.run normalizedProof code = Crypto.Diagram.run proof code :=
+  Crypto.Diagram.normalize_run proof code
 
 theorem normalized_loss (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    Derivation.loss (interpretation G time F) normalizedProof =
-      Derivation.loss (interpretation G time F) proof :=
-  Derivation.normalize_loss proof (interpretation G time F)
+    Crypto.Diagram.loss (interpretation G time F) normalizedProof =
+      Crypto.Diagram.loss (interpretation G time F) proof :=
+  Crypto.Diagram.normalize_loss proof (interpretation G time F)
 
 theorem normalized_witnesses (G : Generator) (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal) (A)
     (W : (object G time .encryption).Witness F A) :
-    Derivation.runWitnesses (interpretation G time F) normalizedProof A W =
-      Derivation.runWitnesses (interpretation G time F) proof A W :=
-  Derivation.normalize_witnesses proof (interpretation G time F) A W
+    Crypto.Diagram.runWitnesses (interpretation G time F) normalizedProof A W =
+      Crypto.Diagram.runWitnesses (interpretation G time F) proof A W :=
+  Crypto.Diagram.normalize_witnesses proof (interpretation G time F) A W
 
 end Foundation.Symmetric.Generator.Polygraph

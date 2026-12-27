@@ -203,7 +203,8 @@ theorem hybrid_secure
     (left : (nativeObject (ThreeGames.object g₀ g₁)).Secure (fun _ => ()))
     (right : (nativeObject (ThreeGames.object g₁ g₂)).Secure (fun _ => ())) :
     (nativeObject (ThreeGames.object g₀ g₂)).Secure (fun _ => ()) := by
-  exact (interpretation g₀ g₁ g₂).sound₂ hybrid left right
+  have secure := (interpretation g₀ g₁ g₂).sound₂ (claims := context.claim) hybrid left right
+  exact secure
 
 theorem hybrid_loss (ε : Fin 2 → Nat → ℝ≥0∞) :
     (interpretation g₀ g₁ g₂).bounds.map hybrid.arrow ε 0 = fun n => ε 0 n + ε 1 n := by

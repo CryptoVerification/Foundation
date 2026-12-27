@@ -10,8 +10,8 @@ open CryptoLogic.General ContractObservedBackend ReusableBlockPadBackend
 universe v
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type v} (width : Nat → Nat) (oracle : BitOracle State) (state : State)
-    (trace : List (List Bool × List Bool)) (F : InstanceFamily (goal width))
-    (A : AdversaryFamily (goal width) F)
+    (trace : List (List Bool × List Bool)) (F : InstanceFamily (ReusableBlockPadBackend.goal width))
+    (A : AdversaryFamily (ReusableBlockPadBackend.goal width) F)
     (E : FiniteBitEncoding State) (stateSize : State → Nat)
     (hState : ∀ state, (E.encode state).length ≤ stateSize state)
     (initialPc initialExtent increments responses : Nat → Nat)

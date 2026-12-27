@@ -43,10 +43,10 @@ example (p q : PMF Bool) :
 -- Output code order comes from the pure diagram, without any game argument.
 /-- info: [0, 1, 2, 3] -/
 #guard_msgs in
-#eval (Derivation.run (FiniteHybrid.proof 3) ([.halt])).map Prod.fst
+#eval (Crypto.Diagram.run (FiniteHybrid.proof 3) ([.halt])).map Prod.fst
 
 example (games : Nat → ThreeGames.Game) (ε : Fin 4 → Nat → ℝ≥0∞) (n : Nat) :
-    (Derivation.loss (General.FiniteHybrid.interpretation games) (FiniteHybrid.proof 3)).eval ε n =
+    (Crypto.Diagram.loss (General.FiniteHybrid.interpretation games) (FiniteHybrid.proof 3)).eval ε n =
       ∑ i, ε i n := FiniteHybrid.loss games 3 ε n
 
 example (ε δ : ℝ≥0∞) :
