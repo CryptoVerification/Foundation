@@ -1,5 +1,5 @@
 import Foundation.Examples.CountedRejectionThenEncrypt
-import Foundation.Examples.OneUseInitialization
+import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
 import Foundation.Crypto.Semantics.Oracle.InitializationContinuation
 
 /-! Actual native key generation, arbitrary finite counted rejections,
@@ -46,7 +46,7 @@ theorem suffix_budget (key : Bits width) :
 noncomputable def whole :=
   OneUseInitialization.follow Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
     CountedCaller.code oracle (caller state trace past markers message)
-    (OneUseInitializationExamples.initialization Machine.OneTimePad.Prepared.listProcedure.code
+    (OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
       CountedCaller.code oracle (caller state trace past markers message) width)
     (fun key : Bits width => Machine.PairPreparation.operand [] key.toList []) (fun _ _ _ => rfl)
     (suffix oracle state trace past markers message hMismatch hWidth)
@@ -57,7 +57,7 @@ noncomputable def whole :=
 theorem budget : (whole oracle state trace past markers message hMismatch hWidth).budget () =
     markers.length * (12 * min width 1 + 36) + 50 * width + 47 := by
   unfold whole
-  rw [OneUseInitialization.follow_budget, OneUseInitializationExamples.budget]
+  rw [OneUseInitialization.follow_budget, OneUseBitInitialization.budget]
   omega
 
 def response : OneUseInitialization.Control State → List Bool
@@ -71,7 +71,7 @@ theorem suffix_response (key : Bits width) (result : Value State × Unit) :
   cases result
   simp [response, suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete,
     Procedure.seq, OneUseAdaptiveSecrecyExamples.normal, Procedure.ofFixed,
-    OneUseInvocationExamples.final, OneUseAdaptiveSecrecyExamples.packet,
+    OneUseXorInvocation.final, OneUseAdaptiveSecrecyExamples.packet,
     OneUseAdaptiveSecrecyExamples.operands, Machine.Configuration.outputBits,
     ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
     Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
@@ -92,7 +92,7 @@ theorem ciphertext_uniform : ciphertext oracle state trace past markers message 
     (fun _ _ => by
       simp [whole, OneUseInitialization.follow, Procedure.seq, Procedure.reindex, Procedure.transport,
         suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete, OneUseAdaptiveSecrecyExamples.normal,
-        Procedure.ofFixed, OneUseInvocationExamples.final, OneUseInitialization.step, OneUseSource.step,
+        Procedure.ofFixed, OneUseXorInvocation.final, OneUseInitialization.step, OneUseSource.step,
         Reification.timedStep, Reification.terminal, PMF.pure_map])
     (markers.length * (12 * min width 1 + 36) + 50 * width + 47) (by rw [budget])
   have hr := congrArg (fun dist => dist.map response) h
@@ -105,20 +105,20 @@ theorem ciphertext_uniform : ciphertext oracle state trace past markers message 
   unfold whole
   rw [OneUseInitialization.follow_semantics]
   simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change ((OneUseInitializationExamples.initialization Machine.OneTimePad.Prepared.listProcedure.code
+  change ((OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
     CountedCaller.code oracle (caller state trace past markers message) width).semantics ()).bind
       (fun first => ((suffix oracle state trace past markers message hMismatch hWidth).semantics first.1).map
         (Function.const _ (true :: (Foundation.Symmetric.OneTimePad.encrypt first.1 message).toList))) = _
   simp only [PMF.map_const]
-  change ((OneUseInitializationExamples.initialization Machine.OneTimePad.Prepared.listProcedure.code
+  change ((OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
     CountedCaller.code oracle (caller state trace past markers message) width).semantics ()).map
       (fun first => true :: (Foundation.Symmetric.OneTimePad.encrypt first.1 message).toList) = _
   have hk := congrArg (fun dist => dist.map
     (fun key => true :: (Foundation.Symmetric.OneTimePad.encrypt key message).toList))
-    (OneUseInitializationExamples.key_distribution Machine.OneTimePad.Prepared.listProcedure.code
+    (OneUseBitInitialization.key_distribution Machine.OneTimePad.Prepared.listProcedure.code
       CountedCaller.code oracle (caller state trace past markers message) width)
   rw [PMF.map_comp] at hk
-  change ((OneUseInitializationExamples.initialization Machine.OneTimePad.Prepared.listProcedure.code
+  change ((OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
     CountedCaller.code oracle (caller state trace past markers message) width).semantics ()).map
       (fun first => true :: (Foundation.Symmetric.OneTimePad.encrypt first.1 message).toList) = _ at hk
   rw [hk]

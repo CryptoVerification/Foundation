@@ -32,7 +32,7 @@ theorem responder_extent_step (program : Program) (start target : ResponseHandof
           PMF.mem_support_map_iff] at h
         obtain ⟨native, hn, he⟩ := h
         subst target
-        exact Machine.ControllerExtent.native_bound PrivateKeyCopy.code machine native hn
+        exact Machine.ControllerExtent.native_bound Machine.RetainedCopy.code machine native hn
   | rewinding key buffer =>
       have hb := Tape.cells_moveLeft_le buffer
       cases hl : buffer.left <;> simp [ResponseHandoffProgram.step, ResponseHandoff.step, hl] at h <;> subst target <;>

@@ -1,5 +1,5 @@
-import Foundation.Crypto.Logic.General.Derivation
-import Foundation.Crypto.Meta.MultiExtraction
+import Foundation.Crypto.Logic.Presented.Reconstruction
+import Foundation.Crypto.Meta.LossTree
 
 namespace CryptoLogic.General
 
@@ -123,36 +123,11 @@ theorem loss_substitute {X F} (tree : Tree S Γ X F)
   | transport r F child ih => simp only [substitute, loss, CryptoLogic.LossTree.substitute, ih]
   | binary e F left right hl hr => simp only [substitute, loss, CryptoLogic.LossTree.substitute, hl, hr]
 
+/-- The occurrence order, machine tags and programs are those of the plan. -/
+theorem extract_run {X F} (t : Tree S Γ X F) (code : K.Code (L.machine X)) :
+    t.extract.map (fun leaf => leaf.emitted code) = t.plan.run code := by
+  rw [← t.plan.paths_run code, ← t.extract_compilers, List.map_map]
+  rfl
+
 end Tree
-
-namespace Derivation
-
-variable {Γ Δ : Context S}
-
-noncomputable def extract {X F} (d : Derivation S Γ X F) : List (BranchLeaf Γ X F) := d.checkedTree.extract
-noncomputable def loss {X F} (d : Derivation S Γ X F) : CryptoLogic.LossTree Γ.length := d.checkedTree.loss
-
-theorem extract_compilers {X F} (d : Derivation S Γ X F) :
-    d.extract.map BranchLeaf.packedCompiler = d.plan.paths := by
-  rw [extract, d.checkedTree.extract_compilers, d.checkedTree_plan]
-
-/-- The generated heterogeneous output list is exactly the certified list. -/
-theorem extract_run {X F} (d : Derivation S Γ X F) (code : K.Code (L.machine X)) :
-    d.extract.map (fun leaf => leaf.emitted code) = d.plan.run code := by
-  rw [← d.plan.paths_run code, ← d.extract_compilers, List.map_map]
-  rfl
-
-theorem extract_emitted {X F} (d : Derivation S Γ X F) (code : K.Code (L.machine X)) :
-    d.extract.map (fun leaf => (leaf.index.val, (leaf.emitted code).2)) = d.run code := by
-  rw [d.run_eq, ← d.extract_run, List.map_map]
-  rfl
-
-theorem advantage_le {X F} (d : Derivation S Γ X F) (ε)
-    (hε : ∀ i, BoundedByOnWithin (S.interpret (Γ.claim i).object).goal
-      (S.interpret (Γ.claim i).object).adversaries (Γ.claim i).family (ε i))
-    (A) (hA : (S.interpret X).adversaries.admissible F A) (n) :
-    advantageProfile (S.interpret X).goal F A n ≤ d.loss.eval ε n :=
-  d.checkedTree.advantage_le ε hε A hA n
-
-end Derivation
 end CryptoLogic.General

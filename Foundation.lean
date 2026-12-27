@@ -510,12 +510,6 @@ import Foundation.Examples.NativeKeygen
 import Foundation.Examples.NativeEncryption
 import Foundation.Examples.BinaryProduct
 import Foundation.Crypto.Semantics.Machine.CertifiedReduction
-import Foundation.Crypto.Logic.Reduction
-import Foundation.Crypto.Logic.Derivation
-import Foundation.Crypto.Meta.Extraction
-import Foundation.Crypto.Meta.RegisteredPaths
-import Foundation.Crypto.Meta.Soundness
-import Foundation.Crypto.Meta.NormalForm
 import Foundation.Crypto.Semantics.Machine.BinaryReduction
 import Foundation.Crypto.Semantics.Machine.ResourceSecurity
 import Foundation.Crypto.Semantics.Machine.ResourceReduction
@@ -525,13 +519,11 @@ import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
 import Foundation.Crypto.Semantics.Oracle.WholeAttack
 import Foundation.Crypto.Semantics.Security.ThreeGames
-import Foundation.Crypto.Logic.MultiSyntax
-import Foundation.Crypto.Logic.MultiDerivation
-import Foundation.Crypto.Meta.MultiExtraction
+import Foundation.Crypto.Meta.LossTree
 import Foundation.Constructions.ElGamal.Logic
 import Foundation.Constructions.ElGamal.PrimeOrderLogic
 import Foundation.Examples.CryptoLogic
-import Foundation.Examples.CryptoNormalForm
+import Foundation.Examples.RegisteredPaths
 import Foundation.Examples.MultiAssumption
 import Foundation.Examples.ResourceSecurity
 import Foundation.Examples.MachineResourceReduction
@@ -552,11 +544,8 @@ import Foundation.Examples.PRGEncryption
 import Foundation.Crypto.Logic.General.Execution
 import Foundation.Crypto.Logic.General.Syntax
 import Foundation.Crypto.Logic.General.PlanCategory
-import Foundation.Crypto.Logic.General.Derivation
 import Foundation.Crypto.Logic.General.Backends
 import Foundation.Crypto.Meta.General.Extraction
-import Foundation.Crypto.Logic.General.LegacySyntax
-import Foundation.Crypto.Logic.General.Legacy
 import Foundation.Examples.GeneralExecution
 import Foundation.Constructions.Symmetric.PRGLogic
 import Foundation.Examples.PRGLogic
@@ -565,6 +554,7 @@ import Foundation.Crypto.Meta.General.Metatheory
 import Foundation.Examples.GeneralResources
 import Foundation.Crypto.Meta.General.Normalization
 import Foundation.Crypto.Meta.General.CompilerCategory
+import Foundation.Crypto.Meta.General.RegisteredPaths
 import Foundation.Crypto.Meta.General.RefinementCategory
 import Foundation.Crypto.Meta.General.ComparisonCategory
 import Foundation.Examples.GeneralNormalization
@@ -600,7 +590,6 @@ import Foundation.Crypto.Logic.Presented.Compilation
 import Foundation.Crypto.Logic.Presented.Interpretation
 import Foundation.Crypto.Logic.Presented.Reconstruction
 import Foundation.Crypto.Logic.Presented.Resources
-import Foundation.Crypto.Logic.Presented.Legacy
 import Foundation.Constructions.Symmetric.PRGPresented
 import Foundation.Examples.PureLogic
 import Foundation.Examples.PresentedLogic
@@ -621,7 +610,6 @@ import Foundation.Crypto.Logic.Polygraph.Translation
 import Foundation.Crypto.Logic.Polygraph.Experiment
 import Foundation.Constructions.Symmetric.PRGPolygraph
 import Foundation.Examples.PolygraphLogic
-import Foundation.Examples.PRGPolygraphCompatibility
 import Foundation.Examples.PRGPolygraph
 import Foundation.Examples.PolygraphAudit
 import Foundation.Examples.TheoryTranslation
@@ -647,7 +635,6 @@ import Foundation.Examples.OracleReification
 import Foundation.Crypto.Semantics.Oracle.QueryMap
 import Foundation.Crypto.Semantics.Oracle.QueryReification
 import Foundation.Examples.OracleQueryMap
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivateKeyCopy
 import Foundation.Examples.EncryptThenMACPrivateCopy
 import Foundation.Constructions.Symmetric.EncryptThenMAC.ResponseHandoff
 import Foundation.Examples.EncryptThenMACResponseHandoff
@@ -770,7 +757,6 @@ import Foundation.Crypto.Semantics.Oracle.OneUseSource
 import Foundation.Crypto.Semantics.Machine.PrivateInitialization
 import Foundation.Crypto.Semantics.Machine.PrivateBitGeneration
 import Foundation.Crypto.Semantics.Oracle.OneUseInitialization
-import Foundation.Examples.OneUseInitialization
 import Foundation.Crypto.Semantics.Oracle.OneUseReturn
 import Foundation.Crypto.Semantics.Oracle.OneUseDelivery
 import Foundation.Crypto.Semantics.Oracle.OneUseRejection
@@ -783,9 +769,7 @@ import Foundation.Crypto.Semantics.Oracle.OneUseContinuation
 import Foundation.Crypto.Semantics.Oracle.SourcePrefix
 import Foundation.Examples.SourcePrefix
 import Foundation.Examples.SpentSource
-import Foundation.Examples.OneUseInvocation
 import Foundation.Examples.OneUseExperiment
-import Foundation.Examples.OneUsePreparation
 import Foundation.Examples.OneUseSource
 import Foundation.Crypto.Semantics.Oracle.CheckedResponse
 import Foundation.Examples.CheckedResponse
@@ -1964,7 +1948,6 @@ import Foundation.Examples.ContextualGameHop
 import Foundation.Crypto.Logic.Presented.TerminalRule
 import Foundation.Crypto.Logic.Presented.TerminalInterpretation
 import Foundation.Crypto.Meta.General.TerminalExtraction
-import Foundation.Crypto.Logic.Presented.TerminalLegacy
 import Foundation.Constructions.Symmetric.OneTimePadTerminal
 import Foundation.Constructions.Symmetric.PRGTerminal
 import Foundation.Examples.TerminalSecurity

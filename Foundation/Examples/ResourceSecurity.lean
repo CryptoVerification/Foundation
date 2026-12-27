@@ -1,43 +1,68 @@
 import Foundation.Crypto.Semantics.Machine.ResourceSecurity
 import Foundation.Examples.MultiAssumption
 
+/-! A concrete resource class as a native object of the typed logic.
+The profile is fixed by the object. Each witness must meet both stopping
+and input-length bounds, and must realize the same family at that fuel. -/
 namespace CryptoLogic.MultiExamples
 
-open Machine Machine.Examples
+open Machine Machine.Examples General.Backends
+set_option backward.isDefEq.respectTransparency false
+open scoped ENNReal
+
+def resourceObject {P : CryptoGoal} (J : MachineAdversaryInterface.{0, 0, 0} P)
+    (R : ResourceBounds) : General.SecurityObject.{0, 0} system Kind.native where
+  goal := P
+  execution := {
+    Resources := Unit
+    ExecutesWithin := fun F p _ =>
+      (∀ input, HaltsWithin p input (R.steps input.length)) ∧
+      ∀ n request, (J.machineInput n (F n) request).length ≤ R.inputLength n
+    Realizes := fun F A p _ => J.Realizes F p R.steps A }
+  adversaries := J.resourceClass R
+  represented := by
+    rintro F A ⟨p, hp, hsize, hr⟩
+    exact ⟨p, (), ⟨hp, hsize⟩, hr⟩
+
+theorem resource_bounded_iff {P : CryptoGoal} (J : MachineAdversaryInterface.{0, 0, 0} P)
+    (R : ResourceBounds) (F : InstanceFamily P) (ε : Nat → ℝ≥0∞) :
+    (resourceObject J R).Bounded F ε ↔ J.ResourceSecure R F ε := Iff.rfl
 
 def twoStepResources : ResourceBounds := ⟨fun _ => 2, fun n => n + 5⟩
 
-/-- This class contains an actual two-step probabilistic program. -/
-theorem randomOutput_within :
-    (ThreeGames.interface firstGame lastGame).Within twoStepResources (fun _ => ())
-      ((ThreeGames.interface firstGame lastGame).realizeFamily
-        (fun _ => ()) randomOutputBit (fun _ => 2)) :=
-  ⟨randomOutputBit, randomOutputBit_haltsWithin_any, sourceSize.length_le, rfl⟩
+abbrev protocol := ThreeGames.interface firstGame lastGame
+
+noncomputable def randomFamily :=
+  protocol.realizeFamily (fun _ => ()) randomOutputBit twoStepResources.steps
+
+noncomputable def twoStepWitness :
+    (resourceObject protocol twoStepResources).Witness (fun _ => ()) randomFamily :=
+  ⟨randomOutputBit, (), ⟨randomOutputBit_haltsWithin_any,
+      (inputSize firstGame lastGame (fun _ => ())).length_le⟩,
+    rfl, ⟨randomOutputBit, randomOutputBit_haltsWithin_any,
+      (inputSize firstGame lastGame (fun _ => ())).length_le, rfl⟩⟩
+
+theorem randomOutput_within : protocol.Within twoStepResources (fun _ => ()) randomFamily :=
+  twoStepWitness.admissible
 
 /-- Increasing fuel preserves the represented adversary, as well as halting. -/
-example :
-    (ThreeGames.interface firstGame lastGame).Within
-      ⟨fun _ => 10, fun n => n + 8⟩ (fun _ => ())
-      ((ThreeGames.interface firstGame lastGame).realizeFamily
-        (fun _ => ()) randomOutputBit (fun _ => 2)) := by
+theorem larger_profile :
+    protocol.Within ⟨fun _ => 10, fun n => n + 8⟩ (fun _ => ()) randomFamily := by
   apply randomOutput_within.mono
   exact ⟨by intro m; change 2 ≤ 10; decide,
     by intro n; dsimp [twoStepResources]; omega⟩
 
-example : twoStepResources.Polynomial :=
+theorem twoStep_polynomial : twoStepResources.Polynomial :=
   ⟨PolynomiallyBounded.const 2,
     PolynomiallyBounded.id.add (PolynomiallyBounded.const 5)⟩
 
--- An input bound below the framed input length admits no adversary.
--- This checks that the definition actually enforces the protocol size condition.
-set_option backward.isDefEq.respectTransparency false in
-example (steps : Nat → Nat)
+/-- A time budget cannot compensate for a protocol input that is too long. -/
+theorem too_short (steps : Nat → Nat)
     (A : AdversaryFamily (ThreeGames.goal firstGame lastGame) (fun _ => ())) :
-    ¬ (ThreeGames.interface firstGame lastGame).Within
-      ⟨steps, fun n => n + 4⟩ (fun _ => ()) A := by
+    ¬ (resourceObject protocol ⟨steps, fun n => n + 4⟩).adversaries.admissible (fun _ => ()) A := by
   rintro ⟨p, _, hSize, _⟩
   have h := hSize 0 false
   rw [MachineAdversaryInterface.machineInput_length] at h
-  simp [ThreeGames.interface, FiniteBitEncoding.unit, FiniteBitEncoding.bool] at h
+  simp [protocol, ThreeGames.interface, FiniteBitEncoding.unit, FiniteBitEncoding.bool] at h
 
 end CryptoLogic.MultiExamples

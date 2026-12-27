@@ -122,7 +122,7 @@ theorem encryption_peak (n : Nat) (message : Bits (G.outputLength n)) (observer 
         boundary publicMachine observer) elapsed
       (.producing (ProjectedGeneratedBlockMask.Resources.initial (E.projected.native n) ()))).support) :
     ((ProjectedGeneratedBlockMask.NativeObserver.Resources.completeEncoding () [] message FiniteBitEncoding.unit).encode
-      (OneTimePad.keygen.followedBy E.code, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (OneTimePad.keygen.followedBy E.code, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (observer, target))).length ≤ E.encryptionBitBound observer observerCap n := by
   have he := E.initial_extent n message
   have hp := ProjectedGeneratedBlockMask.NativeObserver.Resources.peak (E.projected.native n) ()

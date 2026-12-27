@@ -36,7 +36,7 @@ theorem generator_pc_step (start target : PrivateKeyGeneration.Control)
 
 theorem responder_pc_step (start target : ResponseHandoff.Control)
     (h : target ∈ (ResponseHandoff.step start).support) :
-    responderPc target ≤ responderPc start + (PrivateKeyCopy.code.addressCap + AuthenticateResponse.code.addressCap + 1) := by
+    responderPc target ≤ responderPc start + (Machine.RetainedCopy.code.addressCap + AuthenticateResponse.code.addressCap + 1) := by
   cases start with
   | headerWriting key rest buffer =>
       cases rest <;> simp [ResponseHandoff.step] at h <;> subst target <;> simp [responderPc]
@@ -66,7 +66,7 @@ theorem responder_pc_step (start target : ResponseHandoff.Control)
       omega
 
 def increment (code : PrivacyMachine.Source.Code) : Nat :=
-  OneTimePad.Native.keygenCode.addressCap + PrivateKeyCopy.code.addressCap +
+  OneTimePad.Native.keygenCode.addressCap + Machine.RetainedCopy.code.addressCap +
     AuthenticateResponse.code.addressCap + EncodedStorage.addressCap code + 1
 
 theorem max_pc_step {State : Type u} (code : PrivacyMachine.Source.Code) (oracle : BitOracle State)

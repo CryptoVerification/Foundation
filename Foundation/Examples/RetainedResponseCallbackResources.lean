@@ -11,7 +11,7 @@ universe u
 set_option backward.isDefEq.respectTransparency false
 
 private theorem retained_cells (key : List Bool) : (retainedKey key).cells = key.length + 2 := by
-  cases key <;> simp [retainedKey, PrivateKeyCopy.restored, Tape.cells] <;> omega
+  cases key <;> simp [retainedKey, Machine.RetainedCopy.restored, Tape.cells] <;> omega
 
 variable {State : Type u} (stateSize : State → Nat) (caller : Machine.Configuration)
     (state : State) (trace : List (List Bool × List Bool)) (request key payload : List Bool)
@@ -42,7 +42,7 @@ theorem encoded_peak (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon)
     (hTarget : target ∈ (TimedExecution.eval (Callback.step native code oracle caller state trace request) elapsed
       (.processing (.headerWriting (retainedKey key) payload {}))).support) :
     ((Callback.Encoded.completeEncoding E).encode
-      (PrivateKeyCopy.code, native, code, ComponentResponseEncoding.frame caller state trace request target)).length ≤
+      (Machine.RetainedCopy.code, native, code, ComponentResponseEncoding.frame caller state trace request target)).length ≤
       Callback.Encoded.bound native code caller.pc
         (max (ControllerExtent.metadataExtent stateSize caller state trace request) (key.length + payload.length + 3))
         horizon stateIncrement responseCap := by

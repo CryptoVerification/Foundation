@@ -1,4 +1,4 @@
-import Foundation.Crypto.Meta.General.Metatheory
+import Foundation.Crypto.Logic.Presented.Resources
 
 /-! Canonical typed chains of registered compiler primitives. Normalization
 acts on finite compiler syntax, without expanding primitive machine code.
@@ -137,66 +137,79 @@ theorem normalize_witness (T : CertifiedTransform X Y) (F A W) :
 
 end CertifiedTransform
 
-variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
+namespace Plan
 
-namespace Derivation
+variable {K : CodeSystem} {n k : Nat}
+  {M : Fin n → K.Machine} {N : Fin k → K.Machine} {m : K.Machine}
 
-variable {Γ : Context S}
+/-- Normalize the entire compiler chain from the conclusion to each
+hypothesis occurrence. This also removes identities across rule boundaries. -/
+def normalizePaths (ps : List (Path K n m)) : List (Path K n m) :=
+  ps.map fun (i, ⟨t, c⟩) => (i, ⟨t, c.normalize⟩)
 
-/-- Normalize the cached compilers. Keep the original typed plan and proof,
-so no alternative loss or resource certificate is selected. -/
-@[macro_inline] def normalize {X F} (d : Derivation S Γ X F) : Derivation S Γ X F where
-  plan := d.plan
-  compilers := d.compilers.map fun (i, ⟨n, c⟩) => (i, ⟨n, c.normalize⟩)
-  emitted_eq := by
-    intro code
-    rw [List.map_map]
-    calc
-      _ = d.compilers.map (fun (i, ⟨n, c⟩) => (i, ⟨n, c.run code⟩)) := by
-        apply List.map_congr_left
-        intro entry _
-        rcases entry with ⟨i, n, c⟩
-        simp only [Function.comp_def, Compiler.normalize_run]
-      _ = _ := d.emitted_eq code
-  typed := d.typed
+@[simp] theorem normalizePaths_idempotent (ps : List (Path K n m)) :
+    normalizePaths (normalizePaths ps) = normalizePaths ps := by
+  simp only [normalizePaths, List.map_map, Function.comp_def, Compiler.normalize_idempotent]
 
-theorem normalize_run {X F} (d : Derivation S Γ X F) (code : K.Code (L.machine X)) :
-    d.normalize.run code = d.run code := by
-  rw [d.normalize.run_eq, d.run_eq]
+def runNormalized (p : Plan K M m) (code : K.Code m) : List (Output K n) :=
+  (normalizePaths p.paths).map fun (i, ⟨t, c⟩) => (i, ⟨t, c.run code⟩)
+
+theorem runNormalized_eq (p : Plan K M m) (code : K.Code m) :
+    p.runNormalized code = p.run code := by
+  rw [runNormalized, normalizePaths, ← p.paths_run code, List.map_map]
+  apply List.map_congr_left
+  rintro ⟨i, t, c⟩ _
+  simp only [Function.comp_apply, Compiler.normalize_run]
+
+theorem runNormalized_substitute (p : Plan K M m) (r : ∀ i, Plan K N (M i)) (code : K.Code m) :
+    (p.substitute r).runNormalized code = p.runWith r code := by
+  rw [runNormalized_eq, run_substitute]
+
+end Plan
+
+variable {K : CodeSystem} {L : Language.{a,b} K} {S : Signature.{u,v} L}
+  {Γ : Context S} {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
+
+def BranchLeaf.normalize (leaf : BranchLeaf Γ X F) : BranchLeaf Γ X F :=
+  ⟨leaf.index, leaf.transform.normalize, leaf.family_eq⟩
+
+theorem Tree.normalize_paths (t : Tree S Γ X F) :
+    (t.extract.map BranchLeaf.normalize).map BranchLeaf.packedCompiler =
+      Plan.normalizePaths t.plan.paths := by
+  rw [← t.extract_compilers, Plan.normalizePaths, List.map_map, List.map_map]
   rfl
 
-/-- Normalization can be performed before or after substitution without
-changing execution. The final caches are normalized after all substitutions. -/
-theorem normalize_substitute_run {Δ : Context S} {X F} (d : Derivation S Γ X F)
-    (replacement : ∀ i, Derivation S Δ (Γ.claim i).object (Γ.claim i).family)
-    (code : K.Code (L.machine X)) :
-    (d.substitute replacement).normalize.run code =
-      (d.normalize.substitute (fun i => (replacement i).normalize)).run code := by
-  rw [normalize_run, (d.substitute replacement).run_eq,
-    (d.normalize.substitute (fun i => (replacement i).normalize)).run_eq]
-  rfl
-
-/-- The same checked tree is retained, not merely one with equal code. -/
-theorem normalize_loss {X F} (d : Derivation S Γ X F) : d.normalize.loss = d.loss := rfl
-
-theorem normalize_runWitnesses {X F} (d : Derivation S Γ X F) (A)
+/-- Each normalized branch transports the exact witness of the proof,
+including its resources and realization, at the same assumption position. -/
+theorem Tree.normalize_witnesses (t : Tree S Γ X F) (A)
     (W : (S.interpret X).Witness F A) :
-    d.normalize.runWitnesses A W = d.runWitnesses A W := rfl
+    (t.extract.map BranchLeaf.normalize).map (fun leaf => leaf.runWitness A W) =
+      t.runWitnesses A W := by
+  rw [List.map_map]
+  rfl
 
-@[simp] theorem normalize_idempotent {X F} (d : Derivation S Γ X F) :
-    d.normalize.normalize = d.normalize := by
-  cases d
-  simp only [normalize, List.map_map, Function.comp_def, Compiler.normalize_idempotent]
-
-def Analysis.normalize {X F} {d : Derivation S Γ X F} (analysis : Analysis d) :
-    Analysis d.normalize := ⟨analysis.tree, analysis.plan_eq⟩
-
-theorem Analysis.normalize_loss {X F} {d : Derivation S Γ X F} (analysis : Analysis d) :
-    analysis.normalize.loss = analysis.loss := rfl
-
-theorem Analysis.normalize_runWitnesses {X F} {d : Derivation S Γ X F}
-    (analysis : Analysis d) (A) (W : (S.interpret X).Witness F A) :
-    analysis.normalize.runWitnesses A W = analysis.runWitnesses A W := rfl
-
-end Derivation
 end CryptoLogic.General
+
+namespace CryptoLogic.Presented
+
+open General
+universe a b p u v
+variable {K : CodeSystem} {L : General.Language.{a,b} K}
+  {P : Parameters.{a,b,p} L} {S : General.Signature.{u,v} L}
+  {Γ : Presented.Context P} {X : L.Object} {F : P.Family X}
+
+def Derivation.runNormalized (d : Presented.Derivation P Γ X F) (code : K.Code (L.machine X)) :
+    List (Nat × Sigma K.Code) :=
+  ((Derivation.plan d).runNormalized code).map (fun (i, packed) => (i.val, packed))
+
+theorem Derivation.runNormalized_eq (d : Presented.Derivation P Γ X F)
+    (code : K.Code (L.machine X)) : runNormalized d code = run d code := by
+  rw [runNormalized, Plan.runNormalized_eq]
+  rfl
+
+theorem Interpretation.normalized_emitted (M : Interpretation P S)
+    (d : Presented.Derivation P Γ X F) (A) (W : (S.interpret X).Witness (M.family F) A) :
+    (M.runWitnesses d A W).map CertifiedOutput.emitted = Derivation.runNormalized d W.code := by
+  rw [Derivation.runNormalized_eq, M.runWitnesses_emitted]
+
+end CryptoLogic.Presented

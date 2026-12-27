@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.FirstAcceptance
-import Foundation.Examples.OneUseInvocation
+import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
 import Foundation.Examples.OneUseRejection
 
 /-! Both outcomes of first-acceptance execution are checked against existing
@@ -22,7 +22,7 @@ theorem valid_call {State : Type u} (code : Code) (oracle : BitOracle State)
           ⟨state, .running machine, trace⟩)).support) :
     OneUseSource.used result.1 = true := by
   apply CryptoOracle.Interactive.FirstAcceptance.completes _ _ _ _ _ _ _ h
-  rw [OneUseInvocationExamples.run code oracle machine state trace input hActive hCall hTape hNext]
+  rw [OneUseXorInvocation.run code oracle machine state trace input hActive hCall hTape hNext]
   intro finish hf
   rw [PMF.mem_support_pure_iff] at hf
   subst finish

@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Machine.OneTimePad
-import Foundation.Constructions.Symmetric.PRGLogic
+import Foundation.Constructions.Symmetric.PRGPresented
 import Foundation.Probability.Secrecy
 
 /-! A complete one-time pad: native key generation, native encryption and
@@ -104,7 +104,7 @@ theorem logic_bounded (length time : Nat → Nat)
     (F : InstanceFamily (generator length).encryptionGoal) :
     BoundedByOnWithin (generator length).encryptionGoal
       ((generator length).nativeClass time) F (fun _ => 0) := by
-  have h := Generator.Logic.bounded_twice (generator length) time F (fun _ => 0)
+  have h := Generator.Presented.bounded (generator length) time F (fun _ => 0)
     (premise_bounded length time F)
   simpa using h
 

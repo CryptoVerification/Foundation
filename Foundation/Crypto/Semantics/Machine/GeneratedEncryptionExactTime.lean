@@ -15,11 +15,10 @@ theorem masked_firstArrival_fixed_time (message : List Bool) (result : Configura
     (hResult : result ∈ (masked.component.firstArrival.procedure.execution.costed message).support) :
     result.2 = 49 * message.length + 32 := by
   have h : result.2 = (25 * message.length + 23) + (24 * message.length + 8) + 1 := by
-    apply GeneratedMaskPreparation.link.appendEquivalent_firstArrival_fixed_time
+    apply GeneratedMaskPreparation.link.appendEquivalent_firstArrival_fixed_time_of_sources
       FlaggedBlockXor.Component.component.swapTapes maskInput mask_handoff
       (fun message => 24 * message.length + 8) (fun _ _ _ => Nat.le_refl _)
-      message (25 * message.length + 23) (24 * message.length + 8) _ _ _ result hResult
-    · rw [GeneratedMaskPreparation.budget]
+      message (25 * message.length + 23) (24 * message.length + 8) _ _ result hResult
     · exact GeneratedMaskPreparation.firstArrival_fixed_time message
     · intro middle _
       apply FlaggedBlockXor.Component.component.swapTapes_firstArrival_fixed_time
@@ -30,11 +29,10 @@ theorem arrival_fixed_time (message : List Bool) (result : Configuration × Nat)
     (hResult : result ∈ (arrival.procedure.execution.costed message).support) :
     result.2 = 61 * message.length + 40 := by
   have h : result.2 = (49 * message.length + 32) + (12 * message.length + 7) + 1 := by
-    apply masked.appendEquivalent_firstArrival_fixed_time
+    apply masked.appendEquivalent_firstArrival_fixed_time_of_sources
       NativeBackwardErasure.component eraseInput erase_handoff
       (fun message => 12 * message.length + 7) (fun message middle _ => erase_bounded message middle)
-      message (49 * message.length + 32) (12 * message.length + 7) _ _ _ result hResult
-    · rw [masked_budget]
+      message (49 * message.length + 32) (12 * message.length + 7) _ _ result hResult
     · exact masked_firstArrival_fixed_time message
     · intro middle _ original hOriginal
       rw [NativeBackwardErasure.firstArrival_joint, PMF.mem_support_pure_iff] at hOriginal

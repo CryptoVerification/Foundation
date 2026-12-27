@@ -15,11 +15,10 @@ theorem erased_firstArrival_fixed_time (message : List Bool) (result : Configura
     (hResult : result ∈ (erased.component.firstArrival.procedure.execution.costed message).support) :
     result.2 = 19 * message.length + 16 := by
   have h : result.2 = (15 * message.length + 12) + (4 * message.length + 3) + 1 := by
-    apply GeneratedRequest.link.appendEquivalent_firstArrival_fixed_time
+    apply GeneratedRequest.link.appendEquivalent_firstArrival_fixed_time_of_sources
       NativeBackwardErasure.inputComponent eraseInput erase_handoff
       (fun message => 4 * message.length + 3) (fun _ _ _ => Nat.le_refl _)
-      message (15 * message.length + 12) (4 * message.length + 3) _ _ _ result hResult
-    · rw [GeneratedRequest.budget]
+      message (15 * message.length + 12) (4 * message.length + 3) _ _ result hResult
     · intro original hOriginal
       rw [GeneratedRequest.firstArrival_joint, PMF.mem_support_map_iff] at hOriginal
       obtain ⟨state, _, rfl⟩ := hOriginal
@@ -34,11 +33,10 @@ theorem firstArrival_fixed_time (message : List Bool) (result : Configuration ×
     (hResult : result ∈ (link.component.firstArrival.procedure.execution.costed message).support) :
     result.2 = 25 * message.length + 23 := by
   have h : result.2 = (19 * message.length + 16) + (6 * message.length + 6) + 1 := by
-    apply erased.appendEquivalent_firstArrival_fixed_time
+    apply erased.appendEquivalent_firstArrival_fixed_time_of_sources
       NativeBitstringRewind.outputComponent rewindInput rewind_handoff
       (fun message => 6 * message.length + 6) (fun message middle _ => rewind_bounded message middle)
-      message (19 * message.length + 16) (6 * message.length + 6) _ _ _ result hResult
-    · rw [erased_budget]
+      message (19 * message.length + 16) (6 * message.length + 6) _ _ result hResult
     · exact erased_firstArrival_fixed_time message
     · intro middle _ original hOriginal
       rw [NativeBitstringRewind.output_firstArrival_joint, PMF.mem_support_pure_iff] at hOriginal

@@ -107,3 +107,29 @@ theorem execution_of_empty (E : M.Realized) (d : R.Proof Γ a) (p : (X a).Packet
 
 end Semantics
 end CryptoLogic.Presented.Terminal
+
+namespace CryptoLogic.Presented.Terminal
+
+open General
+universe a b p u v
+variable {K : CodeSystem} {L : General.Language.{a,b} K}
+  {P : Parameters.{a,b,p} L} {S : General.Signature.{u,v} L} (M : Interpretation P S)
+
+/-- A derivation built only from ordinary rules does not silently acquire
+terminal witnesses when interpreted in the new calculus. -/
+theorem ordinary_endpoints {Γ : Presented.Context P} {a : Claim P}
+    (d : (ordinary P).Proof Γ a) (p : (interpreted M a).Packet) :
+    (ordinarySemantics M).endpoints d p = [] := by
+  cases (ordinarySemantics M).endpoints d p with
+  | nil => rfl
+  | cons endpoint _ =>
+    obtain ⟨r,h,_⟩ := endpoint
+    cases r <;> contradiction
+
+theorem ordinary_run_ne_nil {Γ : Presented.Context P} {X F}
+    (d : Presented.Derivation P Γ X F) (code : K.Code (L.machine X)) :
+    Rules.run (R := ordinary P) d code ≠ [] := by
+  rw [ordinary_run]
+  exact Presented.Derivation.run_ne_nil d code
+
+end CryptoLogic.Presented.Terminal

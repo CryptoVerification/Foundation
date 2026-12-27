@@ -26,7 +26,13 @@ import Foundation.Examples.ContextualGameHop
 #print axioms Foundation.Symmetric.PRFCounter.query_secure
 #print axioms Foundation.Symmetric.PRFCounter.Resource.compiled_execution
 #print axioms Foundation.Symmetric.PRFCounter.Resource.compiled_realization
+#print axioms Foundation.Symmetric.PRFCounter.Logic.proof_arrow
+#print axioms Foundation.Symmetric.PRFCounter.Logic.programs
+#print axioms Foundation.Symmetric.PRFCounter.Logic.twoRun
 #print axioms Foundation.Symmetric.PRFCounter.Logic.run
+#print axioms Foundation.Symmetric.PRFCounter.Logic.twoLoss
+#print axioms Foundation.Symmetric.PRFCounter.Logic.witnesses
+#print axioms Foundation.Symmetric.PRFCounter.Logic.runWitnesses
 #print axioms Foundation.Symmetric.PRFCounter.Logic.secure
 #print axioms Foundation.Symmetric.PRFCounter.Logic.bounded
 #print axioms Foundation.Examples.ContextualGameHop.fresh_eq

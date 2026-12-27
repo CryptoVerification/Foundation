@@ -157,8 +157,9 @@ theorem encoded_peak {State : Type*} {n κ : Nat}
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (SimulatorLookup.scanStart table query (none :: saved) beforeOutput)))
         (steps query table) := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace (code n κ)
-    (SimulatorLookupRestore.code_native n κ) _ (steps query table) elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ)
+    (SimulatorLookupRestore.code_native n κ)
+    (NativeCode.frame state trace _) (by trivial) (steps query table) elapsed within target support
 
 abbrev Input (State : Type*) (n κ : Nat) :=
   { input : SimulatorLookup.LookupInput State n κ // ∃ saved, input.beforeInput = none :: saved }

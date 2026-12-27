@@ -396,8 +396,9 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
     ((encoding E).encode (code n κ, out)).length ≤
       storageBound n κ (NativePacketComponent.Resources.frameSize stateSize
         (NativeCode.frame state trace (start table target beforeInput beforeOutput outputTail))) horizon := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace (code n κ) (code_native n κ)
-    (start table target beforeInput beforeOutput outputTail) horizon elapsed within out hs
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ) (code_native n κ)
+    (NativeCode.frame state trace (start table target beforeInput beforeOutput outputTail)) (by trivial)
+    horizon elapsed within out hs
 
 theorem encoded_first (E : FiniteBitEncoding State) (stateSize : State → Nat)
     (hState : ∀ state, (E.encode state).length ≤ stateSize state)

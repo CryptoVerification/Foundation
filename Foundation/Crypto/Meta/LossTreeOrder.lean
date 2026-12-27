@@ -1,4 +1,4 @@
-import Foundation.Crypto.Meta.MultiExtraction
+import Foundation.Crypto.Meta.LossTree
 import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
 
 /-! A preorder on loss expressions. Different syntax may evaluate to the

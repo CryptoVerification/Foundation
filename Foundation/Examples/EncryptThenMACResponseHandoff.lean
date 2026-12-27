@@ -4,7 +4,7 @@ namespace Foundation.Symmetric.EncryptThenMAC.HandoffExamples
 open Machine ResponseHandoff
 
 def rawStart (rows : List Bool) (ciphertext : Option Bool) : Control :=
-  .copying (PrivateKeyCopy.copying [] rows ((header ciphertext).reverse.map some))
+  .copying (Machine.RetainedCopy.copying [] rows ((header ciphertext).reverse.map some))
 
 def observed (rows : List Bool) (ciphertext : Option Bool) (fuel : Nat) :=
   let (final, used) := simulate fuel (rawStart rows ciphertext)
@@ -46,7 +46,7 @@ def observed (rows : List Bool) (ciphertext : Option Bool) (fuel : Nat) :=
 -- Even when the copy buffer already contains the entire key, no packet is
 -- public during copying or rewinding. Authentication owns a separate output.
 #guard
-  let completed := .copying (PrivateKeyCopy.finish [true, false, false, true] [some true, some true])
+  let completed := .copying (Machine.RetainedCopy.finish [true, false, false, true] [some true, some true])
   publicPacket completed == none && publicPacket (simulateStep completed) == none
 
 -- Use the retained physical key tape again, without replacing it by ofBits.

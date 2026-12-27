@@ -14,32 +14,32 @@ def copying (before remaining : List Bool) (outputBefore : List (Option Bool)) :
     outputTape := { left := outputBefore } }
 
 theorem copy_cell (bit : Bool) (before remaining : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying before (bit :: remaining) outputBefore) 6 =
+    evalConfigWithin Machine.RetainedCopy.code (copying before (bit :: remaining) outputBefore) 6 =
       PMF.pure (copying (before ++ [bit]) remaining (some bit :: outputBefore)) := by
   cases bit <;> cases remaining <;>
-    simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, copying, ResponseHandoff.fromCells,
+    simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, copying, ResponseHandoff.fromCells,
       Instruction.next, Configuration.tape, Configuration.updateTape, Configuration.advance,
       Tape.write, Tape.moveRight, List.reverse_append]
 
 theorem copy_loop (before remaining : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying before remaining outputBefore) (6 * remaining.length + 1) =
-      PMF.pure (PrivateKeyCopy.rewinding (before ++ remaining).reverse none []
+    evalConfigWithin Machine.RetainedCopy.code (copying before remaining outputBefore) (6 * remaining.length + 1) =
+      PMF.pure (Machine.RetainedCopy.rewinding (before ++ remaining).reverse none []
         { left := remaining.reverse.map some ++ outputBefore }) := by
   induction remaining generalizing before outputBefore with
   | nil =>
-      simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, copying, ResponseHandoff.fromCells,
-        PrivateKeyCopy.rewinding, Instruction.next, Configuration.tape]
+      simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, copying, ResponseHandoff.fromCells,
+        Machine.RetainedCopy.rewinding, Instruction.next, Configuration.tape]
   | cons bit remaining ih =>
       rw [show 6 * (bit :: remaining).length + 1 = 6 + (6 * remaining.length + 1) by simp; omega,
         evalConfigWithin_add, copy_cell, PMF.pure_bind, ih]
       simp [List.reverse_cons, List.map_append, List.append_assoc]
 
 theorem copy_run (key : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying [] key outputBefore) (8 * key.length + 5) =
-      PMF.pure (PrivateKeyCopy.finish key outputBefore) := by
+    evalConfigWithin Machine.RetainedCopy.code (copying [] key outputBefore) (8 * key.length + 5) =
+      PMF.pure (Machine.RetainedCopy.finish key outputBefore) := by
   rw [show 8 * key.length + 5 = (6 * key.length + 1) + (2 * key.reverse.length + 4) by simp; omega,
     evalConfigWithin_add, copy_loop, PMF.pure_bind]
-  simpa [PrivateKeyCopy.finish] using PrivateKeyCopy.rewind_loop key.reverse none []
+  simpa [Machine.RetainedCopy.finish] using Machine.RetainedCopy.rewind_loop key.reverse none []
     ({ left := key.reverse.map some ++ outputBefore } : Tape)
 
 def startCopy {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) : ResponseHandoff.Control :=
@@ -53,8 +53,8 @@ theorem copied_response_run {width : Nat} (key : TableMAC.Key width) (ciphertext
         (authenticate OneBitEncryption.scheme (TableMAC.scheme (fun _ => width)) 0 key ciphertext))) := by
   let budget := 8 * (ResponseHandoff.keyBytes key).length + 5
   let responseBudget := (ResponseHandoff.keyBytes key).length + (ResponseHandoff.header ciphertext).length + 2 + (8 * width + 14)
-  have hNative : PrivateKeyCopy.finish (ResponseHandoff.keyBytes key) ((ResponseHandoff.header ciphertext).reverse.map some) ∈
-      (evalConfigWithin PrivateKeyCopy.code
+  have hNative : Machine.RetainedCopy.finish (ResponseHandoff.keyBytes key) ((ResponseHandoff.header ciphertext).reverse.map some) ∈
+      (evalConfigWithin Machine.RetainedCopy.code
         (copying [] (ResponseHandoff.keyBytes key) ((ResponseHandoff.header ciphertext).reverse.map some)) budget).support := by
     rw [copy_run, PMF.mem_support_pure_iff]
   have hPadded := (mem_support_evalConfigWithin_iff _ _ _ _).mp hNative

@@ -117,7 +117,8 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
     ((NativeCode.fullEncoding E).encode (code initial terminal [.native .halt], out)).length ≤
       NativeCode.storageBound (code initial terminal [.native .halt])
         (NativePacketComponent.Resources.frameSize stateSize (NativeCode.frame state trace (SimulatorTerminalFuel.flagStart target terminal table))) (steps table) :=
-  NativeCode.encoded_peak E stateSize hState oracle state trace _
-    (code_native _ _ _ (by intro op hm; exact ⟨_, by simpa using hm⟩)) _ _ elapsed within out supported
+  NativeCode.encoded_peak_from E stateSize hState oracle _
+    (code_native _ _ _ (by intro op hm; exact ⟨_, by simpa using hm⟩))
+    (NativeCode.frame state trace _) (by trivial) _ elapsed within out supported
 
 end Foundation.Hash.Native.SimulatorTerminalReconstruct

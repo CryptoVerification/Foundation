@@ -1,4 +1,4 @@
-import Foundation.Constructions.Symmetric.PRGLogic
+import Foundation.Constructions.Symmetric.PRGPresented
 import Foundation.Examples.PRGEncryption
 
 namespace Foundation.Symmetric.LogicExamples
@@ -11,7 +11,6 @@ set_option backward.isDefEq.respectTransparency false
 
 abbrev G := Examples.testGenerator
 def time : Nat → Nat := fun _ => 14
-def family : InstanceFamily G.encryptionGoal := fun _ => Examples.testMessages
 
 /-- Extract only masking programs from the heterogeneous output list. -/
 def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.Code) :=
@@ -23,19 +22,19 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 -- noncomputable PRG game semantics or a stopping proof.
 /-- info: true -/
 #guard_msgs in
-#eval programs ((Logic.derivation G time family).run Examples.testProgram) ==
+#eval programs (CryptoLogic.Presented.Derivation.run Presented.twoProof Examples.testProgram) ==
   [(0, .masked false Examples.testProgram), (1, .masked true Examples.testProgram)]
 
 -- Replacing the two positions with one assertion retains both occurrences.
 /-- info: true -/
 #guard_msgs in
-#eval programs ((Logic.sharedDerivation G time family).run Examples.testProgram) ==
+#eval programs (CryptoLogic.Presented.Derivation.run Presented.proof Examples.testProgram) ==
   [(0, .masked false Examples.testProgram), (0, .masked true Examples.testProgram)]
 
 -- Run the emitted programs at their certified bound, including preprocessing.
 /-- info: [(some false, 43), (some true, 43)] -/
 #guard_msgs in
-#eval (programs ((Logic.derivation G time family).run Examples.testProgram)).map fun (_, code) =>
+#eval (programs (CryptoLogic.Presented.Derivation.run Presented.twoProof Examples.testProgram)).map fun (_, code) =>
   let (finish, used) := Masking.simulate code false (G.reductionTime time 0)
     (Masking.initial code Examples.testHeader [false, false] [true, false] [false, true])
   (Masking.result finish, used)
@@ -43,33 +42,33 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 -- One fewer transition is insufficient for either emitted branch.
 /-- info: [(none, 42), (none, 42)] -/
 #guard_msgs in
-#eval (programs ((Logic.derivation G time family).run Examples.testProgram)).map fun (_, code) =>
+#eval (programs (CryptoLogic.Presented.Derivation.run Presented.twoProof Examples.testProgram)).map fun (_, code) =>
   let (finish, used) := Masking.simulate code false (G.reductionTime time 0 - 1)
     (Masking.initial code Examples.testHeader [false, false] [true, false] [false, true])
   (Masking.result finish, used)
 
 /-- Kernel-checked equality of outputs, including arbitrary source code. -/
-example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal) (p : Program) :
-    (Logic.sharedDerivation G t F).run p =
+example (p : Program) :
+    CryptoLogic.Presented.Derivation.run Presented.proof p =
       [(0, ⟨Kind.masking, .masked false p⟩), (0, ⟨Kind.masking, .masked true p⟩)] :=
-  Logic.shared_run G t F p
+  Presented.run p
 
 example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
     (h : SecureOnWithin G.prgGoal (G.challengeClass (G.reductionTime t)) F) :
-    SecureOnWithin G.encryptionGoal (G.nativeClass t) F := Logic.secure G t F h
+    SecureOnWithin G.encryptionGoal (G.nativeClass t) F := Presented.secure G t F h
 
 example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
     (ε₀ ε₁ : Nat → ℝ≥0∞)
     (h₀ : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime t)) F ε₀)
     (h₁ : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime t)) F ε₁) :
     BoundedByOnWithin G.encryptionGoal (G.nativeClass t) F (fun n => ε₀ n + ε₁ n) :=
-  Logic.bounded G t F ε₀ ε₁ h₀ h₁
+  Presented.twoBounded G t F ε₀ ε₁ h₀ h₁
 
 example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
     (ε : Nat → ℝ≥0∞)
     (h : BoundedByOnWithin G.prgGoal (G.challengeClass (G.reductionTime t)) F ε) :
     BoundedByOnWithin G.encryptionGoal (G.nativeClass t) F (fun n => 2 * ε n) :=
-  Logic.bounded_twice G t F ε h
+  Presented.bounded G t F ε h
 
 -- The classes are inhabited by one fixed randomized code for every G and F.
 noncomputable def witness (G : Generator) (F : InstanceFamily G.encryptionGoal) :
@@ -92,17 +91,11 @@ example (G : Generator) (F : InstanceFamily G.encryptionGoal) (side : Bool)
   Logic.emitted_output G (fun _ => 2) side F _ (witness G F) n challenge
 
 example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    (Logic.derivation G t F).extract.length = 2 := by
-  have h := congrArg List.length ((Logic.derivation G t F).extract_compilers)
-  have hp : (Logic.derivation G t F).plan.paths.length = 2 := rfl
-  simpa only [List.length_map, hp] using h
+    ((Presented.interpretation G t F).tree Presented.twoProof).extract.map
+      (fun leaf => leaf.index.val) = [0, 1] := rfl
 
 example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    (Logic.sharedDerivation G t F).extract.map (fun leaf => leaf.index.val) = [0, 0] := by
-  have h := congrArg (List.map (fun entry => entry.1.val))
-    ((Logic.sharedDerivation G t F).extract_compilers)
-  have hp : (Logic.sharedDerivation G t F).plan.paths.map (fun entry => entry.1.val) = [0, 0] := rfl
-  rw [hp] at h
-  simpa only [List.map_map, Function.comp_def, BranchLeaf.packedCompiler] using h
+    ((Presented.interpretation G t F).tree Presented.proof).extract.map
+      (fun leaf => leaf.index.val) = [0, 0] := rfl
 
 end Foundation.Symmetric.LogicExamples

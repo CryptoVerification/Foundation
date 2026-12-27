@@ -565,7 +565,7 @@ local notation "Represents" => SimulatorReconstruct.Represents (savedContext := 
 theorem start_protects (table : CompressionTable (Bits κ) (Bits n)) (fuel used : Nat)
     (target : Bits n) (suffix : List (Bits κ)) :
     ∃ remaining, tapeContent (start table fuel used target suffix).inputTape = savedContext.reverse ++ remaining := by
-  refine ⟨(none :: UnaryFuel.counter fuel used).reverse ++ (SimulatorLookup.tableBits table).map some, ?_⟩
+  refine ⟨(none :: UnaryFuel.counterWith [] fuel used).reverse ++ (SimulatorLookup.tableBits table).map some, ?_⟩
   change tapeContent (FixedWidthCopy.frontier (none :: UnaryFuel.counterWith savedContext fuel used) _) = _
   rw [frontier_content _ _ (by simpa using table_nonempty table), UnaryFuel.counterWith_eq_append]
   simp [List.reverse_append, List.reverse_cons, List.append_assoc]
@@ -633,8 +633,8 @@ theorem missing_represents (table : CompressionTable (Bits κ) (Bits n)) (fuel u
   · refine ⟨(UnaryFuel.counterWith savedContext fuel used).reverse ++ [none], ?_⟩
     simp [tapeContent, SimulatorLookup.tableBits, List.reverse_append, ← List.map_reverse,
       List.map_append, List.append_assoc]
-  · refine ⟨(UnaryFuel.counter fuel used).reverse ++ [none] ++ (SimulatorLookup.tableBits table).map some, ?_⟩
-    simp [tapeContent, SimulatorLookup.tableBits, UnaryFuel.counterWith_eq_append, List.reverse_append,
+  · refine ⟨(UnaryFuel.counterWith [] fuel used).reverse ++ [none] ++ (SimulatorLookup.tableBits table).map some, ?_⟩
+    simp [tapeContent, SimulatorLookup.tableBits, UnaryFuel.counterWith, List.reverse_append,
       ← List.map_reverse, List.map_append, List.append_assoc]
 
 /-- Exact bounded simulation of the reference reconstruction on every finite
@@ -754,7 +754,8 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
       NativeCode.storageBound (code initial κ)
         (NativePacketComponent.Resources.frameSize stateSize (NativeCode.frame state trace (start table fuel used target suffix)))
         (budget table fuel used) :=
-  NativeCode.encoded_peak E stateSize hState oracle state trace _ (code_native _ _) _ _ elapsed within out supported
+  NativeCode.encoded_peak_from E stateSize hState oracle _ (code_native _ _)
+    (NativeCode.frame state trace _) (by trivial) _ elapsed within out supported
 
 theorem encoded_finish (E : FiniteBitEncoding State) (stateSize : State → Nat)
     (hState : ∀ state, (E.encode state).length ≤ stateSize state)

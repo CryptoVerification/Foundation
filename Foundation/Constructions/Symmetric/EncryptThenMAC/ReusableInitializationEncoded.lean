@@ -99,7 +99,7 @@ theorem trace_bound (caller : Configuration State) (c : Control State) :
 variable (generator native : Program) (code : Code) (oracle : BitOracle State) (caller : Configuration State)
 
 def addressIncrement (generator native : Program) (code : Code) :=
-  generator.addressCap + PrivateKeyCopy.code.addressCap + native.addressCap + EncodedStorage.addressCap code + 1
+  generator.addressCap + Machine.RetainedCopy.code.addressCap + native.addressCap + EncodedStorage.addressCap code + 1
 
 theorem pc_step (start target : Control State)
     (h : target ∈ (step generator native code oracle caller start).support) :
@@ -148,7 +148,7 @@ def bound (generator native : Program) (code : Code)
     (initialPc initialExtent horizon stateIncrement responseCap : Nat) :=
   let p := initialPc + horizon * addressIncrement generator native code
   let e := initialExtent + horizon * (stateIncrement + responseCap + 5)
-  codeBits generator PrivateKeyCopy.code native code +
+  codeBits generator Machine.RetainedCopy.code native code +
     (48 * p + 144 * (6 * e ^ 2 + 18 * e + 2) + 24 * e + 1024)
 
 theorem bound_mono_initial (generator native : Program) (code : Code)
@@ -168,7 +168,7 @@ theorem bound_mono_initial (generator native : Program) (code : Code)
         144 * (6 * (nextExtent + horizon * (stateIncrement + responseCap + 5)) ^ 2 +
           18 * (nextExtent + horizon * (stateIncrement + responseCap + 5)) + 2) +
         24 * (nextExtent + horizon * (stateIncrement + responseCap + 5)) + 1024 := by omega
-  exact Nat.add_le_add_left hr (codeBits generator PrivateKeyCopy.code native code)
+  exact Nat.add_le_add_left hr (codeBits generator Machine.RetainedCopy.code native code)
 
 variable (stateIncrement responseCap : Nat)
     (hOracle : ∀ state request result, result ∈ (oracle state request).support →
@@ -177,7 +177,7 @@ variable (stateIncrement responseCap : Nat)
 include hState hOracle in
 theorem encoded_peak (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon) (start target : Control State)
     (hTarget : target ∈ (TimedExecution.eval (step generator native code oracle caller) elapsed start).support) :
-    ((completeEncoding E).encode (generator, PrivateKeyCopy.code, native, code, (caller, target))).length ≤
+    ((completeEncoding E).encode (generator, Machine.RetainedCopy.code, native, code, (caller, target))).length ≤
       bound generator native code (maxPc caller start) (Resources.extent stateSize caller start) horizon stateIncrement responseCap := by
   have hp := ResourceGrowth.prefix_bound (step generator native code oracle caller) (maxPc caller)
     (addressIncrement generator native code) (pc_step generator native code oracle caller)
@@ -208,7 +208,7 @@ theorem bound_polynomial (generator native : Program) (code : Code)
   have he := hExtent.add (hTime.mul ((hIncrement.add hResponse).add (PolynomiallyBounded.const 5)))
   have hc := (((PolynomiallyBounded.const 6).mul (he.mul he)).add
     ((PolynomiallyBounded.const 18).mul he)).add (PolynomiallyBounded.const 2)
-  have hb := (PolynomiallyBounded.const (codeBits generator PrivateKeyCopy.code native code)).add
+  have hb := (PolynomiallyBounded.const (codeBits generator Machine.RetainedCopy.code native code)).add
     (((((PolynomiallyBounded.const 48).mul hp).add ((PolynomiallyBounded.const 144).mul hc)).add
       ((PolynomiallyBounded.const 24).mul he)).add (PolynomiallyBounded.const 1024))
   simpa only [bound, pow_two] using hb

@@ -309,7 +309,7 @@ theorem codes_length (generator copy handler : Program) (source loader : Code) (
   omega
 
 def bitBound (observer : Program) (width horizon : Nat) :=
-  codeBits Machine.OneTimePad.keygen PrivateKeyCopy.code FlaggedBlockXor.code
+  codeBits Machine.OneTimePad.keygen Machine.RetainedCopy.code FlaggedBlockXor.code
     ReusableBlockPad.code loadCode observer + 2 * callerBound (2 * width + 3) +
       phaseBound (horizon * addressIncrement observer) (3 * width + 6 + horizon * 7) + 1
 
@@ -320,7 +320,7 @@ theorem peak (distribution : PMF (Bits width)) (observer : Program) (horizon ela
     (h : target ∈ (TimedExecution.eval (NativeMaskChallenge.step distribution message observer)
       elapsed .querying).support) :
     ((completeEncoding message).encode
-      (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code,
+      (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code,
         ReusableBlockPad.code, loadCode, observer, caller message, target)).length ≤
       bitBound observer width horizon := by
   have he := ResourceGrowth.prefix_bound (NativeMaskChallenge.step distribution message observer)
@@ -361,7 +361,7 @@ theorem bitBound_polynomial (observer : Program) {width horizon : Nat → Nat}
       ((PolynomiallyBounded.const 2048).mul (he.mul he))).add
         ((PolynomiallyBounded.const 8192).mul he)).add (PolynomiallyBounded.const 8200)
     simpa only [phaseBound, pow_two] using h
-  exact (((PolynomiallyBounded.const (codeBits Machine.OneTimePad.keygen PrivateKeyCopy.code
+  exact (((PolynomiallyBounded.const (codeBits Machine.OneTimePad.keygen Machine.RetainedCopy.code
     FlaggedBlockXor.code ReusableBlockPad.code loadCode observer)).add
       ((PolynomiallyBounded.const 2).mul hCaller)).add hPhase).add (PolynomiallyBounded.const 1)
 

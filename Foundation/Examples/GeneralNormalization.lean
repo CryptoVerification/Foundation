@@ -35,53 +35,47 @@ example : redundant.normalize =
 /-- info: true -/
 #guard_msgs in
 #eval
+  let p := Foundation.Symmetric.Examples.testProgram
   Foundation.Symmetric.LogicExamples.programs
-    ((Generator.Logic.sharedDerivation Foundation.Symmetric.LogicExamples.G
-      Foundation.Symmetric.LogicExamples.time Foundation.Symmetric.LogicExamples.family).normalize.run
-      Foundation.Symmetric.Examples.testProgram) ==
-    [(0, .masked false Foundation.Symmetric.Examples.testProgram),
-     (0, .masked true Foundation.Symmetric.Examples.testProgram)]
+    (Presented.Derivation.runNormalized Generator.Presented.proof p) ==
+    [(0, .masked false p), (0, .masked true p)]
 
--- The terminal identity is removed from each PRG compiler, not from the
--- target machine's own instruction code.
+-- Each path loses its terminal identity while the target instructions stay intact.
 /-- info: ([3, 3], [1, 1]) -/
 #guard_msgs in
 #eval
-  let d := Generator.Logic.sharedDerivation Foundation.Symmetric.LogicExamples.G
-    Foundation.Symmetric.LogicExamples.time Foundation.Symmetric.LogicExamples.family
-  (d.compilers.map (fun (_, ⟨_, c⟩) => nodes c),
-    d.normalize.compilers.map (fun (_, ⟨_, c⟩) => nodes c))
+  let paths := (CryptoLogic.Presented.Derivation.plan Generator.Presented.proof).paths
+  (paths.map (fun (_, ⟨_, c⟩) => nodes c),
+    (Plan.normalizePaths paths).map (fun (_, ⟨_, c⟩) => nodes c))
 
 -- Interactive compilation is supported by the same normalizer.
 /-- info: true -/
 #guard_msgs in
-#eval (Examples.oracle.normalize.run CryptoOracle.Examples.adaptiveCode).map
+#eval (Presented.Derivation.runNormalized Examples.oracle CryptoOracle.Examples.adaptiveCode).map
     (fun (i, c) => (i, Examples.summary c)) == [(0, Kind.interactive, false, 4)]
 
--- Proofs cover arbitrary source programs, not only the execution fixtures.
-example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal)
-    (p : Machine.Program) :
-    (Generator.Logic.sharedDerivation G t F).normalize.run p =
-      (Generator.Logic.sharedDerivation G t F).run p :=
-  Derivation.normalize_run (Generator.Logic.sharedDerivation G t F) p
+example (p : Machine.Program) :
+    Presented.Derivation.runNormalized Generator.Presented.proof p =
+      Presented.Derivation.run Generator.Presented.proof p :=
+  Presented.Derivation.runNormalized_eq _ _
 
-example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    (Generator.Logic.sharedAnalysis G t F).normalize.loss =
-      (Generator.Logic.sharedAnalysis G t F).loss := Derivation.Analysis.normalize_loss _
-
--- Equality of whole witness records retains the precise resource values,
--- stopping proof, distribution equality, and target admissibility evidence.
+-- Each optimized branch yields the complete original execution certificate.
 example (G : Generator) (F : InstanceFamily G.encryptionGoal) :
-    (Generator.Logic.sharedAnalysis G (fun _ => 2) F).normalize.runWitnesses _
-      (ResourceExamples.prgWitness G F) =
-    (Generator.Logic.sharedAnalysis G (fun _ => 2) F).runWitnesses _
-      (ResourceExamples.prgWitness G F) := Derivation.Analysis.normalize_runWitnesses _ _ _
+    let M := Generator.Presented.interpretation G (fun _ => 2) F
+    (((M.tree Generator.Presented.proof).extract.map BranchLeaf.normalize).map
+      (fun leaf => leaf.runWitness _ (ResourceExamples.prgWitness G F))) =
+      M.runWitnesses Generator.Presented.proof _ (ResourceExamples.prgWitness G F) :=
+  Tree.normalize_witnesses _ _ _
 
-example : Examples.oracle.normalize.runWitnesses _ Examples.oracleWitness =
-    Examples.oracle.runWitnesses _ Examples.oracleWitness := Derivation.normalize_runWitnesses _ _ _
+example :
+    (Examples.interpretation.runWitnesses Examples.oracle _ Examples.oracleWitness).map
+      CertifiedOutput.emitted =
+      Presented.Derivation.runNormalized Examples.oracle Examples.oracleWitness.code :=
+  Examples.interpretation.normalized_emitted _ _ _
 
-example (G : Generator) (t : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    (Generator.Logic.sharedDerivation G t F).normalize.normalize =
-      (Generator.Logic.sharedDerivation G t F).normalize := Derivation.normalize_idempotent _
+example :
+    let paths := (Presented.Derivation.plan Generator.Presented.proof).paths
+    Plan.normalizePaths (Plan.normalizePaths paths) = Plan.normalizePaths paths :=
+  Plan.normalizePaths_idempotent _
 
 end CryptoLogic.General.NormalizationExamples

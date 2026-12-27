@@ -671,15 +671,17 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 #print axioms Foundation.Symmetric.SecretPrefixMAC.public_reduction_compression_queries
 #print axioms Foundation.Symmetric.SecretPrefixMAC.public_constructed_security
 
-#print axioms CryptoOracle.WholeWitness.trace_length_le
-#print axioms CryptoOracle.WholeWitness.mono
-#print axioms CryptoOracle.WholeSecure.mono
-#print axioms CryptoOracle.WholeReduction.compiler_halts
-#print axioms CryptoOracle.WholeReduction.realizes_emitted
-#print axioms CryptoOracle.WholeReduction.secure
-#print axioms CryptoOracle.WholeReduction.id
-#print axioms CryptoOracle.WholeReduction.comp
-#print axioms CryptoLogic.General.Backends.Interactive.original_witness
+#print axioms CryptoOracle.WholeRuntime.Witness.halts
+#print axioms CryptoOracle.WholeRuntime.Witness.trace_length_le
+#print axioms CryptoOracle.WholeRuntime.Witness.execution_stable
+#print axioms CryptoOracle.WholeRuntime.Witness.mono
+#print axioms CryptoOracle.WholeInterface.relax
+#print axioms CryptoOracle.WholeInterface.bounded_mono
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.compiler_halts
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.compiler_queries
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.emitted_observation
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.id
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.comp
 #print axioms CryptoOracle.Examples.Heterogeneous.right_typed_run
 #print axioms CryptoOracle.Examples.Heterogeneous.right_code_run
 #print axioms CryptoOracle.Examples.Heterogeneous.witness
@@ -1507,7 +1509,6 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 
 #print axioms CryptoOracle.Interactive.NativeCode.storageBound
 
-#print axioms CryptoOracle.Interactive.NativeCode.encoded_peak
 
 #print axioms Foundation.Hash.Native.SimulatorRemember.keyPc
 

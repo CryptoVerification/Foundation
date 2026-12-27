@@ -11,17 +11,12 @@ set_option maxHeartbeats 1000000
 def counterWith (savedContext : List (Option Bool)) (fuel used : Nat) : List (Option Bool) :=
   List.replicate used (some false) ++ List.replicate fuel (some true) ++ none :: savedContext
 
-def counter (fuel used : Nat) : List (Option Bool) := counterWith [] fuel used
-
 def tapeWith (savedContext : List (Option Bool)) (fuel used : Nat) (table : List (Option Bool)) : Tape :=
   FixedWidthCopy.frontier (none :: counterWith savedContext fuel used) table
 
-def tape (fuel used : Nat) (table : List (Option Bool)) : Tape :=
-  tapeWith [] fuel used table
-
 theorem counterWith_eq_append (savedContext : List (Option Bool)) (fuel used : Nat) :
-    counterWith savedContext fuel used = counter fuel used ++ savedContext := by
-  simp [counterWith, counter, List.append_assoc]
+    counterWith savedContext fuel used = counterWith [] fuel used ++ savedContext := by
+  simp [counterWith, List.append_assoc]
 
 def body (empty : Nat) : Code :=
   [.native (.moveLeft .input), .native (.moveLeft .input),

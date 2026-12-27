@@ -1,9 +1,8 @@
 import Foundation.Crypto.Logic.Presented.Interpretation
 
-/-! An exact reconstruction of every currently registered cryptographic tree.
-Here the opaque public parameters are specialized to the existing family API.
-This specialization is an instance of the presentation, not a dependency of
-the general proof calculus. Both directions retain proof structure. -/
+/-! Interpreting public parameters as actual instance families gives an
+exact correspondence between syntactic proofs and machine-indexed trees.
+Both directions retain the full rule structure. -/
 namespace CryptoLogic.Presented
 
 open General
@@ -104,31 +103,15 @@ theorem quote_tree {S : General.Signature.{u, v} L} {Γ : General.Context S}
       · exact ih 0
       · exact ih 1
 
-/-- Every existing certified derivation has a syntactic representative with
-its exact compiler plan and output list, for every input code. -/
-theorem reconstruct {S : General.Signature.{u, v} L} {Γ : General.Context S} {X F}
-    (d : General.Derivation S Γ X F) :
-    ∃ q : Presented.Derivation (parameters S) (quoteContext Γ) X F,
-      Presented.Derivation.plan q = d.plan ∧
-      ∀ code, Presented.Derivation.run q code = d.run code := by
-  obtain ⟨t, ht⟩ := d.typed
-  refine ⟨quote t, (quote_plan t).trans ht, ?_⟩
-  intro code
-  rw [General.Derivation.run_eq]
-  change ((Presented.Derivation.plan (quote t)).run code).map _ = _
-  rw [quote_plan, ht]
-  rfl
-
-/-- Completeness is relative to the existing registered inference trees. It
-does not claim that every true security statement has a syntactic proof. -/
-theorem derivable_iff {S : General.Signature.{u, v} L} {Γ : General.Context S} {X F} :
-    Nonempty (Presented.Derivation (parameters S) (quoteContext Γ) X F) ↔
-      Nonempty (General.Derivation S Γ X F) := by
-  constructor
-  · rintro ⟨d⟩
-    exact ⟨(interpretation S).legacy d⟩
-  · rintro ⟨d⟩
-    obtain ⟨t, _⟩ := d.typed
-    exact ⟨quote t⟩
-
 end CryptoLogic.Presented
+
+namespace CryptoLogic.General.Tree
+
+universe a b u v
+
+/-- Soundness follows by interpreting the quoted tree in the security model. -/
+theorem sound {K : CodeSystem} {L : Language.{a,b} K} {S : Signature.{u,v} L}
+    {Γ : Context S} {X F} (tree : Tree S Γ X F) (h : Γ.Valid) : (S.interpret X).Secure F :=
+  (Presented.interpretation S).sound (Presented.quote tree) h
+
+end CryptoLogic.General.Tree

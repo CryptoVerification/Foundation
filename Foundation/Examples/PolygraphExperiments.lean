@@ -46,7 +46,7 @@ example (p q : PMF Bool) :
 #eval (Derivation.run (FiniteHybrid.proof 3) ([.halt])).map Prod.fst
 
 example (games : Nat → ThreeGames.Game) (ε : Fin 4 → Nat → ℝ≥0∞) (n : Nat) :
-    (Derivation.loss (FiniteHybrid.interpretation games) (FiniteHybrid.proof 3)).eval ε n =
+    (Derivation.loss (General.FiniteHybrid.interpretation games) (FiniteHybrid.proof 3)).eval ε n =
       ∑ i, ε i n := FiniteHybrid.loss games 3 ε n
 
 example (ε δ : ℝ≥0∞) :

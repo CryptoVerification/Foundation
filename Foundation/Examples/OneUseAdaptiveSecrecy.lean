@@ -1,4 +1,4 @@
-import Foundation.Examples.OneUseInvocation
+import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
 import Foundation.Constructions.Symmetric.OneTimePad
 import Foundation.Crypto.Semantics.ProcedureDispatch
 import Foundation.Crypto.Semantics.KeyedContinuation
@@ -27,12 +27,12 @@ noncomputable def normal (key : Bits width) :
   Procedure.ofFixed _
     (fun value => .source false (Machine.PairPreparation.operand [] key.toList [])
       ⟨state value, .running (machine value (message value)), trace value⟩)
-    (fun value _ => OneUseInvocationExamples.final (machine value (message value))
+    (fun value _ => OneUseXorInvocation.final (machine value (message value))
       (state value) (trace value) (operands (message value) key))
     (fun _ => PMF.pure ()) (fun _ => 33 * width + 34)
     (fun value => by
       simpa only [operands, Bits.length_toList, PMF.pure_map] using
-        OneUseInvocationExamples.run code oracle (machine value (message value))
+        OneUseXorInvocation.run code oracle (machine value (message value))
           (state value) (trace value) (operands (message value) key)
           (active value (message value)) (instruction value (message value))
           (tape value (message value)) (nextHalt value (message value)))
@@ -58,7 +58,7 @@ theorem normal_public_cost (publicState : Public) :
       response code oracle state trace message machine active instruction tape nextHalt key publicState () =
         true :: (Foundation.Symmetric.OneTimePad.encrypt key (message publicState)).toList := by
     intro key
-    simp only [response, normal, Procedure.ofFixed, packet, OneUseInvocationExamples.final,
+    simp only [response, normal, Procedure.ofFixed, packet, OneUseXorInvocation.final,
       operands, Machine.Configuration.outputBits, ResponseLoading.loaded, ResponseLoading.fromCells,
       Machine.Tape.bits, Foundation.Symmetric.OneTimePad.encrypt]
     simp [Machine.OneTimePad.toList_xor]
@@ -114,7 +114,7 @@ theorem machine_run (start : Input) (horizon : Nat)
   funext key
   have h := (complete code oracle state trace message machine active instruction tape nextHalt before handoff key).final_run
     start (fun _ _ => by
-      simp [complete, Procedure.seq, normal, Procedure.ofFixed, OneUseInvocationExamples.final,
+      simp [complete, Procedure.seq, normal, Procedure.ofFixed, OneUseXorInvocation.final,
         OneUseSource.step, Reification.timedStep, Reification.terminal, PMF.pure_map])
     horizon (hBudget key)
   change (TimedExecution.eval _ _ ((complete code oracle state trace message machine active instruction tape nextHalt before handoff key).entry start)).map _ = _

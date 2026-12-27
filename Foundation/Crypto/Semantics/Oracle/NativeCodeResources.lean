@@ -55,20 +55,4 @@ theorem encoded_peak_from (E : FiniteBitEncoding State) (stateSize : State → N
   dsimp only [storageBound]
   omega
 
-/-- Backwards-compatible native running entry. -/
-theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
-    (hState : ∀ state, (E.encode state).length ≤ stateSize state)
-    (oracle : BitOracle State) (state : State) (trace : List (List Bool × List Bool))
-    (program : Code) (native : ∀ instruction ∈ program, ∃ op, instruction = .native op)
-    (machine : Machine.Configuration)
-    (horizon elapsed : Nat) (within : elapsed ≤ horizon) (target : Configuration State)
-    (support : target ∈ (TimedExecution.eval (Reification.timedStep program oracle)
-      elapsed (NativeCode.frame state trace machine)).support) :
-    ((fullEncoding E).encode (program, target)).length ≤
-      storageBound program
-        (NativePacketComponent.Resources.frameSize stateSize
-          (NativeCode.frame state trace machine)) horizon := by
-  exact encoded_peak_from E stateSize hState oracle program native
-    (NativeCode.frame state trace machine) (by trivial) horizon elapsed within target support
-
 end CryptoOracle.Interactive.NativeCode

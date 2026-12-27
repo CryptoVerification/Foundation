@@ -146,8 +146,8 @@ theorem encoded_peak {State : Type*} {n κ : Nat}
       NativeCode.storageBound (code n κ)
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (SimulatorLookup.scanStart table query [] beforeOutput))) (steps query table) := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace (code n κ) (code_native n κ)
-    _ (steps query table) elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ) (code_native n κ)
+    (NativeCode.frame state trace _) (by trivial) (steps query table) elapsed within target support
 
 /-- Register with the existing composable procedure interface. The subtype
 requires the physical blank boundary needed by the rewind scan. -/

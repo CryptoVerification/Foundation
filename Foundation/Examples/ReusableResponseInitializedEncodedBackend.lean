@@ -24,7 +24,7 @@ def initial : Control State :=
 
 def measure (code : CryptoOracle.Interactive.Code) (context : Context State) (target : Control State) :=
   ((Encoded.completeEncoding E).encode
-    (OneTimePad.keygen, PrivateKeyCopy.code, ReusableResponseTwoQueries.native, code,
+    (OneTimePad.keygen, Machine.RetainedCopy.code, ReusableResponseTwoQueries.native, code,
       (ReusableResponseInitializedTwoQueries.callerFrame context.state context.trace context.request, target))).length
 
 def capValue := Encoded.bound OneTimePad.keygen ReusableResponseTwoQueries.native ReusableResponseTwoQueries.code

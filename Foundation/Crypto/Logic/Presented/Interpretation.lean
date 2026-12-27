@@ -114,22 +114,6 @@ theorem tree_plan (M : Interpretation P S) {Γ : Presented.Context P} {A : Claim
       rw [plan_cast, plan_cast, ih 0, ih 1]
       rfl
 
-/-- Runtime fields come directly from syntax. Only the erased typing
-certificate interprets the semantic tree. -/
-@[macro_inline] def legacy (M : Interpretation P S) {Γ : Presented.Context P} {X F}
-    (d : Presented.Derivation P Γ X F) :
-    General.Derivation S (M.context Γ) X (M.family F) where
-  plan := Presented.Derivation.plan d
-  compilers := (Presented.Derivation.plan d).paths
-  emitted_eq := General.Plan.paths_run _
-  typed := ⟨M.tree d, M.tree_plan d⟩
-
-theorem legacy_run (M : Interpretation P S) {Γ : Presented.Context P} {X F}
-    (d : Presented.Derivation P Γ X F) (code : K.Code (L.machine X)) :
-    (M.legacy d).run code = Presented.Derivation.run d code := by
-  rw [General.Derivation.run_eq]
-  rfl
-
 end Interpretation
 
 namespace FamilyExpr

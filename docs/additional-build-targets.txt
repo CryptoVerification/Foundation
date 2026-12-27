@@ -7,7 +7,6 @@ Foundation.Crypto.Logic.Polygraph.NativePreparedInterpretation
 Foundation.Crypto.Logic.Polygraph.NativeRetainedCoherence
 Foundation.Crypto.Logic.Polygraph.RecoverySamplingObstruction
 Foundation.Crypto.Semantics.Machine.NativeFourKeyRealization
-Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitNeighborChecks
 Foundation.Examples.BalancedRewindingResources
 Foundation.Examples.CrossingRewindingCost
 Foundation.Examples.HigherMarginalObstruction

@@ -96,7 +96,7 @@ variable (program : Program) (code : Code) (oracle : BitOracle State)
 
 theorem pc_step (start target : ReusableResponse.Control State)
     (h : target ∈ (ReusableResponse.step program code oracle start).support) :
-    maxPc target ≤ maxPc start + (PrivateKeyCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1) := by
+    maxPc target ≤ maxPc start + (Machine.RetainedCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1) := by
   cases start with
   | source retained frame =>
       rcases frame with ⟨state, control, trace⟩
@@ -170,9 +170,9 @@ theorem complete_length (copy handler : Program) (code : Code) (c : ReusableResp
   omega
 
 def bound (program : Program) (code : Code) (initialPc initialExtent horizon stateIncrement responseCap : Nat) :=
-  let p := initialPc + horizon * (PrivateKeyCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)
+  let p := initialPc + horizon * (Machine.RetainedCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)
   let e := initialExtent + horizon * (stateIncrement + responseCap + 4)
-  codeBits PrivateKeyCopy.code program code + (32 * p + 144 * (4 * e ^ 2 + 13 * e + 1) + 16 * e + 512)
+  codeBits Machine.RetainedCopy.code program code + (32 * p + 144 * (4 * e ^ 2 + 13 * e + 1) + 16 * e + 512)
 
 variable (stateIncrement responseCap : Nat)
     (hOracle : ∀ state request result, result ∈ (oracle state request).support →
@@ -181,10 +181,10 @@ variable (stateIncrement responseCap : Nat)
 include hState hOracle in
 theorem encoded_peak (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon) (start target : ReusableResponse.Control State)
     (hTarget : target ∈ (TimedExecution.eval (ReusableResponse.step program code oracle) elapsed start).support) :
-    ((completeEncoding E).encode (PrivateKeyCopy.code, program, code, target)).length ≤
+    ((completeEncoding E).encode (Machine.RetainedCopy.code, program, code, target)).length ≤
       bound program code (maxPc start) (Resources.extent stateSize start) horizon stateIncrement responseCap := by
   have hp := ResourceGrowth.prefix_bound (ReusableResponse.step program code oracle) maxPc
-    (PrivateKeyCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)
+    (Machine.RetainedCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)
     (pc_step program code oracle) horizon elapsed hElapsed start target hTarget
   have he := ResourceGrowth.prefix_bound (ReusableResponse.step program code oracle) (Resources.extent stateSize)
     (stateIncrement + responseCap + 4) (Resources.extent_step stateSize program code oracle stateIncrement responseCap hOracle)
@@ -195,7 +195,7 @@ theorem encoded_peak (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon) (s
   have ht := trace_bound stateSize target
   have hq := Nat.pow_le_pow_left he 2
   have hr : ((encoding E).encode target).length ≤
-      32 * (maxPc start + horizon * (PrivateKeyCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)) +
+      32 * (maxPc start + horizon * (Machine.RetainedCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)) +
       144 * (4 * (Resources.extent stateSize start + horizon * (stateIncrement + responseCap + 4)) ^ 2 +
         13 * (Resources.extent stateSize start + horizon * (stateIncrement + responseCap + 4)) + 1) +
       16 * (Resources.extent stateSize start + horizon * (stateIncrement + responseCap + 4)) + 512 := by omega
@@ -208,11 +208,11 @@ theorem bound_polynomial (program : Program) (code : Code) {initialPc initialExt
     (hResponse : PolynomiallyBounded responseCap) :
     PolynomiallyBounded (fun n => bound program code (initialPc n) (initialExtent n) (horizon n) (stateIncrement n) (responseCap n)) := by
   have hp := hPc.add (hTime.mul (PolynomiallyBounded.const
-    (PrivateKeyCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)))
+    (Machine.RetainedCopy.code.addressCap + program.addressCap + EncodedStorage.addressCap code + 1)))
   have he := hExtent.add (hTime.mul ((hIncrement.add hResponse).add (PolynomiallyBounded.const 4)))
   have hc := (((PolynomiallyBounded.const 4).mul (he.mul he)).add
     ((PolynomiallyBounded.const 13).mul he)).add (PolynomiallyBounded.const 1)
-  have hb := (PolynomiallyBounded.const (codeBits PrivateKeyCopy.code program code)).add
+  have hb := (PolynomiallyBounded.const (codeBits Machine.RetainedCopy.code program code)).add
     (((((PolynomiallyBounded.const 32).mul hp).add ((PolynomiallyBounded.const 144).mul hc)).add
       ((PolynomiallyBounded.const 16).mul he)).add (PolynomiallyBounded.const 512))
   simpa only [bound, pow_two] using hb

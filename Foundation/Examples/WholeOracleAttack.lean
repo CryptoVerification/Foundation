@@ -123,10 +123,10 @@ example : ¬ Interactive.HaltsWithin adaptiveCode
     Interactive.Configuration.complete]
 
 noncomputable def adaptiveWholeWitness :
-    WholeWitness wholeInterface (fun _ => 25) (fun _ => 2)
+    (wholeInterface.runtime (fun _ => 25) (fun _ => 2)).Witness
       (fun _ => ()) (fun _ => adaptive) where
   code := adaptiveCode
-  halts := by
+  executes := by
     intro n right
     cases right <;> intro finish hFinish
     all_goals
@@ -135,18 +135,7 @@ noncomputable def adaptiveWholeWitness :
         (Interactive.Configuration.initial 0 (wholeInterface.input n ())) 25).support at hFinish
       rw [adaptiveCode_run, PMF.mem_support_pure_iff] at hFinish
       subst finish
-      exact ⟨_, rfl⟩
-  queries := by
-    intro n right
-    cases right <;> intro finish hFinish
-    all_goals
-      change finish ∈ (Interactive.eval adaptiveCode
-        (wholeInterface.bitOracle (countingOracle _))
-        (Interactive.Configuration.initial 0 (wholeInterface.input n ())) 25).support at hFinish
-      rw [adaptiveCode_run, PMF.mem_support_pure_iff] at hFinish
-      subst finish
-      change 2 ≤ 2
-      decide
+      exact ⟨⟨_, rfl⟩, le_rfl⟩
   realizes := by
     intro n right
     cases right
@@ -161,30 +150,36 @@ noncomputable def adaptiveWholeWitness :
         WholeInterface.encodeOutcome, wholeInterface, FiniteBitEncoding.bool]
 
 /-- Full-time security quantifies over a genuinely inhabited machine class. -/
-example : (wholeClass wholeInterface (fun _ => 25) (fun _ => 2)).admissible
-    (fun _ => ()) (fun _ => adaptive) := ⟨adaptiveWholeWitness⟩
+example : (wholeInterface.runtime (fun _ => 25) (fun _ => 2)).adversaries.admissible
+    (fun _ => ()) (fun _ => adaptive) := adaptiveWholeWitness.admissible
 
-example : (wholeClass wholeInterface (fun _ => 100) (fun _ => 5)).admissible
-    (fun _ => ()) (fun _ => adaptive) :=
-  ⟨adaptiveWholeWitness.mono (fun _ => 100) (fun _ => 5)
-    (fun _ => by decide) (fun _ => by decide)⟩
-
-/-- The recorded number includes both call operations and all local transfer
-and decision work; the native code alone has only four instructions. -/
+/-- The recorded time includes both call operations and all local transfer
+and decision work. The native code alone has only four instructions. -/
 example : adaptiveCode.length = 4 := rfl
 
-noncomputable def wholeRelax : WholeReduction protocol protocol
-    (Reduction.id (goal protocol)) wholeInterface wholeInterface
-    (fun _ => 25) (fun _ => 2) (fun _ => 100) (fun _ => 5) where
-  compiler := .identity
-  mapWitness := fun _ _ W => W.mono (fun _ => 100) (fun _ => 5)
-    (fun _ => by decide) (fun _ => by decide)
-  code_eq := by intro F A W; rfl
+noncomputable def wholeRelax : WholeRuntime.WholeReduction (Reduction.id (goal protocol))
+    (wholeInterface.runtime (fun _ => 25) (fun _ => 2))
+    (wholeInterface.runtime (fun _ => 100) (fun _ => 5)) :=
+  wholeInterface.relax (fun _ => by decide) (fun _ => by decide)
+
+example : (wholeInterface.runtime (fun _ => 100) (fun _ => 5)).adversaries.admissible
+    (fun _ => ()) (fun _ => adaptive) :=
+  (wholeRelax.mapWitness _ _ adaptiveWholeWitness).admissible
+
+/-- Running the emitted code longer preserves the typed two-query experiment
+on each side, including responses and final state. -/
+example (n : Nat) (right : Bool) :
+    (wholeInterface.execution (wholeRelax.compiler.run adaptiveCode) n () right 150).map
+      Interactive.observe =
+      (adaptive.run (WholeInterface.world protocol n () right)
+        (WholeInterface.initialState protocol n () right)).map wholeInterface.encodeOutcome :=
+  wholeRelax.emitted_observation _ _ adaptiveWholeWitness n right (by decide)
 
 example (ε : Nat → ℝ≥0∞)
-    (h : WholeSecure wholeInterface (fun _ => 100) (fun _ => 5) (fun _ => ()) ε) :
-    WholeSecure wholeInterface (fun _ => 25) (fun _ => 2) (fun _ => ()) ε :=
-  (wholeRelax.comp (WholeReduction.id wholeInterface (fun _ => 100) (fun _ => 5))).secure
-    (fun _ => ()) ε h
+    (h : BoundedByOnWithin (goal protocol)
+      (wholeInterface.runtime (fun _ => 100) (fun _ => 5)).adversaries (fun _ => ()) ε) :
+    BoundedByOnWithin (goal protocol)
+      (wholeInterface.runtime (fun _ => 25) (fun _ => 2)).adversaries (fun _ => ()) ε :=
+  (wholeRelax.comp (WholeRuntime.WholeReduction.id _)).bounded (fun _ => ()) h
 
 end CryptoOracle.Examples

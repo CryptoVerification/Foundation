@@ -52,17 +52,4 @@ theorem appendEquivalent_firstArrival_fixed_time_of_sources (input : Input) (fir
   obtain ⟨state, _, rfl⟩ := hResult
   rfl
 
-/-- Compatibility with the earlier API. Its budget premise is no longer
-needed by the stronger source-first-arrival rule above. -/
-theorem appendEquivalent_firstArrival_fixed_time (input : Input) (firstTime lastTime : Nat)
-    (_bounded : L.native.execution.budget input + cap input ≤ firstTime + lastTime)
-    (fixedFirst : ∀ result, result ∈ (L.component.firstArrival.procedure.execution.costed input).support → result.2 = firstTime)
-    (fixedLast : ∀ output, output ∈ (L.native.execution.semantics input).support →
-      ∀ result, result ∈ (R.firstArrival.procedure.execution.costed (adapt input output)).support → result.2 = lastTime)
-    (result : Configuration × Nat)
-    (hResult : result ∈ ((L.appendEquivalent R adapt equivalent cap capBound).component.firstArrival.procedure.execution.costed input).support) :
-    result.2 = firstTime + lastTime + 1 :=
-  L.appendEquivalent_firstArrival_fixed_time_of_sources R adapt equivalent cap capBound input firstTime lastTime
-    fixedFirst fixedLast result hResult
-
 end Machine.TypedNativeComposition.Link

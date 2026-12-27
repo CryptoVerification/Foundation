@@ -41,10 +41,10 @@ theorem right_code_run (input : List Bool) :
     Tape.write, Tape.moveRight, Tape.moveLeft, PMF.pure_map]
 
 /-- No state embedding, reset, or separate code is used for the right world. -/
-noncomputable def witness : WholeWitness interface (fun _ => 25) (fun _ => 2)
+noncomputable def witness : (interface.runtime (fun _ => 25) (fun _ => 2)).Witness
     (fun _ => ()) (fun _ => adaptive) where
   code := adaptiveCode
-  halts := by
+  executes := by
     intro n right
     cases right with
     | false =>
@@ -53,31 +53,14 @@ noncomputable def witness : WholeWitness interface (fun _ => 25) (fun _ => 2)
           (Interactive.Configuration.initial 0 (interface.input n ())) 25).support at reachable
         rw [adaptiveCode_run, PMF.mem_support_pure_iff] at reachable
         subst finish
-        exact ⟨true, rfl⟩
+        exact ⟨⟨true, rfl⟩, le_rfl⟩
     | true =>
         intro finish reachable
         change finish ∈ (Interactive.eval adaptiveCode (interface.bitOracle rightOracle)
           (Interactive.Configuration.initial () (interface.input n ())) 25).support at reachable
         rw [right_code_run, PMF.mem_support_pure_iff] at reachable
         subst finish
-        exact ⟨false, rfl⟩
-  queries := by
-    intro n right
-    cases right with
-    | false =>
-        intro finish reachable
-        change finish ∈ (Interactive.eval adaptiveCode (wholeInterface.bitOracle (countingOracle true))
-          (Interactive.Configuration.initial 0 (interface.input n ())) 25).support at reachable
-        rw [adaptiveCode_run, PMF.mem_support_pure_iff] at reachable
-        subst finish
-        exact le_refl _
-    | true =>
-        intro finish reachable
-        change finish ∈ (Interactive.eval adaptiveCode (interface.bitOracle rightOracle)
-          (Interactive.Configuration.initial () (interface.input n ())) 25).support at reachable
-        rw [right_code_run, PMF.mem_support_pure_iff] at reachable
-        subst finish
-        exact le_refl _
+        exact ⟨⟨false, rfl⟩, le_rfl⟩
   realizes := by
     intro n right
     cases right with
@@ -97,9 +80,10 @@ noncomputable def witness : WholeWitness interface (fun _ => 25) (fun _ => 2)
           WholeInterface.encodeOutcome, interface, FiniteBitEncoding.bool]
 
 /-- The generalized common backend retains exactly the original emitted code. -/
-theorem backend_code : (CryptoLogic.General.Backends.Interactive.witness witness).code = adaptiveCode := rfl
+theorem backend_code :
+    (CryptoLogic.General.Backends.Interactive.runtimeWitness witness).code = adaptiveCode := rfl
 
-example : (wholeClass interface (fun _ => 25) (fun _ => 2)).admissible
-    (fun _ => ()) (fun _ => adaptive) := ⟨witness⟩
+example : (interface.runtime (fun _ => 25) (fun _ => 2)).adversaries.admissible
+    (fun _ => ()) (fun _ => adaptive) := witness.admissible
 
 end CryptoOracle.Examples.Heterogeneous

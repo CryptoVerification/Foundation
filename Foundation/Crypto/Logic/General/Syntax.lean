@@ -1,6 +1,6 @@
 import Foundation.Crypto.Logic.General.Execution
 
-/-! The existing hypothesis/transport/binary rules, with typed machine indices.
+/-! Machine-indexed plans and the typed trees that interpret the proof category.
 Execution models affect code and certificates, not the inference rules. -/
 namespace CryptoLogic.General
 
@@ -149,8 +149,7 @@ structure Claim {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L
   object : L.Object
   family : InstanceFamily (S.interpret object).goal
 
-/-- A finite context with direct bounded indexing, also accommodating the
-legacy list contexts without casts in the semantic derivation rules. -/
+/-- A finite context indexed by assumption positions. Repeated claims remain distinct. -/
 structure Context {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L) where
   length : Nat
   claim : Fin length → Claim S
@@ -200,77 +199,4 @@ theorem plan_substitute {X F} (tree : Tree S Γ X F)
 
 end Tree
 
-/-- Only a pure plan and cached paths survive code generation. -/
-structure Derivation {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L)
-    (Γ : Context S) (X : L.Object) (F : InstanceFamily (S.interpret X).goal) where
-  plan : Plan K Γ.machines (L.machine X)
-  compilers : List (Plan.Path K Γ.length (L.machine X))
-  emitted_eq : ∀ code, compilers.map (fun (i, ⟨n, c⟩) => (i, ⟨n, c.run code⟩)) = plan.run code
-  typed : ∃ tree : Tree S Γ X F, tree.plan = plan
-
-namespace Derivation
-
-variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L} {Γ Δ : Context S}
-
-@[macro_inline] def hypothesis (i : Fin Γ.length) :
-    Derivation S Γ (Γ.claim i).object (Γ.claim i).family :=
-  ⟨.hypothesis i (L.machine (Γ.claim i).object) rfl,
-    [(i, ⟨L.machine (Γ.claim i).object, .identity _⟩)], fun _ => rfl, ⟨.hypothesis i, rfl⟩⟩
-
-@[macro_inline] def transport {X Y} (r : ReductionExpr L X Y) (F)
-    (child : Derivation S Γ Y ((r.eval S).reduction.mapFamily F)) : Derivation S Γ X F where
-  plan := .unary r.compiler child.plan
-  compilers := child.compilers.map fun (i, ⟨n, c⟩) => (i, ⟨n, .comp r.compiler c⟩)
-  emitted_eq := by intro code; rw [List.map_map]; exact child.emitted_eq (r.compiler.run code)
-  typed := by obtain ⟨tree, h⟩ := child.typed; exact ⟨.transport r F tree, congrArg _ h⟩
-
-@[macro_inline] def binary {X Y Z} (e : L.Binary X Y Z) (F)
-    (left : Derivation S Γ Y ((S.binary e).left.transform.mapFamily F))
-    (right : Derivation S Γ Z ((S.binary e).right.transform.mapFamily F)) : Derivation S Γ X F where
-  plan := .binary (L.binaryCompilers e).1 (L.binaryCompilers e).2 left.plan right.plan
-  compilers :=
-    (left.compilers.map fun (i, ⟨n, c⟩) => (i, ⟨n, .comp (L.binaryCompilers e).1 c⟩)) ++
-    (right.compilers.map fun (i, ⟨n, c⟩) => (i, ⟨n, .comp (L.binaryCompilers e).2 c⟩))
-  emitted_eq := by
-    intro code
-    rw [List.map_append, List.map_map, List.map_map]
-    exact congrArg₂ (· ++ ·) (left.emitted_eq ((L.binaryCompilers e).1.run code))
-      (right.emitted_eq ((L.binaryCompilers e).2.run code))
-  typed := by
-    obtain ⟨l, hl⟩ := left.typed
-    obtain ⟨r, hr⟩ := right.typed
-    exact ⟨.binary e F l r, by simp only [Tree.plan, hl, hr]⟩
-
-@[macro_inline] def run {X F} (d : Derivation S Γ X F) (code : K.Code (L.machine X)) :
-    List (Nat × Sigma K.Code) := d.compilers.map fun (i, ⟨n, c⟩) => (i.val, ⟨n, c.run code⟩)
-
-noncomputable def checkedTree {X F} (d : Derivation S Γ X F) : Tree S Γ X F := Classical.choose d.typed
-
-theorem checkedTree_plan {X F} (d : Derivation S Γ X F) : d.checkedTree.plan = d.plan :=
-  Classical.choose_spec d.typed
-
-theorem run_eq {X F} (d : Derivation S Γ X F) (code : K.Code (L.machine X)) :
-    d.run code = (d.plan.run code).map (fun (i, packed) => (i.val, packed)) := by
-  rw [← d.emitted_eq, List.map_map]
-  rfl
-
-theorem no_empty {X F} (d : Derivation S Γ X F) (h : Γ.length = 0) : False := by
-  have := d.plan.first.isLt
-  omega
-
-@[macro_inline] def substitute {X F} (d : Derivation S Γ X F)
-    (replacement : ∀ i, Derivation S Δ (Γ.claim i).object (Γ.claim i).family) : Derivation S Δ X F where
-  plan := d.plan.substitute (fun i => (replacement i).plan)
-  compilers := (d.plan.substitute (fun i => (replacement i).plan)).paths
-  emitted_eq := Plan.paths_run _
-  typed := by
-    classical
-    obtain ⟨tree, h⟩ := d.typed
-    choose trees ht using (fun i => (replacement i).typed)
-    refine ⟨tree.substitute trees, ?_⟩
-    rw [tree.plan_substitute, h]
-    congr 1
-    exact funext ht
-
-end Derivation
 end CryptoLogic.General

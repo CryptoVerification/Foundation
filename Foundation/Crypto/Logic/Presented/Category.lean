@@ -1,6 +1,5 @@
 import Foundation.Crypto.Meta.LossTreeOrder
 import Foundation.Crypto.Logic.Presented.Compilation
-import Foundation.Crypto.Logic.Presented.Legacy
 import Foundation.Crypto.Logic.Presented.Translation
 import Foundation.Logic.Products
 
@@ -105,59 +104,13 @@ theorem treeEquiv_loss (t : General.Tree S Γ X F) :
 
 theorem treeEquiv_witnesses (t : General.Tree S Γ X F) (A) (W : (S.interpret X).Witness F A) :
     (interpretation S).runWitnesses (Cell.forest (treeEquiv Γ X F t) 0) A W =
-      (General.Derivation.ofTreeAnalysis t).runWitnesses A W := by
+      t.runWitnesses A W := by
   rw [treeEquiv_forest, quote_runWitnesses]
 
 theorem proof_iff :
-    Nonempty (Proof (quoteContext Γ) X F) ↔ Nonempty (General.Derivation S Γ X F) := by
-  rw [← derivable_iff]
-  exact (Foundation.Logic.Derivation.arrowEquiv _ _).symm.nonempty_congr
-
-theorem proof_of_derivation (d : General.Derivation S Γ X F) :
-    ∃ f : Proof (quoteContext Γ) X F,
-      (compile (parameters S)).map f (0 : Fin 1) = d.plan ∧ ∀ c, Derivation.run (f.forest 0) c = d.run c := by
-  obtain ⟨q, hp, h⟩ := reconstruct d
-  refine ⟨q.arrow, ?_, ?_⟩
-  · change Derivation.plan (Cell.forest q.arrow 0) = _
-    rw [Foundation.Logic.Derivation.forest_arrow]
-    exact hp
-  · rw [Foundation.Logic.Derivation.forest_arrow]
-    exact h
+    Nonempty (Proof (quoteContext Γ) X F) ↔ Nonempty (General.Tree S Γ X F) :=
+  (treeEquiv Γ X F).symm.nonempty_congr
 
 end
 end Presented
 end CryptoLogic
-
-namespace CryptoLogic.Presented.Legacy
-
-universe u v w a b
-set_option linter.checkUnivs false
-set_option backward.isDefEq.respectTransparency false
-
-/-- The original native single-output certificate determines a morphism
-with exactly the chosen input position and compiled program. -/
-theorem unary_arrow {L : CryptoLogic.Language.{a, b}} {S : CryptoLogic.Signature.{u, v, w} L}
-    {Γ : CryptoLogic.Context S} {X F} (d : CryptoLogic.Derivation S Γ X F) :
-    ∃ f : Proof (P := parameters (General.Legacy.signature (General.Legacy.Unary.signature S)))
-      (quoteContext (General.Legacy.context Γ)) X F,
-      ∀ code, Presented.Derivation.run (f.forest 0) code =
-        [(d.code.selected.val, ⟨General.Backends.Kind.native, d.compiler.run code⟩)] := by
-  obtain ⟨q, hq⟩ := reconstruct_unary d
-  refine ⟨q.arrow, ?_⟩
-  rw [Foundation.Logic.Derivation.forest_arrow]
-  exact hq
-
-/-- No choice of representative can change the emitted programs. -/
-theorem multi_arrow {L : CryptoLogic.MultiLanguage.{a, b}}
-    {S : CryptoLogic.MultiSignature.{u, v, w} L} {Γ : CryptoLogic.Context S.unary} {X F}
-    (d : CryptoLogic.MultiDerivation S Γ X F) :
-    ∃ f : Proof (P := parameters (General.Legacy.signature S))
-      (quoteContext (General.Legacy.context Γ)) X F,
-      ∀ code, Presented.Derivation.run (f.forest 0) code =
-        (d.run code).map (fun (i, output) => (i, ⟨General.Backends.Kind.native, output⟩)) := by
-  obtain ⟨q, hq⟩ := reconstruct_multi d
-  refine ⟨q.arrow, ?_⟩
-  rw [Foundation.Logic.Derivation.forest_arrow]
-  exact hq
-
-end CryptoLogic.Presented.Legacy

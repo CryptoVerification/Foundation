@@ -33,7 +33,7 @@ theorem encoded_prefix (elapsed : Nat)
     (hTarget : target ∈ (TimedExecution.eval (ReusableResponse.step native code oracle)
       elapsed (initial key state trace request)).support) :
     ((ReusableResponse.Encoded.completeEncoding E).encode
-      (PrivateKeyCopy.code, native, code, target)).length ≤
+      (Machine.RetainedCopy.code, native, code, target)).length ≤
       bitBound stateSize key state trace request stateIncrement responseCap :=
   ReusableResponse.Encoded.encoded_peak E stateSize hState native code oracle
     stateIncrement responseCap hOracle _ elapsed hElapsed _ target hTarget

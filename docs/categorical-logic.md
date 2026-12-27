@@ -81,9 +81,9 @@ $$
 
 順方向は図の評価である。逆方向は自然変換を、$Γ$ 上の自由な項モデルと、各位置で仮定そのものを返す環境に一度適用する。結果が各出力の証明木であり、自然性によって任意のモデルでの評価が元の変換に一致する。`Context.recover_comp` は自然変換の合成をカットへ戻す。
 
-暗号に特殊化した [`Presented.naturalEquiv`](../Foundation/Crypto/Logic/Presented/Representation.lean) は既存の `General.Tree` とこの自然変換を直接往復する。`natural_plan`、`natural_loss`、`natural_witnesses` は逆変換したときにもコンパイル計画、損失式、実行証拠を保つことを確認する。`derivable_iff_all_models` は、この規則の自由な項モデルを含む全ての有限積を保つ解釈を量化する。ある特定の安全性実験が真であることだけから、登録済みの導出が得られるという意味にはならない。
+暗号に特殊化した [`Presented.naturalEquiv`](../Foundation/Crypto/Logic/Presented/Representation.lean) は解釈された証明木 `General.Tree` とこの自然変換を直接往復する。`natural_plan`、`natural_loss`、`natural_witnesses` は逆変換したときにもコンパイル計画、損失式、実行証拠を保つことを確認する。`derivable_iff_all_models` は、この規則の自由な項モデルを含む全ての有限積を保つ解釈を量化する。ある特定の安全性実験が真であることだけから、登録済みの導出が得られるという意味にはならない。
 
-### 既存の証明を移す
+### 証明の構文と実行の対応
 
 [`Presented.treeEquiv`](../Foundation/Crypto/Logic/Presented/Category.lean) は、登録済みの言語と公開入力を固定したとき、機械の種類を明示する `General.Tree` と一出力の射の間の全単射を与える。
 
@@ -93,11 +93,11 @@ $$
 | 仮定の位置、出現順、重複を含むコンパイル計画 | `treeEquiv_plan`、`programs_run` |
 | 指定した証明木から計算する損失式 | `treeEquiv_loss` |
 | 指定した入力の実行証拠を変換した結果 | `treeEquiv_witnesses` |
-| 旧来の単一仮定・複数仮定の導出が生成するプログラム | `Legacy.unary_arrow`、`Legacy.multi_arrow` |
+| 正規化後のコードと全ての実行証拠 | `Tree.normalize_paths`、`Tree.normalize_witnesses`、`Interpretation.normalized_emitted` |
 
-`proof_iff` は登録された規則での導出可能性に関する同値である。任意の意味論的な真理に導出を与える完全性までは主張しない。また、実行用の計画だけを持つ `Derivation` から任意に選んだ証明木と、利用者が指定した証明木の損失式が一致するとも仮定しない。
+`proof_iff` は、指定した署名の下で、証明を表す射が存在することと型付きの木が存在することを同値にする。この同値は登録された規則に対するものだ。実行計画だけでは元の規則や損失を区別できない場合があるので、損失と実行証拠は与えた射の各成分を解釈して計算する。
 
-[機械共通の健全性](../Foundation/Crypto/Logic/General/Derivation.lean) は、構文を [安全性モデル](../Foundation/Crypto/Logic/Presented/Interpretation.lean) に送って導く。[従来の複数仮定の健全性](../Foundation/Crypto/Logic/MultiDerivation.lean) もこの経路を使う。単一仮定の [`sound_of_selected`](../Foundation/Crypto/Meta/Soundness.lean) は、次に述べる経路の解釈に沿って、選択した一つの仮定の安全性を引き戻す。
+[`Tree.sound`](../Foundation/Crypto/Logic/Presented/Reconstruction.lean) は型付きの木を構文に戻し、[安全性モデル](../Foundation/Crypto/Logic/Presented/Interpretation.lean) に送る。`Interpretation.map_secure` は文脈の全成分の安全性を射に沿って運ぶ。次の一経路の場合には、選ばれた仮定の安全性だけで足りる。
 
 ### 共有された証明の復元
 
@@ -105,18 +105,22 @@ $$
 
 たとえば `Repeated.different_sizes` では、同じ前提を二回使う規則を記録するために、共有すれば2行、毎回書けば3行を使う。どちらも展開後の木には3節点がある。記録を圧縮しても、仮定を何回使ったかという情報は残る。
 
-### 単一仮定の導出を経路として読む
+### 出力が一つの証明と登録された帰着経路
 
-単一の仮定に至る導出には、もっと小さな圏も使える。[登録された基本帰着](../Foundation/Crypto/Logic/Reduction.lean)を辺、目標の名前を頂点とし、[mathlib の経路圏](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/PathCategory/Basic.html)を作る。恒等帰着は長さゼロの経路、合成は経路の連結になる。登録された辺の順序と重複は残り、恒等射の挿入や括弧の位置は忘れる。
+結論が一つの証明でも、二前提規則で二つのコードを出力する場合がある。ここで数えるのは、[コンパイル計画](../Foundation/Crypto/Logic/General/Syntax.lean) に現れる仮定の使用回数である。同じ位置を二度使えば出力も二つになる。
 
-[`Registered.derivable_iff_path`](../Foundation/Crypto/Meta/NormalForm.lean) は、$X$ の公開入力の族 $F$ に対して、次の二条件が同値であることを示す。
+[`General.Registered.single_iff_path`](../Foundation/Crypto/Meta/General/RegisteredPaths.lean) は、署名を固定し、公開入力に実際の族 $F$ を使うとき、次の二条件が同値であることを示す。
 
-- 文脈 $Γ$ から $X(F)$ の導出がある。
-- ある位置 $i$ について、$X$ から $Γ_i$ の目標への経路があり、$F$ の像が $Γ_i$ に記録した族と等しい。
+- 文脈 $Γ$ から $X(F)$ を導く射があり、そのコンパイル計画に経路がちょうど一本ある。
+- ある位置 $i$ について、$X$ から $Γ_i$ の目標まで登録済みの単項帰着の経路があり、$F$ の像が $Γ_i$ に指定した族と等しい。
 
-逆向きには経路を順にたどって登録済みの式を組み直す。`path_reify` は組み直した式の経路が元と等しいことを保証する。[三つの関手](../Foundation/Crypto/Meta/RegisteredPaths.lean) `problems`、`programs`、`bounded` は同じ経路を、安全性問題の射、プログラムの変換、停止証拠つきプログラムの変換にそれぞれ送る。`forgetBudget` は、証拠を忘れる操作とコンパイルが可換であることを表す自然変換である。`selected_program`、`selected_budget`、`selected_loss` により、既存の導出から選んだ経路は、コード、各入力長での停止予算、損失を全て保つ。
+各枝に少なくとも一つの仮定があるので、一本の経路上に二前提規則は現れない。逆向きには [mathlib の経路圏](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/PathCategory/Basic.html) の辺を順にたどって式を組み立てる。`path_reify` は組み直した式の経路が元と等しいことを保証する。恒等射と括弧を除き、辺の順序と重複は残る。
 
-[実行例 `registered_composite`](../Foundation/Examples/CryptoNormalForm.lean) では、仮定が二つあるうちの二番目を使う。最初の操作はプログラムの末尾に停止命令を加え、次の操作はプログラム全体を停止命令一つに置き換える。この順序を逆にすると停止命令が二つ残る。証明では、二段階の導出と合成した帰着が同じ経路を持ち、出力は停止命令一つ、停止予算はどの入力長でも1になることを確認する。
+`programs` は経路を型付きコードの変換に、`certificates` は実行証拠を運ぶ認証済み帰着に送る。`problems` と `witnesses` は後者から安全性問題と実行証拠への作用を取り出す。自然変換 `emitted` により、変換後の証拠からコードを読む結果は、入力コードを直接コンパイルした結果と一致する。
+
+記号的な公開パラメータでも、`Interpretation.single_output` は、選ばれた位置、族の一致、出力コード、実行証拠、数値的損失を同じ一本の経路で説明する。`secure_of_single` はその位置の仮定から結論を導く。前提数がゼロの規則を含む場合は[終端の解釈](issue11.md)を使う。
+
+[実行例 `registered_composite`](../Foundation/Examples/RegisteredPaths.lean) では、仮定が二つあるうちの二番目を使う。最初の操作はプログラムの末尾に停止命令を加え、次の操作はプログラム全体を停止命令一つに置き換える。この順序を逆にすると停止命令が二つ残る。証明では、二段階の導出と合成した帰着が同じ経路を持ち、出力は停止命令一つ、停止予算はどの入力長でも1になることを確認する。
 
 ## 3. コードと実行証拠を保つ
 

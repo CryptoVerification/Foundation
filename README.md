@@ -2,6 +2,8 @@
 
 暗号方式の安全性と実行資源を形式的に証明する、証明支援言語 Lean 4 のライブラリです。
 
+暗号の証明は `CryptoLogic.Presented` で構成します。[単項帰着](Foundation/Examples/CryptoLogic.lean) と [二前提帰着](Foundation/Examples/MultiAssumption.lean) の例では、文脈の射を合成してコードを生成し、同じ証明から優位性の上界と実行証拠を得ます。対話機械の実行条件は [`WholeRuntime`](Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) で指定します。
+
 ## ビルド
 
 Nix の開発環境でリポジトリのルートから実行します。初回は mathlib のビルド済みファイルを取得できます。

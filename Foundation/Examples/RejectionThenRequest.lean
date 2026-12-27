@@ -1,7 +1,7 @@
 import Foundation.Crypto.Semantics.Oracle.PacketWriter
 import Foundation.Crypto.Semantics.Oracle.SelectedRejection
 import Foundation.Constructions.Symmetric.OneTimePad
-import Foundation.Examples.OneUseInvocation
+import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
 import Foundation.Examples.OneUseAdaptiveSecrecy
 import Foundation.Crypto.Semantics.Oracle.FirstAcceptance
 
@@ -35,7 +35,7 @@ theorem ready_layout (hWidth : width ≠ 0) : ready message =
   simp only [Bits.length_toList] at ht ⊢
   rw [ht]
   simp [returnedMachine, initial, ResponseLoading.loaded, ResponseLoading.fromCells,
-    Machine.Configuration.advance, Nat.add_assoc]
+    Machine.Configuration.advance]
   omega
 
 theorem ready_active : (ready message).halted = false := by
@@ -51,12 +51,12 @@ theorem ready_pc : (ready message).pc = (StraightLine.code (PacketWriter.actions
 
 theorem ready_call : (code message)[(ready message).pc]? = some .call := by
   rw [ready_pc]
-  simp [code, List.getElem?_append_right]
+  simp [code]
 
 theorem ready_next : (code message)[(ready message).advance.pc]? = some (.native .halt) := by
   change (code message)[(ready message).pc + 1]? = _
   rw [ready_pc]
-  simp [code, List.getElem?_append_right]
+  simp [code]
 
 variable (native : Machine.Program) (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (key : Bits width) (hWidth : width ≠ 0)
@@ -112,14 +112,14 @@ noncomputable def normal :=
   Procedure.ofFixed (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code (code message) oracle)
     (fun _ : Unit => .source false (Machine.PairPreparation.operand [] key.toList [])
       ⟨state, .running (ready message), ([], [false]) :: trace⟩)
-    (fun _ _ : Unit => OneUseInvocationExamples.final (ready message) state (([], [false]) :: trace)
+    (fun _ _ : Unit => OneUseXorInvocation.final (ready message) state (([], [false]) :: trace)
       (operands message key))
     (fun _ => PMF.pure ()) (fun _ => 33 * width + 34)
     (fun _ => by
       have ht : (ready message).outputTape = RequestExport.packetTape [] [] message.toList := by
         rw [ready_layout message hWidth]
       simpa only [operands, Bits.length_toList, PMF.pure_map] using
-        OneUseInvocationExamples.run (code message) oracle (ready message) state (([], [false]) :: trace)
+        OneUseXorInvocation.run (code message) oracle (ready message) state (([], [false]) :: trace)
           (operands message key) (ready_active message) (ready_call message) ht (ready_next message))
 
 noncomputable def complete :=
@@ -139,16 +139,16 @@ theorem run :
     TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code (code message) oracle)
       (36 * width + 64) (.source false (Machine.PairPreparation.operand [] key.toList [])
         ⟨state, .running initial, trace⟩) =
-      PMF.pure (OneUseInvocationExamples.final (ready message) state (([], [false]) :: trace) (operands message key)) := by
+      PMF.pure (OneUseXorInvocation.final (ready message) state (([], [false]) :: trace) (operands message key)) := by
   have h := (complete message oracle state trace key hWidth).final_run ()
     (fun _ _ => by
-      simp [complete, Procedure.seq, Procedure.reindex, normal, Procedure.ofFixed, OneUseInvocationExamples.final,
+      simp [complete, Procedure.seq, Procedure.reindex, normal, Procedure.ofFixed, OneUseXorInvocation.final,
         OneUseSource.step, Reification.timedStep, Reification.terminal, PMF.pure_map])
     (36 * width + 64) (by rw [complete_budget])
   change TimedExecution.eval _ _ (.source false (Machine.PairPreparation.operand [] key.toList [])
     ⟨state, .running initial, trace⟩) =
     ((complete message oracle state trace key hWidth).semantics ()).map
-      (Function.const _ (OneUseInvocationExamples.final (ready message) state (([], [false]) :: trace) (operands message key))) at h
+      (Function.const _ (OneUseXorInvocation.final (ready message) state (([], [false]) :: trace) (operands message key))) at h
   rw [PMF.map_const] at h
   exact h
 
@@ -191,10 +191,10 @@ theorem ciphertext_uniform : ciphertext message oracle state trace =
   simp_rw [run message oracle state trace _ hWidth, PMF.pure_map]
   have he : ∀ key : Bits width,
       OneUseAdaptiveSecrecyExamples.packet
-        (OneUseInvocationExamples.final (ready message) state (([], [false]) :: trace) (operands message key)) =
+        (OneUseXorInvocation.final (ready message) state (([], [false]) :: trace) (operands message key)) =
       true :: (Foundation.Symmetric.OneTimePad.encrypt key message).toList := by
     intro key
-    simp [OneUseAdaptiveSecrecyExamples.packet, OneUseInvocationExamples.final, operands,
+    simp [OneUseAdaptiveSecrecyExamples.packet, OneUseXorInvocation.final, operands,
       Machine.Configuration.outputBits, ResponseLoading.loaded, ResponseLoading.fromCells,
       Machine.Tape.bits, Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
     exact (Machine.OneTimePad.toList_xor key message).symm.trans

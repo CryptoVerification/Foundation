@@ -31,8 +31,10 @@ theorem lookup_encoded_peak (E : FiniteBitEncoding State) (stateSize : State →
       lookupStorageBound n κ
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (scanStart table query beforeInput beforeOutput))) horizon := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace
-    (lookupCode n κ) (lookupCode_native n κ) (scanStart table query beforeInput beforeOutput) horizon elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (lookupCode n κ)
+    (lookupCode_native n κ)
+    (NativeCode.frame state trace (scanStart table query beforeInput beforeOutput)) (by trivial)
+    horizon elapsed within target support
 
 /-- The actual first-halt endpoint obeys the bound using its own reported
 transition count, rather than charging a longer table-length budget. -/

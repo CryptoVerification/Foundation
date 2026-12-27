@@ -38,7 +38,7 @@ def copied (table : CompressionTable (Bits κ) (Bits n)) (query : List (Option B
   { inputTape := { right := List.replicate table.length (some true) ++ none :: (SimulatorLookup.tableBits table).map some },
     outputTape := { left := List.replicate table.length none ++ [none], right := query } }
 def finish (table : CompressionTable (Bits κ) (Bits n)) (query : List (Option Bool)) : Machine.Configuration :=
-  { inputTape := UnaryFuel.tape table.length 0 ((SimulatorLookup.tableBits table).map some),
+  { inputTape := UnaryFuel.tapeWith [] table.length 0 ((SimulatorLookup.tableBits table).map some),
     outputTape := FixedWidthCopy.frontier (List.replicate (table.length + 2) none) query }
 
 theorem code_length (n κ : Nat) (tail : Code) :
@@ -118,7 +118,7 @@ theorem finish_run (oracle : BitOracle State) (state : State)
   have hm : TimedExecution.eval (Reification.timedStep (CodeRelocation.host [.native (.moveRight .output)] tail) oracle) 1
       (NativeCode.frame state trace ready) = PMF.pure (CodeRelocation.frame 1 (NativeCode.frame state trace (finish table query))) := by
     cases query <;>
-      simp [CodeRelocation.host, copied, ready, finish, UnaryFuel.tape, UnaryFuel.tapeWith, UnaryFuel.counterWith,
+      simp [CodeRelocation.host, copied, ready, finish, UnaryFuel.tapeWith, UnaryFuel.counterWith,
         TimedExecution.eval, Reification.timedStep, Reification.terminal, NativeCode.frame,
         Reification.perform, Reification.action, transition, Machine.Instruction.next,
         Machine.Configuration.advance, Machine.Configuration.updateTape, Tape.moveRight,
@@ -249,6 +249,7 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
     ((NativeCode.fullEncoding E).encode (code n κ [], out)).length ≤
       NativeCode.storageBound (code n κ [])
         (NativePacketComponent.Resources.frameSize stateSize (NativeCode.frame state trace (start table query))) (steps table) :=
-  NativeCode.encoded_peak E stateSize hState oracle state trace _ (code_native _ _ _ (by simp)) _ _ elapsed within out supported
+  NativeCode.encoded_peak_from E stateSize hState oracle _ (code_native _ _ _ (by simp))
+    (NativeCode.frame state trace _) (by trivial) _ elapsed within out supported
 
 end Foundation.Hash.Native.SimulatorFuelPrepare

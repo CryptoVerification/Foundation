@@ -46,15 +46,14 @@ theorem whole_low_packet_length (initial : Digest) (terminal : Payload)
 
 /-- The complete native observations have the proved hash distinguishing
 bound whenever this exact finite code realizes the typed bounded interaction.
-Stopping and full-state/transcript realization are the existing WholeWitness
-obligations; no new realization or machine-time assertion is assumed as a
-cryptographic axiom. Oracle-internal computation is not charged to this machine. -/
+The runtime witness certifies stopping and the full state and transcript
+law. The machine charges oracle calls at the challenger boundary. -/
 theorem whole_result_gap (initial : Digest) (terminal : Payload)
     (payloadEncoding : FiniteBitEncoding Payload) (digestEncoding : FiniteBitEncoding Digest)
     (time queries : Nat → Nat)
     (F : InstanceFamily (CryptoOracle.goal (protocol (candidate initial terminal) initial terminal)))
     (A : AdversaryFamily (CryptoOracle.goal (protocol (candidate initial terminal) initial terminal)) F)
-    (W : WholeWitness (wholeInterface initial terminal payloadEncoding digestEncoding) time queries F A)
+    (W : ((wholeInterface initial terminal payloadEncoding digestEncoding).runtime time queries).Witness F A)
     (n blockLimit : Nat) (bound : WorldBound blockLimit (A n) (queries n)) :
     let J := wholeInterface initial terminal payloadEncoding digestEncoding
     let Q := queries n * blockLimit

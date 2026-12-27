@@ -48,12 +48,12 @@ theorem codes_length (generator copy handler : Program) (callerCode : Code)
     NativeContinuation.Resources.programEncoding, Encoded.codeBits, ReusableResponse.Encoded.codeBits]
   omega
 
-def sourceCodeBits := Encoded.codeBits Machine.OneTimePad.keygen PrivateKeyCopy.code
+def sourceCodeBits := Encoded.codeBits Machine.OneTimePad.keygen Machine.RetainedCopy.code
   FlaggedBlockXor.code ReusableBlockPad.code
 
 theorem complete_length (observer : Program) (target : NativeContinuation.Control (RuntimeState State)) :
     ((completeEncoding state trace message E).encode
-      (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (observer, target))).length = sourceCodeBits +
       ((NativeContinuation.Resources.completeEncoding (sourceEncoding state trace message E)).encode
         (observer, target)).length :=
@@ -118,7 +118,7 @@ theorem peak (observer : Program) (observerCap elapsed : Nat)
         boundary publicMachine observer) elapsed
       (.producing (ReusableBlockPad.Resources.initial (State := State) (width := width)))).support) :
     ((completeEncoding state trace message E).encode
-      (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (observer, target))).length ≤
       bitBound state trace message stateSize stateIncrement responseCap observer observerCap := by
   rw [complete_length]
@@ -194,7 +194,7 @@ theorem unit_peak (message : Bits width) (observer : Program) (observerCap elaps
         boundary publicMachine observer) elapsed
       (.producing (ReusableBlockPad.Resources.initial (State := Unit) (width := width)))).support) :
     ((completeEncoding () [] message FiniteBitEncoding.unit).encode
-      (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (observer, target))).length ≤ unitBound observer width observerCap := by
   have hp := peak ReusableBlockPadEncodedBackend.unitOracle () [] message FiniteBitEncoding.unit
     (fun _ => 0) (fun _ => Nat.le_refl 0) 0 0

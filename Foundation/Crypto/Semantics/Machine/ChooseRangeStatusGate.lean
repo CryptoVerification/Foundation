@@ -537,24 +537,4 @@ theorem runs_from_compared_layout (prior : Ordering)
   · simpa [compared, DelimitedTapeComparison.done, Tape.ofBits, Tape.write] using hRestored
   · simpa [compared, DelimitedTapeComparison.done, Tape.write] using hOutput
 
-/-- Backwards-compatible input/status projection. The full output layout is
-available from `runs_from_compared_layout` for native workspace cleanup. -/
-theorem runs_from_compared (prior : Ordering)
-    (beforeInput : List (Option Bool)) (modulus second tail suffix : List Bool)
-    (secondStatus : Bool) (hWidth : second.length = modulus.length) :
-    let compared := DelimitedTapeComparison.done prior beforeInput
-      (modulus.reverse.map some)
-      (DelimitedTapeComparison.marked second ++ secondStatus :: tail) suffix
-    ∃ finish used,
-      RunsFor program (entry compared.inputTape compared.outputTape) finish used ∧
-      finish.halted = true ∧ finish.inputTape.current = some false ∧
-      finish.outputTape.left.getD 0 none = some ((prior == Ordering.lt) && secondStatus) ∧
-      finish.inputTape =
-        { Tape.ofBits (false :: tail) with
-          left := (DelimitedTapeComparison.marked second).reverse.map some ++
-            some false :: beforeInput } := by
-  obtain ⟨finish, used, run, hHalt, hCurrent, hStatus, hInput, _⟩ :=
-    runs_from_compared_layout prior beforeInput modulus second tail suffix secondStatus hWidth
-  exact ⟨finish, used, run, hHalt, hCurrent, hStatus, hInput⟩
-
 end Machine.ChooseRangeStatusGate

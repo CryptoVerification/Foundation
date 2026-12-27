@@ -42,7 +42,7 @@ theorem natural_cut (t : General.Tree S Γ X F)
   exact (interpretations (presentation (parameters S))).map_comp _ _
 
 theorem natural_derivable_iff :
-    Nonempty (NaturalProof (quoteContext Γ) X F) ↔ Nonempty (General.Derivation S Γ X F) :=
+    Nonempty (NaturalProof (quoteContext Γ) X F) ↔ Nonempty (General.Tree S Γ X F) :=
   (proofEquiv (quoteContext Γ) X F).symm.nonempty_congr.trans proof_iff
 
 theorem recover_tree (t : General.Tree S Γ X F) :
@@ -58,13 +58,13 @@ theorem natural_loss (t : General.Tree S Γ X F) :
 
 theorem natural_witnesses (t : General.Tree S Γ X F) (A) (W : (S.interpret X).Witness F A) :
     (interpretation S).runWitnesses (Cell.forest (recover (naturalEquiv Γ X F t)) 0) A W =
-      (General.Derivation.ofTreeAnalysis t).runWitnesses A W := by
+      t.runWitnesses A W := by
   rw [recover_tree, treeEquiv_witnesses]
 
 /-- Uniform validity covers every interpretation of the given rule
 presentation at the free model's universe, including the term model itself. -/
 theorem derivable_iff_all_models :
-    Nonempty (General.Derivation S Γ X F) ↔
+    Nonempty (General.Tree S Γ X F) ↔
       ∀ M : Presented.Context (parameters S) ⥤ Type (max a b u),
       Limits.PreservesFiniteProducts M →
       Nonempty (M.obj (quoteContext Γ)) →
