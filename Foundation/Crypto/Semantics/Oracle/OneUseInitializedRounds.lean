@@ -50,6 +50,7 @@ theorem run (horizon : Nat) (hBudget : 6 * width + 5 + cap ≤ horizon) :
   simp only [consumers] at h
   simp_rw [OneUseSourceRounds.Certificate.consumer_semantics] at h
   simp only [PMF.map_comp] at h
-  convert h using 1 <;> rfl
+  convert h using 1
+  rfl
 
 end CryptoOracle.Interactive.OneUseInitializedRounds

@@ -35,7 +35,7 @@ theorem run_before_halt (rounds : Nat) (state : State) (past : List (Option Bool
         AdaptiveBitstringLoop.machine, ResponseLoading.loaded, ResponseLoading.fromCells,
         Reification.timedStep, Reification.terminal, Reification.perform, Reification.action, transition,
         AdaptiveBitstringLoop.code, Machine.Instruction.next, Machine.Configuration.tape,
-        Machine.Configuration.advance, Tape.ofBits, PMF.pure_map]
+        Tape.ofBits, PMF.pure_map]
   | succ rounds ih =>
       have hr := (FreshMaskAdaptiveRound.round oracle state rounds past request trace).law ()
         ((rounds + 1) * (72 * request.length + 58) + 1) (by

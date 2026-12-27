@@ -105,7 +105,8 @@ theorem public_cells (target : RuntimeState State) :
           cases control <;> simp [publicMachine, ReusableNativeObservation.publicMachine, Machine.Configuration.tapeCells, Machine.Tape.cells,
             ReusableResponse.Initialized.Resources.cells, ReusableInitializationStorage.cells,
             ReusableInitializationStorage.phaseCells, ReusableResponseStorage.cells,
-            SourceStorage.cells, SourceStorage.controlCells] <;> omega
+            SourceStorage.cells, SourceStorage.controlCells]
+          omega
 
 include hState hOracle in
 /-- Bounds every supported execution prefix, also while the native observer

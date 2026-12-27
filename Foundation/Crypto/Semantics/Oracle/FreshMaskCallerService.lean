@@ -22,7 +22,7 @@ theorem absorbing (component : Machine.NativePacketService.Control) (h : (ready 
     componentStep component = PMF.pure component := by
   cases component <;> simp_all [ready]
   rename_i component
-  cases component <;> simp_all [ready, componentStep, Machine.NativePacketService.step, Machine.CellResponseExport.step, PMF.pure_map]
+  cases component <;> simp_all [componentStep, Machine.NativePacketService.step, Machine.CellResponseExport.step, PMF.pure_map]
 
 noncomputable def handler {width : Nat} (message : Bits width) :
     PacketResponseService.Handler componentStep ready where

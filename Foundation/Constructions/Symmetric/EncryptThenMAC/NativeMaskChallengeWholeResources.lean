@@ -71,7 +71,8 @@ private theorem loader_extent (frame : CryptoOracle.Interactive.Configuration Un
       ControllerExtent.frameExtent (fun _ : Unit => 0) frame + 1 := by
   rcases frame with ⟨state, control, trace⟩
   cases control <;> simp [loaderMachine, ControllerExtent.frameExtent, ControllerExtent.controlExtent,
-    Machine.ControllerExtent.machine, Tape.cells] <;> omega
+    Machine.ControllerExtent.machine, Tape.cells]
+  omega
 
 /-- A single constant growth allowance covers all phases. The initial
 reservation covers the finite incoming challenge as well as the public input. -/

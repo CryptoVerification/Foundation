@@ -44,7 +44,7 @@ theorem initial_cells (input : Input) :
     (initial input.key input.message).tapeCells ≤ 3 * input.message.length + 3 := by
   change (ResponseExport.fromCells ((request input.message ++ input.key).map some ++ [none])).cells + 1 ≤ _
   have hc (packet : List Bool) : (ResponseExport.fromCells (packet.map some ++ [none])).cells = packet.length + 1 := by
-    cases packet <;> simp [ResponseExport.fromCells, Tape.cells, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+    cases packet <;> simp [ResponseExport.fromCells, Tape.cells, Nat.add_comm, Nat.add_left_comm]
   rw [hc, List.length_append, request_length, input.sameLength]
   omega
 

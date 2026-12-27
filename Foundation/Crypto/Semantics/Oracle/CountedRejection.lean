@@ -110,7 +110,7 @@ theorem observed_semantics :
     (observed native oracle key state trace past marker markers payload hMismatch).semantics () = sampleBit := by
   simp [observed, round, chosenRejection, choose, consume, Procedure.observe, Procedure.seq,
     Procedure.dispatch, Procedure.reindex, Procedure.ofFixed, PMF.map_bind, PMF.bind_map,
-    PMF.map_comp, Function.comp_def, PMF.map_const, PMF.pure_map, PMF.pure_bind, PMF.map_id]
+    Function.comp_def, PMF.pure_map]
 
 noncomputable def publicCost :=
   sampleBit.bind (fun bit =>
@@ -122,7 +122,7 @@ theorem observed_costed :
       publicCost state trace past marker markers payload hMismatch := by
   simp only [observed, round, chosenRejection, choose, consume, Procedure.observe, Procedure.seq,
     Procedure.dispatch, Procedure.reindex, Procedure.ofFixed, PMF.map_bind, PMF.bind_map,
-    PMF.map_comp, Function.comp_def, PMF.pure_map, PMF.pure_bind, PMF.bind_bind, publicCost]
+    Function.comp_def, PMF.pure_map, PMF.bind_bind, publicCost]
   congr 1
   funext bit
   change ((reject native oracle key state trace past marker markers payload hMismatch bit).costed ()).map
