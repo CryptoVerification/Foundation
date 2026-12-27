@@ -1,5 +1,11 @@
 # 証明と公開 API の検査
 
+## 手元での確認
+
+`python3 scripts/verify.py --quick` は、import の境界、[基本操作](../Foundation/Examples/Start.lean)、[プログラムの出力例](../Foundation/Examples/Trace.lean)、README の Lean コードを検査します。初回は `--fetch-cache` を追加できます。このときは入門例から import をたどり、必要な mathlib モジュールとその依存分だけを要求します。結果は `.lake/quick/status.json` に保存され、全体の監査結果と区別できます。
+
+## ライブラリ全体の検証
+
 ```sh
 LEAN_NUM_THREADS=1 nix develop --no-update-lock-file .#default -c python3 scripts/verify.py --fetch-cache
 ```
@@ -15,3 +21,14 @@ LEAN_NUM_THREADS=1 nix develop --no-update-lock-file .#default -c python3 script
 直近の結果は `.lake/verification/status.json` にあります。`run` が示すサブディレクトリにコミット、固定ファイルのハッシュ、環境、検査対象、コマンドごとの終了状態、Lean の出力と `audit.json` を保存します。CI のログは Actions の成果物から取得できます。
 
 一覧の監査は指定した定理の削除や改名を検出します。全体の監査は一覧にない新しい宣言も検査します。`audit.json` の `files` に指定した宣言ごとの依存、`modules` に全モジュールの集計が残ります。定理の引数にある暗号学的な仮定、攻撃者クラス、観測や資源モデルの妥当性は別に吟味してください。[Lean の証明検査](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) と [公理の説明](https://lean-lang.org/doc/reference/latest/Axioms/) に、型検査と公理依存の意味が記載されています。
+
+
+## CI のビルドキャッシュ
+
+[ワークフロー](../.github/workflows/lean.yml) はツールチェーンと mathlib のアーカイブに加え、検証済みの `main` のビルド出力を保存します。PR はこれを読み込みます。完全に一致するキャッシュがないときは、同じ OS、CPU アーキテクチャ、ツールチェーンと依存関係で作成した既存のキャッシュを探します。[GitHub Actions のキャッシュの照合規則](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-key-matching) に従います。
+
+キャッシュには `.lake/build/lib/lean` と、`.lake/build/ir` の C・ビットコードとハッシュを含めます。コンパイラを起動するための一時ファイル `*.setup.json` や以前の監査結果は含めません。キャッシュの有無にかかわらず Lake にビルドを依頼し、変更したモジュールと、その変更に依存するモジュールを再ビルドします。import の検査、失敗例のテスト、README のコンパイル、指定宣言と全モジュールの公理監査は毎回実行します。
+
+GitHub Actions の実行概要には、キャッシュの状態と検査ごとの所要秒数が表示されます。`exact` は同一のソース、`partial` は同一の依存関係で異なるソース、`cold` はキャッシュが見つからなかったことを表します。
+
+初回やキャッシュが失効した場合は、通常のビルドで再作成します。キャッシュ形式を変えるときは、ワークフローの保存キーと復元キーの `foundation-v1-` を一緒に更新します。

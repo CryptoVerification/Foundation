@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the public import surface and layer boundaries using Lean's parser."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -69,7 +70,7 @@ def additional_targets():
     return targets
 
 
-def read_graph():
+def read_imports():
     sources = [ROOT / "Foundation.lean"] + sorted((ROOT / "Foundation").rglob("*.lean"))
     inputs = "".join(f"{p.relative_to(ROOT)}\n" for p in sources)
     proc = subprocess.run(["lean", "--run", "scripts/lean_imports.lean"], input=inputs,
@@ -85,7 +86,7 @@ def read_graph():
         deps = json.loads(line)
         if not isinstance(deps, list) or not all(isinstance(m, str) for m in deps):
             raise ValueError(f"Invalid import data for {mod}")
-        graph[mod] = [m for m in deps if m == "Foundation" or m.startswith("Foundation.")]
+        graph[mod] = deps
     return graph
 
 
@@ -105,6 +106,16 @@ def reachable(graph, roots):
 
 def within(name, prefix):
     return name == prefix or name.startswith(prefix + ".")
+
+
+def local_graph(imports):
+    return {m: [d for d in deps if within(d, "Foundation")] for m, deps in imports.items()}
+
+
+def mathlib_roots(imports, graph, targets):
+    """The mathlib cache follows external imports, but not intermediate local modules."""
+    local = reachable(graph, targets)
+    return sorted({dep for m in local for dep in imports[m] if within(dep, "Mathlib")})
 
 
 def check_layers(graph, default):
@@ -153,7 +164,16 @@ def check(graph, targets):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mathlib-for", nargs="+", metavar="MODULE",
+                        help="Also list the mathlib cache roots for these local modules.")
+    args = parser.parse_args()
     try:
-        print(json.dumps(check(read_graph(), additional_targets()), indent=2))
+        imports = read_imports()
+        graph = local_graph(imports)
+        report = check(graph, additional_targets())
+        if args.mathlib_for:
+            report["mathlib_roots"] = mathlib_roots(imports, graph, args.mathlib_for)
+        print(json.dumps(report, indent=2))
     except ValueError as error:
         sys.exit(str(error))

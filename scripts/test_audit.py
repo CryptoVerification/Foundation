@@ -8,8 +8,8 @@ import unittest
 
 from audit_axioms import (ROOT, analyse, analyse_modules, check_file, check_probe,
                           cross_duplicates, module_probe, read_manifest)
-from check_public_imports import EXAMPLES, LIBRARY, check
-from verify import check_version, readme_examples
+from check_public_imports import EXAMPLES, LIBRARY, check, local_graph, mathlib_roots
+from verify import check_version, readme_examples, verification_table
 
 
 def info(text):
@@ -104,6 +104,17 @@ class AuditTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_manifest(path)
 
+    def test_verification_table(self):
+        report = {"commands": [
+            {"label": "coverage", "exit_code": 0, "seconds": 0.13},
+            {"label": "build", "exit_code": 1, "seconds": 42.5},
+            {"label": "interrupted", "exit_code": None},
+        ]}
+        table = verification_table(report)
+        self.assertIn("| coverage | passed | 0.13 |", table)
+        self.assertIn("| build | failed | 42.5 |", table)
+        self.assertIn("| interrupted | incomplete | — |", table)
+
     def test_readme_examples(self):
         code = "import Foundation\n"
         markdown = f"```lean\n{code}```\n```sh\nlake build\n```\n```lean\n{code}```"
@@ -143,6 +154,19 @@ class AuditTests(unittest.TestCase):
             check(graph, [LIBRARY, EXAMPLES])
         graph["Foundation.Symmetric"].append(scheme)
         check(graph, [LIBRARY, EXAMPLES])
+
+    def test_quick_cache_roots(self):
+        imports = {
+            "Foundation": ["Foundation.A", "Mathlib.B", "Init", "MathlibOther"],
+            "Foundation.A": ["Mathlib.B", "Mathlib.A"],
+            "Foundation.Unused": ["Mathlib"],
+            "Foundation.Examples.Trace": ["Mathlib.C"],
+        }
+        graph = local_graph(imports)
+        self.assertEqual(graph["Foundation"], ["Foundation.A"])
+        roots = mathlib_roots(imports, graph, ["Foundation", "Foundation.Examples.Trace"])
+        self.assertEqual(roots, ["Mathlib.A", "Mathlib.B", "Mathlib.C"])
+        self.assertEqual(mathlib_roots(imports, graph, ["Foundation.Unused"]), ["Mathlib"])
 
     def test_import_boundaries(self):
         for source, dependency, reason in [

@@ -17,14 +17,26 @@ jobs:
     timeout-minutes: 350
     env:
       LEAN_NUM_THREADS: 2
+      # Lake checks the .olean, .ilean, C and trace files on reuse.
+      # The large, checkout-specific .setup.json files are compiler inputs only.
+      PROJECT_OUTPUTS: |
+        .lake/build/lib/lean
+        .lake/build/ir/**/*.c
+        .lake/build/ir/**/*.c.hash
+        .lake/build/ir/**/*.bc
+        .lake/build/ir/**/*.bc.hash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Record the checkout and reserve space for Lean and mathlib
+        id: checkout
         shell: bash
+        env:
+          LEAN_KEY: lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'flake.lock', 'flake.nix') }}
         run: |
           mkdir -p .lake/verification
+          echo "lean-key=$LEAN_KEY" >> "$GITHUB_OUTPUT"
           {
             git rev-parse HEAD
             sha256sum lean-toolchain lakefile.toml lake-manifest.json flake.nix flake.lock
@@ -42,14 +54,30 @@ jobs:
           path: |
             ~/.elan/toolchains
             ~/.cache/mathlib
-          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'flake.lock', 'flake.nix') }}
+          key: ${{ steps.checkout.outputs.lean-key }}
+      - name: Restore the last verified Foundation build for these dependencies
+        id: project
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PROJECT_OUTPUTS }}
+          key: foundation-v1-${{ steps.checkout.outputs.lean-key }}-${{ hashFiles('Foundation.lean', 'Foundation/**/*.lean') }}
+          restore-keys: foundation-v1-${{ steps.checkout.outputs.lean-key }}-
+      # Always run Lake and the independent audits, including on exact cache hits.
       - name: Check imports, executable examples and axioms
         timeout-minutes: 320
         shell: bash
+        env:
+          FOUNDATION_CACHE: ${{ steps.project.outputs.cache-hit == 'true' && 'exact' || steps.project.outputs.cache-matched-key && 'partial' || 'cold' }}
         run: |
           set -o pipefail
           nix develop --no-update-lock-file .#default -c python3 scripts/verify.py --fetch-cache \
             2>&1 | tee .lake/verification/verification.log
+      - name: Save the verified main build for future pull requests
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.project.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PROJECT_OUTPUTS }}
+          key: ${{ steps.project.outputs.cache-primary-key }}
       - name: Record final storage and verification status
         if: always()
         run: |

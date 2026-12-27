@@ -19,6 +19,7 @@ from check_public_imports import additional_targets
 
 PINS = ("flake.nix", "flake.lock", "lean-toolchain", "lakefile.toml", "lake-manifest.json")
 EXTRA = ROOT / "docs/additional-build-targets.txt"
+QUICK_TARGETS = ("Foundation.Examples.Start", "Foundation.Examples.Trace")
 
 
 def pins():
@@ -36,6 +37,15 @@ def readme_examples(markdown):
     if not blocks or any(not b.strip() for b in blocks):
         raise ValueError("Expected a nonempty Lean example in README.md")
     return blocks
+
+
+def verification_table(report):
+    """Summarize the steps that actually ran, including a failed last step."""
+    rows = ["| Check | Result | Seconds |", "|---|---|---:|"]
+    for step in report["commands"]:
+        status = {0: "passed", None: "incomplete"}.get(step["exit_code"], "failed")
+        rows.append(f'| {step["label"]} | {status} | {step.get("seconds", "—")} |')
+    return "\n".join(rows)
 
 
 def output(*args):
@@ -69,13 +79,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch-cache", action="store_true",
                         help="Fetch the pinned mathlib binary cache before building.")
+    parser.add_argument("--quick", action="store_true",
+                        help="Check the import boundaries, getting-started examples and README only.")
     args = parser.parse_args()
     os.chdir(ROOT)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    logs = ROOT / ".lake/verification" / run_id
+    scope = "quick" if args.quick else "full"
+    logs = ROOT / ".lake" / ("quick" if args.quick else "verification") / run_id
     logs.mkdir(parents=True)
-    summary = {"run": run_id, "result": "incomplete", "commands": [], "pins": pins(),
-               "targets": targets()}
+    summary = {"run": run_id, "scope": scope, "result": "incomplete", "commands": [], "pins": pins(),
+               "targets": targets(), "project_cache": os.environ.get("FOUNDATION_CACHE", "local")}
     print(f"Writing reports to {logs.relative_to(ROOT)}", flush=True)
 
     def save():
@@ -90,6 +103,7 @@ def main():
         summary["commands"].append(entry)
         save()
         path = logs / (label + ".log")
+        reported = 0
         with path.open("w", encoding="utf-8") as log, subprocess.Popen(
             args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace",
@@ -97,6 +111,12 @@ def main():
             last = started
             for line in result.stdout:
                 log.write(line)
+                # Long builds continue with independent modules after a failed one.
+                # Surface the first diagnostics while those modules build.
+                if line.startswith("error: Foundation") and reported < 10:
+                    print(line.rstrip()[:500], flush=True)
+                    log.flush()
+                    reported += 1
                 now = time.monotonic()
                 if now - last >= 120:
                     print(f"{label} ({now - started:.0f}s) {line.rstrip()[-200:]}", flush=True)
@@ -104,6 +124,7 @@ def main():
                     last = now
         entry.update(exit_code=result.returncode, seconds=round(time.monotonic() - started, 2))
         save()
+        print(f'{label} finished in {entry["seconds"]}s', flush=True)
         contents = path.read_text(encoding="utf-8", errors="replace")
         print(contents[-5000:] if result.returncode else contents[-380:], flush=True)
         if result.returncode:
@@ -125,24 +146,31 @@ def main():
         required = summary["toolchain"].split(":v")[-1]
         check_version("lean", run("lean", "lean", "--version"), required)
         check_version("lake", run("lake", "lake", "--version"), required)
-        run("negative-tests", sys.executable, "scripts/test_audit.py")
-        run("coverage", sys.executable, "scripts/check_public_imports.py")
+        if not args.quick:
+            run("negative-tests", sys.executable, "scripts/test_audit.py")
+        select = ["--mathlib-for", *QUICK_TARGETS] if args.quick and args.fetch_cache else []
+        coverage = run("coverage", sys.executable, "scripts/check_public_imports.py", *select)
         if args.fetch_cache:
-            run("mathlib-cache", "lake", "exe", "cache", "get")
+            roots = json.loads(coverage)["mathlib_roots"] if args.quick else []
+            if roots or not args.quick:
+                run("mathlib-cache", "lake", "exe", "cache", "get", *roots)
         check_version("lake-lean", run("lake-lean", "lake", "env", "lean", "--version"), required)
         summary["packages"] = package_revisions()
-        run("build", "lake", "build")
+        if args.quick:
+            run("quick", "lake", "build", *QUICK_TARGETS)
+        else:
+            run("build", "lake", "build")
         for i, source in enumerate(readme_examples((ROOT / "README.md").read_text()), start=1):
             example = logs / f"Readme{i}.lean"
             example.write_text(source, encoding="utf-8")
             run(f"readme-{i}", "lake", "env", "lean", "-DwarningAsError=true", str(example))
-        extra = additional_targets()
-        if extra:
-            run("additional", "lake", "build", *extra)
-        run("axioms", sys.executable, "scripts/audit_axioms.py", "--logs", str(logs))
+        if not args.quick:
+            run("additional", "lake", "build", *additional_targets())
+            run("axioms", sys.executable, "scripts/audit_axioms.py", "--logs", str(logs))
         if package_revisions() != summary["packages"] or output("git", "rev-parse", "HEAD") != summary["commit"]:
             raise ValueError("The checkout changed during verification")
         summary["result"] = "passed"
+        print(f"{scope.capitalize()} verification passed. Reports in {logs.relative_to(ROOT)}")
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         summary.update(result="failed", error=str(error))
         print(error, file=sys.stderr)
@@ -150,6 +178,11 @@ def main():
     finally:
         summary["pins_after"] = pins()
         save()
+        if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with Path(step_summary).open("a", encoding="utf-8") as out:
+                print(f'### Lean verification ({scope})\n', file=out)
+                print(f'Foundation build cache — {summary["project_cache"]}\n', file=out)
+                print(verification_table(summary), file=out)
     return 0
 
 

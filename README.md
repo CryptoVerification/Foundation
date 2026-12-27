@@ -38,7 +38,20 @@ example (r : L.Binary X Y Z) (p : K.Code (L.machine X)) :
 
 [最初の例の全文](Foundation/Examples/Start.lean) では、図式からの復元、仮定の順序と重複、誤った番号の拒否、安全性の導出を確かめます。具体的な機械を使う場合は [単項帰着](Foundation/Examples/CryptoLogic.lean) と [二前提帰着](Foundation/Examples/MultiAssumption.lean) を参照してください。
 
+## 生成されるコードを見る
+
+[実行できる例](Foundation/Examples/Trace.lean) では、各規則が通過したラベルをリストに追記します。最初に左右の枝に `1` と `2` を付け、左の枝だけに `3` を追加します。出力の組の左が仮定の番号、右が生成されたプログラムです。
+
+| 操作 | 出力 |
+|---|---|
+| 二つの位置にある仮定を使う | `[(0, [1, 3]), (1, [2])]` |
+| `proof.contract` で一つの位置にまとめる | `[(0, [1, 3]), (0, [2])]` |
+
+同じ仮定を共有してもプログラムは二つ残ります。型付きのコード生成を試す例なので、安全性の仮定は不要です。
+
 ## import を選ぶ
+
+以前の `import Foundation` で具体的な機械や暗号方式も使っていた場合は、下の表から対応する入口を追加してください。まとめて使う場合は `import Foundation.All` で読み込めます。
 
 | 用途 | import |
 |---|---|
@@ -76,11 +89,11 @@ rev = "main"
 
 ```sh
 nix develop --no-update-lock-file .#default
-lake exe cache get
-lake build Foundation.Examples.Start
+python3 scripts/verify.py --quick --fetch-cache
+lake env lean Foundation/Examples/Trace.lean
 ```
 
-`lake build` は標準入口をビルドします。全機能と使用例は `lake build Foundation.All Foundation.Examples` で検査できます。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
+2回目からは `python3 scripts/verify.py --quick` で、依存関係と入門例、README のコードを確認できます。`lake build` は標準入口をビルドします。全機能と使用例は `lake build Foundation.All Foundation.Examples` で検査できます。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
 
 ## ドキュメント
 
