@@ -24,7 +24,7 @@ theorem header_eval (program : Program) (key : Tape) (remaining : List Bool) (be
     eval program (2 * remaining.length + 1) (.headerWriting key remaining { left := before }) =
       PMF.pure (.copying { inputTape := key, outputTape := { left := remaining.reverse.map some ++ before } }) := by
   induction remaining generalizing before with
-  | nil => simp [eval, TimedExecution.eval, step, ResponseHandoff.step, PMF.pure_bind]
+  | nil => simp [eval, TimedExecution.eval, step, ResponseHandoff.step]
   | cons bit remaining ih =>
       rw [show 2 * (bit :: remaining).length + 1 = ((2 * remaining.length + 1) + 1) + 1 by simp; omega]
       simp only [eval, TimedExecution.eval, step, ResponseHandoff.step, Tape.write, PMF.pure_bind]
@@ -38,7 +38,7 @@ theorem rewind_eval (program : Program) (left : List Bool) (current : Option Boo
     eval program (left.length + 1) (.rewinding key ⟨left.map some, current, right⟩) =
       PMF.pure (.authenticating key { inputTape := ResponseHandoff.fromCells (left.reverse.map some ++ current :: right) }) := by
   induction left generalizing current right with
-  | nil => simp [eval, TimedExecution.eval, step, ResponseHandoff.step, ResponseHandoff.fromCells, PMF.pure_bind]
+  | nil => simp [eval, TimedExecution.eval, step, ResponseHandoff.step, ResponseHandoff.fromCells]
   | cons bit left ih =>
       rw [show (bit :: left).length + 1 = (left.length + 1) + 1 by rfl]
       simp only [eval, TimedExecution.eval, step, ResponseHandoff.step, List.map_cons, Tape.moveLeft, PMF.pure_bind]
@@ -46,16 +46,16 @@ theorem rewind_eval (program : Program) (left : List Bool) (current : Option Boo
       rw [ih]
       simp [List.reverse_cons, List.map_append, List.append_assoc]
 
-def retainedKey (key : List Bool) := PrivateKeyCopy.restored (key.map some ++ [none])
+def retainedKey (key : List Bool) := Machine.RetainedCopy.restored (key.map some ++ [none])
 def preparedMachine (key payload : List Bool) : Machine.Configuration :=
   { inputTape := ResponseHandoff.fromCells ((payload ++ key).map some ++ [none]) }
 
 theorem copied_to_handler (program : Program) (key payload : List Bool) :
     eval program (key.length + payload.length + 2)
-      (.copying (PrivateKeyCopy.finish key (payload.reverse.map some))) =
+      (.copying (Machine.RetainedCopy.finish key (payload.reverse.map some))) =
       PMF.pure (.authenticating (retainedKey key) (preparedMachine key payload)) := by
   rw [show key.length + payload.length + 2 = (key.length + payload.length + 1) + 1 by omega]
-  simp only [eval, TimedExecution.eval, step, ResponseHandoff.step, PrivateKeyCopy.finish,
+  simp only [eval, TimedExecution.eval, step, ResponseHandoff.step, Machine.RetainedCopy.finish,
     ↓reduceIte, PMF.pure_bind]
   change eval program (key.length + payload.length + 1)
     (.rewinding (retainedKey key) { left := key.reverse.map some ++ payload.reverse.map some }) = _
@@ -66,22 +66,22 @@ theorem copied_to_handler (program : Program) (key payload : List Bool) :
 noncomputable def writePayload (program : Program) (key payload : List Bool) :=
   TimedExecution.Procedure.ofFixed (step program)
     (fun _ : Unit => ResponseHandoff.Control.headerWriting (Tape.ofBits key) payload {})
-    (fun _ _ : Unit => ResponseHandoff.Control.copying (PrivateKeyCopy.copying [] key (payload.reverse.map some)))
+    (fun _ _ : Unit => ResponseHandoff.Control.copying (Machine.RetainedCopy.copying [] key (payload.reverse.map some)))
     (fun _ => PMF.pure ()) (fun _ => 2 * payload.length + 1) (by
       intro input
       have h := header_eval program (Tape.ofBits key) payload []
       cases key
-      simpa only [eval, PMF.pure_map, PrivateKeyCopy.copying, Tape.ofBits, List.reverse_nil, List.map_nil, List.append_nil] using
+      simpa only [eval, PMF.pure_map, Machine.RetainedCopy.copying, Tape.ofBits, List.reverse_nil, List.map_nil, List.append_nil] using
         h
-      simpa only [eval, PMF.pure_map, PrivateKeyCopy.copying, Tape.ofBits, List.reverse_nil, List.map_nil, List.append_nil] using
+      simpa only [eval, PMF.pure_map, Machine.RetainedCopy.copying, Tape.ofBits, List.reverse_nil, List.map_nil, List.append_nil] using
         h)
 
 private noncomputable def copyNative (key payload : List Bool) :=
-  Machine.Procedure.ofFixed PrivateKeyCopy.code
-    (fun _ : Unit => PrivateKeyCopy.copying [] key (payload.reverse.map some))
-    (fun _ _ : Unit => PrivateKeyCopy.finish key (payload.reverse.map some))
+  Machine.Procedure.ofFixed Machine.RetainedCopy.code
+    (fun _ : Unit => Machine.RetainedCopy.copying [] key (payload.reverse.map some))
+    (fun _ _ : Unit => Machine.RetainedCopy.finish key (payload.reverse.map some))
     (fun _ => PMF.pure ()) (fun _ => 8 * key.length + 5)
-    (fun _ => by simpa only [PMF.pure_map] using PrivateKeyCopy.run key (payload.reverse.map some))
+    (fun _ => by simpa only [PMF.pure_map] using Machine.RetainedCopy.run key (payload.reverse.map some))
 
 private def copyBoundary : ResponseHandoff.Control → Bool
   | .copying machine => machine.halted | _ => false
@@ -96,7 +96,7 @@ noncomputable def copyKey (program : Program) (key payload : List Bool) :=
 
 noncomputable def transfer (program : Program) (key payload : List Bool) :=
   TimedExecution.Procedure.ofFixed (step program)
-    (fun _ : Unit => ResponseHandoff.Control.copying (PrivateKeyCopy.finish key (payload.reverse.map some)))
+    (fun _ : Unit => ResponseHandoff.Control.copying (Machine.RetainedCopy.finish key (payload.reverse.map some)))
     (fun _ _ : Unit => ResponseHandoff.Control.authenticating (retainedKey key) (preparedMachine key payload))
     (fun _ => PMF.pure ()) (fun _ => key.length + payload.length + 2)
     (fun _ => by simpa only [eval, PMF.pure_map] using copied_to_handler program key payload)
@@ -121,7 +121,7 @@ theorem preparation_semantics (program : Program) (key payload : List Bool) :
   simp only [PMF.pure_bind, PMF.pure_map]
 
 theorem retained_key (key : List Bool) : (retainedKey key).Equivalent (Tape.ofBits key) :=
-  PrivateKeyCopy.key_restored key []
+  Machine.RetainedCopy.key_restored key []
 
 noncomputable def complete {Output : Type u} (program : Program) (key payload : List Bool)
     (handler : TimedExecution.Procedure (stepPMF program) Unit Output)

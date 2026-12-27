@@ -1,5 +1,4 @@
-import Foundation.Crypto.Meta.General.FiniteHybrid
-import Foundation.Examples.GeneralResources
+import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 
 namespace CryptoLogic.General.FiniteHybridExamples
 
@@ -7,47 +6,62 @@ open Backends Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 open scoped ENNReal
 
-noncomputable def games (i : Nat) : CryptoLogic.ThreeGames.Game :=
+noncomputable def games (i : Nat) : ThreeGames.Game :=
   if i = 0 then fun _ A => A false else
     if i = 4 then fun _ A => A true else fun _ A => sampleBit.bind A
 
--- Noncomputable game distributions are not evaluated to emit the four codes.
+private def program : Machine.Program := [.randomBit .output, .halt]
+
+private def native? : Sigma system.Code → Option Machine.Program
+  | ⟨.native, p⟩ => some p
+  | ⟨.masking, _⟩ | ⟨.interactive, _⟩ => none
+
+-- Check exact programs and indices before and after diagram normalization.
 /-- info: true -/
 #guard_msgs in
-#eval
-  ((FiniteHybrid.derivation games 3).run [.randomBit .output, .halt]).map
-    (fun (i, c) => (i, Examples.summary c)) ==
-    [(0, Kind.native, false, 2), (1, Kind.native, false, 2),
-     (2, Kind.native, false, 2), (3, Kind.native, false, 2)]
+#eval (Presented.Derivation.run (FiniteHybrid.proof 3) program).map
+    (fun (i, c) => (i, native? c)) ==
+    (List.range 4).map (fun i => (i, some program))
 
 /-- info: true -/
 #guard_msgs in
-#eval ((FiniteHybrid.derivation games 3).normalize.run [.randomBit .output, .halt]).map
-    (fun (i, c) => (i, Examples.summary c)) ==
-    [(0, Kind.native, false, 2), (1, Kind.native, false, 2),
-     (2, Kind.native, false, 2), (3, Kind.native, false, 2)]
+#eval (Polygraph.Derivation.run
+    (Polygraph.Derivation.normalize (Polygraph.FiniteHybrid.proof 3)) program).map
+    (fun (i, c) => (i, native? c)) ==
+    (List.range 4).map (fun i => (i, some program))
 
-example (g : Nat → CryptoLogic.ThreeGames.Game) (k : Nat) (p : Machine.Program) :
-    (FiniteHybrid.derivation g k).run p =
+example (k : Nat) (p : Machine.Program) :
+    Presented.Derivation.run (FiniteHybrid.proof k) p =
       (List.range (k + 1)).map (fun i => (i, (⟨Kind.native, p⟩ : Sigma system.Code))) :=
-  FiniteHybrid.run g k p
+  FiniteHybrid.run k p
 
-example (g : Nat → CryptoLogic.ThreeGames.Game) (k : Nat)
+example (g : Nat → ThreeGames.Game) (k : Nat)
     (ε : Fin (k + 1) → Nat → ℝ≥0∞)
-    (h : ∀ i, (nativeObject (CryptoLogic.ThreeGames.object (g i.val) (g (i.val + 1)))).Bounded
+    (h : ∀ i, (nativeObject (ThreeGames.object (g i.val) (g (i.val + 1)))).Bounded
       (fun _ => ()) (ε i)) :
-    (nativeObject (CryptoLogic.ThreeGames.object (g 0) (g (k + 1)))).Bounded
+    (nativeObject (ThreeGames.object (g 0) (g (k + 1)))).Bounded
       (fun _ => ()) (fun n => ∑ i, ε i n) := FiniteHybrid.bounded g k ε h
 
-example (g : Nat → CryptoLogic.ThreeGames.Game) (k : Nat) :
-    (FiniteHybrid.derivation g k).extract.length = k + 1 := by
-  have h := congrArg List.length ((FiniteHybrid.derivation g k).extract_emitted [.halt])
+example (g : Nat → ThreeGames.Game) (k : Nat) :
+    ((FiniteHybrid.interpretation g).tree (FiniteHybrid.proof k)).extract.length = k + 1 := by
+  have h := congrArg List.length
+    ((FiniteHybrid.interpretation g).extract_emitted (FiniteHybrid.proof k) [.halt])
   rw [List.length_map, FiniteHybrid.run, List.length_map, List.length_range] at h
   exact h
 
-example : (FiniteHybrid.analysis games 3).loss.eval (fun _ _ => (1 : ℝ≥0∞)) 0 = 4 := by
-  change (FiniteHybrid.tree games 4 3 (by decide)).loss.eval _ _ = _
-  rw [FiniteHybrid.tree_loss_eval]
+example : ((FiniteHybrid.interpretation games).loss (FiniteHybrid.proof 3)).eval
+    (fun _ _ => (1 : ℝ≥0∞)) 0 = 4 := by
+  rw [FiniteHybrid.loss]
   norm_num [Fin.sum_univ_succ]
+
+example (A)
+    (W : (nativeObject (ThreeGames.object (games 0) (games 4))).Witness (fun _ => ()) A)
+    (size : Nat) :
+    ((Polygraph.Derivation.runWitnesses (FiniteHybrid.interpretation games)
+      (Polygraph.Derivation.normalize (Polygraph.FiniteHybrid.proof 3)) A W).map
+      (fun out => out.witness.resources size)).sum = 4 * W.resources size := by
+  rw [Polygraph.Derivation.normalize_witnesses, Polygraph.FiniteHybrid.proof,
+    Polygraph.Derivation.runWitnesses_ofPresented]
+  exact FiniteHybrid.witnesses_budget games 3 A W size
 
 end CryptoLogic.General.FiniteHybridExamples

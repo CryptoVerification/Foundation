@@ -155,7 +155,7 @@ theorem code_native (terminal : Bits κ) (n : Nat) (tail rejected : Code)
 theorem counter_ready (target : Bits n) (terminal : Bits κ)
     (table : CompressionTable (Bits κ) (Bits n)) :
     (SimulatorFuelPrepare.finish table (queryCells target terminal)).inputTape =
-      UnaryFuel.tape table.length 0 ((SimulatorLookup.tableBits table).map some) := rfl
+      UnaryFuel.tapeWith [] table.length 0 ((SimulatorLookup.tableBits table).map some) := rfl
 
 def steps (table : CompressionTable (Bits κ) (Bits n)) : Nat :=
   (1 + 2 * (κ + 1)) + (n + 1 + SimulatorFuelPrepare.steps table)
@@ -175,7 +175,8 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
     ((NativeCode.fullEncoding E).encode (code terminal n [] [.native .halt], out)).length ≤
       NativeCode.storageBound (code terminal n [] [.native .halt])
         (NativePacketComponent.Resources.frameSize stateSize (NativeCode.frame state trace (flagStart target terminal table))) (steps table) :=
-  NativeCode.encoded_peak E stateSize hState oracle state trace _
-    (code_native _ _ _ _ (by simp) (by intro op hm; exact ⟨_, by simpa using hm⟩)) _ _ elapsed within out supported
+  NativeCode.encoded_peak_from E stateSize hState oracle _
+    (code_native _ _ _ _ (by simp) (by intro op hm; exact ⟨_, by simpa using hm⟩))
+    (NativeCode.frame state trace _) (by trivial) _ elapsed within out supported
 
 end Foundation.Hash.Native.SimulatorTerminalFuel

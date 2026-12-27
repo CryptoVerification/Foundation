@@ -6,7 +6,8 @@
 [固定幅サービス](issue12.md) は理想ハッシュ呼出し、表更新、返答までを扱います。
 [二窓口の一様な機械](issue13-hash.md) と [MAC の全実行](issue13.md) では、
 実行時の公開入力を使い、同じ生成コードに対して実行資源と成功確率を評価します。
-以下の記録にある未完了事項は、それぞれの記録時点での状況です。
+現在の全実行の証拠と帰着には [WholeRuntime](../Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) の `Witness` と `WholeReduction` を使います。
+以下の記録にある未完了事項や当時の定義名は、それぞれの記録時点での状況です。
 
 ## 元キーの保護領域への退避・空 suffix 配置・終端再構成接続（2026-10-14）
 
@@ -16,7 +17,7 @@
 
 - `UnaryFuel.counterWith` / `tapeWith`：fuel 終端空白より左に任意の保存セル列を持てるように一般化する。
   同じ11命令の fuel 消費を使い、fuel 消尽では終端空白に止まって保存列を左に保持する。
-  既存の `counter` / `tape` は保存列 `[]` の互換入口。
+  保存領域が空のときにも `counterWith []` と `tapeWith []` を使う。
 - `SimulatorReconstruct.startWith` / `Represents`：同じ再構成コードの全実行証明を保存領域付きへ一般化する。
   成功・fuel 消尽・辺欠落の全停止路と各反復境界で、保存列の逆順が input 全セル列の先頭に残る。
   コード長・遷移予算は変更せず、保存セルの符号長は入口サイズに含めて評価する。
@@ -1318,11 +1319,11 @@ Foundation の既存の適応的プログラム、支持の射影、状態不変
 
 ROM の実世界は完全圧縮表を持ち、理想世界はシミュレータの私有表と理想ハッシュ表を持ちます。既存の `QuerySecurity.Protocol` はこれらを別の型で扱えるようにしていましたが、`WholeAttack` は左右が同じ型であることを要求していました。機械の全実行と安全性の論理へ接続するため、この制約を取り除きました。
 
-`WholeInterface.WorldState P right` は、世界の選択が偽なら左状態型、真なら右状態型を返す型の別名です。`world`、`initialState`、`execution`、`WholeWitness` の終了構成は、この型を使います。左右の状態を和型に詰めたり、任意の共通型への変換を要求したりしません。`bitOracle` と `encodeOutcome` は、同じ公開要求・応答の符号化を任意の実行状態型へ適用します。既存の同じ状態型のプロトコルも、その特殊化です。
+`WholeInterface.WorldState P right` は、世界の選択が偽なら左状態型、真なら右状態型を返す型の別名です。`world`、`initialState`、`execution`、`WholeRuntime.Witness` の終了構成は、この型を使います。左右の状態を和型に詰めたり、任意の共通型への変換を要求したりしません。`bitOracle` と `encodeOutcome` は、同じ公開要求・応答の符号化を任意の実行状態型へ適用します。既存の同じ状態型のプロトコルも、その特殊化です。
 
-全実行の証明書の条件は保持しています。一つの固定した有限コードが両世界で停止し、問い合わせ上限を守り、符号化した全履歴・結果・終了状態の分布を型付き実験と一致させることを要求します。`WholeWitness.trace_length_le`、予算の単調性、`WholeReduction` の生成コードの停止と実現、帰着の安全性・恒等変換・合成も一般化しました。論理側の既存 `General/Backends.interactiveObject` と証明書・帰着の変換も同様に一般化しました。資源条件を消す変更や、単に結果ビットだけの実現へ弱める変更はありません。
+両世界で同じ有限コードが停止して問い合わせ上限を守り、符号化した全履歴・結果・終了状態の分布が型付き実験と一致することを要求します。`WholeInterface.runtime` がこの実行条件を与えます。`WholeRuntime.Witness.trace_length_le` は履歴長、`mono` は予算を増やしたときの実行と観測の保存を扱います。`WholeRuntime.WholeReduction` が生成コードの停止と実現を、`General.Backends.Interactive.reduction` が型付きの帰着への解釈を与えます。
 
-既存の `Examples/WholeOracleAttack` と `Examples/GeneralExecution` は修正せずに再検証しました。`Examples/HeterogeneousWholeOracleAttack.lean` は、左が自然数、右が単位型という実際に異なる状態型で、元の4命令の適応的コードが両世界に共通して動作する証明書を構成します。二回の問い合わせと、転送・復帰を含む25回の機械遷移を証明しました。全履歴、結果、終了状態の分布も保持します。この例は一般化した機械クラスが空でないことの確認です。ハッシュ内部のコードやその資源評価の代替例ではありません。
+`Examples/WholeOracleAttack` と `Examples/GeneralExecution` も `WholeInterface.runtime` を使います。`Examples/HeterogeneousWholeOracleAttack.lean` は、左が自然数、右が単位型という実際に異なる状態型で、元の4命令の適応的コードが両世界に共通して動作する証明書を構成します。二回の問い合わせと、転送・復帰を含む25回の機械遷移を証明しました。全履歴、結果、終了状態の分布も保持します。この例は一般化した機械クラスが空でないことの確認です。ハッシュ内部のコードやその資源評価の代替例ではありません。
 
 `Hash/WholeExecution.lean` は、既存のリスト・直積・和の忠実な符号化から、ハッシュと圧縮関数の二窓口の `WholeInterface` を構成します。不正な要求パケットは空メッセージの高位問い合わせとして解釈します。これは既存の境界デコードの規約であり、CPU 内で実装したパーサの証明ではありません。ペイロードのコード長を p_i、メッセージを L ブロックとすると、高位要求のコード長は `2 * Σ p_i + 2 * L + 2` ビットです。連鎖値のコード長を d、圧縮ペイロードのコード長を p とすると、低位要求は `2 * d + p + 5` ビットです。符号長の式を機械の遷移数や実際のメモリ量に読み替えません。
 

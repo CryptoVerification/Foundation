@@ -18,20 +18,20 @@ def rewinding (left : List Bool) (current : Option Bool)
   { pc := 8, inputTape := ⟨left.map some ++ [none], current, right⟩, outputTape := output }
 
 theorem copy_cell (bit : Bool) (before remaining : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying before (bit :: remaining) outputBefore) 6 =
+    evalConfigWithin Machine.RetainedCopy.code (copying before (bit :: remaining) outputBefore) 6 =
       PMF.pure (copying (before ++ [bit]) remaining (some bit :: outputBefore)) := by
   cases bit <;> cases remaining <;>
-    simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, copying, ResponseHandoff.fromCells,
+    simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, copying, ResponseHandoff.fromCells,
       Instruction.next, Configuration.tape, Configuration.updateTape, Configuration.advance,
       Tape.write, Tape.moveRight, List.reverse_append]
 
 theorem copy_loop (before remaining : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying before remaining outputBefore) (6 * remaining.length + 1) =
+    evalConfigWithin Machine.RetainedCopy.code (copying before remaining outputBefore) (6 * remaining.length + 1) =
       PMF.pure (rewinding (before ++ remaining).reverse none []
         { left := remaining.reverse.map some ++ outputBefore }) := by
   induction remaining generalizing before outputBefore with
   | nil =>
-      simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, copying, ResponseHandoff.fromCells,
+      simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, copying, ResponseHandoff.fromCells,
         rewinding, Instruction.next, Configuration.tape]
   | cons bit remaining ih =>
       rw [show 6 * (bit :: remaining).length + 1 = 6 + (6 * remaining.length + 1) by simp; omega,
@@ -40,19 +40,19 @@ theorem copy_loop (before remaining : List Bool) (outputBefore : List (Option Bo
 
 theorem rewind_cell (bit : Bool) (left : List Bool) (current : Option Bool)
     (right : List (Option Bool)) (output : Tape) :
-    evalConfigWithin PrivateKeyCopy.code (rewinding (bit :: left) current right output) 2 =
+    evalConfigWithin Machine.RetainedCopy.code (rewinding (bit :: left) current right output) 2 =
       PMF.pure (rewinding left (some bit) (current :: right) output) := by
   cases bit <;>
-    simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, rewinding, Instruction.next,
+    simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, rewinding, Instruction.next,
       Configuration.tape, Configuration.updateTape, Configuration.advance, Tape.moveLeft]
 
 theorem rewind_loop (left : List Bool) (current : Option Bool)
     (right : List (Option Bool)) (output : Tape) :
-    evalConfigWithin PrivateKeyCopy.code (rewinding left current right output) (2 * left.length + 4) =
-      PMF.pure ({ pc := 11, inputTape := PrivateKeyCopy.restored (left.reverse.map some ++ current :: right), outputTape := output, halted := true } : Configuration) := by
+    evalConfigWithin Machine.RetainedCopy.code (rewinding left current right output) (2 * left.length + 4) =
+      PMF.pure ({ pc := 11, inputTape := Machine.RetainedCopy.restored (left.reverse.map some ++ current :: right), outputTape := output, halted := true } : Configuration) := by
   induction left generalizing current right with
   | nil =>
-      simp [evalConfigWithin, stepPMF, next, PrivateKeyCopy.code, rewinding, PrivateKeyCopy.restored,
+      simp [evalConfigWithin, stepPMF, next, Machine.RetainedCopy.code, rewinding, Machine.RetainedCopy.restored,
         Instruction.next, Configuration.tape, Configuration.updateTape, Configuration.advance,
         Tape.moveLeft, Tape.moveRight]
   | cons bit left ih =>
@@ -62,11 +62,11 @@ theorem rewind_loop (left : List Bool) (current : Option Bool)
 
 /-- Full native copy result with exactly the same retained physical layout. -/
 theorem copy_run (key : List Bool) (outputBefore : List (Option Bool)) :
-    evalConfigWithin PrivateKeyCopy.code (copying [] key outputBefore) (8 * key.length + 5) =
-      PMF.pure (PrivateKeyCopy.finish key outputBefore) := by
+    evalConfigWithin Machine.RetainedCopy.code (copying [] key outputBefore) (8 * key.length + 5) =
+      PMF.pure (Machine.RetainedCopy.finish key outputBefore) := by
   rw [show 8 * key.length + 5 = (6 * key.length + 1) + (2 * key.reverse.length + 4) by simp; omega,
     evalConfigWithin_add, copy_loop, PMF.pure_bind]
-  simpa [PrivateKeyCopy.finish] using rewind_loop key.reverse none []
+  simpa [Machine.RetainedCopy.finish] using rewind_loop key.reverse none []
     ({ left := key.reverse.map some ++ outputBefore } : Tape)
 
 def initial {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) : ResponseHandoff.Control :=
@@ -76,7 +76,7 @@ theorem header_copying {width : Nat} (key : TableMAC.Key width) (ciphertext : Op
     { inputTape := ResponseHandoff.retainedKey key,
       outputTape := { left := (ResponseHandoff.header ciphertext).reverse.map some } : Configuration } =
       copying [] (ResponseHandoff.keyBytes key) ((ResponseHandoff.header ciphertext).reverse.map some) := by
-  simp [copying, ResponseHandoff.retainedKey, PrivateKeyCopy.restored, ResponseHandoff.fromCells]
+  simp [copying, ResponseHandoff.retainedKey, Machine.RetainedCopy.restored, ResponseHandoff.fromCells]
 
 theorem completed_response {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) :
     (ResponseHandoff.eval (ResponseHandoff.budget width ciphertext) (initial key ciphertext)).map

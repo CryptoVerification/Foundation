@@ -1,8 +1,10 @@
 import Foundation.Logic.SharedCategory
+import Foundation.Examples.GeneralResources
 import Foundation.Crypto.Semantics.Probability.RelationalComposition
 import Foundation.Crypto.Semantics.TimedBudgetCategory
-import Foundation.Examples.CryptoNormalForm
-import Foundation.Crypto.Meta.NormalForm
+import Foundation.Crypto.Meta.General.RegisteredPaths
+import Foundation.Examples.RegisteredPaths
+import Foundation.Examples.MachineResourceReduction
 import Foundation.Crypto.Logic.Presented.Representation
 import Foundation.Crypto.Meta.General.RefinementCategory
 import Foundation.Probability.Measurable
@@ -42,19 +44,53 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms CryptoLogic.Problem.secure_eq_forall
 #print axioms CryptoLogic.Problem.secure_pull
 #print axioms CryptoLogic.Problem.bounded_pull
-#print axioms CryptoLogic.Registered.path_reify
-#print axioms CryptoLogic.Registered.path_problem
-#print axioms CryptoLogic.Registered.forgetBudget
-#print axioms CryptoLogic.Registered.selected_family
-#print axioms CryptoLogic.Registered.selected_program
-#print axioms CryptoLogic.Registered.selected_budget
-#print axioms CryptoLogic.Registered.selected_loss
-#print axioms CryptoLogic.Registered.derivable_iff_path
-#print axioms CryptoLogic.Examples.NormalForms.registered_composite
-#print axioms CryptoLogic.Derivation.sound
-#print axioms CryptoLogic.Derivation.sound_of_selected
-#print axioms CryptoLogic.MultiTree.sound
+#print axioms CryptoLogic.General.Registered.path_reify
+#print axioms CryptoLogic.General.Registered.path_surjective
+#print axioms CryptoLogic.General.Registered.path_program
+#print axioms CryptoLogic.General.Registered.path_certificate
+#print axioms CryptoLogic.General.Registered.path_problem
+#print axioms CryptoLogic.General.Registered.path_witness
+#print axioms CryptoLogic.General.Registered.emitted
+#print axioms CryptoLogic.General.Registered.single_iff_path
+#print axioms CryptoLogic.General.Plan.paths_pos
+#print axioms CryptoLogic.General.Tree.single_path
+#print axioms CryptoLogic.Presented.Interpretation.tree_plan
+#print axioms CryptoLogic.Presented.Interpretation.single_output
+#print axioms CryptoLogic.Presented.Interpretation.secure_of_single
+#print axioms CryptoLogic.Examples.compile
+#print axioms CryptoLogic.Examples.emitted
+#print axioms CryptoLogic.Examples.budget
+#print axioms CryptoLogic.Examples.selected_secure
+#print axioms CryptoLogic.Examples.cut_run
+#print axioms CryptoLogic.Examples.cut_budget
+#print axioms CryptoLogic.Examples.cut_emitted
+#print axioms CryptoLogic.Examples.cut_halts
+#print axioms CryptoLogic.Examples.nested_witnesses
+#print axioms CryptoLogic.Examples.registered_composite
 #print axioms CryptoLogic.General.Tree.sound
+#print axioms CryptoLogic.General.Tree.extract_run
+#print axioms CryptoLogic.General.Tree.runWitnesses_emitted
+#print axioms CryptoLogic.General.Tree.normalize_paths
+#print axioms CryptoLogic.General.Tree.normalize_witnesses
+#print axioms CryptoLogic.General.Plan.normalizePaths_idempotent
+#print axioms CryptoLogic.General.Plan.runNormalized_eq
+#print axioms CryptoLogic.General.Plan.runNormalized_substitute
+#print axioms CryptoLogic.Presented.Derivation.runNormalized_eq
+#print axioms CryptoLogic.Presented.Interpretation.extract_emitted
+#print axioms CryptoLogic.Presented.Interpretation.runWitnesses_emitted
+#print axioms CryptoLogic.Presented.Interpretation.normalized_emitted
+#print axioms CryptoLogic.General.Examples.mixed_programs
+#print axioms CryptoLogic.General.Examples.mixed_run
+#print axioms CryptoLogic.General.Examples.substituted_run
+#print axioms CryptoLogic.General.Examples.oracle_run
+#print axioms CryptoLogic.General.Examples.mixed_sound
+#print axioms CryptoLogic.General.Examples.mixed_extract
+#print axioms CryptoLogic.General.ResourceExamples.mixed_witnesses
+#print axioms CryptoLogic.General.ResourceExamples.mixed_emitted
+#print axioms CryptoLogic.General.ResourceExamples.substituted_witnesses
+#print axioms CryptoLogic.General.ResourceExamples.substituted_loss
+#print axioms CryptoLogic.General.ResourceExamples.oracle_witnesses
+#print axioms CryptoLogic.General.ResourceExamples.oracle_emitted
 #print axioms CryptoLogic.Presented.treeEquiv_cut
 #print axioms CryptoLogic.Presented.treeEquiv_plan
 #print axioms CryptoLogic.Presented.treeEquiv_loss
@@ -63,8 +99,30 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms CryptoLogic.Presented.programs_run
 #print axioms CryptoLogic.Presented.Interpretation.map_bounded
 #print axioms CryptoLogic.Presented.Interpretation.map_secure
-#print axioms CryptoLogic.Presented.Legacy.unary_arrow
-#print axioms CryptoLogic.Presented.Legacy.multi_arrow
+#print axioms CryptoLogic.MultiExamples.emit_comp
+#print axioms CryptoLogic.MultiExamples.emit_proof
+#print axioms CryptoLogic.MultiExamples.hybrid_run
+#print axioms CryptoLogic.MultiExamples.replaced_run
+#print axioms CryptoLogic.MultiExamples.repeated_run
+#print axioms CryptoLogic.MultiExamples.hybrid_secure
+#print axioms CryptoLogic.MultiExamples.hybrid_resources
+#print axioms CryptoLogic.MultiExamples.shared_resources
+#print axioms CryptoLogic.MultiExamples.hybrid_bounded
+#print axioms CryptoLogic.MultiExamples.hybrid_extract
+#print axioms CryptoLogic.MultiExamples.repeated_loss
+#print axioms CryptoLogic.MultiExamples.leaf_halts
+#print axioms CryptoLogic.MultiExamples.leaf_realizes
+#print axioms CryptoLogic.MultiExamples.two_step_hybrid
+#print axioms CryptoLogic.MultiExamples.resource_bounded_iff
+#print axioms CryptoLogic.MultiExamples.larger_profile
+#print axioms CryptoLogic.MultiExamples.too_short
+#print axioms CryptoLogic.MultiExamples.Pipeline.cut
+#print axioms CryptoLogic.MultiExamples.Pipeline.run
+#print axioms CryptoLogic.MultiExamples.Pipeline.emitted_witnesses
+#print axioms CryptoLogic.MultiExamples.Pipeline.compiled_halts
+#print axioms CryptoLogic.MultiExamples.Pipeline.bounded
+#print axioms CryptoLogic.MultiExamples.Pipeline.secure
+#print axioms CryptoLogic.MultiExamples.affine_bound
 #print axioms CryptoLogic.General.Condition.refinements
 #print axioms CryptoLogic.General.Condition.forget
 #print axioms CryptoLogic.General.Condition.refine_square

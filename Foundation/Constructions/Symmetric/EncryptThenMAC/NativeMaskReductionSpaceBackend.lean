@@ -19,7 +19,7 @@ current outer-controller state, including the saved observer producer. -/
 def measure (code : Program) (context : NativeMaskReductionBackend.Context)
     (target : NativeMaskChallenge.Control) : Nat :=
   ((NativeMaskChallenge.WholeResources.completeEncoding context.message).encode
-    (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+    (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
       NativeMaskChallenge.loadCode, code, NativeMaskChallenge.WholeResources.caller context.message, target)).length
 
 noncomputable def registration (G : Generator) :=

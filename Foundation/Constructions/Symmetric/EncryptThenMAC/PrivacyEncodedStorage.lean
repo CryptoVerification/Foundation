@@ -10,7 +10,7 @@ universe u
 variable {State : Type u}
 
 def nativePrograms : List Machine.Program :=
-  [OneTimePad.Native.keygenCode, PrivateKeyCopy.code, AuthenticateResponse.code]
+  [OneTimePad.Native.keygenCode, Machine.RetainedCopy.code, AuthenticateResponse.code]
 
 def complete (E : FiniteBitEncoding State) :=
   PrivateControllerEncoding.programEncoding.list.prod (EncodedStorage.codeEncoding.prod (frame E))

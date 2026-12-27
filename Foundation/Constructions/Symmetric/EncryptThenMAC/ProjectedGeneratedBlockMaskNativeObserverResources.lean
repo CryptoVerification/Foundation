@@ -25,11 +25,11 @@ def sourceEncoding := ReusableBlockPad.NativeObserver.Resources.sourceEncoding s
 def completeEncoding := ReusableBlockPad.NativeObserver.Resources.completeEncoding state trace message E
 
 def sourceCodeBits (generator : Program) :=
-  Encoded.codeBits generator PrivateKeyCopy.code FlaggedBlockXor.code ReusableBlockPad.code
+  Encoded.codeBits generator Machine.RetainedCopy.code FlaggedBlockXor.code ReusableBlockPad.code
 
 theorem complete_length (observer : Program) (target : NativeContinuation.Control (RuntimeState State)) :
     ((completeEncoding state trace message E).encode
-      (P.code, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code, (observer, target))).length =
+      (P.code, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code, (observer, target))).length =
       sourceCodeBits P.code +
         ((NativeContinuation.Resources.completeEncoding (sourceEncoding state trace message E)).encode
           (observer, target)).length :=
@@ -67,7 +67,7 @@ theorem peak (observer : Program) (observerCap elapsed : Nat)
         boundary publicMachine observer) elapsed
       (.producing (ProjectedGeneratedBlockMask.Resources.initial P input))).support) :
     ((completeEncoding state trace message E).encode
-      (P.code, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (P.code, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (observer, target))).length ≤
       bitBound P input state trace message stateSize stateIncrement responseCap observer observerCap := by
   rw [complete_length]

@@ -1,5 +1,5 @@
 import Foundation.Examples.InputRejectionThenEncrypt
-import Foundation.Examples.OneUseInitialization
+import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
 import Foundation.Crypto.Semantics.Oracle.InitializationContinuation
 
 /-! Native key generation, transfer of the physical private tape, rejection,
@@ -49,7 +49,7 @@ theorem suffix_semantics (key : Bits width) :
 noncomputable def whole :=
   OneUseInitialization.follow Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
     BalancedCopy.code oracle (caller state trace message)
-    (OneUseInitializationExamples.initialization Machine.OneTimePad.Prepared.listProcedure.code
+    (OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
       BalancedCopy.code oracle (caller state trace message) width)
     (fun key : Bits width => Machine.PairPreparation.operand [] key.toList []) (fun _ _ _ => rfl)
     (suffix oracle state trace message hWidth) (fun _ => rfl)
@@ -58,17 +58,17 @@ noncomputable def whole :=
 
 theorem budget : (whole oracle state trace message hWidth).budget () = 50 * width + 73 := by
   unfold whole
-  rw [OneUseInitialization.follow_budget, OneUseInitializationExamples.budget]
+  rw [OneUseInitialization.follow_budget, OneUseBitInitialization.budget]
   omega
 
 theorem semantics : (whole oracle state trace message hWidth).semantics () =
     (uniform (Bits width)).map (fun key => ((key, ()), ((), ()))) := by
   unfold whole
   rw [OneUseInitialization.follow_semantics]
-  simp only [OneUseInitializationExamples.initialization, OneUseInitialization.semantics,
+  simp only [OneUseBitInitialization.initialization, OneUseInitialization.semantics,
     Machine.PrivateBitGeneration.native, Machine.Procedure.ofFixed, Procedure.ofFixed,
     PMF.bind_map, Function.comp_def]
-  simp only [suffix_semantics, PMF.pure_map, PMF.bind_pure_comp]
+  simp only [suffix_semantics, PMF.pure_map]
   rfl
 
 noncomputable def final (key : Bits width) : OneUseInitialization.Control State :=
@@ -95,7 +95,7 @@ theorem run :
     (fun _ _ => by
       simp [whole, OneUseInitialization.follow, Procedure.seq, Procedure.reindex, Procedure.transport,
         suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete, OneUseAdaptiveSecrecyExamples.normal,
-        Procedure.ofFixed, OneUseInvocationExamples.final, OneUseInitialization.step, OneUseSource.step,
+        Procedure.ofFixed, OneUseXorInvocation.final, OneUseInitialization.step, OneUseSource.step,
         Reification.timedStep, Reification.terminal, PMF.pure_map])
     (50 * width + 73) (by rw [budget])
   rw [semantics, PMF.map_comp] at h
@@ -121,7 +121,7 @@ theorem ciphertext_uniform : ciphertext oracle state trace message =
     intro key
     simp [response, final, suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete,
       OneUseAdaptiveSecrecyExamples.normal, Procedure.seq, Procedure.ofFixed,
-      OneUseInvocationExamples.final, OneUseAdaptiveSecrecyExamples.packet,
+      OneUseXorInvocation.final, OneUseAdaptiveSecrecyExamples.packet,
       OneUseAdaptiveSecrecyExamples.operands, Machine.Configuration.outputBits,
       ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
       Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]

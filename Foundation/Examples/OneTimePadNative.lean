@@ -82,15 +82,16 @@ example (length : Nat → Nat)
 
 example (length : Nat → Nat)
     (F : InstanceFamily (OneTimePad.Native.generator length).encryptionGoal) :
-    ((Generator.Logic.sharedDerivation (OneTimePad.Native.generator length) (fun _ => 2) F).runWitnesses (fun _ _ => sampleBit)
+    ((Generator.Presented.interpretation (OneTimePad.Native.generator length) (fun _ => 2) F).runWitnesses
+        Generator.Presented.proof (fun _ _ => sampleBit)
         (CryptoLogic.General.Backends.PRG.nativeWitness (witness length F))).map
           CryptoLogic.General.CertifiedOutput.emitted =
       [(0, ⟨CryptoLogic.General.Backends.Kind.masking,
         .masked false [.randomBit .output, .halt]⟩),
        (0, ⟨CryptoLogic.General.Backends.Kind.masking,
         .masked true [.randomBit .output, .halt]⟩)] := by
-  rw [CryptoLogic.General.Derivation.runWitnesses_emitted]
-  exact Generator.Logic.shared_run _ _ _ _
+  rw [CryptoLogic.Presented.Interpretation.runWitnesses_emitted]
+  exact Generator.Presented.run _
 
 /-- Two encryptions with a reused one-bit key are perfectly distinguishable:
 compare an encryption of zero with the challenge ciphertext. -/

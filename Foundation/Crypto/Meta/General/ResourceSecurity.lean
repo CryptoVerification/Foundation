@@ -2,7 +2,7 @@ import Foundation.Crypto.Meta.General.Extraction
 
 /-! Concrete security and executable-output certificates for every backend.
 Resource bounds are those of the security objects; no common time unit is
-introduced. An explicit analysis tree preserves the selected loss certificate. -/
+introduced. Each certificate belongs to the given interpreted proof tree. -/
 namespace CryptoLogic.General
 
 universe u v a b
@@ -76,95 +76,20 @@ theorem runWitness_emitted {Γ : Context S} {X F} (leaf : BranchLeaf Γ X F) (A)
 
 end BranchLeaf
 
-namespace Derivation
+namespace Tree
 
-variable {Γ Δ : Context S}
+variable {Γ : Context S}
 
-noncomputable def runWitnesses {X F} (d : Derivation S Γ X F) (A)
+def runWitnesses {X F} (t : Tree S Γ X F) (A)
     (W : (S.interpret X).Witness F A) : List (CertifiedOutput Γ) :=
-  d.extract.map fun leaf => leaf.runWitness A W
+  t.extract.map fun leaf => leaf.runWitness A W
 
-theorem runWitnesses_emitted {X F} (d : Derivation S Γ X F) (A)
+theorem runWitnesses_emitted {X F} (t : Tree S Γ X F) (A)
     (W : (S.interpret X).Witness F A) :
-    (d.runWitnesses A W).map CertifiedOutput.emitted = d.run W.code := by
-  rw [runWitnesses, List.map_map, ← d.extract_emitted W.code]
-  apply List.map_congr_left
-  intro leaf _
-  exact leaf.runWitness_emitted A W
+    (t.runWitnesses A W).map CertifiedOutput.emitted =
+      (t.plan.run W.code).map (fun (i, packed) => (i.val, packed)) := by
+  rw [runWitnesses, ← t.extract_run W.code, List.map_map, List.map_map]
+  exact List.map_congr_left fun leaf _ => leaf.runWitness_emitted A W
 
-theorem bounded {X F} (d : Derivation S Γ X F) (ε)
-    (hε : ∀ i, (S.interpret (Γ.claim i).object).Bounded (Γ.claim i).family (ε i)) :
-    (S.interpret X).Bounded F (fun n => d.loss.eval ε n) := d.advantage_le ε hε
-
-theorem loss_negligible {X F} (d : Derivation S Γ X F) (ε)
-    (hε : ∀ i, Negligible (ε i)) : Negligible (fun n => d.loss.eval ε n) :=
-  d.checkedTree.loss_negligible ε hε
-
-/-- Cut/substitution preserves the typed sequential interpretation of every
-leaf, including machine changes and repeated uses of one hypothesis. -/
-theorem substitute_run {X F} (d : Derivation S Γ X F)
-    (replacement : ∀ i, Derivation S Δ (Γ.claim i).object (Γ.claim i).family)
-    (code : K.Code (L.machine X)) :
-    (d.substitute replacement).run code =
-      (d.plan.runWith (fun i => (replacement i).plan) code).map
-        (fun (i, packed) => (i.val, packed)) := by
-  rw [run_eq, substitute, Plan.run_substitute]
-
-/-- Choice selects an analysis, but callers may supply a particular registered
-tree when they need its exact loss expression rather than an arbitrary one. -/
-structure Analysis {X F} (d : Derivation S Γ X F) where
-  tree : Tree S Γ X F
-  plan_eq : tree.plan = d.plan
-
-namespace Analysis
-
-variable {X F} {d : Derivation S Γ X F}
-
-def loss (analysis : Analysis d) : CryptoLogic.LossTree Γ.length := analysis.tree.loss
-
-theorem bounded (analysis : Analysis d) (ε)
-    (hε : ∀ i, (S.interpret (Γ.claim i).object).Bounded (Γ.claim i).family (ε i)) :
-    (S.interpret X).Bounded F (fun n => analysis.loss.eval ε n) :=
-  analysis.tree.advantage_le ε hε
-
-theorem extract_emitted (analysis : Analysis d) (code : K.Code (L.machine X)) :
-    analysis.tree.extract.map (fun leaf => (leaf.index.val, (leaf.emitted code).2)) = d.run code := by
-  rw [d.run_eq, ← analysis.plan_eq, ← analysis.tree.plan.paths_run, ← analysis.tree.extract_compilers]
-  simp only [List.map_map]
-  rfl
-
-def substitute (analysis : Analysis d)
-    (replacement : ∀ i, Derivation S Δ (Γ.claim i).object (Γ.claim i).family)
-    (analyses : ∀ i, Analysis (replacement i)) : Analysis (d.substitute replacement) where
-  tree := analysis.tree.substitute (fun i => (analyses i).tree)
-  plan_eq := by
-    rw [Tree.plan_substitute, analysis.plan_eq]
-    change d.plan.substitute _ = d.plan.substitute _
-    congr 1
-    exact funext (fun i => (analyses i).plan_eq)
-
-theorem loss_substitute (analysis : Analysis d)
-    (replacement : ∀ i, Derivation S Δ (Γ.claim i).object (Γ.claim i).family)
-    (analyses : ∀ i, Analysis (replacement i)) :
-    (analysis.substitute replacement analyses).loss =
-      analysis.loss.substitute (fun i => (analyses i).loss) :=
-  analysis.tree.loss_substitute _
-
-def runWitnesses (analysis : Analysis d) (A)
-    (W : (S.interpret X).Witness F A) : List (CertifiedOutput Γ) :=
-  analysis.tree.extract.map fun leaf => leaf.runWitness A W
-
-theorem runWitnesses_emitted (analysis : Analysis d) (A)
-    (W : (S.interpret X).Witness F A) :
-    (analysis.runWitnesses A W).map CertifiedOutput.emitted = d.run W.code := by
-  rw [runWitnesses, List.map_map, ← analysis.extract_emitted W.code]
-  apply List.map_congr_left
-  intro leaf _
-  exact leaf.runWitness_emitted A W
-
-theorem loss_negligible (analysis : Analysis d) (ε) (hε : ∀ i, Negligible (ε i)) :
-    Negligible (fun n => analysis.loss.eval ε n) := analysis.tree.loss_negligible ε hε
-
-end Analysis
-end Derivation
+end Tree
 end CryptoLogic.General

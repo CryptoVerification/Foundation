@@ -31,7 +31,7 @@ theorem peak (elapsed : Nat) (hElapsed : elapsed ≤ P.execution.budget input + 
     (hTarget : target ∈ (TimedExecution.eval (ProjectedGeneratedBlockMask.step P oracle state trace message) elapsed
       (initial P input)).support) :
     ((Encoded.completeEncoding E).encode
-      (P.code, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (P.code, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (ReusableBlockPad.callerFrame state trace message, target))).length ≤
       bitBound P input state trace message stateSize stateIncrement responseCap :=
   Encoded.encoded_peak E stateSize hState P.code FlaggedBlockXor.code ReusableBlockPad.code oracle

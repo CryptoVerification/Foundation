@@ -38,7 +38,7 @@ def code (n κ : Nat) (tail : Code) : Code :=
 
 def start (table : CompressionTable (Bits κ) (Bits n)) (fuel : Nat)
     (query : CompressionInput (Bits κ) (Bits n)) : Machine.Configuration :=
-  { inputTape := UnaryFuel.tape fuel 0 ((SimulatorLookup.tableBits table).map some),
+  { inputTape := UnaryFuel.tapeWith [] fuel 0 ((SimulatorLookup.tableBits table).map some),
     outputTape := FixedWidthCopy.frontier (List.replicate (fuel + 2) none)
       ((compressionPacket query).map some ++ [some false, none]) }
 def prepared (table : CompressionTable (Bits κ) (Bits n)) (fuel : Nat)
@@ -86,7 +86,7 @@ theorem prepare_run (oracle : BitOracle State) (state : State)
     cases hc : (SimulatorLookup.tableBits table).map some with
     | nil => contradiction
     | cons head rest =>
-        cases fuel <;> simp [start, prepared, UnaryFuel.tape, UnaryFuel.tapeWith, UnaryFuel.counterWith,
+        cases fuel <;> simp [start, prepared, UnaryFuel.tapeWith, UnaryFuel.counterWith,
           hc, StraightLine.execute, StraightLine.apply, Machine.Configuration.updateTape,
           Machine.Configuration.advance, FixedWidthCopy.frontier, ResponseLoading.fromCells,
           FixedWidthCopy.backwardFrontier, Tape.moveLeft, List.replicate_succ]

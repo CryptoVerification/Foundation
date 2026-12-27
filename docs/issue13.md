@@ -32,10 +32,10 @@
 `source_admissible_iff` により、元の機械クラスはこの証拠を持つ族とちょうど一致する。
 同じ最終結果の分布だけを実現するコードにまで拡張するには別の議論を要する。
 
-[WholeRuntime](../Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) は結果型を
-メッセージとタグの組にできる。従来の真偽値を返す二世界の対話系に対しては
-`WholeWitness.runtimeEquiv` と `WholeReduction.runtimeEquiv` により
-元の実行証拠・許容クラス・コンパイラをそのまま往復できる。
+[WholeRuntime](../Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) は、メッセージとタグの組を返す偽造実験にも、真偽値を返す二世界の対話実験にも使える。
+[WholeInterface.runtime](../Foundation/Crypto/Semantics/Oracle/WholeAttack.lean) は、各世界の状態型、時間、問い合わせ上限を指定した実行を与える。
+`WholeRuntime.Witness` が持つ有限コードと実行証明から許容クラスを定め、`WholeRuntime.WholeReduction` がその証拠を運ぶ。
+論理への接続には [`General.Backends.Interactive.reduction`](../Foundation/Crypto/Logic/General/Backends.lean) を使う。
 
 パラメータを $i$、ダイジェスト幅を $n$、鍵とブロックの幅を $κ$ とする。
 呼び出し側は $i$ 個の 1 と終端の 0 を受け取る。

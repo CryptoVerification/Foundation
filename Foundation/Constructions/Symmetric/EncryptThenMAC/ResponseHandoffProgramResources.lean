@@ -11,7 +11,7 @@ open PrivacyEncoding (responderPc)
 
 theorem pc_step (program : Program) (start target : ResponseHandoff.Control)
     (h : target ∈ (step program start).support) :
-    responderPc target ≤ responderPc start + (PrivateKeyCopy.code.addressCap + program.addressCap + 1) := by
+    responderPc target ≤ responderPc start + (Machine.RetainedCopy.code.addressCap + program.addressCap + 1) := by
   cases start with
   | headerWriting key rest buffer =>
       cases rest <;> simp [step, ResponseHandoff.step] at h <;> subst target <;> simp [responderPc]
@@ -85,21 +85,21 @@ private theorem complete_length (first second : Program) (c : ResponseHandoff.Co
   omega
 
 def bound (program : Program) (initialPc initialCells horizon : Nat) : Nat :=
-  (2 * (Program.encode PrivateKeyCopy.code).length + 2 * (Program.encode program).length + 2) +
-    (2 * (initialPc + horizon * (PrivateKeyCopy.code.addressCap + program.addressCap + 1)) +
+  (2 * (Program.encode Machine.RetainedCopy.code).length + 2 * (Program.encode program).length + 2) +
+    (2 * (initialPc + horizon * (Machine.RetainedCopy.code.addressCap + program.addressCap + 1)) +
       18 * (initialCells + horizon) + 32)
 
 theorem encoded_peak (program : Program) (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon)
     (start target : ResponseHandoff.Control) (hTarget : target ∈ (eval program elapsed start).support) :
-    (completeEncoding.encode (PrivateKeyCopy.code, program, target)).length ≤
+    (completeEncoding.encode (Machine.RetainedCopy.code, program, target)).length ≤
       bound program (responderPc start) (PrivacyStorage.responderCells start) horizon := by
   have hp := TimedExecution.ResourceGrowth.prefix_bound (step program) responderPc
-    (PrivateKeyCopy.code.addressCap + program.addressCap + 1) (pc_step program) horizon elapsed hElapsed start target hTarget
+    (Machine.RetainedCopy.code.addressCap + program.addressCap + 1) (pc_step program) horizon elapsed hElapsed start target hTarget
   have hc := TimedExecution.ResourceGrowth.prefix_bound (step program) PrivacyStorage.responderCells
     1 (cells_step program) horizon elapsed hElapsed start target hTarget
   have hl := PrivacyEncoding.responder_length target
   have hr : (PrivacyEncoding.responder.encode target).length ≤
-      2 * (responderPc start + horizon * (PrivateKeyCopy.code.addressCap + program.addressCap + 1)) +
+      2 * (responderPc start + horizon * (Machine.RetainedCopy.code.addressCap + program.addressCap + 1)) +
         18 * (PrivacyStorage.responderCells start + horizon) + 32 := by omega
   rw [complete_length]
   exact Nat.add_le_add_left hr _
@@ -109,10 +109,10 @@ theorem bound_polynomial (program : Program) {initialPc initialCells horizon : N
     (hTime : PolynomiallyBounded horizon) :
     PolynomiallyBounded (fun n => bound program (initialPc n) (initialCells n) (horizon n)) := by
   have hp := hPc.add (hTime.mul (PolynomiallyBounded.const
-    (PrivateKeyCopy.code.addressCap + program.addressCap + 1)))
+    (Machine.RetainedCopy.code.addressCap + program.addressCap + 1)))
   have hc := hCells.add hTime
   exact (PolynomiallyBounded.const
-    (2 * (Program.encode PrivateKeyCopy.code).length + 2 * (Program.encode program).length + 2)).add
+    (2 * (Program.encode Machine.RetainedCopy.code).length + 2 * (Program.encode program).length + 2)).add
       ((((PolynomiallyBounded.const 2).mul hp).add ((PolynomiallyBounded.const 18).mul hc)).add
         (PolynomiallyBounded.const 32))
 

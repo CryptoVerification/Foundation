@@ -42,7 +42,7 @@ theorem peak (width : Nat) (message : Bits width) (observer : Machine.Program)
         boundary publicMachine observer) elapsed
       (.producing (ProjectedGeneratedBlockMask.Resources.initial (expander.projected.native width) ()))).support) :
     ((ProjectedGeneratedBlockMask.NativeObserver.Resources.completeEncoding () [] message FiniteBitEncoding.unit).encode
-      (OneTimePad.keygen.followedBy TypedSeedPrecondition.code, PrivateKeyCopy.code,
+      (OneTimePad.keygen.followedBy TypedSeedPrecondition.code, Machine.RetainedCopy.code,
         FlaggedBlockXor.code, ReusableBlockPad.code, (observer, target))).length ≤
       expander.encryptionBitBound observer observerCap width := by
   apply expander.encryption_peak width message observer observerCap elapsed _ target hTarget

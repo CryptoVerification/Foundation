@@ -20,11 +20,12 @@ noncomputable def writePayload (program : Program) (key payload : List Bool) :=
       header_eval program (retainedKey key) payload [])
 
 private noncomputable def copyNative (key payload : List Bool) :=
-  Machine.Procedure.ofFixed PrivateKeyCopy.code
+  Machine.Procedure.ofFixed Machine.RetainedCopy.code
     (fun _ : Unit => { inputTape := retainedKey key, outputTape := { left := payload.reverse.map some } })
-    (fun _ _ : Unit => PrivateKeyCopy.finish key (payload.reverse.map some))
+    (fun _ _ : Unit => Machine.RetainedCopy.finish key (payload.reverse.map some))
     (fun _ => PMF.pure ()) (fun _ => 8 * key.length + 5)
-    (fun _ => by simpa only [PMF.pure_map, retainedKey, PrivateKeyCopy.restored, PrivateKeyCopy.code_eq_shared, PrivateKeyCopy.finish, Machine.RetainedCopy.finish, Machine.RetainedCopy.restored] using Machine.RetainedCopy.run_retained key (payload.reverse.map some))
+    (fun _ => by simpa only [PMF.pure_map, retainedKey, Machine.RetainedCopy.finish,
+      Machine.RetainedCopy.restored] using Machine.RetainedCopy.run_retained key (payload.reverse.map some))
 
 private def copyBoundary : ResponseHandoff.Control → Bool
   | .copying machine => machine.halted | _ => false
@@ -126,7 +127,7 @@ theorem encoded_peak (program : Program) (key payload : List Bool)
     (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon)
     (target : ResponseHandoff.Control)
     (hTarget : target ∈ (eval program elapsed (.headerWriting (retainedKey key) payload {})).support) :
-    (completeEncoding.encode (PrivateKeyCopy.code, program, target)).length ≤
+    (completeEncoding.encode (Machine.RetainedCopy.code, program, target)).length ≤
       bound program (responderPc (.headerWriting (retainedKey key) payload {}))
         (PrivacyStorage.responderCells (.headerWriting (retainedKey key) payload {})) horizon :=
   ResponseHandoffProgram.encoded_peak program horizon elapsed hElapsed _ target hTarget

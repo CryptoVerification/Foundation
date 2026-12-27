@@ -309,7 +309,6 @@ import Foundation.Crypto.Semantics.Probability.SelectedCouplingRepair
 import Foundation.Crypto.Semantics.Probability.SelectedCouplingGraph
 import Foundation.Examples.PolygraphLogic
 import Foundation.Examples.PRGPolygraph
-import Foundation.Examples.PRGPolygraphCompatibility
 import Foundation.Examples.PolygraphCoherence
 import Foundation.Examples.PolygraphExperiments
 import Foundation.Examples.FinitePolygraphCoherence
@@ -406,7 +405,7 @@ accounting, quantitative security, and the actual execution certificates. -/
 #print axioms CryptoLogic.Polygraph.Experiment.Statistical.comp_tree
 #print axioms CryptoLogic.Polygraph.FiniteHybrid.bounded
 #print axioms CryptoLogic.Polygraph.FiniteHybrid.loss
-#print axioms CryptoLogic.Polygraph.FiniteHybrid.witnesses_legacy
+#print axioms CryptoLogic.Polygraph.FiniteHybrid.witnesses_edges
 #print axioms CryptoLogic.Polygraph.UniformHybrid.executed_negligible
 #print axioms CryptoLogic.Polygraph.UniformHybrid.executed_resources
 #print axioms Foundation.Symmetric.EncryptThenMAC.Polygraph.bounded

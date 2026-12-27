@@ -91,7 +91,7 @@ variable (E : FiniteBitEncoding State) (stateSize : State → Nat)
 
 def measure (code : CryptoOracle.Interactive.Code) (_ : Context State) (target : ReusableResponse.Control State) :=
   ((ReusableResponse.Encoded.completeEncoding E).encode
-    (PrivateKeyCopy.code, ReusableResponseTwoQueries.native, code, target)).length
+    (Machine.RetainedCopy.code, ReusableResponseTwoQueries.native, code, target)).length
 
 def bitCap : Nat → Nat := fun _ =>
   ReusableResponseTwoQueries.bitBound stateSize context.key context.state context.trace context.request stateIncrement responseCap

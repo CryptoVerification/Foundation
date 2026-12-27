@@ -56,7 +56,7 @@ def system : CodeSystem where
     | .mask side => Machine.Masking.compile side code
     | .interactive compiler => compiler.run code
 
-/-- The old bit-machine object retains all-input polynomial stopping bounds. -/
+/-- A native machine must halt within a polynomial bound on every input. -/
 def nativeObject (X : CryptoLogic.SecurityObject.{u, v, w}) :
     General.SecurityObject.{u, 0} system .native where
   goal := X.goal
@@ -124,20 +124,10 @@ def runtimeObject {P : CryptoGoal.{u}} (X : CryptoOracle.WholeRuntime P) :
     Realizes := fun F A code _ => X.Realizes F A code }
   adversaries := X.adversaries
   represented := by
-    intro F A h
-    obtain ⟨W⟩ := (X.admissible_iff_nonempty F A).mp h
+    rintro F A ⟨W⟩
     exact ⟨W.code, (), W.executes, W.realizes⟩
 
-/-- Exact full-time/query interface of the interactive oracle machine. -/
-noncomputable def interactiveObject {Request Response State RightState : Type u}
-    {P : CryptoOracle.Protocol Request Response State RightState}
-    (J : CryptoOracle.WholeInterface P) (time queries : Nat → Nat) :
-    General.SecurityObject.{u, 0} system .interactive :=
-  runtimeObject (J.runtime time queries)
-
 namespace Interactive
-
-section Runtime
 
 variable {P Q Z : CryptoGoal.{u}} {X : CryptoOracle.WholeRuntime P}
   {Y : CryptoOracle.WholeRuntime Q} {V : CryptoOracle.WholeRuntime Z}
@@ -153,10 +143,8 @@ def runtimeEquiv (X : CryptoOracle.WholeRuntime P) (F A) :
     X.Witness F A ≃ (runtimeObject X).Witness F A :=
   ⟨runtimeWitness, runtimeOriginal, fun _ => rfl, fun _ => rfl⟩
 
-namespace Runtime
-
-/-- Both the legacy protocol interface and arbitrary typed whole programs
-use this adapter. The compiler carries no semantic or resource argument. -/
+/-- Each execution profile is fixed by its runtime. The compiler
+receives only the code carried by the source witness. -/
 def reduction (T : CryptoOracle.WholeRuntime.WholeReduction r X Y)
     (hLoss : r.loss.PreservesNegligible) :
     General.CertifiedReduction (runtimeObject X) (runtimeObject Y) where
@@ -165,10 +153,6 @@ def reduction (T : CryptoOracle.WholeRuntime.WholeReduction r X Y)
   mapWitness F A W := runtimeWitness (T.mapWitness F A (runtimeOriginal W))
   code_eq F A W := T.code_eq F A (runtimeOriginal W)
   negligible := hLoss
-
-end Runtime
-
-export Runtime (reduction)
 
 theorem reduction_mapWitness (T : CryptoOracle.WholeRuntime.WholeReduction r X Y)
     (hLoss : r.loss.PreservesNegligible) (F A) (W : X.Witness F A) :
@@ -194,50 +178,6 @@ theorem reduction_comp_witness (T : CryptoOracle.WholeRuntime.WholeReduction r X
     (F A) (W : (runtimeObject X).Witness F A) :
     (reduction (T.comp U) (AdvantageBound.comp_preservesNegligible _ _ hr hs)).mapWitness F A W =
       ((reduction T hr).comp (reduction U hs)).mapWitness F A W := rfl
-
-end Runtime
-
-variable {Request Response State RightState : Type u} {P : CryptoOracle.Protocol Request Response State RightState}
-  {J : CryptoOracle.WholeInterface P} {time queries : Nat → Nat}
-
-def witness (W : CryptoOracle.WholeWitness J time queries F A) :
-    (interactiveObject J time queries).Witness F A :=
-  ⟨W.code, (), ⟨W.halts, W.queries⟩, W.realizes, ⟨W⟩⟩
-
-def original (W : (interactiveObject J time queries).Witness F A) :
-    CryptoOracle.WholeWitness J time queries F A :=
-  ⟨W.code, W.executes.1, W.executes.2, W.realizes⟩
-
-@[simp] theorem original_witness (W : CryptoOracle.WholeWitness J time queries F A) :
-    original (witness W) = W := by cases W; rfl
-
-@[simp] theorem witness_original (W : (interactiveObject J time queries).Witness F A) :
-    witness (original W) = W := rfl
-
-namespace Protocol
-
-/-- Preserve the original protocol call, with the same named arguments.
-Both forms use the one implementation in `Runtime.reduction`. -/
-noncomputable def reduction {Request' Response' State' RightState' : Type u}
-    {Q : CryptoOracle.Protocol Request' Response' State' RightState'} {JQ : CryptoOracle.WholeInterface Q}
-    {r : Reduction (CryptoOracle.goal P) (CryptoOracle.goal Q)} {targetTime targetQueries : Nat → Nat}
-    (T : CryptoOracle.WholeReduction P Q r J JQ time queries targetTime targetQueries)
-    (hLoss : r.loss.PreservesNegligible) :
-    General.CertifiedReduction (interactiveObject J time queries)
-      (interactiveObject JQ targetTime targetQueries) :=
-  Runtime.reduction T.toRuntime hLoss
-
-end Protocol
-
-export Protocol (reduction)
-
-/-- The old call form still elaborates and transports the same witness. -/
-theorem reduction_protocol {Request' Response' State' RightState' : Type u}
-    {Q : CryptoOracle.Protocol Request' Response' State' RightState'} {JQ : CryptoOracle.WholeInterface Q}
-    {r : Reduction (CryptoOracle.goal P) (CryptoOracle.goal Q)} {targetTime targetQueries : Nat → Nat}
-    (T : CryptoOracle.WholeReduction P Q r J JQ time queries targetTime targetQueries)
-    (hLoss : r.loss.PreservesNegligible) (F A) (W : CryptoOracle.WholeWitness J time queries F A) :
-    (reduction T hLoss).mapWitness F A (witness W) = witness (T.mapWitness F A W) := rfl
 
 end Interactive
 

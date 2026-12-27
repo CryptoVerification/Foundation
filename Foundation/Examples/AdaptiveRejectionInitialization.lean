@@ -1,5 +1,5 @@
 import Foundation.Examples.AdaptiveRejectionLoop
-import Foundation.Examples.OneUseInitialization
+import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
 import Foundation.Crypto.Semantics.Oracle.InitializationContinuation
 
 /-! Actual native key generation followed by an arbitrary finite rejection
@@ -46,7 +46,7 @@ theorem suffix_semantics (key : Bits width) : (suffix native oracle hMismatch st
 
 noncomputable def whole :=
   OneUseInitialization.follow Machine.OneTimePad.keygen native code oracle (frame start)
-    (OneUseInitializationExamples.initialization native code oracle (frame start) width)
+    (OneUseBitInitialization.initialization native code oracle (frame start) width)
     (fun key : Bits width => Machine.PairPreparation.operand [] key.toList []) (fun _ _ _ => rfl)
     (suffix native oracle hMismatch stop rounds start)
     (suffix_entry native oracle hMismatch stop rounds start)
@@ -56,13 +56,13 @@ noncomputable def whole :=
 theorem budget : (whole native oracle hMismatch stop rounds start).budget () =
     6 * width + 5 + rounds * (12 * min width 1 + 34) := by
   unfold whole
-  rw [OneUseInitialization.follow_budget, OneUseInitializationExamples.budget]
+  rw [OneUseInitialization.follow_budget, OneUseBitInitialization.budget]
 
 /-- The public result and total actual cost include the real initializer's
 time marginal, including any correlation its private computation may have. -/
 theorem public_cost : ((whole native oracle hMismatch stop rounds start).costed ()).map
     (fun result => (result.1.2, result.2)) =
-      (((OneUseInitializationExamples.initialization native code oracle (frame start) width).costed ()).map Prod.snd).bind
+      (((OneUseBitInitialization.initialization native code oracle (frame start) width).costed ()).map Prod.snd).bind
         (fun time => (publicKernel hMismatch stop rounds start).map
           (fun result => (result.1, time + result.2))) := by
   unfold whole
@@ -79,7 +79,7 @@ theorem key_public_independence : ((whole native oracle hMismatch stop rounds st
         (fun publicState => (key, publicState))) := by
   unfold whole
   apply OneUseInitialization.follow_key_public_result (view := fun _ output => output)
-  · exact OneUseInitializationExamples.key_distribution native code oracle (frame start) width
+  · exact OneUseBitInitialization.key_distribution native code oracle (frame start) width
   · intro key
     rw [suffix_semantics]
     exact PMF.map_id _

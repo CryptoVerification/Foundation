@@ -1,8 +1,8 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivateKeyCopy
+import Foundation.Crypto.Semantics.Machine.RetainedCopy
 import Foundation.Examples.OneTimePadNative
 
 namespace Foundation.Symmetric.EncryptThenMAC.PrivateCopyExamples
-open Machine PrivateKeyCopy
+open Machine Machine.RetainedCopy
 
 def simulate (start : Configuration) (fuel : Nat) : Configuration × Nat :=
   let (result, used) := Masking.simulate (.native code) false fuel (.running start)

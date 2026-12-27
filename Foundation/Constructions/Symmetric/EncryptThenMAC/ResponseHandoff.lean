@@ -1,4 +1,4 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivateKeyCopy
+import Foundation.Crypto.Semantics.Machine.RetainedCopy
 import Foundation.Constructions.Symmetric.EncryptThenMAC.AuthenticateResponse
 import Foundation.Crypto.Semantics.Machine.Masking
 import Foundation.Crypto.Semantics.Machine.PairPreparation
@@ -42,7 +42,7 @@ noncomputable def step : Control → PMF Control
       PMF.pure (.headerWriting key remaining buffer.moveRight)
   | .copying machine =>
       if machine.halted then PMF.pure (.rewinding machine.inputTape machine.outputTape)
-      else (stepPMF PrivateKeyCopy.code machine).map .copying
+      else (stepPMF Machine.RetainedCopy.code machine).map .copying
   | .rewinding key buffer =>
       match buffer.left with
       | [] => PMF.pure (.authenticating key { inputTape := buffer })
@@ -104,10 +104,10 @@ def keyBytes {width : Nat} (key : TableMAC.Key width) : List Bool :=
   Machine.OneTimePad.pairInput key.1.toList key.2.toList
 
 def copied {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) : Control :=
-  .copying (PrivateKeyCopy.finish (keyBytes key) ((header ciphertext).reverse.map some))
+  .copying (Machine.RetainedCopy.finish (keyBytes key) ((header ciphertext).reverse.map some))
 
 def retainedKey {width : Nat} (key : TableMAC.Key width) : Tape :=
-  PrivateKeyCopy.restored ((keyBytes key).map some ++ [none])
+  Machine.RetainedCopy.restored ((keyBytes key).map some ++ [none])
 
 def preparedMachine {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) : Configuration :=
   { inputTape := fromCells ((header ciphertext ++ keyBytes key).map some ++ [none]) }
@@ -118,7 +118,7 @@ theorem copied_to_authentication {width : Nat} (key : TableMAC.Key width) (ciphe
   have hBudget : (keyBytes key).length + (header ciphertext).length + 2 =
       ((header ciphertext ++ keyBytes key).reverse.length + 1) + 1 := by simp
   rw [hBudget, eval]
-  simp only [copied, step, PrivateKeyCopy.finish, ↓reduceIte, PMF.pure_bind]
+  simp only [copied, step, Machine.RetainedCopy.finish, ↓reduceIte, PMF.pure_bind]
   have hLayout : (keyBytes key).reverse.map some ++ (header ciphertext).reverse.map some =
       (header ciphertext ++ keyBytes key).reverse.map some := by
     simp [List.reverse_append, List.map_append]
@@ -198,9 +198,9 @@ theorem response_stops {width : Nat} (key : TableMAC.Key width) (ciphertext : Op
   rfl
 
 theorem copying_runs {start final : Configuration} {used : Nat}
-    (run : RunsFor PrivateKeyCopy.code start final used) :
+    (run : RunsFor Machine.RetainedCopy.code start final used) :
     eval used (.copying start) = PMF.pure (.copying final) := by
-  have hNoRandom : ∀ tape, Instruction.randomBit tape ∉ PrivateKeyCopy.code := by
+  have hNoRandom : ∀ tape, Instruction.randomBit tape ∉ Machine.RetainedCopy.code := by
     intro tape
     cases tape <;> decide
   induction used generalizing start with
@@ -217,7 +217,7 @@ theorem copying_runs {start final : Configuration} {used : Nat}
       exact ih rest
 
 def starting {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) : Control :=
-  .copying (PrivateKeyCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some))
+  .copying (Machine.RetainedCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some))
 
 /-- Complete execution from the start of native copying, not just a
 postulated copied buffer. The head traversal and stage change are included. -/
@@ -229,10 +229,10 @@ theorem full_response_run {width : Nat} (key : TableMAC.Key width) (ciphertext :
         (authenticate OneBitEncryption.scheme (TableMAC.scheme (fun _ => width)) 0 key ciphertext))) := by
   let budget := 8 * (keyBytes key).length + 5
   let responseBudget := (keyBytes key).length + (header ciphertext).length + 2 + (8 * width + 14)
-  have hNative : PrivateKeyCopy.finish (keyBytes key) ((header ciphertext).reverse.map some) ∈
-      (evalConfigWithin PrivateKeyCopy.code
-        (PrivateKeyCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some)) budget).support := by
-    rw [PrivateKeyCopy.run, PMF.mem_support_pure_iff]
+  have hNative : Machine.RetainedCopy.finish (keyBytes key) ((header ciphertext).reverse.map some) ∈
+      (evalConfigWithin Machine.RetainedCopy.code
+        (Machine.RetainedCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some)) budget).support := by
+    rw [Machine.RetainedCopy.run, PMF.mem_support_pure_iff]
   have hPadded := (mem_support_evalConfigWithin_iff _ _ _ _).mp hNative
   obtain ⟨used, hUsed, actual⟩ := hPadded.toRunsFor_le
   have hCopy := copying_runs actual
@@ -271,7 +271,7 @@ def simulateStep : Control → Control
   | .headerAdvancing key remaining buffer => .headerWriting key remaining buffer.moveRight
   | .copying machine =>
       if machine.halted then .rewinding machine.inputTape machine.outputTape
-      else .copying (Masking.nativeNext PrivateKeyCopy.code machine false)
+      else .copying (Masking.nativeNext Machine.RetainedCopy.code machine false)
   | .rewinding key buffer =>
       match buffer.left with
       | [] => .authenticating key { inputTape := buffer }
@@ -349,7 +349,7 @@ theorem initial_to_copy {width : Nat} (key : TableMAC.Key width) (ciphertext : O
   rw [header_eval]
   simp only [List.append_nil]
   have hStart : ({ inputTape := Tape.ofBits (keyBytes key), outputTape := { left := (header ciphertext).reverse.map some } } : Configuration) =
-      PrivateKeyCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some) := by
+      Machine.RetainedCopy.copying [] (keyBytes key) ((header ciphertext).reverse.map some) := by
     cases keyBytes key <;> rfl
   rw [hStart]
   rfl

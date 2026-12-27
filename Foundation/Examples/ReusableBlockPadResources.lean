@@ -33,7 +33,7 @@ theorem peak (elapsed : Nat) (hElapsed : elapsed ≤ 55 * width + 41) (target : 
     (hTarget : target ∈ (TimedExecution.eval (ReusableBlockPad.step oracle state trace message) elapsed
       (initial (State := State) (width := width))).support) :
     ((Encoded.completeEncoding E).encode
-      (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
+      (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, ReusableBlockPad.code,
         (callerFrame state trace message, target))).length ≤
       bitBound state trace message stateSize stateIncrement responseCap :=
   Encoded.encoded_peak E stateSize hState Machine.OneTimePad.keygen FlaggedBlockXor.code

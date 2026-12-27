@@ -319,8 +319,8 @@ theorem encoded_peak {State : Type*} {n κ : Nat}
       NativeCode.storageBound (code n κ)
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (SimulatorRemember.start entry table beforeOutput))) (steps n κ) := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace (code n κ) (code_native n κ)
-    _ (steps n κ) elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ) (code_native n κ)
+    (NativeCode.frame state trace _) (by trivial) (steps n κ) elapsed within target support
 
 /-- Count code, retained physical frame and the exporter's working cells
 through the actual response return, for every supported intermediate state. -/

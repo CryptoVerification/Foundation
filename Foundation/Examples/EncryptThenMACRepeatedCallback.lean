@@ -7,10 +7,10 @@ open Machine PrivacyMachine
 -- prewritten private response header remains ahead of the copied key.
 #guard [[], [false], [true, false, true, true]].all fun bits =>
   let before := [some false]
-  let (final, used) := Masking.simulate (.native PrivateKeyCopy.code) false (8 * bits.length + 5)
+  let (final, used) := Masking.simulate (.native Machine.RetainedCopy.code) false (8 * bits.length + 5)
     (.running (RetainedResponse.copying [] bits before))
   match final with
-  | .running machine => machine == PrivateKeyCopy.finish bits before && used == 8 * bits.length + 5
+  | .running machine => machine == Machine.RetainedCopy.finish bits before && used == 8 * bits.length + 5
   | _ => false
 
 def code : Source.Code :=

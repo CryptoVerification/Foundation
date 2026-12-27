@@ -73,8 +73,8 @@ The copy's real trace may end before its bound; only the halted response
 frame absorbs the remaining budget, not a running source machine. -/
 theorem completed_response_of_copy_run {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool)
     (copyStart : Configuration)
-    (hCopyRun : evalConfigWithin PrivateKeyCopy.code copyStart (8 * (ResponseHandoff.keyBytes key).length + 5) =
-      PMF.pure (PrivateKeyCopy.finish (ResponseHandoff.keyBytes key)
+    (hCopyRun : evalConfigWithin Machine.RetainedCopy.code copyStart (8 * (ResponseHandoff.keyBytes key).length + 5) =
+      PMF.pure (Machine.RetainedCopy.finish (ResponseHandoff.keyBytes key)
         ((ResponseHandoff.header ciphertext).reverse.map some))) :
     (ResponseHandoff.eval ((8 * (ResponseHandoff.keyBytes key).length + 5) +
       ((ResponseHandoff.keyBytes key).length + (ResponseHandoff.header ciphertext).length + 2 + (8 * width + 14)))
@@ -82,9 +82,9 @@ theorem completed_response_of_copy_run {width : Nat} (key : TableMAC.Key width) 
       PMF.pure (some (ResponseHandoff.retainedKey key, AuthenticateResponse.responseTape key ciphertext)) := by
   let copyBudget := 8 * (ResponseHandoff.keyBytes key).length + 5
   let responseBudget := (ResponseHandoff.keyBytes key).length + (ResponseHandoff.header ciphertext).length + 2 + (8 * width + 14)
-  have hm : PrivateKeyCopy.finish (ResponseHandoff.keyBytes key)
+  have hm : Machine.RetainedCopy.finish (ResponseHandoff.keyBytes key)
       ((ResponseHandoff.header ciphertext).reverse.map some) ∈
-      (evalConfigWithin PrivateKeyCopy.code copyStart copyBudget).support := by
+      (evalConfigWithin Machine.RetainedCopy.code copyStart copyBudget).support := by
     rw [hCopyRun, PMF.mem_support_pure_iff]
   have hPadded := (mem_support_evalConfigWithin_iff _ _ _ _).mp hm
   obtain ⟨used, hUsed, actual⟩ := hPadded.toRunsFor_le

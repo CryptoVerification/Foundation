@@ -31,8 +31,9 @@ theorem encoded_peak (E : FiniteBitEncoding State) (stateSize : State → Nat)
       storageBound n κ
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (start entry table beforeOutput))) horizon := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace
-    (code n κ) (code_native n κ) (start entry table beforeOutput) horizon elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ) (code_native n κ)
+    (NativeCode.frame state trace (start entry table beforeOutput)) (by trivial)
+    horizon elapsed within target support
 
 /-- The actual first-halt endpoint obeys the bound using its own reported
 transition count, rather than charging a longer table-length budget. -/

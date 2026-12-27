@@ -29,7 +29,7 @@ variable {State : Type v} (width : Nat → Nat) (oracle : BitOracle State) (stat
 
 def measure (code : Code) (c : Context State) (target : Control State) :=
   ((Encoded.completeEncoding E).encode
-    (Machine.OneTimePad.keygen, PrivateKeyCopy.code, FlaggedBlockXor.code, code,
+    (Machine.OneTimePad.keygen, Machine.RetainedCopy.code, FlaggedBlockXor.code, code,
       (ReusableBlockPad.callerFrame c.state c.trace c.message, target))).length
 
 def bitCap : Nat → Nat := fun n =>

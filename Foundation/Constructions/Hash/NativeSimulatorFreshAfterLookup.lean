@@ -229,8 +229,9 @@ theorem encoded_peak {State : Type*} (E : FiniteBitEncoding State) (stateSize : 
       NativeCode.storageBound (code n κ)
         (NativePacketComponent.Resources.frameSize stateSize
           (NativeCode.frame state trace (start query table beforeOutput))) horizon := by
-  exact NativeCode.encoded_peak E stateSize hState oracle state trace (code n κ) (code_native n κ)
-    (start query table beforeOutput) horizon elapsed within target support
+  exact NativeCode.encoded_peak_from E stateSize hState oracle (code n κ) (code_native n κ)
+    (NativeCode.frame state trace (start query table beforeOutput)) (by trivial)
+    horizon elapsed within target support
 
 /-- Cache/state marginal of the fixed simulator from the actual missing
 lookup's physical tapes. Terminal recognition is still an explicit condition. -/

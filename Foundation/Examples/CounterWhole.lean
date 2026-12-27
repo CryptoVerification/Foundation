@@ -135,12 +135,12 @@ example (side : Bool) : TargetRealization scheme (reductionTime scheme time) all
 
 /-- Every extracted certificate refers to exactly the emitted executable code. -/
 example :
-    ((Logic.sharedDerivation scheme time allowance).runWitnesses
+    ((Logic.interpretation scheme time allowance).runWitnesses Logic.proof
       (fun _ => typedAttack) sourceWitness).map CertifiedOutput.emitted =
     [(0, ⟨Kind.target, compile false CounterMaskingExamples.attack⟩),
      (0, ⟨Kind.target, compile true CounterMaskingExamples.attack⟩)] := by
-  rw [Derivation.runWitnesses_emitted]
-  exact Logic.run scheme time allowance CounterMaskingExamples.attack
+  rw [Logic.runWitnesses]
+  exact Logic.run CounterMaskingExamples.attack
 
 /-- The conservative certified whole-program budget is 1809 transitions. -/
 example (n : Nat) : reductionTime scheme time n = 1809 := rfl
@@ -151,16 +151,24 @@ def emittedPrograms (output : List (Nat × Sigma system.Code)) :
     | ⟨Kind.target, program⟩ => some (i, program)
     | _ => none
 
+-- The two open positions and the single reused position compile without any model.
 /-- info: true -/
 #guard_msgs in
-#eval emittedPrograms ((Logic.sharedDerivation scheme time allowance).run
+#eval emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.twoProof
+    CounterMaskingExamples.attack) ==
+  [(0, compile false CounterMaskingExamples.attack),
+   (1, compile true CounterMaskingExamples.attack)]
+
+/-- info: true -/
+#guard_msgs in
+#eval emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
     CounterMaskingExamples.attack) ==
   [(0, compile false CounterMaskingExamples.attack),
    (0, compile true CounterMaskingExamples.attack)]
 
 /-- info: [(some false, 39, 1), (some true, 39, 1)] -/
 #guard_msgs in
-#eval (emittedPrograms ((Logic.sharedDerivation scheme time allowance).run
+#eval (emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
     CounterMaskingExamples.attack)).map fun (_, code) =>
   let (out, used) := simulate code CounterMaskingExamples.pad false
     1809 (initial (Machine.encodeSecurityParameter 3) [true])
@@ -168,7 +176,7 @@ def emittedPrograms (output : List (Nat × Sigma system.Code)) :
 
 /-- info: [(none, 38), (none, 38)] -/
 #guard_msgs in
-#eval (emittedPrograms ((Logic.sharedDerivation scheme time allowance).run
+#eval (emittedPrograms (CryptoLogic.Presented.Derivation.run Logic.proof
     CounterMaskingExamples.attack)).map fun (_, code) =>
   let (out, used) := simulate code CounterMaskingExamples.pad false 38 (initial (Machine.encodeSecurityParameter 3) [true])
   (result out, used)
@@ -347,11 +355,12 @@ example (side : Bool) : TargetExecution adaptiveScheme
     (reductionTime adaptiveScheme adaptiveTime) adaptiveAllowance (compile side adaptiveNative) :=
   compiled_execution adaptiveScheme adaptiveTime adaptiveAllowance side _ adaptiveExecution
 
-example : ((Logic.sharedDerivation adaptiveScheme adaptiveTime adaptiveAllowance).runWitnesses
-    (fun _ => adaptiveTyped) adaptiveWitness).map CertifiedOutput.emitted =
+example :
+    ((Logic.interpretation adaptiveScheme adaptiveTime adaptiveAllowance).runWitnesses
+      Logic.proof (fun _ => adaptiveTyped) adaptiveWitness).map CertifiedOutput.emitted =
     [(0, ⟨Kind.target, compile false adaptiveNative⟩),
      (0, ⟨Kind.target, compile true adaptiveNative⟩)] := by
-  rw [Derivation.runWitnesses_emitted]
-  exact Logic.run _ _ _ _
+  rw [Logic.runWitnesses]
+  exact Logic.run adaptiveNative
 
 end CryptoOracle.CounterWholeExamples

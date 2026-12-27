@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Oracle.InteractiveMachine
+import Foundation.Crypto.Semantics.Oracle.WholeRuntime
 import Foundation.Crypto.Semantics.Oracle.QuerySecurity
 
 /-! Full attack runtime for the typed oracle goals. A single finite interactive
@@ -11,7 +11,7 @@ namespace CryptoOracle
 open Foundation.Probability Machine
 open scoped ENNReal
 
-universe u v w
+universe u v
 
 variable {Request Response State RightState : Type u}
 
@@ -65,44 +65,36 @@ noncomputable def execution (J : WholeInterface P) (code : Interactive.Code)
   Interactive.eval code (J.bitOracle (world P n I right))
     (Interactive.Configuration.initial (initialState P n I right) (J.input n I)) fuel
 
+/-- For each world every supported final configuration has completed and
+respects the query limit. Realization matches the entire observable law,
+including the typed world's final state and full transcript. -/
+noncomputable def runtime (J : WholeInterface P) (time queries : Nat → Nat) :
+    WholeRuntime (goal P) where
+  ExecutesWithin F code := ∀ n right finish,
+    finish ∈ (J.execution code n (F n) right (time n)).support →
+      finish.complete ∧ finish.reverseTrace.length ≤ queries n
+  Realizes F A code := ∀ n right,
+    (J.execution code n (F n) right (time n)).map Interactive.observe =
+      ((A n).run (world P n (F n) right) (initialState P n (F n) right)).map J.encodeOutcome
+
 end WholeInterface
 
-/-- One fixed code, outside the security-parameter quantifier, implements all
-local computation. Both worlds must complete without timeout. The observable
-law includes the entire encoded transcript, not just the output bit. -/
-structure WholeWitness {P : Protocol Request Response State RightState} (J : WholeInterface P)
-    (time queries : Nat → Nat) (F : InstanceFamily (goal P))
-    (A : AdversaryFamily (goal P) F) where
-  code : Interactive.Code
-  halts : ∀ n right,
-    Interactive.HaltsWithin code (J.bitOracle (WholeInterface.world P n (F n) right))
-      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
-        (J.input n (F n))) (time n)
-  queries : ∀ n right (finish : Interactive.Configuration (WholeInterface.WorldState P right)),
-    finish ∈ (J.execution code n (F n) right (time n)).support →
-      finish.reverseTrace.length ≤ queries n
-  realizes : ∀ n right,
-    (J.execution code n (F n) right (time n)).map Interactive.observe =
-      ((A n).run (WholeInterface.world P n (F n) right)
-        (WholeInterface.initialState P n (F n) right)).map J.encodeOutcome
-
-def wholeClass {P : Protocol Request Response State RightState} (J : WholeInterface P)
-    (time queries : Nat → Nat) : AdversaryClass (goal P) where
-  admissible F A := Nonempty (WholeWitness J time queries F A)
-
-def WholeSecure {P : Protocol Request Response State RightState} (J : WholeInterface P)
-    (time queries : Nat → Nat) (F : InstanceFamily (goal P)) (ε : Nat → ℝ≥0∞) : Prop :=
-  BoundedByOnWithin (goal P) (wholeClass J time queries) F ε
-
-namespace WholeWitness
-
 variable {P : Protocol Request Response State RightState} {J : WholeInterface P}
-  {time queries : Nat → Nat} {F : InstanceFamily (goal P)}
-  {A : AdversaryFamily (goal P) F}
+  {time queries : Nat → Nat}
+
+namespace WholeRuntime.Witness
+
+variable {F : InstanceFamily (goal P)} {A : AdversaryFamily (goal P) F}
+
+theorem halts (W : (J.runtime time queries).Witness F A) (n : Nat) (right : Bool) :
+    Interactive.HaltsWithin W.code (J.bitOracle (WholeInterface.world P n (F n) right))
+      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
+        (J.input n (F n))) (time n) :=
+  fun finish h => (W.executes n right finish h).1
 
 /-- The query bound applies to the original typed experiment as well as to
 the native implementation: realization preserves the entire transcript. -/
-theorem trace_length_le (W : WholeWitness J time queries F A) (n : Nat) (right : Bool)
+theorem trace_length_le (W : (J.runtime time queries).Witness F A) (n : Nat) (right : Bool)
     (outcome : Outcome Request Response Bool (WholeInterface.WorldState P right))
     (hSupport : outcome ∈ ((A n).run (WholeInterface.world P n (F n) right)
       (WholeInterface.initialState P n (F n) right)).support) :
@@ -118,126 +110,81 @@ theorem trace_length_le (W : WholeWitness J time queries F A) (n : Nat) (right :
   have hLength' : finish.reverseTrace.length = outcome.trace.length := by
     simpa [Interactive.observe, WholeInterface.encodeOutcome] using hLength
   rw [← hLength']
-  exact W.queries n right finish hFinish
+  exact (W.executes n right finish hFinish).2
 
-/-- Increasing the time bound preserves the full distribution. It cannot
-change the attack by changing the experiment's fuel. -/
-def mono (W : WholeWitness J time queries F A)
-    (time' queries' : Nat → Nat) (ht : ∀ n, time n ≤ time' n)
-    (hq : ∀ n, queries n ≤ queries' n) : WholeWitness J time' queries' F A where
+/-- Extra fuel preserves the whole final configuration distribution,
+including the machine state that observation discards. -/
+theorem execution_stable (W : (J.runtime time queries).Witness F A) (n : Nat) (right : Bool)
+    {fuel : Nat} (ht : time n ≤ fuel) :
+    J.execution W.code n (F n) right fuel = J.execution W.code n (F n) right (time n) :=
+  Interactive.eval_eq_of_halts _ _ _ _ _ ((W.halts n right).mono ht) (W.halts n right)
+
+def mono (W : (J.runtime time queries).Witness F A)
+    {time' queries' : Nat → Nat} (ht : ∀ n, time n ≤ time' n) (hq : ∀ n, queries n ≤ queries' n) :
+    (J.runtime time' queries').Witness F A where
   code := W.code
-  halts := fun n right => (W.halts n right).mono (ht n)
-  queries := by
-    intro n right finish hFinish
-    have heq := Interactive.eval_stable W.code
-      (J.bitOracle (WholeInterface.world P n (F n) right))
-      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
-        (J.input n (F n))) (time n) (time' n - time n) (W.halts n right)
-    rw [Nat.add_sub_of_le (ht n)] at heq
-    change finish ∈ (Interactive.eval W.code
-      (J.bitOracle (WholeInterface.world P n (F n) right))
-      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
-        (J.input n (F n))) (time' n)).support at hFinish
-    rw [heq] at hFinish
-    exact (W.queries n right finish hFinish).trans (hq n)
+  executes := by
+    intro n right finish h
+    rw [W.execution_stable n right (ht n)] at h
+    obtain ⟨done, calls⟩ := W.executes n right finish h
+    exact ⟨done, calls.trans (hq n)⟩
   realizes := by
     intro n right
-    have heq := Interactive.eval_stable W.code
-      (J.bitOracle (WholeInterface.world P n (F n) right))
-      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
-        (J.input n (F n))) (time n) (time' n - time n) (W.halts n right)
-    rw [Nat.add_sub_of_le (ht n)] at heq
-    change (Interactive.eval W.code
-      (J.bitOracle (WholeInterface.world P n (F n) right))
-      (Interactive.Configuration.initial (WholeInterface.initialState P n (F n) right)
-        (J.input n (F n))) (time' n)).map Interactive.observe = _
-    rw [heq]
+    rw [W.execution_stable n right (ht n)]
     exact W.realizes n right
 
-end WholeWitness
+end WholeRuntime.Witness
 
-theorem WholeSecure.mono {P : Protocol Request Response State RightState} {J : WholeInterface P}
-    {time time' queries queries' : Nat → Nat}
+/-- Budget weakening is a composable reduction that emits the unchanged
+finite program and runs it against the same stateful oracles. -/
+def WholeInterface.relax (J : WholeInterface P) {time queries time' queries' : Nat → Nat}
+    (ht : ∀ n, time n ≤ time' n) (hq : ∀ n, queries n ≤ queries' n) :
+    WholeRuntime.WholeReduction (Reduction.id (goal P)) (J.runtime time queries)
+      (J.runtime time' queries') where
+  compiler := .identity
+  mapWitness _ _ W := W.mono ht hq
+  code_eq _ _ _ := rfl
+
+theorem WholeInterface.bounded_mono {time' queries' : Nat → Nat}
     {F : InstanceFamily (goal P)} {ε δ : Nat → ℝ≥0∞}
-    (h : WholeSecure J time' queries' F ε) (ht : ∀ n, time n ≤ time' n)
-    (hq : ∀ n, queries n ≤ queries' n) (hεδ : ∀ n, ε n ≤ δ n) :
-    WholeSecure J time queries F δ := by
-  intro A ⟨W⟩ n
-  exact (h A ⟨W.mono time' queries' ht hq⟩ n).trans (hεδ n)
+    (h : BoundedByOnWithin (goal P) (J.runtime time' queries').adversaries F ε)
+    (ht : ∀ n, time n ≤ time' n) (hq : ∀ n, queries n ≤ queries' n) (hεδ : ∀ n, ε n ≤ δ n) :
+    BoundedByOnWithin (goal P) (J.runtime time queries).adversaries F δ :=
+  (J.relax ht hq).bounded F (h.mono hεδ)
 
-/-- A reduction's executable part receives only finite interactive code.
-The mapped witness must certify precisely that compiler's output. -/
-structure WholeReduction {Request' Response' State' RightState' : Type v}
-    (P : Protocol Request Response State RightState) (Q : Protocol Request' Response' State' RightState')
-    (r : Reduction (goal P) (goal Q)) (JP : WholeInterface P) (JQ : WholeInterface Q)
-    (sourceTime sourceQueries targetTime targetQueries : Nat → Nat) where
-  compiler : Interactive.Compiler
-  mapWitness : ∀ (F : InstanceFamily (goal P)) (A : AdversaryFamily (goal P) F),
-    WholeWitness JP sourceTime sourceQueries F A →
-      WholeWitness JQ targetTime targetQueries (r.mapFamily F) (r.mapAdversaryFamily F A)
-  code_eq : ∀ F A W, (mapWitness F A W).code = compiler.run W.code
+namespace WholeRuntime.WholeReduction
 
-namespace WholeReduction
+variable {G : CryptoGoal.{v}} {X : WholeRuntime G} {r : Reduction G (goal P)}
+  (T : WholeReduction r X (J.runtime time queries))
 
-variable {Request' Response' State' RightState' : Type v}
-  {P : Protocol Request Response State RightState} {Q : Protocol Request' Response' State' RightState'}
-  {r : Reduction (goal P) (goal Q)} {JP : WholeInterface P} {JQ : WholeInterface Q}
-  {sourceTime sourceQueries targetTime targetQueries : Nat → Nat}
-
-theorem compiler_halts
-    (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries)
-    (F : InstanceFamily (goal P)) (A : AdversaryFamily (goal P) F)
-    (W : WholeWitness JP sourceTime sourceQueries F A) (n : Nat) (right : Bool) :
+/-- Any source runtime may compile to this interface. In each target world
+the emitted code halts under its advertised time budget. -/
+theorem compiler_halts (F A) (W : X.Witness F A) (n : Nat) (right : Bool) :
     Interactive.HaltsWithin (T.compiler.run W.code)
-      (JQ.bitOracle (WholeInterface.world Q n (r.mapFamily F n) right))
+      (J.bitOracle (WholeInterface.world P n (r.mapFamily F n) right))
       (Interactive.Configuration.initial
-        (WholeInterface.initialState Q n (r.mapFamily F n) right)
-        (JQ.input n (r.mapFamily F n))) (targetTime n) := by
-  rw [← T.code_eq F A W]
-  exact (T.mapWitness F A W).halts n right
+        (WholeInterface.initialState P n (r.mapFamily F n) right)
+        (J.input n (r.mapFamily F n))) (time n) :=
+  fun finish h => (T.compiler_executes F A W n right finish h).1
 
-theorem realizes_emitted
-    (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries)
-    (F : InstanceFamily (goal P)) (A : AdversaryFamily (goal P) F)
-    (W : WholeWitness JP sourceTime sourceQueries F A) (n : Nat) (right : Bool) :
-    (JQ.execution (T.compiler.run W.code) n (r.mapFamily F n) right (targetTime n)).map
+/-- The query limit counts the actual transcript of each emitted run. -/
+theorem compiler_queries (F A) (W : X.Witness F A) (n : Nat) (right : Bool)
+    (finish : Interactive.Configuration (WholeInterface.WorldState P right))
+    (h : finish ∈ (J.execution (T.compiler.run W.code) n (r.mapFamily F n) right (time n)).support) :
+    finish.reverseTrace.length ≤ queries n :=
+  (T.compiler_executes F A W n right finish h).2
+
+/-- Even when a caller supplies extra fuel the emitted code implements the
+same typed outcome, including the state and the full transcript. -/
+theorem emitted_observation (F A) (W : X.Witness F A) (n : Nat) (right : Bool)
+    {fuel : Nat} (ht : time n ≤ fuel) :
+    (J.execution (T.compiler.run W.code) n (r.mapFamily F n) right fuel).map
       Interactive.observe =
       ((r.mapAdversaryFamily F A n).run
-        (WholeInterface.world Q n (r.mapFamily F n) right)
-        (WholeInterface.initialState Q n (r.mapFamily F n) right)).map JQ.encodeOutcome := by
-  rw [← T.code_eq F A W]
+        (WholeInterface.world P n (r.mapFamily F n) right)
+        (WholeInterface.initialState P n (r.mapFamily F n) right)).map J.encodeOutcome := by
+  rw [← T.code_eq F A W, (T.mapWitness F A W).execution_stable n right ht]
   exact (T.mapWitness F A W).realizes n right
 
-theorem preserves (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries) :
-    r.PreservesAdmissibility (wholeClass JP sourceTime sourceQueries)
-      (wholeClass JQ targetTime targetQueries) :=
-  ⟨fun F A ⟨W⟩ => ⟨T.mapWitness F A W⟩⟩
-
-theorem secure (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries)
-    (F : InstanceFamily (goal P)) (ε : Nat → ℝ≥0∞)
-    (h : WholeSecure JQ targetTime targetQueries (r.mapFamily F) ε) :
-    WholeSecure JP sourceTime sourceQueries F (fun n => r.loss.eval n (ε n)) :=
-  r.boundedOnWithin F T.preserves h
-
-noncomputable def id (J : WholeInterface P) (time queries : Nat → Nat) :
-    WholeReduction P P (Reduction.id (goal P)) J J time queries time queries where
-  compiler := .identity
-  mapWitness := fun _ _ W => W
-  code_eq := by intro F A W; rfl
-
-noncomputable def comp {Request'' Response'' State'' RightState'' : Type w}
-    {S : Protocol Request'' Response'' State'' RightState''} {s : Reduction (goal Q) (goal S)}
-    {JS : WholeInterface S} {finalTime finalQueries : Nat → Nat}
-    (T : WholeReduction P Q r JP JQ sourceTime sourceQueries targetTime targetQueries)
-    (U : WholeReduction Q S s JQ JS targetTime targetQueries finalTime finalQueries) :
-    WholeReduction P S (r.comp s) JP JS sourceTime sourceQueries finalTime finalQueries where
-  compiler := .comp T.compiler U.compiler
-  mapWitness := fun F A W => U.mapWitness (r.mapFamily F) (r.mapAdversaryFamily F A)
-    (T.mapWitness F A W)
-  code_eq := by
-    intro F A W
-    rw [U.code_eq, T.code_eq]
-    rfl
-
-end WholeReduction
+end WholeRuntime.WholeReduction
 end CryptoOracle

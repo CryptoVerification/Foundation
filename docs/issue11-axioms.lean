@@ -1,8 +1,11 @@
 import Foundation.Examples.TerminalSecurity
 
 #print axioms CryptoLogic.General.Plan.run_ne_nil
-#print axioms CryptoLogic.General.Derivation.run_ne_nil
-#print axioms CryptoLogic.General.Derivation.runWitnesses_ne_nil
+#print axioms CryptoLogic.General.Plan.run_length
+#print axioms CryptoLogic.Presented.Derivation.run_length
+#print axioms CryptoLogic.Presented.Derivation.run_ne_nil
+#print axioms CryptoLogic.Presented.Interpretation.runWitnesses_length
+#print axioms CryptoLogic.Presented.Interpretation.runWitnesses_ne_nil
 #print axioms CryptoLogic.Presented.Audit.no_unconditional_derivation
 #print axioms CryptoLogic.Presented.Terminal.Rules.programs
 #print axioms CryptoLogic.Presented.Terminal.Rules.emit_close

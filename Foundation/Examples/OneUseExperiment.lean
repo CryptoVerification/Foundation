@@ -1,5 +1,5 @@
-import Foundation.Examples.OneUseInvocation
-import Foundation.Examples.OneUseInitialization
+import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
+import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
 
 /-! One actual experiment includes native uniform key generation, private
 initialization, source call capture, operand preparation, encryption, response
@@ -25,11 +25,11 @@ def operands (key : Bits width) : Machine.PairPreparation.Input :=
 noncomputable def encryption : Procedure (OneUseSource.step listProcedure.code code oracle) (Bits width) Unit :=
   Procedure.ofFixed _
     (fun key => .source false (Machine.PairPreparation.operand [] key.toList []) (caller state trace message))
-    (fun key _ => OneUseInvocationExamples.final (callerMachine message) state trace (operands message key))
+    (fun key _ => OneUseXorInvocation.final (callerMachine message) state trace (operands message key))
     (fun _ => PMF.pure ()) (fun _ => 33 * width + 34)
     (fun key => by
       simpa only [operands, Bits.length_toList, PMF.pure_map, caller] using
-        (OneUseInvocationExamples.run code oracle (callerMachine message) state trace (operands message key)
+        (OneUseXorInvocation.run code oracle (callerMachine message) state trace (operands message key)
           (by rfl) (by rfl) (by rfl) (by rfl)))
 
 noncomputable def continuation :=
@@ -38,21 +38,21 @@ noncomputable def continuation :=
     OneUseInitialization.Control.active (fun _ => rfl)
 
 noncomputable def complete :=
-  (OneUseInitializationExamples.initialization listProcedure.code code oracle (caller state trace message) width).seq
+  (OneUseBitInitialization.initialization listProcedure.code code oracle (caller state trace message) width).seq
     ((continuation oracle state trace message).reindex (fun result => result.1))
     (fun _ _ _ => rfl) (fun _ => 33 * width + 34) (fun _ _ _ => Nat.le_refl _)
 
 theorem budget : (complete oracle state trace message).budget () = 39 * width + 39 := by
-  change (OneUseInitializationExamples.initialization listProcedure.code code oracle (caller state trace message) width).budget () + (33 * width + 34) = _
-  rw [OneUseInitializationExamples.budget]
+  change (OneUseBitInitialization.initialization listProcedure.code code oracle (caller state trace message) width).budget () + (33 * width + 34) = _
+  rw [OneUseBitInitialization.budget]
   omega
 
 def final (key : Bits width) : OneUseInitialization.Control State :=
-  .active (OneUseInvocationExamples.final (callerMachine message) state trace (operands message key))
+  .active (OneUseXorInvocation.final (callerMachine message) state trace (operands message key))
 
 theorem semantics : (complete oracle state trace message).semantics () =
     (uniform (Bits width)).map (fun key => ((key, ()), ())) := by
-  simp [complete, continuation, encryption, OneUseInitializationExamples.initialization,
+  simp [complete, continuation, encryption, OneUseBitInitialization.initialization,
     OneUseInitialization.semantics, Machine.PrivateBitGeneration.native, Machine.Procedure.ofFixed,
     Procedure.seq, Procedure.reindex, Procedure.transport, Procedure.ofFixed,
     PMF.map, Function.comp_def]
@@ -76,7 +76,7 @@ theorem run :
   have h := (complete oracle state trace message).final_run ()
     (fun result _ => by
       simp [complete, continuation, encryption, Procedure.seq, Procedure.reindex, Procedure.transport,
-        Procedure.ofFixed, OneUseInitialization.step, OneUseSource.step, OneUseInvocationExamples.final,
+        Procedure.ofFixed, OneUseInitialization.step, OneUseSource.step, OneUseXorInvocation.final,
         Reification.timedStep, Reification.terminal, PMF.pure_map])
     (39 * width + 39) (by rw [budget])
   rw [semantics] at h
@@ -104,7 +104,7 @@ theorem ciphertext_uniform : ciphertext oracle state trace message =
   have he : ∀ key : Bits width, response (final state trace message key) =
       true :: (Foundation.Symmetric.OneTimePad.encrypt key message).toList := by
     intro key
-    simp [response, final, OneUseInvocationExamples.final, operands, Machine.Configuration.outputBits,
+    simp [response, final, OneUseXorInvocation.final, operands, Machine.Configuration.outputBits,
       ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
       Foundation.Symmetric.OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
     exact (Machine.OneTimePad.toList_xor key message).symm.trans

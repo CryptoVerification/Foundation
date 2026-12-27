@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.PRGTerminal
-import Foundation.Crypto.Logic.Presented.TerminalLegacy
+import Foundation.Crypto.Meta.General.TerminalExtraction
 import Foundation.Examples.LogicAudit
 
 /-! Semantic-only zero-query observations and executable examples for the

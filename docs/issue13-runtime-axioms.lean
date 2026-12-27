@@ -7,7 +7,7 @@ import Foundation.Examples.ServiceCaller
 
 #print axioms CryptoOracle.WholeRuntime.Witness.admissible
 #print axioms CryptoOracle.WholeRuntime.admissible_iff_nonempty
-#print axioms CryptoOracle.WholeRuntime.ofPredicates
+#print axioms CryptoOracle.WholeRuntime.adversaries
 #print axioms CryptoOracle.WholeRuntime.WholeReduction.compiler_executes
 #print axioms CryptoOracle.WholeRuntime.WholeReduction.realizes_emitted
 #print axioms CryptoOracle.WholeRuntime.WholeReduction.preserves
@@ -15,21 +15,15 @@ import Foundation.Examples.ServiceCaller
 #print axioms CryptoOracle.WholeRuntime.WholeReduction.secure
 #print axioms CryptoOracle.WholeRuntime.WholeReduction.comp_emitted
 #print axioms CryptoOracle.WholeInterface.runtime
-#print axioms CryptoOracle.WholeWitness.runtimeEquiv
-#print axioms CryptoOracle.WholeReduction.runtimeEquiv
-#print axioms CryptoOracle.WholeReduction.toRuntime_mapWitness
-#print axioms CryptoOracle.WholeReduction.toRuntime_id
-#print axioms CryptoOracle.WholeReduction.toRuntime_comp
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.id_mapWitness
+#print axioms CryptoOracle.WholeRuntime.WholeReduction.comp_mapWitness
 #print axioms CryptoLogic.General.Backends.runtimeObject
 #print axioms CryptoLogic.General.Backends.Interactive.runtimeEquiv
-#print axioms CryptoLogic.General.Backends.Interactive.Runtime.reduction
-#print axioms CryptoLogic.General.Backends.Interactive.Protocol.reduction
+#print axioms CryptoLogic.General.Backends.Interactive.reduction
 #print axioms CryptoLogic.General.Backends.Interactive.reduction_mapWitness
 #print axioms CryptoLogic.General.Backends.Interactive.reduction_compiler
 #print axioms CryptoLogic.General.Backends.Interactive.reduction_comp_run
 #print axioms CryptoLogic.General.Backends.Interactive.reduction_comp_witness
-#print axioms CryptoLogic.General.Backends.Interactive.reduction_protocol
-#print axioms CryptoLogic.General.Backends.Interactive.witness_original
 
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.merge_compression
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Source.decode_encode

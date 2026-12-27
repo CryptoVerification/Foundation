@@ -1,15 +1,19 @@
-import Foundation.Crypto.Meta.Soundness
+import Foundation.Crypto.Meta.General.RegisteredPaths
 import Foundation.Examples.MachineProgramTransformation
 import Foundation.Constructions.ElGamal.PrimeOrderLogic
 
+/-! A proof with an unused assumption, an observable compiler order and
+a guard added by cut. Executable code is computed from the diagram alone. -/
 namespace CryptoLogic.Examples
 
 open Machine Machine.Examples
+open General.Backends (Kind system nativeObject)
+open CategoryTheory
+
+set_option backward.isDefEq.respectTransparency false
 
 inductive Object where
-  | source
-  | middle
-  | target
+  | source | middle | target
   deriving DecidableEq, Repr
 
 inductive Primitive : Object → Object → Type where
@@ -17,166 +21,183 @@ inductive Primitive : Object → Object → Type where
   | constant : Primitive .middle .target
   | guard : Primitive .target .target
 
-/-- Three syntactically distinct objects with the existing toy machine goal.
-Different code transformations make compiler order observable. -/
-def language : Language where
+abbrev language : General.Language system where
   Object := Object
-  Primitive := Primitive
-  primitiveCompiler := fun e => match e with
-    | .append => .suffix [.halt]
-    | .constant => constantAnswerCompiler
-    | .guard => .guarded
+  machine := fun _ => .native
+  Unary := Primitive
+  unaryCompiler := fun e => match e with
+    | .append => .primitive (.native (.suffix [.halt]))
+    | .constant => .primitive (.native constantAnswerCompiler)
+    | .guard => .primitive (.native .guarded)
+  Binary := fun _ _ _ => PEmpty
+  binaryCompilers := fun e => nomatch e
 
-noncomputable def signature : Signature language where
-  interpret := fun _ => SecurityObject.ppt bitGoal bitInterface
-  certificate := fun e => match e with
-    | .append => CertifiedReduction.ofTransformation bitInterface bitInterface
-        (Reduction.id bitGoal) appendHaltTransformation AdvantageBound.id_preservesNegligible
-    | .constant => CertifiedReduction.ofTransformation bitInterface bitInterface
-        constantAnswerReduction constantAnswerTransformation AdvantageBound.id_preservesNegligible
-    | .guard => CertifiedReduction.ofTransformation bitInterface bitInterface
-        (Reduction.id bitGoal) (Reduction.MachineProgramTransformation.guarded bitInterface)
-        AdvantageBound.id_preservesNegligible
-  compiler_eq := by intro _ _ e; cases e <;> rfl
+noncomputable def signature : General.Signature language where
+  interpret := fun _ => nativeObject (SecurityObject.ppt bitGoal bitInterface)
+  unary := fun e => match e with
+    | .append => General.Backends.Native.reduction (CertifiedReduction.ofTransformation
+        bitInterface bitInterface (Reduction.id bitGoal) appendHaltTransformation
+        AdvantageBound.id_preservesNegligible)
+    | .constant => General.Backends.Native.reduction (CertifiedReduction.ofTransformation
+        bitInterface bitInterface constantAnswerReduction constantAnswerTransformation
+        AdvantageBound.id_preservesNegligible)
+    | .guard => General.Backends.Native.reduction (CertifiedReduction.ofTransformation
+        bitInterface bitInterface (Reduction.id bitGoal)
+        (Reduction.MachineProgramTransformation.guarded bitInterface)
+        AdvantageBound.id_preservesNegligible)
+  unary_compiler := by intro _ _ e; cases e <;> rfl
+  binary := fun e => nomatch e
+  left_compiler := fun e => nomatch e
+  right_compiler := fun e => nomatch e
 
-def route : ReductionExpr language .source .target :=
-  .seq (.primitive .append) (.primitive .constant)
+abbrev parameters : Presented.Parameters language where
+  Family := fun _ => Unit
+  unary := fun _ _ => ()
+  left := fun e => nomatch e
+  right := fun e => nomatch e
 
-/-- The first assumption is unused; extraction must select position one. -/
-def context : Context signature :=
-  [⟨.middle, bitFamily⟩, ⟨.target, bitFamily⟩]
+noncomputable def interpretation : Presented.Interpretation parameters signature where
+  family := fun _ => bitFamily
+  unary := by
+    intro X Y r _
+    induction r with
+    | identity => rfl
+    | primitive e => cases e <;> rfl
+    | seq r s hr hs =>
+      change _ = (s.eval signature).reduction.mapFamily ((r.eval signature).reduction.mapFamily _)
+      rw [← hr (), ← hs ()]
+  left := fun e => nomatch e
+  right := fun e => nomatch e
 
-/-- Use the public rules with a noncomputable signature, rather than constructing
-records by hand. These definitions must remain executable. -/
-def targetHypothesis : Derivation signature context .target bitFamily :=
-  Derivation.hypothesis (S := signature) (Γ := context) ⟨1, by decide⟩
+def first : General.ReductionExpr language .source .middle := .primitive .append
+def second : General.ReductionExpr language .middle .target := .primitive .constant
+def route := first.seq second
 
-def derivation : Derivation signature context .source bitFamily :=
-  Derivation.transport (S := signature) (Γ := context) route bitFamily targetHypothesis
+abbrev context : Presented.Context parameters where
+  length := 2
+  claim := Fin.cases ⟨.middle, ()⟩ (fun _ => ⟨.target, ()⟩)
 
-example : derivation.extract.index.val = 1 := rfl
+def targetHypothesis : Presented.Derivation parameters context .target () :=
+  Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters) (Γ := context) 1
 
-/-- Append runs first and is then replaced by the constant compiler. Reversing
-that order would instead leave two halt instructions. -/
-example : derivation.compiler.run randomOutputBit = haltImmediately := rfl
+def proof : Presented.Derivation parameters context .source () :=
+  Presented.Derivation.transport (P := parameters) (Γ := context) route () targetHypothesis
 
-example : derivation.compiler.runCode (Program.encode randomOutputBit) =
-    some (Program.encode haltImmediately) := by
-  rw [ProgramCompiler.runCode_encode]
+theorem compile (p : Program) :
+    (Presented.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), p⟩ =
+      [⟨(1 : Fin 2), haltImmediately⟩] := rfl
+
+example : ((Program.decode (Program.encode randomOutputBit)).map
+    fun p => Program.encode (route.compiler.run p)) = some (Program.encode haltImmediately) := by
+  rw [Program.decode_encode]
   rfl
-
-def sourceProgram : BoundedProgram where
-  program := randomOutputBit
-  budget := fun _ => 2
-  polynomial := PolynomiallyBounded.const 2
-  halts := randomOutputBit_haltsWithin_any
-
-example (m : Nat) : (route.eval signature).budget sourceProgram m = 1 := rfl
 
 noncomputable def sourceWitness : (signature.interpret .source).Witness bitFamily
     (bitInterface.realizeFamily bitFamily randomOutputBit (fun _ => 2)) where
-  bounded := sourceProgram
+  code := randomOutputBit
+  resources := fun _ => 2
+  executes := ⟨PolynomiallyBounded.const 2, randomOutputBit_haltsWithin_any⟩
   realizes := rfl
   admissible := randomOutputBit_ppt
 
-example : (derivation.mapWitness sourceWitness).bounded.program = haltImmediately := by
-  exact (derivation.mapWitness_program sourceWitness).trans rfl
-example : PolynomiallyBounded (derivation.mapWitness sourceWitness).bounded.budget :=
-  (derivation.mapWitness sourceWitness).bounded.polynomial
+theorem emitted :
+    (interpretation.runWitnesses proof _ sourceWitness).map General.CertifiedOutput.emitted =
+      [(1, ⟨Kind.native, haltImmediately⟩)] := by
+  rw [Presented.Interpretation.runWitnesses_emitted]
+  rfl
 
-example : PolynomiallyBounded (derivation.runBounded sourceProgram).budget :=
-  (derivation.runBounded sourceProgram).polynomial
+theorem budget (m : Nat) :
+    (interpretation.runWitnesses proof _ sourceWitness).map
+      (fun out => out.witness.resources m) = [1] := rfl
 
-example (input : List Bool) :
-    HaltsWithin (derivation.compiler.run randomOutputBit) input
-      ((derivation.runBounded sourceProgram).budget input.length) :=
-  derivation.compiler_halts sourceProgram input
-
-example (hTarget : (signature.interpret .target).Secure bitFamily) :
+theorem selected_secure (h : (signature.interpret .target).Secure bitFamily) :
     (signature.interpret .source).Secure bitFamily :=
-  derivation.sound_of_selected hTarget
+  interpretation.secure_of_single proof rfl h
 
-example : ¬ Nonempty (Derivation signature [] .source bitFamily) := by
+example (Γ : Presented.Context parameters) (h : Γ.length = 0) :
+    ¬ Nonempty (Presented.Derivation parameters Γ .source ()) := by
   rintro ⟨d⟩
-  exact d.no_empty
+  have i := (Presented.Derivation.plan d).first
+  have hi := i.isLt
+  omega
 
-def replacementContext : Context signature :=
-  [⟨.target, bitFamily⟩, ⟨.middle, bitFamily⟩]
+abbrev replacementContext : Presented.Context parameters where
+  length := 2
+  claim := Fin.cases ⟨.target, ()⟩ (fun _ => ⟨.middle, ()⟩)
 
-def guardedRoute : ReductionExpr language .target .target :=
-  .primitive .guard
+def guardedRoute : General.ReductionExpr language .target .target := .primitive .guard
 
-example (m : Nat) : ((route.seq guardedRoute).eval signature).budget sourceProgram m =
-    GuardedCompiler.rawTraceBudget (fun _ => 1) m := rfl
+def guarded : Presented.Derivation parameters replacementContext .target () :=
+  Presented.Derivation.transport (P := parameters) (Γ := replacementContext) guardedRoute ()
+    (Foundation.Logic.Derivation.hypothesis
+      (T := Presented.presentation parameters) (Γ := replacementContext) 0)
 
-def guardedDerivation :
-    Derivation signature replacementContext .target bitFamily :=
-  Derivation.transport (S := signature) (Γ := replacementContext) guardedRoute bitFamily
-    (Derivation.hypothesis (S := signature) (Γ := replacementContext) ⟨0, by decide⟩)
+/-- Move the selected assumption from one to zero, replacing it by a
+guarded proof. The unused assumption moves to one. -/
+def replacement : replacementContext ⟶ context :=
+  Foundation.Logic.Polygraph.Cell.ofForest (Fin.cases
+    (motive := fun i => Foundation.Logic.Derivation (Presented.presentation parameters)
+      replacementContext (context.claim i))
+    (Foundation.Logic.Derivation.hypothesis
+      (T := Presented.presentation parameters) (Γ := replacementContext) 1)
+    (fun _ => guarded))
 
-/-- Replace the used assumption by a nontrivial guarded derivation, and move
-it to position zero. Both dependency selection and emitted code must change. -/
-def replacement (i : Fin context.length) :
-    Derivation signature replacementContext (context[i]).object (context[i]).family :=
-  match i with
-  | ⟨0, _⟩ => Derivation.hypothesis (S := signature) (Γ := replacementContext)
-      ⟨1, by decide⟩
-  | ⟨1, _⟩ => guardedDerivation
-  | ⟨n + 2, h⟩ => False.elim (by simp [context] at h)
+def cut := replacement ≫ proof.arrow
 
-def substituted : Derivation signature replacementContext .source bitFamily :=
-  derivation.substitute replacement
+theorem cut_run (p : Program) :
+    (Presented.programs parameters).map cut.op ⟨(0 : Fin 1), p⟩ =
+      [⟨(0 : Fin 2), GuardedCompiler.rawCompile haltImmediately⟩] := rfl
 
-example : substituted.extract.index.val = 0 := rfl
-example : substituted.compiler.run randomOutputBit =
-    GuardedCompiler.rawCompile haltImmediately := rfl
-example : (substituted.mapWitness sourceWitness).bounded.program =
-    GuardedCompiler.rawCompile haltImmediately := by
-  exact (substituted.mapWitness_program sourceWitness).trans rfl
-example : PolynomiallyBounded (substituted.mapWitness sourceWitness).bounded.budget :=
-  (substituted.mapWitness sourceWitness).bounded.polynomial
+theorem cut_budget (m : Nat) :
+    (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).map
+      (fun out => out.witness.resources m) =
+      [GuardedCompiler.rawTraceBudget (fun _ => 1) m] := rfl
 
-example (h : replacementContext.Valid) : (signature.interpret .source).Secure bitFamily :=
-  substituted.sound h
+theorem cut_emitted :
+    (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).map General.CertifiedOutput.emitted =
+      [(0, ⟨Kind.native, GuardedCompiler.rawCompile haltImmediately⟩)] := by
+  rw [Presented.Interpretation.runWitnesses_emitted]
+  rfl
 
-/- Kernel evaluation of the executable compiler interpreter is independent
-of the signature's noncomputable semantic interpretation. -/
+example (h : (signature.interpret .target).Secure bitFamily) :
+    (signature.interpret .source).Secure bitFamily :=
+  interpretation.secure_of_single (cut.forest 0) rfl h
+
+/-- Each output gives both a polynomial bound and termination on arbitrary
+raw inputs. This holds uniformly over the position of the assumption. -/
+theorem execution {Δ : Presented.Context parameters}
+    (out : General.CertifiedOutput (interpretation.context Δ)) :
+    PolynomiallyBounded out.witness.resources ∧
+      ∀ input, HaltsWithin out.witness.code input (out.witness.resources input.length) :=
+  out.witness.executes
+
+theorem cut_halts (input : List Bool) :
+    HaltsWithin (GuardedCompiler.rawCompile haltImmediately) input
+      (GuardedCompiler.rawTraceBudget (fun _ => 1) input.length) := by
+  let out := (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).head (by
+    apply List.ne_nil_of_length_pos
+    exact Nat.zero_lt_one)
+  exact (execution out).2 input
+
 #guard (ProgramCompiler.comp (.suffix [.halt]) (.constant [.halt])).run [] = [.halt]
 #guard (ProgramCompiler.comp (.constant [.halt]) (.suffix [.halt])).run [] = [.halt, .halt]
 
-/- Run the actual derivation's compiler using Lean's executable evaluator.
-The noncomputable semantic signature is absent from this computation. -/
+def evaluate {Δ : Presented.Context parameters} {X} (d : Presented.Derivation parameters Δ X ())
+    (p : Program) : List (Nat × Program) :=
+  ((Presented.programs parameters).map d.arrow.op ⟨(0 : Fin 1), p⟩).map
+    fun x => (x.1.val, x.2)
+
+#guard evaluate targetHypothesis randomOutputBit == [(1, randomOutputBit)]
+#guard evaluate proof randomOutputBit == [(1, haltImmediately)]
+#guard evaluate (cut.forest 0) randomOutputBit == [(0, GuardedCompiler.rawCompile haltImmediately)]
+
 /-- info: true -/
 #guard_msgs in
-#eval targetHypothesis.compiler.run randomOutputBit == randomOutputBit
-/-- info: true -/
-#guard_msgs in
-#eval derivation.compiler.run randomOutputBit == haltImmediately
-/-- info: true -/
-#guard_msgs in
-#eval substituted.compiler.run randomOutputBit == GuardedCompiler.rawCompile haltImmediately
+#eval ((ElGamal.Logic.reductionExpr [.halt] [.halt]).compiler.run ([] : Program) : Program).length == 1900
 
-/- The executable ElGamal language takes code directly, without a semantic
-representation certificate. Small payloads exercise the full compiler evaluator. -/
-/-- info: true -/
-#guard_msgs in
-#eval ((ElGamal.Logic.reductionExpr [.halt] [.halt]).compiler.run []).length == 1900
-
-/-- This must compile as a computable definition despite the noncomputable
-concrete interpretation and arbitrary instance-family parameter. -/
-def concreteCompilerForFamily
-    (F : InstanceFamily (ElGamal.representedINDCPAGoal
-      ElGamal.PrimeOrderRepresentation.sampling ElGamal.PrimeOrderRepresentation.Domain
-      ElGamal.PrimeOrderRepresentation.embed)) : ProgramCompiler :=
-  (ElGamal.PrimeOrderRepresentation.logicDerivation F).compiler
-
-example (F) : concreteCompilerForFamily F =
-    ElGamal.PrimeOrderRepresentation.logicCompiler := rfl
-
-/-- The emitted concrete code is definitionally the existing native simulator.
-This checks the computable wrapper without materializing its very large code. -/
-example (F) (source : Program) :
-    (concreteCompilerForFamily F).run source =
-      ElGamal.PrimeOrderRepresentation.chooseNormalizer.simulatorCode source := rfl
+example (source : Program) :
+    Presented.Derivation.run ElGamal.PrimeOrderRepresentation.logicDerivation source =
+      [(0, ⟨Kind.native, ElGamal.PrimeOrderRepresentation.chooseNormalizer.simulatorCode source⟩)] :=
+  ElGamal.PrimeOrderRepresentation.logicDerivation_compiler source
 
 end CryptoLogic.Examples
