@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Oracle.OneUseProgramInitialization
 native-generated key. Whole execution includes generation, all rounds and a
 real caller terminal. No concrete bit-width or query transcript is fixed. -/
 namespace CryptoOracle.Interactive.OneUseInitializedRounds
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}
@@ -49,6 +50,7 @@ theorem run (horizon : Nat) (hBudget : 6 * width + 5 + cap ≤ horizon) :
   simp only [consumers] at h
   simp_rw [OneUseSourceRounds.Certificate.consumer_semantics] at h
   simp only [PMF.map_comp] at h
-  convert h using 1 <;> rfl
+  convert h using 1
+  rfl
 
 end CryptoOracle.Interactive.OneUseInitializedRounds

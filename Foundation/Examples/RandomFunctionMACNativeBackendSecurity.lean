@@ -36,11 +36,11 @@ ideal execution, including adaptive requests and the actual final comparison. -/
 theorem idealGame_eq_distinguisher :
     idealGame oracle callerOracle serverState callerState =
       RandomFunctionMACSchedules.idealExperiment
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack) := by
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack) := by
   rw [idealGame_eq_family, Native.family_game_eq]
   simpa only [RandomFunctionMACSchedules.idealExperiment, RandomFunctionMACSchedules.familyExperiment, id_eq] using
     (RandomFunctionMACProofEdits.cached_family_eq (uniform (Message → Tag)) id
-      RandomFunctionMACSchedules.Examples.attack).symm
+      RandomFunctionMACSchedules.ThreeQueries.attack).symm
 
 theorem ideal_security :
     eventProb (idealGame oracle callerOracle serverState callerState) (· = true) ≤ (256 : ℝ≥0∞)⁻¹ := by
@@ -52,9 +52,9 @@ physical ideal execution under the SAME explicit PRF distinguisher premise. -/
 theorem keyed_against_physical {Key : Type} (keys : PMF Key) (evaluate : Key → Message → Tag)
     (epsilon : ℝ≥0∞)
     (prf : eventProb (RandomFunctionMACSchedules.familyExperiment keys evaluate
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack)) (· = true) ≤
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack)) (· = true) ≤
       eventProb (RandomFunctionMACSchedules.idealExperiment
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack)) (· = true) + epsilon) :
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack)) (· = true) + epsilon) :
     eventProb (Native.familyGame keys evaluate) (· = true) ≤
       eventProb (idealGame oracle callerOracle serverState callerState) (· = true) + epsilon := by
   rw [idealGame_eq_distinguisher, Native.family_game_eq]
@@ -64,9 +64,9 @@ include oracle callerOracle serverState callerState in
 theorem keyed_security {Key : Type} (keys : PMF Key) (evaluate : Key → Message → Tag)
     (epsilon : ℝ≥0∞)
     (prf : eventProb (RandomFunctionMACSchedules.familyExperiment keys evaluate
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack)) (· = true) ≤
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack)) (· = true) ≤
       eventProb (RandomFunctionMACSchedules.idealExperiment
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack)) (· = true) + epsilon) :
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack)) (· = true) + epsilon) :
     eventProb (Native.familyGame keys evaluate) (· = true) ≤ epsilon + (256 : ℝ≥0∞)⁻¹ := by
   calc
     _ ≤ eventProb (idealGame oracle callerOracle serverState callerState) (· = true) + epsilon :=

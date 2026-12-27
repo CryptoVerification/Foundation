@@ -8,7 +8,8 @@ import Foundation.Crypto.Semantics.Machine.RepresentationLayout
 The rewind's richer contract retains the scratch blank cells produced by
 erasure. No cells are silently normalized at either handoff. -/
 namespace Machine.GeneratedMaskPreparation
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 theorem erase_entry_exact (message : List Bool) (key : Bits message.length) :

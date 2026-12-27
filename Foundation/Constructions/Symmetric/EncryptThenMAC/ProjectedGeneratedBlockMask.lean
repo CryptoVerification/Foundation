@@ -8,7 +8,6 @@ key projection need not be injective or reconstruct the internal result. -/
 namespace Foundation.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMask
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open Foundation.Examples
 universe u v w
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Result : Type w} {width : Nat}

@@ -4,7 +4,7 @@ import Foundation.Crypto.Semantics.Oracle.NativePacketCodeResources
 /-! Faithful storage bounds for the entire physical request/lookup/update/
 export controller, including the pre-admission frame and every working tape. -/
 namespace Foundation.Hash.Native.SimulatorQueryPacket
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

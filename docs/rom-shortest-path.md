@@ -100,7 +100,7 @@
    `Physical.emitted_joint` は保持表、結果、両履歴、署名リスト、最終検証を結び、
    `physical_gap` が実行の成功確率の差を評価する。
    `Logic.interpretation` は `Backends.Interactive.reduction` を通じて
-   `Presented` のコード・証拠・安全性の解釈を与える。
+   `Crypto.Proof` に対するコード・証拠・安全性の解釈を与える。
 
 ## モデルの範囲
 

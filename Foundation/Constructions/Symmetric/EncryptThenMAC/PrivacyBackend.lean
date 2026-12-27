@@ -6,6 +6,8 @@ only finite source instructions. Public inputs and CPU certificates are kept
 in resources; neither the stopping bound nor a semantic decision tree is
 compiled into the controller. This is the privacy half of EtM, not a complete
 two-assumption operational realization. -/
+open Crypto (CodeSystem Compiler)
+
 namespace Foundation.Symmetric.EncryptThenMAC.PrivacyBackend
 open CryptoLogic CryptoLogic.General Foundation.Probability CryptoOracle
 open PrivacyGameCodec NativePrivacyGame

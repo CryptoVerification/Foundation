@@ -4,7 +4,7 @@ import Foundation.Constructions.Hash.NativeSimulatorLookupDispatch
 The retained native frame and the returned packet share the same sampled
 value. This still does not implement terminal recognition or repeat calls. -/
 namespace Foundation.Hash.Native.SimulatorLookupDispatch
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

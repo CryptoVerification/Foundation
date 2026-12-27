@@ -5,7 +5,6 @@ the digest. At the mismatch exit a bit of the nonempty key precedes the flag.
 This distinguishes the exits even for zero-width digests and payloads. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

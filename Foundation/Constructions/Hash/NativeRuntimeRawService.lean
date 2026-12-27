@@ -8,7 +8,7 @@ from the explicit fixed prior environment. No request decoder is executed
 by begin: supported requests already have the proved runtime bit syntax. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

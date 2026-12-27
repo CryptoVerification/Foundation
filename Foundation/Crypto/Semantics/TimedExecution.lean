@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 /-! Composition of actual probabilistic execution stages with variable costs.
 A stage retains its final state and the number of transitions it used. Its

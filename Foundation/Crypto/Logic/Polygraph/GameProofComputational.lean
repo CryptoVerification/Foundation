@@ -9,6 +9,8 @@ syntax, now in certified computational reductions. Higher cells must preserve
 the actual reduction outputs, programs, resources and loss functions.
 Symbolic additive charge bags alone do NOT determine nonlinear computational
 loss transformers. No statistical coupling is inferred from this model. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Computational
 open General
 open scoped ENNReal

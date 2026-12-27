@@ -7,7 +7,8 @@ through the same observed-game interface. No XOR semantics or caller query
 clock is assumed here. Consumer contracts must establish actual machine laws,
 terminal exits and budgets. Observations are mathematical projections. -/
 namespace CryptoLogic.General.OneUseContractObservedBackend
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive
+open Foundation (Bits)
+open Foundation.Probability CryptoOracle.Interactive
 universe u v
 set_option backward.isDefEq.respectTransparency false
 

@@ -7,9 +7,9 @@ execution witnesses; no membership of arbitrary mathematical observers is
 silently postulated. PRG security itself remains a cryptographic premise. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionSecurity
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Symmetric.EncryptThenMAC Foundation.Examples
+open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General
-open ReusableBlockPad.NativeObserver (publicCaller observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (publicCaller observer)
 open scoped ENNReal
 universe u v w
 set_option backward.isDefEq.respectTransparency false

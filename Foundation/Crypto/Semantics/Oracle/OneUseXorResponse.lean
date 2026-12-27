@@ -4,6 +4,7 @@ import Foundation.Crypto.Semantics.Machine.PreparedXor
 /-! Arbitrary-width XOR from separate physical operands to a resumed caller.
 The key is still supplied in the private store; key generation is separate. -/
 namespace CryptoOracle.Interactive.OneUseXorResponse
+open Foundation (Bits)
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 open Machine.OneTimePad.Prepared
 universe u
@@ -17,10 +18,10 @@ noncomputable def response (input : Machine.PairPreparation.Input) :=
     (fun _ machine => machine.outputBits) (fun _ output => finish_output _ output [])
     (fun input => input.first.length)
     (fun input output h => by
-      change output ∈ (PMF.pure (Machine.OneTimePad.xorList input.first input.second)).support at h
+      change output ∈ (PMF.pure (Bits.xorList input.first input.second)).support at h
       rw [PMF.mem_support_pure_iff] at h
       subst output
-      exact le_of_eq (xorList_length input.first input.second input.sameLength))
+      exact le_of_eq (Bits.xorList_length_left input.first input.second input.sameLength))
     input input (by rfl)
 
 theorem budget (input : Machine.PairPreparation.Input) :
@@ -32,7 +33,7 @@ theorem budget (input : Machine.PairPreparation.Input) :
 
 theorem semantics (input : Machine.PairPreparation.Input) :
     (response code oracle saved state trace request input).semantics () =
-      PMF.pure (((input, ()), ()), OneUseSource.nativeResult input (Machine.OneTimePad.xorList input.first input.second)) := by
+      PMF.pure (((input, ()), ()), OneUseSource.nativeResult input (Bits.xorList input.first input.second)) := by
   unfold response
   rw [OneUseSource.preparedResponse_semantics]
   simp [listProcedure, Machine.Procedure.ofFixed, Procedure.ofFixed, PMF.pure_map]
@@ -43,7 +44,7 @@ theorem distribution (input : Machine.PairPreparation.Input) :
       PMF.pure (OneUseSource.Control.source true
         (Machine.PairPreparation.operand [] input.first input.firstTail)
         (NativeCallback.resumed saved state trace request
-          (true :: Machine.OneTimePad.xorList input.first input.second))) := by
+          (true :: Bits.xorList input.first input.second))) := by
   unfold response
   rw [OneUseSource.preparedResponse_distribution]
   simp [listProcedure, Machine.Procedure.ofFixed, Procedure.ofFixed, PMF.pure_map]

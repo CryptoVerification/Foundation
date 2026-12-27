@@ -7,7 +7,7 @@ import Foundation.Crypto.Semantics.Oracle.NativeSubroutine
 existing four-instruction native rewind. No host table reconstruction or
 free removal of the retained outer blank is performed. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- A failed search has traversed every original record without changing

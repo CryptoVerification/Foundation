@@ -4,7 +4,7 @@ import Foundation.Constructions.Hash.NativeSimulatorUniformControl
 fresh-bit generation, message construction and native request preparation. -/
 namespace Foundation.Hash.Native.SimulatorUniform
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorIdealService
+open SimulatorIdealService
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat} {State : Type}

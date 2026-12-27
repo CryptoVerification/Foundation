@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Oracle.OneUseInitialization
 /-! Uniform private bit generation starts the actual one-use source at any width.
 The initial attacker configuration is retained throughout initialization. -/
 namespace CryptoOracle.Interactive.OneUseBitInitialization
-open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
+open Foundation (Bits)
+open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} (native : Machine.Program) (code : Code) (oracle : BitOracle State)

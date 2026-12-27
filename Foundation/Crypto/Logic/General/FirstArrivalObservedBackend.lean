@@ -5,6 +5,8 @@ import Foundation.Crypto.Semantics.BoundaryStability
 The supplied joint law must equal the stopped physical execution and all
 its branches must terminate. Peak bounds refer to the same unstopped step
 relation, initial state, finite code and analysis horizon. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.FirstArrivalObservedBackend
 open Foundation.Probability TimedExecution
 universe u v w

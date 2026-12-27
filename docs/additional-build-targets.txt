@@ -1,17 +1,3 @@
-Foundation.Constructions.Hash.NativeConfiguredMACCorrectness
-Foundation.Constructions.Hash.NativeConfiguredMACQueryLaw
-Foundation.Crypto.Logic.Polygraph.CorrelatedRecovery
-Foundation.Crypto.Logic.Polygraph.NativeCanonicalCoupling
-Foundation.Crypto.Logic.Polygraph.NativeCleanCoupling
-Foundation.Crypto.Logic.Polygraph.NativePreparedInterpretation
-Foundation.Crypto.Logic.Polygraph.NativeRetainedCoherence
-Foundation.Crypto.Logic.Polygraph.RecoverySamplingObstruction
-Foundation.Crypto.Semantics.Machine.NativeFourKeyRealization
-Foundation.Examples.BalancedRewindingResources
-Foundation.Examples.CrossingRewindingCost
-Foundation.Examples.HigherMarginalObstruction
-Foundation.Examples.IntegralFillingExtraction
-Foundation.Examples.NestedRewindingCost
-Foundation.Examples.ProbeRewindingCorrection
-Foundation.Examples.RandomFunctionMACLocalRealization
-Foundation.Examples.RewindingExitLaw
+# Full library and executable checks, in addition to the default import.
+Foundation.All
+Foundation.Examples

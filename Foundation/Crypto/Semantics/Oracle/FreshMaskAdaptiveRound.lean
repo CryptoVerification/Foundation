@@ -8,7 +8,8 @@ native fresh-key encryption. Counter updates, request capture/export,
 component loading/computation/export and caller resumption are charged.
 The caller's next request is the actual preceding ciphertext. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveRound
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
@@ -18,7 +19,7 @@ variable {State : Type u} (oracle : BitOracle State)
 noncomputable def runtime := CallerRuntime.packet FreshMaskCallerService.componentStep
   FreshMaskCallerService.begin FreshMaskCallerService.ready AdaptiveBitstringLoop.code oracle
 
-noncomputable def service (retained : Unit) (caller : Machine.Configuration) (state : State)
+noncomputable def service (_retained : Unit) (caller : Machine.Configuration) (state : State)
     (trace : List (List Bool × List Bool)) (request : List Bool) :=
   FreshMaskCallerService.rawExecution AdaptiveBitstringLoop.code oracle caller state trace request
 
@@ -47,7 +48,7 @@ theorem selection_run (state : State) (remaining : Nat) (past : List (Option Boo
       Reification.timedStep, Reification.terminal, Reification.perform, Reification.action, transition,
       AdaptiveBitstringLoop.code, Machine.Instruction.next, Machine.Configuration.tape,
       Machine.Configuration.updateTape, Machine.Configuration.advance, Tape.ofBits, Tape.moveRight,
-      List.replicate_succ, PMF.pure_map]
+      List.replicate_succ]
   rw [show 2 * request.length + 5 = 2 + (2 * request.length + 3) by omega, TimedExecution.eval_add,
     hPrepare, PMF.pure_bind]
   exact SourcePrefix.capture_run AdaptiveBitstringLoop.code oracle

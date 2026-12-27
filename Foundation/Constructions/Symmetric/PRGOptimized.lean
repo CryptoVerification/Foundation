@@ -7,6 +7,8 @@ The tagged finite code selects the original or fused masking controller.
 All native attack instructions and randomness remain unchanged. Execution
 uses the same cell-level transition accounting, with one phase dispatch
 removed. Quantitative security retains the original two-branch loss. -/
+open Crypto (CodeSystem)
+
 namespace Foundation.Symmetric.Generator.Optimized
 open Foundation.Probability Machine CryptoLogic.General
 open CryptoLogic.General.ResourceImprovement

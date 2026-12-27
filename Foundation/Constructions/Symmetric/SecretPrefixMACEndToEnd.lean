@@ -56,7 +56,7 @@ theorem physical_bound (i : Nat) :
 All numerical guarantees refer to these two particular programs. -/
 theorem end_to_end (g : Growth s) (hk : ∀ᶠ i in Filter.atTop, i ≤ s.κ i) :
     let image := ((wholeReduction p).mapWitness family A W).code
-    (CryptoLogic.Presented.programs Logic.parameters).map Logic.proof.arrow.op
+    (Crypto.programs Logic.parameters).map Logic.proof.arrow.op
       ⟨(0 : Fin 1), W.code⟩ = [⟨(0 : Fin 1), image⟩] ∧
     encoded image = encoded W.code + 26 ∧
     PolynomiallyBounded (inputLength s) ∧ PolynomiallyBounded (queries s) ∧

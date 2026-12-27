@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Machine.FreshMaskResponse
 loading, native computation and packet delivery. No prepared tape is assumed.
 The public request length determines the complete actual elapsed time. -/
 namespace Machine.FreshMaskPacketService
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 theorem entry_equivalent (message : List Bool) :

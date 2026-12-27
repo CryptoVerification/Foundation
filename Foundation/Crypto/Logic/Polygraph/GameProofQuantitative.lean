@@ -7,6 +7,8 @@ import Foundation.Crypto.Meta.General.ResourceSecurity
 /-! Directed game proofs with finite quantitative code/execution contracts.
 Constant statistical losses are permitted, but no asymptotic security theorem
 is inferred. Every local comparison checks actual loss transformers. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Quantitative
 open General
 open scoped ENNReal

@@ -6,7 +6,7 @@ hidden by a constant reply. -/
 namespace Foundation.Examples.NativeSimulatorIdealService
 
 open Foundation.Hash Foundation.Hash.Native Foundation.Hash.Native.SimulatorIdealService
-open Foundation.Symmetric Foundation.Probability TimedExecution
+open Foundation.Probability TimedExecution
 
 def z : Bits 1 := fun _ => false
 def o : Bits 1 := fun _ => true

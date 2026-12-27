@@ -5,7 +5,7 @@ import Foundation.Crypto.Meta.General.TerminalExtraction
 observer, public message pair and time budget are used in both worlds. -/
 namespace Foundation.Symmetric.OneTimePad.Terminal
 
-open Foundation.Probability CryptoLogic.Presented.Terminal
+open Foundation.Probability Crypto.Terminal
 open CryptoLogic.General CryptoLogic.General.Backends
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false

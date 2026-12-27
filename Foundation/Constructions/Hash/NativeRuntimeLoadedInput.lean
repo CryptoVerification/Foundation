@@ -7,7 +7,6 @@ execution from that physical layout and the preceding charged raw-loader
 handoff. Request allocation and encoding are not free runtime operations. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric
 open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 

@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Machine.NativePacketServiceExactTime
 /-! The fresh-key example's certified joint cost is its actual first-return
 law, not merely the time at which a padded execution can be observed. -/
 namespace Machine.FreshMaskPacketService
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 theorem costed_is_first_return (message : List Bool) :

@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Machine.NativeFirstArrival
 /-! The existing six-instruction one-time-pad key generator as a reusable
 closed native component. Width is marker data, never generated code. -/
 namespace Machine.NativeBitSampler
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 theorem closed (start target : Configuration) (inside : start.pc < OneTimePad.keygen.length)

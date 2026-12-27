@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.BoundaryExactTime
 before its complete horizon. Absorption excludes every earlier halt and
 identifies the composed cumulative cost with the actual first halt. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveExecution
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
@@ -34,7 +35,7 @@ theorem run_before_halt (rounds : Nat) (state : State) (past : List (Option Bool
         AdaptiveBitstringLoop.machine, ResponseLoading.loaded, ResponseLoading.fromCells,
         Reification.timedStep, Reification.terminal, Reification.perform, Reification.action, transition,
         AdaptiveBitstringLoop.code, Machine.Instruction.next, Machine.Configuration.tape,
-        Machine.Configuration.advance, Tape.ofBits, PMF.pure_map]
+        Tape.ofBits, PMF.pure_map]
   | succ rounds ih =>
       have hr := (FreshMaskAdaptiveRound.round oracle state rounds past request trace).law ()
         ((rounds + 1) * (72 * request.length + 58) + 1) (by

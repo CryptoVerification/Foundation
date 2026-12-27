@@ -5,7 +5,7 @@ The separator and arbitrary cells beyond it survive exactly. This provides
 physical reusable-table entries; it does not load a new query or implement
 terminal recognition. -/
 namespace Foundation.Hash.Native.SimulatorLookupContextRestore
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

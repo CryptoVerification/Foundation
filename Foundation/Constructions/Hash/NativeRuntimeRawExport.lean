@@ -6,7 +6,7 @@ in one continuing controller. The endpoint retains the actual native frame,
 compression cache and prior history. Compression remains an atomic capability. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

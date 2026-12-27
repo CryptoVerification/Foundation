@@ -107,14 +107,14 @@ theorem mixed_kernel (state : fairWin.Outcome) :
 
 /-- Reuse any actual backend execution certificate; no fabricated machine
 model, runtime estimate or code equivalence assumption is introduced. -/
-def certifiedExchange {K : General.CodeSystem} {m n : K.Machine}
+def certifiedExchange {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{0, 0} K m} {Y : General.SecurityObject.{0, 0} K n}
     (reduction : General.CertifiedReduction X Y) (F A) (W : X.Witness F A) :
     Cell4 (Certified.gameFirst reduction F A W replacement)
       (Certified.reductionFirst reduction F A W replacement) :=
   Certified.interchange reduction F A W replacement
 
-theorem certified_loss {K : General.CodeSystem} {m n : K.Machine}
+theorem certified_loss {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{0, 0} K m} {Y : General.SecurityObject.{0, 0} K n}
     (reduction : General.CertifiedReduction X Y) (F A) (W : X.Witness F A) :
     (Certified.reductionFirst reduction F A W replacement).loss = 1 / 2 :=

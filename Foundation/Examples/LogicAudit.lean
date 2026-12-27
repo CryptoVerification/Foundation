@@ -1,4 +1,4 @@
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Bounds
 
 /-! Independent checks of the calculus's logical contracts. These proofs use
 only the public constructors and model interface, not the reconstruction proof.
@@ -47,7 +47,8 @@ theorem provable_iff_all_models (A : T.Judgment) :
 
 end Foundation.Logic.Audit
 
-namespace CryptoLogic.Presented.Audit
+namespace Crypto.Audit
+open CryptoLogic
 
 universe a b p
 set_option linter.checkUnivs false
@@ -55,8 +56,8 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- The current cryptographic instance contains no unconditional security
 axiom. Its unary and binary rules cannot prove anything from an empty context. -/
-theorem no_unconditional_derivation {K : General.CodeSystem}
-    {L : General.Language.{a, b} K} (P : Parameters.{a, b, p} L) (A : Claim P) :
+theorem no_unconditional_derivation {K : Crypto.CodeSystem}
+    {L : Crypto.Language.{a, b} K} (P : Params.{a, b, p} L) (A : Claim P) :
     ¬ Nonempty (Foundation.Logic.Derivation (presentation P)
       (Foundation.Logic.Context.empty (presentation P)) A) := by
   apply Foundation.Logic.Audit.no_closed_without_nullary
@@ -65,4 +66,4 @@ theorem no_unconditional_derivation {K : General.CodeSystem}
   | transport r F => change 0 < 1; decide
   | binary e F => change 0 < 2; decide
 
-end CryptoLogic.Presented.Audit
+end Crypto.Audit

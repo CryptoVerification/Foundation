@@ -6,7 +6,7 @@ straight-line code contains every block. The runtime program embeds the
 public initial and terminal values. Its instruction count and address
 bounds depend only on their widths. -/
 namespace Foundation.Hash.Native.Structured
-open CryptoOracle CryptoOracle.Interactive Machine Foundation.Symmetric
+open CryptoOracle CryptoOracle.Interactive Machine
 open CryptoOracle.Interactive.StructuredCodeStorage
 open CryptoOracle.Interactive.EncodedStorage (addressCap)
 set_option backward.isDefEq.respectTransparency false

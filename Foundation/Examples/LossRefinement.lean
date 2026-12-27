@@ -1,4 +1,4 @@
-import Foundation.Crypto.Logic.Presented.Refinement
+import Foundation.Crypto.Diagram.Normalize
 import Foundation.Constructions.Symmetric.PRGPolygraph
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -57,7 +57,7 @@ theorem after_cut {k : Nat} (r : Fin 1 → LossTree k) (a : Nat → Nat) (δ : N
 occurrences of the same hypothesis cannot be contracted to one. -/
 theorem prg_no_contraction (G : Foundation.Symmetric.Generator)
     (time : Nat → Nat) (F : InstanceFamily G.encryptionGoal) :
-    ¬ CryptoLogic.Polygraph.Derivation.loss
+    ¬ Crypto.Diagram.loss
       (Foundation.Symmetric.Generator.Polygraph.interpretation G time F)
       Foundation.Symmetric.Generator.Polygraph.proof ≤ leaf := by
   intro h

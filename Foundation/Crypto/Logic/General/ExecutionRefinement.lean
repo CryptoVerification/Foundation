@@ -3,6 +3,8 @@ import Foundation.Crypto.Logic.General.Execution
 /-! Add proved resource conditions to existing represented attack classes.
 Code, resources, realization and cryptographic losses are retained. Original
 admissibility is preserved, even for objects whose realization is broader. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General
 universe u v
 set_option backward.isDefEq.respectTransparency false

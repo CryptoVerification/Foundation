@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Logic.Equiv.Prod
 
 /-! Exposing one independent coordinate of a finite uniform function.

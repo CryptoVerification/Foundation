@@ -1,6 +1,8 @@
 import Foundation.Crypto.Meta.General.Normalization
 import Foundation.Examples.GeneralResources
 
+open Crypto (Compiler Plan)
+
 namespace CryptoLogic.General.NormalizationExamples
 
 open Backends Foundation.Symmetric
@@ -37,44 +39,44 @@ example : redundant.normalize =
 #eval
   let p := Foundation.Symmetric.Examples.testProgram
   Foundation.Symmetric.LogicExamples.programs
-    (Presented.Derivation.runNormalized Generator.Presented.proof p) ==
+    (Crypto.Proof.runNormalized Generator.Logic.proof p) ==
     [(0, .masked false p), (0, .masked true p)]
 
 -- Each path loses its terminal identity while the target instructions stay intact.
 /-- info: ([3, 3], [1, 1]) -/
 #guard_msgs in
 #eval
-  let paths := (CryptoLogic.Presented.Derivation.plan Generator.Presented.proof).paths
+  let paths := (Crypto.Proof.plan Generator.Logic.proof).paths
   (paths.map (fun (_, ⟨_, c⟩) => nodes c),
     (Plan.normalizePaths paths).map (fun (_, ⟨_, c⟩) => nodes c))
 
 -- Interactive compilation is supported by the same normalizer.
 /-- info: true -/
 #guard_msgs in
-#eval (Presented.Derivation.runNormalized Examples.oracle CryptoOracle.Examples.adaptiveCode).map
+#eval (Crypto.Proof.runNormalized Examples.oracle CryptoOracle.Examples.adaptiveCode).map
     (fun (i, c) => (i, Examples.summary c)) == [(0, Kind.interactive, false, 4)]
 
 example (p : Machine.Program) :
-    Presented.Derivation.runNormalized Generator.Presented.proof p =
-      Presented.Derivation.run Generator.Presented.proof p :=
-  Presented.Derivation.runNormalized_eq _ _
+    Crypto.Proof.runNormalized Generator.Logic.proof p =
+      Crypto.Proof.run Generator.Logic.proof p :=
+  Crypto.Proof.runNormalized_eq _ _
 
 -- Each optimized branch yields the complete original execution certificate.
 example (G : Generator) (F : InstanceFamily G.encryptionGoal) :
-    let M := Generator.Presented.interpretation G (fun _ => 2) F
-    (((M.tree Generator.Presented.proof).extract.map BranchLeaf.normalize).map
+    let M := Generator.Logic.interpretation G (fun _ => 2) F
+    (((M.tree Generator.Logic.proof).extract.map BranchLeaf.normalize).map
       (fun leaf => leaf.runWitness _ (ResourceExamples.prgWitness G F))) =
-      M.runWitnesses Generator.Presented.proof _ (ResourceExamples.prgWitness G F) :=
+      M.runWitnesses Generator.Logic.proof _ (ResourceExamples.prgWitness G F) :=
   Tree.normalize_witnesses _ _ _
 
 example :
     (Examples.interpretation.runWitnesses Examples.oracle _ Examples.oracleWitness).map
       CertifiedOutput.emitted =
-      Presented.Derivation.runNormalized Examples.oracle Examples.oracleWitness.code :=
+      Crypto.Proof.runNormalized Examples.oracle Examples.oracleWitness.code :=
   Examples.interpretation.normalized_emitted _ _ _
 
 example :
-    let paths := (Presented.Derivation.plan Generator.Presented.proof).paths
+    let paths := (Crypto.Proof.plan Generator.Logic.proof).paths
     Plan.normalizePaths (Plan.normalizePaths paths) = Plan.normalizePaths paths :=
   Plan.normalizePaths_idempotent _
 

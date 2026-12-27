@@ -167,7 +167,7 @@ Dual.peak n κ m l p = 2048 * (b + 1) * (b + 1)
 
 ## 具体例の辿り方
 
-[NativeIdealWholeExecutionExamples.lean](../Foundation/Constructions/Hash/NativeIdealWholeExecutionExamples.lean)
+[NativeIdealWholeExecutionExamples.lean](../Foundation/Examples/Hash/NativeIdealWholeExecution.lean)
 の `Dual.Examples.four_rounds` は `n = κ = 1`、初期表が空で外部カウンタが 0 の場合を扱う。
 カウンタが 1 のときだけ能力は 1 を返す。最初の返答が 0 のときだけ後続三回へ進む。
 

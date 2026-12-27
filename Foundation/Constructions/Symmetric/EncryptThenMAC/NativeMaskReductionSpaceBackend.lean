@@ -8,9 +8,9 @@ condition remains in force, so resource profiles cannot change the challenge
 law or supply hidden advice. No code or game is changed by certification. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionSpaceBackend
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Symmetric.EncryptThenMAC Foundation.Examples
+open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General ContractObservedBackend
-open ReusableBlockPad.NativeObserver (publicCaller observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (publicCaller observer)
 universe u
 set_option backward.isDefEq.respectTransparency false
 

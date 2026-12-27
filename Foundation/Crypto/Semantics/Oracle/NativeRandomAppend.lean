@@ -6,7 +6,8 @@ input tape. Unlike the marker-driven OTP sampler, width determines finite
 code; no width marker is allocated on the input tape holding private data.
 Existing fair-bit semantics and uniform_bits_cons supply the distribution. -/
 namespace CryptoOracle.Interactive.NativeRandomAppend
-open Machine Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 def code : Nat → Code

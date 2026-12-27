@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Proof-only schedules of information revelation and private commitments.
 A policy's input type contains only its declared dependencies. Unavailable

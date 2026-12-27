@@ -1,9 +1,12 @@
+import Foundation.Probability.Discrete
 import Foundation.Crypto.Logic.General.Execution
 
 /-! Register an observed native experiment against a cryptographic goal.
 Concrete adapters supply execution/resource predicates and exact game laws;
 this interface does not assign a cost to arbitrary host computations. Finite
 code remains in the code system, while runtime evidence remains in resources. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General
 open Foundation.Probability
 open scoped ENNReal

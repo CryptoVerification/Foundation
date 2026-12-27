@@ -4,6 +4,8 @@ import Foundation.Crypto.Logic.Polygraph.ComputationalComparison
 /-! Finite quantitative reductions with actual code and execution evidence.
 Unlike CertifiedReduction, constant statistical errors are permitted. Secure
 asymptotic transport requires an explicit promotion proof. -/
+open Crypto (CodeSystem Compiler)
+
 namespace CryptoLogic.General
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false

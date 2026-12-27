@@ -6,7 +6,7 @@ measure. A cycle exhausts the cursor, collisions take the first predecessor,
 and the IV is always checked before trying to consume a row. -/
 namespace Foundation.Hash.Native.SimulatorUniform
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorIdealService
+open SimulatorIdealService
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat} {State : Type}

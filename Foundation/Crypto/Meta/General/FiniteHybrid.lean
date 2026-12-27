@@ -1,11 +1,13 @@
 import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.Presented.Category
+import Foundation.Crypto.Category
 import Foundation.Crypto.Semantics.Security.ThreeGames
 import Mathlib.Data.List.OfFn
 
-/-! Fixed finite hybrids. A single presented proof supplies the executable
+/-! Fixed finite hybrids. A single proof supplies the executable
 plan, the quantitative bound, and a native execution witness for each
 adjacent edge. The games are parameters only of the interpretation. -/
+open Crypto (CodeSystem Language Signature)
+
 namespace CryptoLogic.General.FiniteHybrid
 
 open Backends Foundation.Probability
@@ -27,41 +29,33 @@ abbrev language : Language system where
   binaryCompilers := fun _ =>
     (.primitive (.native .identity), .primitive (.native .identity))
 
-abbrev parameters : Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun _ _ => ()
-  right := fun _ _ => ()
+abbrev parameters := Crypto.Params.unit language
 
-abbrev context (count : Nat) : Presented.Context parameters where
+abbrev context (count : Nat) : Crypto.Context parameters where
   length := count
   claim i := ⟨(i.val, i.val + 1), ()⟩
 
 /-- Build the initial segment of a fixed list of adjacent premises. -/
 def partialProof (count : Nat) : (length : Nat) → length + 1 ≤ count →
-    Presented.Derivation parameters (context count) (0, length + 1) ()
-  | 0, _ => Foundation.Logic.Derivation.hypothesis
-      (T := Presented.presentation parameters) (Γ := context count)
-      ⟨0, by change 0 < count; omega⟩
+    Crypto.Proof (context count) (0, length + 1) ()
+  | 0, _ => .hyp 0 (by change 0 < count; omega)
   | length + 1, _ =>
-      Presented.Derivation.binary (P := parameters) (Γ := context count)
-        (Binary.split 0 (length + 1) (length + 1 + 1)) ()
+      .binary (Binary.split 0 (length + 1) (length + 1 + 1))
         (partialProof count length (by omega))
-        (Foundation.Logic.Derivation.hypothesis (T := Presented.presentation parameters)
-          (Γ := context count) ⟨length + 1, by change length + 1 < count; omega⟩)
+        (.hyp (length + 1) (by change length + 1 < count; omega))
 
 /-- A chain with `length + 1` edges and those exact context positions. -/
-def proof (length : Nat) : Presented.Derivation parameters (context (length + 1)) (0, length + 1) () :=
+def proof (length : Nat) : Crypto.Proof (context (length + 1)) (0, length + 1) () :=
   partialProof (length + 1) length le_rfl
 
 theorem partial_run (count length : Nat) (h : length + 1 ≤ count) (code : Machine.Program) :
-    Presented.Derivation.run (partialProof count length h) code =
+    Crypto.Proof.run (partialProof count length h) code =
       (List.range (length + 1)).map (fun i => (i, (⟨Kind.native, code⟩ : Sigma system.Code))) := by
   induction length with
   | zero => rfl
   | succ length ih =>
-      unfold Presented.Derivation.run at ih ⊢
-      change (((Presented.Derivation.plan (partialProof count length _)).run code) ++
+      unfold Crypto.Proof.run at ih ⊢
+      change (((Crypto.Proof.plan (partialProof count length _)).run code) ++
         [((⟨length + 1, by omega⟩ : Fin count), (⟨Kind.native, code⟩ : Sigma system.Code))]).map
         (fun (i, packed) => (i.val, packed)) = _
       rw [List.map_append, ih]
@@ -69,7 +63,7 @@ theorem partial_run (count length : Nat) (h : length + 1 ≤ count) (code : Mach
       rfl
 
 theorem run (length : Nat) (code : Machine.Program) :
-    Presented.Derivation.run (proof length) code =
+    Crypto.Proof.run (proof length) code =
       (List.range (length + 1)).map (fun i => (i, (⟨Kind.native, code⟩ : Sigma system.Code))) :=
   partial_run _ _ le_rfl code
 
@@ -83,16 +77,11 @@ noncomputable def signature (games : Nat → ThreeGames.Game) : Signature langua
   right_compiler := by intro X Y Z e; cases e; rfl
 
 noncomputable def interpretation (games : Nat → ThreeGames.Game) :
-    Presented.Interpretation parameters (signature games) where
-  family := fun _ _ => ()
-  unary := by
-    intro X Y r _
-    induction r with
-    | identity => rfl
-    | primitive p => nomatch p
-    | seq => rfl
-  left := by intros; rfl
-  right := by intros; rfl
+    Crypto.Model parameters (signature games) :=
+  .unit (signature games) (fun _ _ => ())
+    (fun e => nomatch e)
+    (by intros; rfl)
+    (by intros; rfl)
 
 variable (games : Nat → ThreeGames.Game)
 
@@ -210,7 +199,7 @@ theorem emitted_halts (length : Nat) (A)
     (W : (nativeObject (ThreeGames.object (games 0)
       (games (length + 1)))).Witness (fun _ => ()) A)
     (entry : Nat × Sigma system.Code)
-    (he : entry ∈ Presented.Derivation.run (proof length) W.code) (input : List Bool) :
+    (he : entry ∈ Crypto.Proof.run (proof length) W.code) (input : List Bool) :
     ∃ i, i < length + 1 ∧ entry = (i, ⟨Kind.native, W.code⟩) ∧
       Machine.HaltsWithin W.code input (W.resources input.length) := by
   rw [run, List.mem_map] at he
@@ -219,7 +208,7 @@ theorem emitted_halts (length : Nat) (A)
 
 /-- Sum the separate execution budgets for all emitted programs. -/
 theorem total_budget (length : Nat) (code : Machine.Program) (budget : Nat → Nat) (size : Nat) :
-    ((Presented.Derivation.run (proof length) code).map (fun _ => budget size)).sum =
+    ((Crypto.Proof.run (proof length) code).map (fun _ => budget size)).sum =
       (length + 1) * budget size := by
   rw [run, List.map_map]
   change ((List.range (length + 1)).map (fun _ : Nat => budget size)).sum = _

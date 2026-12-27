@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Quantitative compatibility for prescribed deterministic state transports.
 States may have different types, and transports need not be injective.

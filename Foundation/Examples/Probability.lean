@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 namespace Foundation.Examples.Probability
 

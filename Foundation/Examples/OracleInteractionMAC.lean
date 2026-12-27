@@ -31,7 +31,7 @@ def initialProgram : Program Message Tag Context :=
 theorem attack_decomposition :
     initialProgram.bind (fun context => .query (firstMessage context.coin) fun repeated =>
       .done ((7 : Message), if context.coin then repeated else context.second)) =
-      RandomFunctionMACSchedules.Examples.attack := rfl
+      RandomFunctionMACSchedules.ThreeQueries.attack := rfl
 
 theorem first_ne_seven (coin : Bool) : firstMessage coin ≠ (7 : Message) := by cases coin <;> decide
 
@@ -127,7 +127,7 @@ def packedSigning (function : Message → Tag) (out : Outcome Message Tag (Messa
 
 noncomputable def rawSigning : PMF (Tag × Store) :=
   (uniform (Message → Tag)).bind fun function =>
-    (RandomFunctionMACSchedules.Examples.attack.run (eager function) []).map (packedSigning function)
+    (RandomFunctionMACSchedules.ThreeQueries.attack.run (eager function) []).map (packedSigning function)
 
 noncomputable def blockSigning : PMF (Tag × Store) :=
   prefixLaw.map fun pair =>
@@ -155,7 +155,7 @@ noncomputable def refreshedSigning : PMF (Tag × Store) :=
 refreshed final function has the original eager marginal; its coupling to
 the old function is intentionally not identified with the identity. -/
 theorem refreshed_signing_eq : refreshedSigning = rawSigning := by
-  have refreshed := eager_resample_unqueried RandomFunctionMACSchedules.Examples.attack
+  have refreshed := eager_resample_unqueried RandomFunctionMACSchedules.ThreeQueries.attack
     (fun _ => (7 : Message)) RandomFunctionMACPosterior.signing_fresh
   have projected := congrArg (PMF.map (fun pair => packedSigning pair.2 pair.1)) refreshed
   simpa [refreshedSigning, rawSigning, packedSigning, resample, update,

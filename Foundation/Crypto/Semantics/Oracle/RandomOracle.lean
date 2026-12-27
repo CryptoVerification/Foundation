@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.Program
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Lazy sampling inside the existing adaptive oracle semantics. Only the
 response alphabet is finite. The input alphabet need not be finite or countable.

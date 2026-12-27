@@ -4,7 +4,7 @@ import Foundation.Crypto.Semantics.Oracle.PrivateEncodedStorage
 /-! Full finite-program and private-runtime bit bounds for the actual
 arbitrary-width adaptive echo example, including native key generation. -/
 namespace Foundation.OneUseAdaptiveEchoExamples
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive
+open Foundation.Probability CryptoOracle.Interactive
 universe u
 variable {State : Type u}
 

@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 import Mathlib.Data.Rat.Defs
 
 /-! A feasibility test for an obstruction-based non-realizability argument.

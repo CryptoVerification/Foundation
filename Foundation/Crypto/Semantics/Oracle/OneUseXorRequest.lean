@@ -8,6 +8,7 @@ validation, success and spent-key rejection are selected by proofs only;
 the executed controller performs its existing physical checks. Invalid
 fresh requests preserve the unused key. Tape suffixes remain unrestricted. -/
 namespace CryptoOracle.Interactive.OneUseXorRequest
+open Foundation (Bits)
 open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
@@ -15,7 +16,7 @@ variable {State : Type u}
 
 def reply (spent : Bool) (key request : List Bool) : List Bool :=
   if spent then [false]
-  else if key.length = request.length then true :: Machine.OneTimePad.xorList key request
+  else if key.length = request.length then true :: Bits.xorList key request
   else [false]
 
 def used (spent : Bool) (key request : List Bool) : Bool :=

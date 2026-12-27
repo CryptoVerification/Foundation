@@ -8,7 +8,6 @@ program. Actual private frames, public transcripts, and response cells remain
 in the final distribution. The halt itself costs one native transition. -/
 namespace Foundation.Hash.Native.AdaptivePublicCaller
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

@@ -6,6 +6,8 @@ halts preserves all transitions, including random branches, for any protocol
 adapter. Code length grows with depth while its time certificate is unchanged.
 Parameter-indexed emitted syntax is not silently called a uniform program;
 here an explicit elimination theorem supplies the original fixed program. -/
+open Crypto (Compiler)
+
 namespace CryptoLogic.General.CertifiedPipeline.Examples
 open CryptoLogic.General.Backends
 universe u v w

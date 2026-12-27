@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Machine.OneTimePad
 by a key block. Each message bit is preceded by true; false terminates the
 message block. All copies, scans and head movements are native instructions. -/
 namespace Machine.FlaggedBlockXor
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 10000
 set_option linter.unusedSimpArgs false
@@ -151,54 +152,54 @@ def finish (before : List (Option Bool)) (key cipher : List Bool) : Configuratio
 theorem xor_run (before : List (Option Bool)) (pastKey pastCipher key message : List Bool)
     (hLength : key.length = message.length) :
     evalConfigWithin code (xoring before pastKey key pastCipher message) (7 * key.length + 2) =
-      PMF.pure (finish before (pastKey ++ key) (pastCipher ++ Machine.OneTimePad.xorList key message)) := by
+      PMF.pure (finish before (pastKey ++ key) (pastCipher ++ Bits.xorList key message)) := by
   induction key generalizing pastKey pastCipher message with
   | nil =>
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, finish, cells, Instruction.next,
-        Configuration.advance, Configuration.tape, Machine.OneTimePad.xorList, PMF.pure_bind]
+        Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
       | cons m messages =>
           rw [show 7 * (bit :: rest).length + 2 = 7 + (7 * rest.length + 2) by simp; omega,
             evalConfigWithin_add, xor_bit, PMF.pure_bind, ih _ _ messages (by simpa using hLength)]
-          simp [finish, Machine.OneTimePad.xorList, List.append_assoc]
+          simp [finish, Bits.xorList, List.append_assoc]
 
 private theorem xor_run_before_halt (before : List (Option Bool)) (pastKey pastCipher key message : List Bool)
     (hLength : key.length = message.length) :
     evalConfigWithin code (xoring before pastKey key pastCipher message) (7 * key.length + 1) =
       PMF.pure {finish before (pastKey ++ key)
-        (pastCipher ++ Machine.OneTimePad.xorList key message) with halted := false} := by
+        (pastCipher ++ Bits.xorList key message) with halted := false} := by
   induction key generalizing pastKey pastCipher message with
   | nil =>
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, finish, cells, Instruction.next,
-        Configuration.advance, Configuration.tape, Machine.OneTimePad.xorList, PMF.pure_bind]
+        Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
       | cons m messages =>
           rw [show 7 * (bit :: rest).length + 1 = 7 + (7 * rest.length + 1) by simp; omega,
             evalConfigWithin_add, xor_bit, PMF.pure_bind, ih _ _ messages (by simpa using hLength)]
-          simp [finish, Machine.OneTimePad.xorList, List.append_assoc]
+          simp [finish, Bits.xorList, List.append_assoc]
 
 def initial (key message : List Bool) : Configuration := writing [] message key
 
 def final (key message : List Bool) : Configuration :=
   finish (some false :: reversePrefix message.reverse ++ [none]) key
-    (Machine.OneTimePad.xorList key message)
+    (Bits.xorList key message)
 
 @[simp] theorem final_halted (key message : List Bool) : (final key message).halted = true := rfl
 
 @[simp] theorem final_output (key message : List Bool) :
-    (final key message).outputBits = Machine.OneTimePad.xorList key message := by
+    (final key message).outputBits = Bits.xorList key message := by
   simp [final, finish, Configuration.outputBits, Tape.bits]
 
 theorem final_outputTape (key message : List Bool) :
-    (final key message).outputTape = {left := (Machine.OneTimePad.xorList key message).reverse.map some} := rfl
+    (final key message).outputTape = {left := (Bits.xorList key message).reverse.map some} := rfl
 
 @[simp] theorem request_length (message : List Bool) : (request message).length = 2 * message.length + 1 := by
   have hp : (messagePrefix message).length = 2 * message.length := by
@@ -210,7 +211,7 @@ theorem final_outputTape (key message : List Bool) :
 theorem run (key message : List Bool) (hLength : key.length = message.length) :
     evalConfigWithin code (initial key message) (24 * message.length + 8) =
       PMF.pure (finish (some false :: reversePrefix message.reverse ++ [none]) key
-        (Machine.OneTimePad.xorList key message)) := by
+        (Bits.xorList key message)) := by
   rw [show 24 * message.length + 8 =
     8 * message.length + (2 + (5 * message.length + (2 + (4 * message.length + (2 + (7 * key.length + 2)))))) by omega,
     evalConfigWithin_add, initial, write_run, PMF.pure_bind]

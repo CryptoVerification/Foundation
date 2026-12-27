@@ -152,14 +152,14 @@ noncomputable def familyGame {Key : Type} (keys : PMF Key) (evaluate : Key → M
 
 theorem family_game_eq {Key : Type} (keys : PMF Key) (evaluate : Key → Message → Tag) :
     familyGame keys evaluate = RandomFunctionMACSchedules.keyedGame keys evaluate
-      RandomFunctionMACSchedules.Examples.attack := by
+      RandomFunctionMACSchedules.ThreeQueries.attack := by
   simp only [familyGame, verdict_law, target_eq_checked, RandomFunctionMACSchedules.keyedGame,
     RandomFunctionMACSchedules.familyExperiment]
 
 theorem ideal_security :
     eventProb (familyGame (uniform (Message → Tag)) id) (· = true) ≤ (256 : ℝ≥0∞)⁻¹ := by
   rw [family_game_eq]
-  have bound := RandomFunctionMACProofEdits.ideal_bound RandomFunctionMACSchedules.Examples.attack
+  have bound := RandomFunctionMACProofEdits.ideal_bound RandomFunctionMACSchedules.ThreeQueries.attack
   simpa only [RandomFunctionMACSchedules.idealExperiment, RandomFunctionMACSchedules.keyedGame,
     RandomFunctionMACSchedules.familyExperiment, RandomFunctionMACProofEdits.distinguisher_eq,
     Fintype.card_fin, Nat.cast_ofNat, id_eq] using bound
@@ -168,13 +168,13 @@ theorem ideal_security :
 cache-dependent proof route. Its game agrees with this concrete native run. -/
 theorem keyed_security {Key : Type} (keys : PMF Key) (evaluate : Key → Message → Tag) (epsilon : ℝ≥0∞)
     (prf : eventProb (RandomFunctionMACSchedules.familyExperiment keys evaluate
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack)) (· = true) ≤
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack)) (· = true) ≤
       eventProb (RandomFunctionMACSchedules.idealExperiment
-        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.Examples.attack))
+        (RandomFunctionMACProofEdits.cachedDistinguisher RandomFunctionMACSchedules.ThreeQueries.attack))
         (· = true) + epsilon) :
     eventProb (familyGame keys evaluate) (· = true) ≤ epsilon + (256 : ℝ≥0∞)⁻¹ := by
   rw [family_game_eq]
   simpa only [Fintype.card_fin, Nat.cast_ofNat] using RandomFunctionMACProofEdits.cached_keyed_bound
-    keys evaluate RandomFunctionMACSchedules.Examples.attack epsilon prf
+    keys evaluate RandomFunctionMACSchedules.ThreeQueries.attack epsilon prf
 
 end Foundation.Symmetric.RandomFunctionMACNativeCaller.Native

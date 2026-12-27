@@ -9,7 +9,6 @@ at most the current table length. There is no requirement on unrelated calls.
 The time of computing that external capability internally is not charged. -/
 namespace Foundation.Hash.Native.SimulatorIdealService
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

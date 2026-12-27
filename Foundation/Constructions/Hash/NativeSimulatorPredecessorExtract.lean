@@ -9,7 +9,6 @@ previous digest is decoded into the next raw target. Obsolete target cells are
 scratch space. The original private table is never overwritten. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorExtract
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

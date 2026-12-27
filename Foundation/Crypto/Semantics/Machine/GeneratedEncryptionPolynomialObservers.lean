@@ -8,7 +8,8 @@ exit encoding. The input includes code, both tape representations, control,
 and actual encryption time. Encoding length and observer time are explicit.
 Serialization into this bit input is not a free native preparation stage. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- Faithful observer input length at the public plaintext width. -/

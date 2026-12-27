@@ -3,6 +3,8 @@ import Foundation.Crypto.Meta.General.Extraction
 /-! Concrete security and executable-output certificates for every backend.
 Resource bounds are those of the security objects; no common time unit is
 introduced. Each certificate belongs to the given interpreted proof tree. -/
+open Crypto (CodeSystem Language Signature)
+
 namespace CryptoLogic.General
 
 universe u v a b

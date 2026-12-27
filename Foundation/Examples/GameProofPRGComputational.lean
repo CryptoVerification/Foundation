@@ -6,6 +6,7 @@ rewriting and computational replacement retain emitted masking code and its
 original execution certificate. The direct compiler omits an identity node;
 it is not a new cryptographic assumption or an optimized machine. -/
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.PRGComputational
+open Foundation (Bits)
 open Foundation.Probability Foundation.Symmetric
 open CryptoLogic.General.Backends
 open scoped ENNReal

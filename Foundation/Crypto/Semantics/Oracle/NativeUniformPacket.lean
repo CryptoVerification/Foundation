@@ -10,7 +10,8 @@ six-instruction native program. No oracle capability is invoked, and every
 private-state/history prefix is retained. The width-marker tape is supplied
 at entry; allocation of that tape is outside this component's cost. -/
 namespace CryptoOracle.Interactive.NativeUniformPacket
-open Machine Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -5,7 +5,7 @@ import Foundation.Constructions.Hash.NativeSimulatorFreshResponse
 fair-bit generation, physical table insertion and physical packet return.
 The original lookup invocation and terminal recognition are separate. -/
 namespace Foundation.Hash.Native.SimulatorFreshAfterLookupResponse
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

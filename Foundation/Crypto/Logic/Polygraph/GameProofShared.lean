@@ -65,7 +65,7 @@ theorem Verified.probabilistic {layout : Layout Vertex Atom Requirement Budget} 
   exact ⟨proof.restrict (cell.endpoint_needs layout relators).1, proof.restrict (cell.endpoint_needs layout relators).2,
     evaluateCell_sound model cell proof⟩
 
-theorem Verified.computational {K : General.CodeSystem} {layout : Layout Vertex Atom Requirement Budget}
+theorem Verified.computational {K : Crypto.CodeSystem} {layout : Layout Vertex Atom Requirement Budget}
     {relators : RelatorId → Relator layout} {condition : Requirement → Prop}
     (model : Computational.HigherModel K layout relators condition) {claim : Claim layout}
     (verified : Verified layout relators claim) (valid : Holds condition claim.support) :

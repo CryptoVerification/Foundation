@@ -1,0 +1,74 @@
+# 証明基盤の構成
+
+[最初の証明](../Foundation/Examples/Start.lean) を読むときは、まず `Crypto.Proof` と `Crypto.Diagram` に注目してください。どちらも同じ規則と仮定から結論を導きます。証明を書く段階で、特定の暗号方式や計算機を選ぶ必要はありません。
+
+## 証明から何を取り出すか
+
+| 入力 | 操作 | 結果 |
+|---|---|---|
+| 文脈 `Γ`、目標 `X`、公開パラメータ `F` | [`Proof Γ X F`](../Foundation/Crypto/Proof.lean) | 各前提の型と位置を検査した導出 |
+| 証明 `p` | [`p.arrow`](../Foundation/Crypto/Compile.lean) | 文脈の圏で合成できる一出力の射 `Arrow Γ X F` |
+| 証明 `p` と結論側のコード `c` | [`p.run c`](../Foundation/Crypto/Proof.lean) | 仮定の位置と、各位置に渡すコードの順序付きリスト |
+| 証明 `p` | [`Diagram.ofProof p`](../Foundation/Crypto/Diagram.lean) | 配線と合成を明示した図式 |
+| モデル `M` と証明 `p` | [`M.sound p`](../Foundation/Crypto/Model.lean) | 仮定の安全性から結論の安全性を導く定理 |
+| 同じ `M` と `p` | [`M.loss p`、`M.bounded p`](../Foundation/Crypto/Bounds.lean) | 仮定の上界を結論の上界に変換する式と、その正当性 |
+| さらに攻撃者 `A` と実行証拠 `W` | [`M.runWitnesses p A W`](../Foundation/Crypto/Bounds.lean) | 各出力のコードと実行証拠 |
+
+`.hyp 0` を二度使うと、`run` は位置が同じ出力を二つ返します。仮定を共有しても使用回数は残ります。たとえば `p : Proof (Context.copies 2 A) X F` に対して、`p.contract` は前提を `Context.one A` にまとめます。[`Proof.contract_arrow`](../Foundation/Crypto/Proof.lean) はこれが対角射との合成になることを示し、`Proof.run_contract` は生成されるリストの仮定番号だけが 0 に変わることを示します。
+
+`Diagram.toProof_ofProof` は証明から作った図式を読み戻すと元の証明になることを示します。図式の配線が違っていても同じ射になる場合があるので、逆向きには [`Diagram.cell_eq_arrow`](../Foundation/Crypto/Diagram.lean) で射を比較できます。
+
+## 依存の向き
+
+矢印は、左のモジュールが右のモジュールを import する向きです。下図では `Foundation.Crypto.` を省き、主要な経路だけを示します。
+
+```text
+Diagram ──→ Compile ──→ Proof ──→ Language ──→ Code
+                │          └───→ Plan ──────→ Code
+                └─────→ PlanCategory ──→ Plan
+
+Diagram.Model ──→ Diagram
+      └─────────→ Category ──→ Translation ──→ Bounds ──→ Quote ──→ Model
+                  └─────────→ Compile                              ├──→ Proof
+                                                                   └──→ Logic.General.Tree ──→ Signature
+```
+
+- [`Foundation.Logic`](../Foundation/Logic.lean) は述語、規則、文脈、カットとモデルを定義します。[`Foundation.Probability`](../Foundation/Probability.lean) はこの層の述語を使い、確率核、期待値、完全秘匿性を扱います。
+- [`Foundation.Bits`](../Foundation/Bits.lean) は固定長ビット列、リスト表現、両者の演算の一致を扱います。[一様分布に関する定理](../Foundation/Probability/Bits.lean) は確率の層に置きます。計算機、オラクル、方式ごとの証明は同じビット列の演算を使います。
+- [`CodeSystem`](../Foundation/Crypto/Code.lean) はコードの型と基本コンパイラを与え、[`Language`](../Foundation/Crypto/Language.lean) は規則とコンパイラを対応させます。`Proof` と `Diagram` からのコード生成は、この情報だけで決まります。
+- [`Signature`](../Foundation/Crypto/Signature.lean) は各目標に安全性の意味を与えます。各規則には証明付きの帰着を登録し、そのコンパイラが `Language` の指定と一致することを示します。`Model` は公開パラメータを実際のインスタンス族に写し、規則に沿った引き戻しと可換になることを保証します。
+- [`Foundation.Notions`](../Foundation/Notions.lean) と [`Foundation.Assumptions`](../Foundation/Assumptions.lean) には、安全性の定義と仮定があります。[`Foundation.Resources`](../Foundation/Resources.lean) では、特定の機械を選ぶ前に実行時間や手続きの合成を扱えます。
+- [`Foundation.Backends`](../Foundation/Backends.lean) が帰着規則と実行モデルを結びます。[`Foundation.Machine`](../Foundation/Machine.lean) と [`Foundation.Oracle`](../Foundation/Oracle.lean) は具体的な実行を扱います。方式固有の接続は [`Constructions`](../Foundation/Constructions) に置きます。たとえば [PRG の実行との接続](../Foundation/Constructions/Symmetric/PRGBackend.lean) は [共通の実行モデル](../Foundation/Crypto/Logic/General/Backends.lean) を利用します。
+
+## 既存の証明を移す
+
+旧名の別名は残していません。`P` は文脈 `Γ` から推論されます。仮定番号は 0 から始まります。
+
+| 以前の表記 | 現在の表記 |
+|---|---|
+| `CryptoLogic.Presented.Derivation P Γ X F` | `Crypto.Proof Γ X F` |
+| `CryptoLogic.Presented.Proof Γ X F` | `Crypto.Arrow Γ X F` |
+| `CryptoLogic.Polygraph.Derivation P Γ X F` | `Crypto.Diagram Γ X F` |
+| `CryptoLogic.Presented.Parameters` | `Crypto.Params` |
+| `CryptoLogic.Presented.Interpretation` | `Crypto.Model` |
+| `CryptoLogic.General.ReductionExpr` | `Crypto.Route` |
+
+## 証明を追加する
+
+1. 規則を組み合わせるには `open Crypto` で `Context.one`、`Context.two`、`Context.copies` のいずれかを選び、返り値を `Proof Γ X F` と書きます。`.hyp i` が仮定の番号と判断を確認します。`.step` は単項規則一つ、`.unary` は単項規則の列、`.binary` は二つの前提を使います。前提がゼロの規則を含む場合は [`Terminal.Rules`](../Foundation/Crypto/Terminal/Rules.lean) を使えます。
+2. 公開パラメータが固定なら `Params.unit` と `Model.unit` を使います。基本規則の可換性を示せば、単項規則の合成に対する証明はライブラリが補います。パラメータの式を残す場合は `Params.symbolic` と `Model.symbolic`、インスタンス族を直接使う場合は [`Params.ofSignature` と `Model.ofSignature`](../Foundation/Crypto/Quote.lean) が対応します。
+3. 二つの仮定があるときは `M.sound₂ p left right` と `M.bounded₂ p ε left right` にそれぞれの証明を渡せます。[二前提の例](../Foundation/Examples/MultiAssumption.lean) と [異なるモデルで同じ証明を解釈する例](../Foundation/Examples/ProofModels.lean) も参照してください。
+
+## モジュールを追加する
+
+再利用する定理はその概念を定義する層に置き、用途別の入口から import します。たとえば共通鍵方式の定理は [`Foundation.Symmetric`](../Foundation/Symmetric.lean) から [`Foundation.All`](../Foundation/All.lean) に届くようにします。使用例や失敗例は [`Foundation.Examples`](../Foundation/Examples.lean) から到達できるようにします。ライブラリは使用例に依存しません。
+
+[依存関係の検査](../scripts/check_public_imports.py) は Lean のパーサで各 import を読みます。実装を追加したら、次の順で確認できます。
+
+```sh
+python3 scripts/check_public_imports.py
+lake build Foundation.Examples.Start
+lake build Foundation.All Foundation.Examples
+```
+
+標準入口を使う例、README のコード、公理依存をまとめて確認する方法は [検証ガイド](verification.md) にあります。

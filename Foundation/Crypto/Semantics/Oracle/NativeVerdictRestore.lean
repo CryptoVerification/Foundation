@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.NativeHaltReturnChecked
-import Foundation.Examples.MixedCircuitMACAnalysisNative
+import Foundation.Crypto.Semantics.Oracle.NativeVerdictPacketExecution
 
 /-! Materialize verdict bits, then restore the original verdict head using
 real one-cell moves. The output region is overwritten explicitly; no tape

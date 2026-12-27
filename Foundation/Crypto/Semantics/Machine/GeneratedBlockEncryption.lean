@@ -7,7 +7,8 @@ sampler, erasure, rewind and masking components. Scratch cleanup is an
 actual native scan. Ciphertext observations have the logical OTP law;
 no claim of time-independent full encoded-state leakage is made here. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 def maskInput (message : List Bool) (middle : Configuration) : FlaggedBlockXor.Component.Input :=
@@ -133,7 +134,7 @@ theorem budget (message : List Bool) : link.native.execution.budget message = 61
   omega
 
 def canonicalExit (message : List Bool) (key : Bits message.length) : Configuration :=
-  {pc := 93, inputTape := ResponseExport.endTape (OneTimePad.xorList key.toList message),
+  {pc := 93, inputTape := ResponseExport.endTape (Bits.xorList key.toList message),
     outputTape := {right := List.replicate (3 * message.length + 2) none}, halted := true}
 
 theorem supported_exit (message : List Bool) (target : Configuration)
@@ -157,7 +158,7 @@ theorem supported_exit (message : List Bool) (target : Configuration)
       outputTape := {right := List.replicate ((FlaggedBlockXor.request message ++ (GeneratedRequest.readKey message middle).toList).reverse.length + 1) none ++ []},
       halted := true} : Configuration) at hh
   change ({last.resumeAt 93 with halted := true} : Configuration).Equivalent
-    ({pc := 93, inputTape := ResponseExport.endTape (OneTimePad.xorList (GeneratedRequest.readKey message middle).toList message),
+    ({pc := 93, inputTape := ResponseExport.endTape (Bits.xorList (GeneratedRequest.readKey message middle).toList message),
       outputTape := {right := List.replicate (3 * message.length + 2) none}, halted := true} : Configuration)
   simpa only [List.length_reverse, List.length_append, FlaggedBlockXor.request_length, Bits.length_toList,
     List.append_nil, FlaggedBlockXor.final_outputTape, ResponseExport.endTape,
@@ -170,7 +171,7 @@ theorem scratch_blank (message : List Bool) (target : Configuration)
 
 theorem ciphertext_distribution (message : List Bool) :
     (link.native.execution.semantics message).map (fun state => state.inputTape.bits) =
-      (uniform (Bits message.length)).map (fun key => OneTimePad.xorList key.toList message) := by
+      (uniform (Bits message.length)).map (fun key => Bits.xorList key.toList message) := by
   have h := masked.appendEquivalent_observe NativeBackwardErasure.component eraseInput erase_handoff
     (fun message => 12 * message.length + 7) (fun message middle _ => erase_bounded message middle)
     (fun state => state.inputTape.bits) (fun _ _ h => h.2.2.1.bits) message
@@ -183,7 +184,7 @@ theorem ciphertext_distribution (message : List Bool) :
   change (masked.native.execution.semantics message).bind (fun middle =>
     PMF.pure ((FlaggedBlockXor.final (GeneratedRequest.readKey message middle).toList message).outputBits)) = _
   simp only [FlaggedBlockXor.final_output]
-  have hKeys := congrArg (fun distribution => distribution.map (fun key => OneTimePad.xorList key.toList message))
+  have hKeys := congrArg (fun distribution => distribution.map (fun key => Bits.xorList key.toList message))
     (masked_key_distribution message)
   rw [PMF.map_comp] at hKeys
   exact hKeys

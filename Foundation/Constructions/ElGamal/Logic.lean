@@ -1,7 +1,7 @@
 import Foundation.Constructions.ElGamal.MachineSecurity
 import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Logic.Presented.Compilation
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Bounds
 
 /-! A native ElGamal rule in the categorical presentation. Its single
 symbolic hypothesis is the image of the source family under the registered
@@ -72,7 +72,7 @@ inductive Primitive : Object → Object → Type where
   | elGamalToDDH : Primitive .indCPA .ddh
 
 /-- Both payloads are finite native programs. -/
-abbrev language (normalizer multiply : Program) : General.Language system where
+abbrev language (normalizer multiply : Program) : Crypto.Language system where
   Object := Object
   machine _ := Kind.native
   Unary := Primitive
@@ -91,53 +91,48 @@ section Syntax
 
 variable (normalizer multiply : Program)
 
-def reductionExpr : General.ReductionExpr (language normalizer multiply) .indCPA .ddh :=
+def reductionExpr : Crypto.Route (language normalizer multiply) .indCPA .ddh :=
   .primitive Primitive.elGamalToDDH
 
-abbrev parameters := Presented.symbolicParameters (L := language normalizer multiply) Seed
+abbrev parameters := Crypto.Params.symbolic (L := language normalizer multiply) Seed
 
 def instances : (parameters normalizer multiply).Family Object.indCPA :=
   .atom Seed.instances
 
-abbrev context : Presented.Context (parameters normalizer multiply) where
-  length := 1
-  claim _ := ⟨Object.ddh, .unary (reductionExpr normalizer multiply) (instances normalizer multiply)⟩
+abbrev context : Crypto.Context (parameters normalizer multiply) :=
+  .one ⟨Object.ddh, .unary (reductionExpr normalizer multiply) (instances normalizer multiply)⟩
 
-def derivation : Presented.Derivation (parameters normalizer multiply)
-    (context normalizer multiply) Object.indCPA (instances normalizer multiply) :=
-  Presented.Derivation.transport (P := parameters normalizer multiply)
-    (Γ := context normalizer multiply) (reductionExpr normalizer multiply)
-    (instances normalizer multiply) (Foundation.Logic.Derivation.hypothesis
-      (T := Presented.presentation (parameters normalizer multiply))
-      (Γ := context normalizer multiply) 0)
+def derivation : Crypto.Proof (context normalizer multiply) Object.indCPA
+    (instances normalizer multiply) :=
+  .unary (reductionExpr normalizer multiply) (.hyp 0)
 
 /-- Exact path in the typed compiler language, including the concluding
 identity at the single DDH premise. -/
 theorem derivation_paths :
-    (Presented.Derivation.plan (derivation normalizer multiply)).paths =
+    (Crypto.Proof.plan (derivation normalizer multiply)).paths =
       [((0 : Fin 1), ⟨Kind.native,
         .comp (reductionExpr normalizer multiply).compiler
-          (General.Compiler.identity (K := system) Kind.native)⟩)] := rfl
+          (Crypto.Compiler.identity (K := system) Kind.native)⟩)] := rfl
 
 theorem derivation_selected :
-    (Presented.Derivation.plan (derivation normalizer multiply)).first.val = 0 := rfl
+    (Crypto.Proof.plan (derivation normalizer multiply)).first.val = 0 := rfl
 
 /-- The context morphism acts on code contravariantly. Its sole output is
 the newly compiled program at the typed position of the DDH assumption. -/
 theorem programs_run (p : Program) :
-    (Presented.programs (parameters normalizer multiply)).map
+    (Crypto.programs (parameters normalizer multiply)).map
       (derivation normalizer multiply).arrow.op ⟨(0 : Fin 1), p⟩ =
       [⟨(0 : Fin 1), (ProgramCompiler.chooseChallenge normalizer multiply).run p⟩] := rfl
 
 theorem run (p : Program) :
-    Presented.Derivation.run (derivation normalizer multiply) p =
+    Crypto.Proof.run (derivation normalizer multiply) p =
       [(0, ⟨Kind.native, (ProgramCompiler.chooseChallenge normalizer multiply).run p⟩)] := rfl
 
 end Syntax
 
 /- Exercise the proof evaluator on small payloads and check the selected
 premise as well as the machine tag. -/
-#guard match Presented.Derivation.run (derivation [.halt] [.halt]) ([] : Program) with
+#guard match Crypto.Proof.run (derivation [.halt] [.halt]) ([] : Program) with
   | [(0, ⟨Kind.native, code⟩)] => (code : Program).length == 1900
   | _ => false
 
@@ -147,7 +142,7 @@ variable {M : RepresentedSimulatorPrimitives sampling X embed}
 
 /-- Register the proof of the native all-input bound and exact realization
 at the rule whose code occurs in the presentation. -/
-noncomputable def signature : General.Signature (language N.program M.multiplyProgram) where
+noncomputable def signature : Crypto.Signature (language N.program M.multiplyProgram) where
   interpret := fun o => match o with
     | .indCPA => nativeObject (indCPAObject M)
     | .ddh => nativeObject (ddhObject M)
@@ -159,8 +154,8 @@ noncomputable def signature : General.Signature (language N.program M.multiplyPr
   right_compiler := fun e => nomatch e
 
 noncomputable def interpretation :
-    Presented.Interpretation (parameters N.program M.multiplyProgram) (signature N) :=
-  Presented.FamilyExpr.interpretation (signature N) (Seed := Seed)
+    Crypto.Model (parameters N.program M.multiplyProgram) (signature N) :=
+  Crypto.Model.symbolic (signature N) (Seed := Seed)
     (fun _ seed => match seed with | .instances => F)
 
 theorem interpreted_premise :
@@ -168,7 +163,7 @@ theorem interpreted_premise :
       ⟨Object.ddh, (representedReduction sampling X embed).mapFamily F⟩ := rfl
 
 theorem derivation_compiler_run (p : Program) :
-    Presented.Derivation.run (derivation N.program M.multiplyProgram) p =
+    Crypto.Proof.run (derivation N.program M.multiplyProgram) p =
       [(0, ⟨Kind.native, N.simulatorCode p⟩)] :=
   run N.program M.multiplyProgram p
 
@@ -211,7 +206,7 @@ theorem secure_of_ddh
 /-- Even a source program without a security witness gets an all-input
 polynomial bound on the precise code generated by this proof. -/
 theorem extracted_program (p : BoundedProgram) :
-    Presented.Derivation.run (derivation N.program M.multiplyProgram) p.program =
+    Crypto.Proof.run (derivation N.program M.multiplyProgram) p.program =
       [(0, ⟨Kind.native, (nativeBounded N p).program⟩)] ∧
     PolynomiallyBounded (nativeBounded N p).budget ∧
     ∀ input, HaltsWithin (nativeBounded N p).program input

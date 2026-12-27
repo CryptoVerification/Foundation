@@ -7,7 +7,6 @@ then overwrite the old terminal field with an empty message suffix. Allocation,
 copying, erasure, and restoration are real native actions. -/
 namespace Foundation.Hash.Native.SimulatorKeyProtect
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.PRGPolygraph
-import Foundation.Crypto.Logic.Polygraph.Translation
+import Foundation.Crypto.Diagram.Translation
 import Foundation.Examples.PRGEncryption
 
 /-! Execute the local-rule PRG diagram without interpreting security, then
@@ -17,7 +17,7 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 
 /-- info: true -/
 #guard_msgs in
-#eval programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof Examples.testProgram) ==
+#eval programs (Crypto.Diagram.run Polygraph.proof Examples.testProgram) ==
   [(0, .masked false Examples.testProgram), (0, .masked true Examples.testProgram)]
 
 /-- info: [0, 0] -/
@@ -26,7 +26,7 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 
 /-- info: [(some false, 43), (some true, 43)] -/
 #guard_msgs in
-#eval (programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof Examples.testProgram)).map
+#eval (programs (Crypto.Diagram.run Polygraph.proof Examples.testProgram)).map
   fun (_, code) =>
     let (finish, used) := Masking.simulate code false
       (Examples.testGenerator.reductionTime (fun _ => 14) 0)
@@ -35,7 +35,7 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 
 /-- info: [(none, 42), (none, 42)] -/
 #guard_msgs in
-#eval (programs (CryptoLogic.Polygraph.Derivation.run Polygraph.proof Examples.testProgram)).map
+#eval (programs (Crypto.Diagram.run Polygraph.proof Examples.testProgram)).map
   fun (_, code) =>
     let (finish, used) := Masking.simulate code false
       (Examples.testGenerator.reductionTime (fun _ => 14) 0 - 1)
@@ -44,9 +44,9 @@ def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.C
 
 -- Direct code interpretation agrees with reconstruction on this local proof.
 example : Polygraph.proof.eval
-    (CryptoLogic.Presented.codeModel Polygraph.parameters Polygraph.context.length)
+    (Crypto.codeModel Polygraph.parameters Polygraph.context.length)
     (fun i code => [(i, ⟨Polygraph.language.machine (Polygraph.context.claim i).object, code⟩)]) 0 =
-    (CryptoLogic.Polygraph.Derivation.plan Polygraph.proof).run :=
-  CryptoLogic.Polygraph.Derivation.code_eval Polygraph.proof
+    (Crypto.Diagram.plan Polygraph.proof).run :=
+  Crypto.Diagram.code_eval Polygraph.proof
 
 end Foundation.Symmetric.PolygraphExamples

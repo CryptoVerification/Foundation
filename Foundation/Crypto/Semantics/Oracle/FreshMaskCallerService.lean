@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Machine.FreshMaskPacketService
 Input loading, random computation, physical export, caller loading and
 release are all present. The caller's next instruction is not executed. -/
 namespace CryptoOracle.Interactive.FreshMaskCallerService
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 
@@ -21,7 +22,7 @@ theorem absorbing (component : Machine.NativePacketService.Control) (h : (ready 
     componentStep component = PMF.pure component := by
   cases component <;> simp_all [ready]
   rename_i component
-  cases component <;> simp_all [ready, componentStep, Machine.NativePacketService.step, Machine.CellResponseExport.step, PMF.pure_map]
+  cases component <;> simp_all [componentStep, Machine.NativePacketService.step, Machine.CellResponseExport.step, PMF.pure_map]
 
 noncomputable def handler {width : Nat} (message : Bits width) :
     PacketResponseService.Handler componentStep ready where

@@ -1,6 +1,6 @@
 import Foundation.Crypto.Semantics.Probability.ObserverBound
 import Foundation.Crypto.Semantics.Machine.BinaryReduction
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 namespace CryptoLogic.ThreeGames
 

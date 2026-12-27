@@ -8,7 +8,7 @@ complete retained-data evidence. Both experiment sides may choose different
 messages. Observers must respect the physical/logical state correspondence;
 this resource adapter does not itself assert secrecy of arbitrary observers. -/
 namespace Foundation.OneUseAdaptiveEchoExamples.Resources
-open Foundation.Probability Foundation.Symmetric CryptoOracle.Interactive CryptoLogic.General
+open Foundation.Probability CryptoOracle.Interactive CryptoLogic.General
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {P : CryptoGoal.{u}} {State : Type v}

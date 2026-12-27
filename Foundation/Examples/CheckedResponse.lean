@@ -30,29 +30,29 @@ noncomputable def component (input : Machine.PairPreparation.Input) :=
     (fun _ machine => machine.outputBits) (fun _ output => finish_output _ output [])
     (fun input => input.first.length)
     (fun input output h => by
-      change output ∈ (PMF.pure (Machine.OneTimePad.xorList input.first input.second)).support at h
+      change output ∈ (PMF.pure (Bits.xorList input.first input.second)).support at h
       rw [PMF.mem_support_pure_iff] at h
       subst output
-      exact le_of_eq (xorList_length input.first input.second input.sameLength))
+      exact le_of_eq (Bits.xorList_length_left input.first input.second input.sameLength))
     (first input) (second input)).reindex (fun _ : Unit => input)
 
 theorem component_semantics (input : Machine.PairPreparation.Input) :
     (component oracle saved state trace request input).semantics () =
-      PMF.pure (CheckedCallback.nativeResult input (Machine.OneTimePad.xorList input.first input.second)) := by
+      PMF.pure (CheckedCallback.nativeResult input (Bits.xorList input.first input.second)) := by
   simp only [component, Procedure.reindex, Function.comp_def]
   rw [CheckedCallback.nativeResponse_semantics]
   simp [listProcedure, Machine.Procedure.ofFixed, Procedure.ofFixed, PMF.pure_map]
 
 def final (input : Machine.PairPreparation.Input) : CheckedCallback.Control State :=
   .calling (first input) (second input) (.source
-    ⟨state, .running { saved with outputTape := ResponseLoading.loaded (true :: Machine.OneTimePad.xorList input.first input.second), halted := true },
-      (request, true :: Machine.OneTimePad.xorList input.first input.second) :: trace⟩)
+    ⟨state, .running { saved with outputTape := ResponseLoading.loaded (true :: Bits.xorList input.first input.second), halted := true },
+      (request, true :: Bits.xorList input.first input.second) :: trace⟩)
 
 noncomputable def stop (input : Machine.PairPreparation.Input) (hPC : saved.pc = 0) (hActive : saved.halted = false) :
     Procedure (CheckedCallback.step listProcedure.code code oracle saved state trace request) Unit Unit :=
   Procedure.ofFixed _
     (fun _ => .calling (first input) (second input) (.source
-      (NativeCallback.resumed saved state trace request (true :: Machine.OneTimePad.xorList input.first input.second))))
+      (NativeCallback.resumed saved state trace request (true :: Bits.xorList input.first input.second))))
     (fun _ _ => final saved state trace request input) (fun _ => PMF.pure ()) (fun _ => 1)
     (fun _ => by
       simp [TimedExecution.eval, CheckedCallback.step, NativeCallback.step, NativeCallback.resumed,

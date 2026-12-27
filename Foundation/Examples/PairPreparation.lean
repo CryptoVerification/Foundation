@@ -56,6 +56,6 @@ theorem prepared_xor (width : Nat) (key message : Bits width) :
   have h := Machine.OneTimePad.xor_run [] [] key.toList message.toList (by simp)
   rw [Bits.length_toList] at h
   rw [h, PMF.pure_map, Machine.OneTimePad.finish_output]
-  simp [Machine.OneTimePad.finish, OneTimePad.encrypt, Machine.OneTimePad.toList_xor]
+  simp [Machine.OneTimePad.finish, OneTimePad.encrypt, Bits.toList_xor]
 
 end Foundation.PairPreparationExamples

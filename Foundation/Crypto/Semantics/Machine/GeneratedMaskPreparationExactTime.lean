@@ -41,7 +41,7 @@ theorem firstArrival_fixed_time (message : List Bool) (result : Configuration ×
     · intro middle _ original hOriginal
       rw [NativeBitstringRewind.output_firstArrival_joint, PMF.mem_support_pure_iff] at hOriginal
       subst original
-      simp only [rewindInput, List.length_append, FlaggedBlockXor.request_length, Foundation.Symmetric.Bits.length_toList]
+      simp only [rewindInput, List.length_append, FlaggedBlockXor.request_length, Foundation.Bits.length_toList]
       omega
   omega
 

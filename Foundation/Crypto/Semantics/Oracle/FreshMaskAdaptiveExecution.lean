@@ -6,7 +6,8 @@ masking, including all request/response transfers, then genuinely halts.
 Each ciphertext becomes the next physical request. All supported branches
 retain the complete caller, transcript and consumed counter cells. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveExecution
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000

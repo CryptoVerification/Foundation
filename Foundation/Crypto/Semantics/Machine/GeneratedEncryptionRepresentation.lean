@@ -6,7 +6,8 @@ The ciphertext, layout, and actual first-halt time determine the entire exit
 state. Unrestricted representation secrecy requires the extra public-layout
 premises below; this file does not infer them from cell equivalence. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 universe u
 set_option backward.isDefEq.respectTransparency false
 

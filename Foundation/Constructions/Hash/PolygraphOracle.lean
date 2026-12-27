@@ -12,7 +12,6 @@ time or one uniform bit program for all width parameters. -/
 namespace Foundation.Hash.Native.PolygraphOracle
 
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 abbrev Key (n κ : Nat) := CompressionInput (Bits κ) (Bits n)

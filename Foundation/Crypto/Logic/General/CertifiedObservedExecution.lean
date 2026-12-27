@@ -3,6 +3,8 @@ import Foundation.Crypto.Logic.General.ObservedExecution
 /-! Add independently checkable resource certificates to an existing observed
 execution backend. Finite code, runtime contexts, horizons, games and previous
 certificates are preserved. The new certificate must be proved, not asserted. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.ObservedExecution
 open Foundation.Probability
 universe u v w

@@ -5,7 +5,7 @@ time and full-prefix storage. The goal measures a fixed arbitrary public
 event, not an implemented adversary program. Its advantage is the actual
 experiment gap, rather than a stipulated zero. -/
 namespace Foundation.Examples.FreshMaskAdaptiveRegisteredSecurity
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation.Probability TimedExecution
 open CryptoOracle.Interactive CryptoLogic.General
 set_option backward.isDefEq.respectTransparency false
 

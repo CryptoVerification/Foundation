@@ -5,7 +5,7 @@ loading and native lookup. The old halted frame and pending raw request are
 encoded before admission; all retained/loading/native frames are encoded
 after it. Cell-equivalence observations are not used to measure storage. -/
 namespace Foundation.Hash.Native.SimulatorQueryLoading
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

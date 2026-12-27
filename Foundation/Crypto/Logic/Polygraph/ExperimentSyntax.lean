@@ -140,7 +140,7 @@ theorem Hop.sound {left right : Observed.{u}} {ε} (hop : Hop left right ε) :
 
 /-- Computational replacement is a different syntax, carrying a certified
 machine reduction rather than merely a number attached to a statistical hop. -/
-inductive ComputationalPath {K : General.CodeSystem} :
+inductive ComputationalPath {K : Crypto.CodeSystem} :
     {m n : K.Machine} → General.SecurityObject.{u, v} K m →
       General.SecurityObject.{u, v} K n → Type (max (u + 1) (v + 1)) where
   | identity {m} (X : General.SecurityObject.{u, v} K m) : ComputationalPath X X
@@ -151,32 +151,32 @@ inductive ComputationalPath {K : General.CodeSystem} :
       {Y : General.SecurityObject.{u, v} K n} {Z : General.SecurityObject.{u, v} K k} :
       ComputationalPath X Y → ComputationalPath Y Z → ComputationalPath X Z
 
-def ComputationalPath.eval {K : General.CodeSystem} :
+def ComputationalPath.eval {K : Crypto.CodeSystem} :
     {m n : K.Machine} → {X : General.SecurityObject.{u, v} K m} →
       {Y : General.SecurityObject.{u, v} K n} → ComputationalPath X Y → General.CertifiedReduction X Y
   | _, _, _, _, .identity X => .id X
   | _, _, _, _, .reduction r => r
   | _, _, _, _, .comp p q => (eval p).comp (eval q)
 
-theorem ComputationalPath.secure {K : General.CodeSystem} {m n : K.Machine}
+theorem ComputationalPath.secure {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{u, v} K m} {Y : General.SecurityObject.{u, v} K n}
     (path : ComputationalPath X Y) (F) (h : Y.Secure (path.eval.reduction.mapFamily F)) :
     X.Secure F := path.eval.secure F h
 
-theorem ComputationalPath.code_eq {K : General.CodeSystem} {m n : K.Machine}
+theorem ComputationalPath.code_eq {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{u, v} K m} {Y : General.SecurityObject.{u, v} K n}
     (path : ComputationalPath X Y) (F A) (W : X.Witness F A) :
     (path.eval.mapWitness F A W).code = path.eval.compiler.run W.code :=
   path.eval.code_eq F A W
 
-theorem ComputationalPath.executes {K : General.CodeSystem} {m n : K.Machine}
+theorem ComputationalPath.executes {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{u, v} K m} {Y : General.SecurityObject.{u, v} K n}
     (path : ComputationalPath X Y) (F A) (W : X.Witness F A) :
     Y.execution.ExecutesWithin (path.eval.reduction.mapFamily F)
       (path.eval.compiler.run W.code) (path.eval.mapWitness F A W).resources :=
   path.eval.toTransform.compiler_executes F A W
 
-theorem ComputationalPath.realizes {K : General.CodeSystem} {m n : K.Machine}
+theorem ComputationalPath.realizes {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{u, v} K m} {Y : General.SecurityObject.{u, v} K n}
     (path : ComputationalPath X Y) (F A) (W : X.Witness F A) :
     Y.execution.Realizes (path.eval.reduction.mapFamily F)

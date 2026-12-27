@@ -5,7 +5,6 @@ import Foundation.Constructions.Hash.NativeTypedExecution
 compression experiment, including its shared private table and whole trace. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

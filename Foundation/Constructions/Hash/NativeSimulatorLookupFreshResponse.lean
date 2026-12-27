@@ -6,7 +6,7 @@ rewind the same retained table and generate/store a fresh response. The
 missing and positive-width conditions are explicit; terminal recognition
 and the cache-hit continuation are not implemented by this component. -/
 namespace Foundation.Hash.Native.SimulatorLookupFreshResponse
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

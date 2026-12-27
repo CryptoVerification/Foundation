@@ -28,7 +28,7 @@ theorem prefixError_negligible : prefixError.PreservesNegligible := by
   filter_upwards [Filter.eventually_ge_atTop 1] with n positive
   simp only [prefixError, if_neg (by omega : n ≠ 0)]
 
-variable {K : General.CodeSystem} {machine : K.Machine}
+variable {K : Crypto.CodeSystem} {machine : K.Machine}
 
 def observedZero (object : General.SecurityObject.{0, 0} K machine) :=
   Experiment.observe object (fun _ _ _ => 0)

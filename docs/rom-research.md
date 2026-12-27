@@ -457,7 +457,7 @@ CSF 2012 の定理7は圧縮関数モデルを直接扱い、符号化後の最�
 | 分類 | 既存資産・追加要素 | 判断の根拠と作業 |
 | --- | --- | --- |
 | そのまま使います。 | `Logic/Presentation`、`Logic/Translation` | 規則、導出、代入、モデル解釈が既にあります。安全性専用の導出系を新設しません。 |
-| そのまま使います。 | `Crypto/Logic/Presented/Interpretation` と `General` | 純粋な導出からの計画生成と安全性解釈を分離できます。実行条件は `ConstrainedObservedExecution.restrict` で追加できます。 |
+| そのまま使います。 | `Crypto/Model` と `Crypto/Logic/General` | 純粋な導出からの計画生成と安全性解釈を分離できます。実行条件は `ConstrainedObservedExecution.restrict` で追加できます。 |
 | そのまま使います。 | `Oracle/Program` の構文と実行意味論 | 適応的問い合わせ、共有状態、履歴、問い合わせ上限を扱えます。新しいプログラム構文や独立の評価器は作りません。 |
 | 一般化して使います。 | `QuerySecurity`、`WholeAttack`、`General/Backends.interactiveObject` | 左右の隠れた状態型を別々に指定できるようにしました。世界を選ぶと対応する状態型も決まります。停止性、全履歴・終了状態の実現、生成コードの一致、合成の保証を維持します。 |
 | そのまま使います。 | `Probability/Comp` と `Facts` | PMF、一様分布、事象確率、確率差、分布の合成と一様な推測の補題を使います。実際の所在は `Crypto/Semantics/Probability` です。 |

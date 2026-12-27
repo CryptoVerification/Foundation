@@ -6,7 +6,7 @@ import Foundation.Crypto.Semantics.Oracle.NativePacketCodeResources
 export. The retained table and the returned packet contain the same runtime
 sample. The original rewind blank is consumed by the actual insertion code. -/
 namespace Foundation.Hash.Native.SimulatorFreshResponse
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

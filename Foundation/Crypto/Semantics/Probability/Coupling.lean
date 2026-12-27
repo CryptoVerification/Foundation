@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Bounds from an explicit common probability space. A joint law and its
 marginal equalities are proof obligations, not assumptions that two independent

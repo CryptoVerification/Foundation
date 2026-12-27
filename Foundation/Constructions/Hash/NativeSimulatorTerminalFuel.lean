@@ -6,7 +6,6 @@ original packet is retained for the subsequent protected-key save; no message
 suffix is written over that packet in this stage. -/
 namespace Foundation.Hash.Native.SimulatorTerminalFuel
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

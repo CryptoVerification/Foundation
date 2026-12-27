@@ -51,7 +51,7 @@ not merely an independent posterior sample with the same endpoint law. -/
 theorem actual_joint_eager (potential : SigningOutcome → Vertex → Bool) :
     (actualJoint potential).map Prod.fst =
       (uniform FunctionState).bind (fun function =>
-        (RandomFunctionMACSchedules.Examples.attack.run (eager function) []).map
+        (RandomFunctionMACSchedules.ThreeQueries.attack.run (eager function) []).map
           (fun out => (out, function))) :=
   (actual_joint_original potential).trans actual_eager_marginal
 

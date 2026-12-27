@@ -1,0 +1,22 @@
+import Foundation.Logic.AdjacentReplay
+import Foundation.Logic.FiniteCodecDifference
+import Foundation.Logic.Polygraph.CartesianLaws
+import Foundation.Logic.Polygraph.DiagramNormalization
+import Foundation.Logic.Polygraph.FiniteWiringCoherenceBoundary
+import Foundation.Logic.Polygraph.HigherPresentation
+import Foundation.Logic.Polygraph.HigherRotation
+import Foundation.Logic.Polygraph.Occurrences
+import Foundation.Logic.Polygraph.RelationalInterpretation
+import Foundation.Logic.Polygraph.ScheduleCertificate
+import Foundation.Logic.Polygraph.StructuralCartesianDistributionPeaks
+import Foundation.Logic.Polygraph.StructuralCartesianLegacyComposition
+import Foundation.Logic.Polygraph.StructuralCartesianProductCriticalCounts
+import Foundation.Logic.Polygraph.StructuralCartesianProductCriticalInvariant
+import Foundation.Logic.Polygraph.StructuralCartesianProductPeaks
+import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotationLinear
+import Foundation.Logic.Polygraph.StructuralCartesianSubstitutionAssociativityCoherence
+import Foundation.Logic.Polygraph.StructuralWiringBoundary
+import Foundation.Logic.PredicateFunctor
+import Foundation.Logic.SharedCategory
+
+/-! Free proof diagrams, structural rules, rewriting and coherence. -/

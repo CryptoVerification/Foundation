@@ -1,6 +1,6 @@
 import Foundation.Constructions.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMaskNativeObserver
 import Foundation.Constructions.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMaskResources
-import Foundation.Examples.ReusableBlockPadNativeObserverResources
+import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableBlockPadNativeObserverResources
 
 /-! Whole-prefix encoded memory for arbitrary finite generators followed by
 block masking and a finite native observer. Reuses the same phase codec and
@@ -8,8 +8,8 @@ public-tape inclusion proof as the uniform-pad instance. -/
 namespace Foundation.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMask.NativeObserver.Resources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ReusableResponse.Initialized
-open Foundation.Examples
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine)
 universe u v w
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Result : Type w} {width : Nat}

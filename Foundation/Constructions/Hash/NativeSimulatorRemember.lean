@@ -9,7 +9,7 @@ The entry key and value are read from the output tape, not embedded in code.
 The entry precondition places the old table at the input head with an empty
 left prefix; preparing that layout is a separate caller obligation. -/
 namespace Foundation.Hash.Native.SimulatorRemember
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -4,7 +4,8 @@ import Foundation.Crypto.Semantics.Machine.OneTimePad
 /-! A fixed native bit sampler instantiates private initialization at any width.
 The width is marker input data and does not change the finite code. -/
 namespace Machine.PrivateBitGeneration
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable def native (width : Nat) : Machine.Procedure Unit (Bits width) :=

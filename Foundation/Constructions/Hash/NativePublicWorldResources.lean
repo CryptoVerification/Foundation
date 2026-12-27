@@ -6,7 +6,7 @@ caller, including both fixed code blocks, shared cache, prior environment,
 window tag, retained frames and actual response loaders at every prefix. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

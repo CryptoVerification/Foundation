@@ -1,10 +1,12 @@
 import Foundation.Constructions.Symmetric.PRFCounterResource
-import Foundation.Crypto.Logic.Presented.Compilation
-import Foundation.Crypto.Logic.Presented.Resources
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Bounds
 
 /-! Compilation of the binary counter rule depends only on its presentation.
 Contraction gives two occurrences of one PRF assumption. Interpreting the
 same proof at a scheme and its budgets supplies both execution witnesses. -/
+open Crypto (Language Signature)
+
 namespace Foundation.Symmetric.PRFCounter.Logic
 open CategoryTheory CryptoLogic.General Resource
 open scoped ENNReal
@@ -51,69 +53,46 @@ noncomputable def signature (S : Scheme) (time q : Nat → Nat) : Signature lang
   left_compiler := by intro X Y Z p; cases p; rfl
   right_compiler := by intro X Y Z p; cases p; rfl
 
-abbrev parameters : CryptoLogic.Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun _ _ => ()
-  right := fun _ _ => ()
+abbrev parameters := Crypto.Params.unit language
 
-abbrev twoContext : CryptoLogic.Presented.Context parameters where
-  length := 2
-  claim _ := ⟨Object.prf, ()⟩
+abbrev twoContext : Crypto.Context parameters :=
+  .copies 2 ⟨Object.prf, ()⟩
 
-abbrev context : CryptoLogic.Presented.Context parameters :=
-  Foundation.Logic.Context.singleton ⟨Object.prf, ()⟩
+abbrev context : Crypto.Context parameters :=
+  .one ⟨Object.prf, ()⟩
 
 /-- Exposing both positions permits a different bound at each leaf. -/
-def twoProof : CryptoLogic.Presented.Derivation parameters twoContext Object.encryption () :=
-  CryptoLogic.Presented.Derivation.binary (P := parameters) (Γ := twoContext) Binary.encryption ()
-    (Foundation.Logic.Derivation.hypothesis
-      (T := CryptoLogic.Presented.presentation parameters) (Γ := twoContext) 0)
-    (Foundation.Logic.Derivation.hypothesis
-      (T := CryptoLogic.Presented.presentation parameters) (Γ := twoContext) 1)
+def twoProof : Crypto.Proof twoContext Object.encryption () :=
+  .binary Binary.encryption (.hyp 0) (.hyp 1)
 
-def reuse : Foundation.Logic.Polygraph.Forest context twoContext :=
-  fun _ => Foundation.Logic.Derivation.hypothesis
-    (T := CryptoLogic.Presented.presentation parameters) (Γ := context) 0
-
-def proof : CryptoLogic.Presented.Derivation parameters context Object.encryption () :=
-  twoProof.substitute reuse
+/-- Both positions use one assumption while retaining both output programs. -/
+def proof : Crypto.Proof context Object.encryption () := twoProof.contract
 
 theorem proof_arrow : proof.arrow =
-    (show context ⟶ twoContext from Foundation.Logic.Polygraph.Cell.ofForest reuse) ≫
-      twoProof.arrow := by
-  rw [← Foundation.Logic.Derivation.arrow_substitute, Foundation.Logic.Polygraph.Cell.forest_ofForest]
-  rfl
+    Crypto.Context.diagonal (P := parameters) ⟨Object.prf, ()⟩ 2 ≫ twoProof.arrow :=
+  twoProof.contract_arrow
 
 noncomputable def interpretation (S : Scheme) (time q : Nat → Nat) :
-    CryptoLogic.Presented.Interpretation parameters (signature S time q) where
-  family := fun {X} _ => match X with
-    | .encryption => fun _ => ()
-    | .prf => fun _ => ()
-  unary := by
-    intro X Y r _
-    induction r with
-    | identity X => rfl
-    | primitive e => nomatch e
-    | seq first second hf hs =>
-        change _ = (second.eval (signature S time q)).reduction.mapFamily
-          ((first.eval (signature S time q)).reduction.mapFamily _)
-        rw [← hf, ← hs]
-  left := by intro X Y Z e _; cases e; rfl
-  right := by intro X Y Z e _; cases e; rfl
+    Crypto.Model parameters (signature S time q) :=
+  .unit (signature S time q) (fun X => match X with
+      | .encryption => fun _ => ()
+      | .prf => fun _ => ())
+    (fun e => nomatch e)
+    (by intro _ _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e; rfl)
 
 theorem twoRun (code : CryptoOracle.Interactive.Code) :
-    CryptoLogic.Presented.Derivation.run twoProof code =
+    Crypto.Proof.run twoProof code =
       [(0, ⟨Kind.target, CryptoOracle.CounterMasking.compile false code⟩),
        (1, ⟨Kind.target, CryptoOracle.CounterMasking.compile true code⟩)] := rfl
 
 theorem run (code : CryptoOracle.Interactive.Code) :
-    CryptoLogic.Presented.Derivation.run proof code =
+    Crypto.Proof.run proof code =
       [(0, ⟨Kind.target, CryptoOracle.CounterMasking.compile false code⟩),
        (0, ⟨Kind.target, CryptoOracle.CounterMasking.compile true code⟩)] := rfl
 
 theorem programs (code : CryptoOracle.Interactive.Code) :
-    (CryptoLogic.Presented.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), code⟩ =
+    (Crypto.programs parameters).map proof.arrow.op ⟨(0 : Fin 1), code⟩ =
       [⟨(0 : Fin 1), CryptoOracle.CounterMasking.compile false code⟩,
        ⟨(0 : Fin 1), CryptoOracle.CounterMasking.compile true code⟩] := rfl
 
@@ -128,7 +107,7 @@ theorem witnesses (S : Scheme) (time q : Nat → Nat) (A)
 theorem runWitnesses (S : Scheme) (time q : Nat → Nat) (A)
     (W : (sourceObject S time q).Witness (fun _ => ()) A) :
     ((interpretation S time q).runWitnesses proof A W).map CertifiedOutput.emitted =
-      CryptoLogic.Presented.Derivation.run proof W.code :=
+      Crypto.Proof.run proof W.code :=
   (interpretation S time q).runWitnesses_emitted proof A W
 
 theorem twoLoss (S : Scheme) (time q : Nat → Nat) (ε : Fin 2 → Nat → ℝ≥0∞) (n : Nat) :
@@ -150,12 +129,8 @@ theorem bounded_sum (S : Scheme) (time q : Nat → Nat) (ε₀ ε₁ : Nat → �
     (h₀ : (targetObject S (reductionTime S time) q).Bounded (fun _ => ()) ε₀)
     (h₁ : (targetObject S (reductionTime S time) q).Bounded (fun _ => ()) ε₁) :
     (sourceObject S time q).Bounded (fun _ => ()) (fun n => ε₀ n + ε₁ n) := by
-  let ε : Fin 2 → Nat → ℝ≥0∞ := fun i => if i.val = 0 then ε₀ else ε₁
-  have hε : ∀ i, (targetObject S (reductionTime S time) q).Bounded (fun _ => ()) (ε i) := by
-    intro i
-    dsimp [ε]
-    split <;> assumption
-  exact (interpretation S time q).bounded twoProof ε hε
+  let ε : Fin 2 → Nat → ℝ≥0∞ := Fin.cases ε₀ (fun _ => ε₁)
+  exact (interpretation S time q).bounded₂ twoProof ε h₀ h₁
 
 /-- General loss analysis gives the concrete resource-restricted bound. -/
 theorem bounded (S : Scheme) (time q : Nat → Nat) (ε : Nat → ℝ≥0∞)

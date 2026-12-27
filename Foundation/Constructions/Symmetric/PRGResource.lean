@@ -10,19 +10,6 @@ namespace Foundation.Symmetric
 open Foundation.Probability Machine CryptoLogic
 open scoped ENNReal
 
-namespace Bits
-
-theorem toList_xor {length : Nat} (x y : Bits length) :
-    (xor x y).toList = Masking.xorList x.toList y.toList := by
-  induction length with
-  | zero => simp [toList, List.ofFn_zero, Masking.xorList]
-  | succ length ih =>
-      simp only [toList, List.ofFn_succ, xor, Masking.xorList]
-      exact congrArg (Bool.xor (x 0) (y 0) :: ·)
-        (ih (fun i => x i.succ) (fun i => y i.succ))
-
-end Bits
-
 namespace Generator
 
 set_option backward.isDefEq.respectTransparency false
@@ -100,7 +87,7 @@ def mapWitness (G : Generator) (time : Nat → Nat) (side : Bool)
       (F n).1.toList (F n).2.toList challenge.toList
       (by simp) (by simp) (time n)
     rw [Bits.length_toList, G.overhead_eq] at heval
-    have hMask : Masking.xorList (if side then (F n).2.toList else (F n).1.toList)
+    have hMask : Bits.xorList (if side then (F n).2.toList else (F n).1.toList)
         challenge.toList = (Bits.xor (G.message (F n) side) challenge).toList := by
       rw [Bits.toList_xor]
       cases side <;> rfl
@@ -115,7 +102,7 @@ def mapWitness (G : Generator) (time : Nat → Nat) (side : Bool)
       (F n).1.toList (F n).2.toList challenge.toList
       (by simp) (by simp) (time n)
     rw [Bits.length_toList, G.overhead_eq] at heval
-    have hMask : Masking.xorList (if side then (F n).2.toList else (F n).1.toList)
+    have hMask : Bits.xorList (if side then (F n).2.toList else (F n).1.toList)
         challenge.toList = (Bits.xor (G.message (F n) side) challenge).toList := by
       rw [Bits.toList_xor]
       cases side <;> rfl

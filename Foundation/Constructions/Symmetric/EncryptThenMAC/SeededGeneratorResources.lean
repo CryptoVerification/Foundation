@@ -10,9 +10,9 @@ hypothesis is supplied. Storage includes fixed code and every retained state.
 This does not flatten the outer encryption controller into native code. -/
 namespace Foundation.Symmetric.EncryptThenMAC.SeededGeneratorImplementation.Expander
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Examples
 open Foundation.Symmetric.EncryptThenMAC ReusableResponse.Initialized
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine)
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {G : Generator} (E : Expander.{u} G)

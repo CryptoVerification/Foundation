@@ -12,7 +12,7 @@ terminal payload, the record marker and the chaining value with the fixed
 construction parameters. A cell that disagrees leaves the whole comparison
 immediately, at the caller's mismatch continuation. -/
 namespace Foundation.Hash.Native.SimulatorTerminalCheck
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 open SimulatorFreshAfterLookup
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000

@@ -6,7 +6,6 @@ comparison halt is compiled to a return jump, so the caller can branch on the
 computed equality flag and restore the raw target before examining another entry. -/
 namespace Foundation.Hash.Native.SimulatorPredecessorCandidate
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

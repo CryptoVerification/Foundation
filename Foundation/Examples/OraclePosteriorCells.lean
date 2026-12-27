@@ -13,27 +13,27 @@ open CryptoOracle.ProofEdits.PosteriorCells RandomFunctionMACProofEdits
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable def macSquare :=
-  joint (localCachedRoutes RandomFunctionMACSchedules.Examples.attack) []
+  joint (localCachedRoutes RandomFunctionMACSchedules.ThreeQueries.attack) []
 
 theorem before_eager :
     macSquare.map Corners.eagerBefore =
       (uniform (Fin 8 → Fin 256)).bind (fun function =>
-        ((before RandomFunctionMACSchedules.Examples.attack).compile []).run functionOracle function) :=
+        ((before RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run functionOracle function) :=
   eager_before _ _
 
 theorem before_lazy :
     macSquare.map Corners.lazyBefore =
-      (before RandomFunctionMACSchedules.Examples.attack).run oracle [] [] := lazy_before _ _
+      (before RandomFunctionMACSchedules.ThreeQueries.attack).run oracle [] [] := lazy_before _ _
 
 theorem after_eager :
     macSquare.map Corners.eagerAfter =
       (uniform (Fin 8 → Fin 256)).bind (fun function =>
-        ((cached RandomFunctionMACSchedules.Examples.attack).compile []).run functionOracle function) :=
+        ((cached RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run functionOracle function) :=
   eager_after _ _
 
 theorem after_lazy :
     macSquare.map Corners.lazyAfter =
-      (cached RandomFunctionMACSchedules.Examples.attack).run oracle [] [] := lazy_after _ _
+      (cached RandomFunctionMACSchedules.ThreeQueries.attack).run oracle [] [] := lazy_after _ _
 
 theorem same_function (square : Corners (Fin 8) (Fin 256) Bool)
     (supported : square ∈ macSquare.support) :

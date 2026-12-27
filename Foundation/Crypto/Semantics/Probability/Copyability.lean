@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Copying a sampled value is distinct from independently rerunning a kernel.
 For discrete PMFs, commuting these operations characterizes point masses.

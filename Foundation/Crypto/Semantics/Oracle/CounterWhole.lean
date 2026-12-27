@@ -6,6 +6,7 @@ one challenger capability; the target implements it with the finite cell
 controller. Safety certifies the source execution, never assumes target
 termination or distributional correctness. -/
 namespace CryptoOracle.CounterMasking.Whole
+open Foundation (Bits)
 open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
@@ -36,7 +37,7 @@ def fail (c : Configuration) (machine : Machine.Configuration) (request : List B
 def succeed (c : Configuration) (rest : List Bool) (machine : Machine.Configuration)
     (request mask pad : List Bool) : Configuration :=
   let encoded := c.counter.reverse ++ [false]
-  let reply := true :: (c.counter.reverse ++ false :: xorList mask pad)
+  let reply := true :: (c.counter.reverse ++ false :: Bits.xorList mask pad)
   { c with capacity := rest, phase := .source, counter := true :: c.counter, source := { c.source with control := .loading machine reply {}, reverseTrace := (request, reply) :: c.source.reverseTrace }, reverseTrace := (encoded, pad) :: c.reverseTrace }
 
 /-- A source encryption oracle has unit capability cost. Its ghost PRF

@@ -5,7 +5,7 @@ execution theorem. The invariant is actual physical reachability, not an
 assumption that the desired caller or service result has already occurred. -/
 namespace Foundation.Hash.Native.NativeOracleExecution.Examples.Certified
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorQueryRound
+open SimulatorQueryRound
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000

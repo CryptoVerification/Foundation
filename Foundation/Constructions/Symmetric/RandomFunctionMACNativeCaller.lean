@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
-import Foundation.Examples.ScheduleCertificate
+import Foundation.Constructions.Symmetric.RandomFunctionMACQueries
 import Foundation.Crypto.Semantics.Machine.BinaryEncoding
 import Foundation.Crypto.Semantics.Oracle.QueryTransfer
 import Foundation.Crypto.Semantics.Oracle.StateMap
@@ -96,8 +96,8 @@ def target : CryptoOracle.Program Message Tag Bool :=
         .query 7 fun actual => .done (decide (actual = if coin then repeated else second))
 
 theorem target_eq_checked : target = RandomFunctionMACSchedules.checkedAttack []
-    RandomFunctionMACSchedules.Examples.attack := by
-  simp only [target, RandomFunctionMACSchedules.Examples.attack, RandomFunctionMACSchedules.checkedAttack,
+    RandomFunctionMACSchedules.ThreeQueries.attack := by
+  simp only [target, RandomFunctionMACSchedules.ThreeQueries.attack, RandomFunctionMACSchedules.checkedAttack,
     List.nil_append, List.cons_append]
   congr 1
   funext coin
@@ -122,7 +122,7 @@ def packetTarget : CryptoOracle.Program (List Bool) (List Bool) Bool :=
 theorem packet_queries : packetTarget.BoundedQueries 4 := by
   apply Program.mapQueries_queries
   rw [target_eq_checked]
-  exact RandomFunctionMACSchedules.Examples.reduction_queries
+  exact RandomFunctionMACSchedules.ThreeQueries.reduction_queries
 
 /-- This bound is for the packet-level reference program. The native code
 must be proved to implement it before this is a native security theorem. -/
@@ -131,7 +131,7 @@ theorem packet_ideal_bound :
       (packetTarget.run (packetOracle (RandomOracle.eager key)) []).map Outcome.result)) (· = true) ≤
       (256 : ℝ≥0∞)⁻¹ := by
   simp_rw [packetTarget, packet_result, target_eq_checked]
-  have bound := RandomFunctionMACProofEdits.ideal_bound RandomFunctionMACSchedules.Examples.attack
+  have bound := RandomFunctionMACProofEdits.ideal_bound RandomFunctionMACSchedules.ThreeQueries.attack
   simpa only [RandomFunctionMACSchedules.idealExperiment,
     RandomFunctionMACProofEdits.distinguisher_eq, Fintype.card_fin, Nat.cast_ofNat] using bound
 

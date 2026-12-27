@@ -6,7 +6,7 @@ native simulator-table lookup. External capabilities are unused; no resource
 assumption on their internal computation is imposed. Encoded length is not
 host RAM usage, and transition counts are not elapsed wall-clock time. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type*}
 

@@ -6,6 +6,8 @@ transformation. Resource orders remain backend-specific. Postcomposition
 requires resource monotonicity: execution/realization certificates alone do
 not imply it. Unlike structural tracks, improvement is not closed by inverse.
 All certificates refer to the code actually emitted by the implementation. -/
+open Crypto (CodeSystem Compiler)
+
 namespace CryptoLogic.General.ResourceImprovement
 
 universe u v

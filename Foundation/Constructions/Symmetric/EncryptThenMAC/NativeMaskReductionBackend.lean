@@ -10,8 +10,8 @@ a single native program. Public flagged message preparation is an entry layout
 precondition inherited from the response-processing runtime. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionBackend
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Symmetric.EncryptThenMAC Foundation.Examples
-open ReusableBlockPad.NativeObserver (publicCaller observer)
+open Foundation.Symmetric.EncryptThenMAC
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (publicCaller observer)
 open CryptoLogic.General ContractObservedBackend
 universe u
 set_option backward.isDefEq.respectTransparency false

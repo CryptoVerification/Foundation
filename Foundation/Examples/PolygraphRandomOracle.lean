@@ -3,8 +3,9 @@ import Foundation.Constructions.Hash.PolygraphLookup
 /-! Adaptive branching, a local coin and repeated requests under one common
 exposure witness, followed by execution of the actual native lookup code. -/
 namespace CryptoOracle.RandomOracle.PolygraphExamples
+open Foundation (Bits)
 
-open Foundation.Probability Foundation.Symmetric
+open Foundation.Probability
 open CryptoOracle.Interactive
 
 def probe : Program Bool Bool Bool := .coin fun coin =>

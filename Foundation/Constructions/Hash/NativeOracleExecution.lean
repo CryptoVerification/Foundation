@@ -7,7 +7,7 @@ by the previous stage. The caller code and both oracle transition functions
 remain fixed throughout selection, service, response loading and termination. -/
 namespace Foundation.Hash.Native.NativeOracleExecution
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorQueryRound
+open SimulatorQueryRound
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

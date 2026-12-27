@@ -4,6 +4,8 @@ import Foundation.Crypto.Logic.General.Backends
 
 /-! Executable tests of the EtM rule's code interpretation. These check
 finite compiler branching, not a realization of an encryption or MAC scheme. -/
+open Crypto (Compiler)
+
 namespace Foundation.Symmetric.EncryptThenMAC.TranslationExamples
 
 open CryptoLogic.General CryptoLogic.General.Backends Machine Machine.Examples

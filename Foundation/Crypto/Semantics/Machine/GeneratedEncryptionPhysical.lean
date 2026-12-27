@@ -1,14 +1,14 @@
 import Foundation.Crypto.Semantics.Machine.ContextualBlockXor
 import Foundation.Crypto.Semantics.Machine.GeneratedMaskPreparationPhysical
 import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionRepresentation
-import Foundation.Crypto.Semantics.Machine.BitstringXorLaws
 
 /-! Exact represented-state law of the existing 94-instruction encryption.
 Contextual masking retains the scratch delimiter. Cleanup preserves that
 extra ciphertext-side blank while erasing the actual request/key packet.
 All layouts below are proved for arbitrary message lengths and all keys. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 
@@ -96,7 +96,7 @@ theorem physical_masked_supported (message : List Bool) (key : Bits message.leng
 
 def physicalEraseInput (message : List Bool) (key : Bits message.length) : NativeBackwardErasure.Input :=
   { bits := FlaggedBlockXor.request message ++ key.toList
-    other := {left := (OneTimePad.xorList key.toList message).reverse.map some, right := [none]} }
+    other := {left := (Bits.xorList key.toList message).reverse.map some, right := [none]} }
 
 theorem erase_entry_exact (message : List Bool) (key : Bits message.length) :
     NativeBackwardErasure.component.procedure.execution.entry (physicalEraseInput message key) =
@@ -129,13 +129,10 @@ def physicalCipherExit (ciphertext : List Bool) : Configuration :=
     outputTape := {right := List.replicate (3 * ciphertext.length + 2) none}
     halted := true }
 
-theorem xorList_length (key message : List Bool) (hLength : key.length = message.length) :
-    (OneTimePad.xorList key message).length = message.length := OneTimePad.xorList_length key message hLength
-
 /-- Full represented-state law, without a layout premise. -/
 theorem physical_semantics (message : List Bool) :
     link.native.execution.semantics message = (uniform (Bits message.length)).map
-      (fun key => physicalCipherExit (OneTimePad.xorList key.toList message)) := by
+      (fun key => physicalCipherExit (Bits.xorList key.toList message)) := by
   rw [link.semantics, masked_physical_semantics, PMF.bind_map, PMF.map]
   congr 1
   funext key
@@ -148,8 +145,8 @@ theorem physical_semantics (message : List Bool) :
     { pc := 93
       inputTape := (physicalEraseInput message key).other
       outputTape := {right := List.replicate ((FlaggedBlockXor.request message ++ key.toList).reverse.length + 1) none ++ []}
-      halted := true } : Configuration) = physicalCipherExit (OneTimePad.xorList key.toList message)
-  simp [physicalEraseInput, physicalCipherExit, xorList_length _ _ (Bits.length_toList key),
+      halted := true } : Configuration) = physicalCipherExit (Bits.xorList key.toList message)
+  simp [physicalEraseInput, physicalCipherExit, Bits.xorList_length_right _ _ (Bits.length_toList key),
     FlaggedBlockXor.request_length]
   omega
 
@@ -167,7 +164,7 @@ theorem physical_supported_layout (message : List Bool) (target : Configuration)
     target.layout = ⟨⟨message.length, 1⟩, ⟨0, 3 * message.length + 2⟩⟩ := by
   rw [physical_semantics, PMF.mem_support_map_iff] at hTarget
   obtain ⟨key, _, rfl⟩ := hTarget
-  rw [physicalCipherExit_layout, xorList_length _ _ (Bits.length_toList key)]
+  rw [physicalCipherExit_layout, Bits.xorList_length_right _ _ (Bits.length_toList key)]
 
 /-- One common full-state distribution for every plaintext of the same length. -/
 theorem physical_semantics_uniform {width : Nat} (message : Bits width) :

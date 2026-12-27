@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Machine.NativeBoundaryContinuation
 connection to time-aware native observations. This retains the ciphertext /
 actual-cost joint law; it does not claim that the cost is secret-independent. -/
 namespace Machine.GeneratedBlockEncryption
-open Foundation.Probability Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability
 universe u
 set_option backward.isDefEq.respectTransparency false
 

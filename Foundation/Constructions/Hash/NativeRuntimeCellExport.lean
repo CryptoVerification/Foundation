@@ -6,7 +6,7 @@ The actual native frame remains the output; its tape is not normalized.
 The established cell-aware exporter scans this very tape. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMask
-import Foundation.Examples.ReusableBlockPadNativeObserver
+import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableBlockPadNativeObserver
 
 /-! Any certified native generator, real block masking and an actual finite
 native observer. The public physical entry depends only on ciphertext, while
@@ -7,8 +7,8 @@ private generator output/history remain in the saved producer state. -/
 namespace Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask.NativeObserver
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open Foundation.Examples
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine publicCaller decision observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine publicCaller decision observer)
 universe u v w
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Output : Type w} {width : Nat}

@@ -6,7 +6,7 @@ requires the hash's prepared input frame. This does not certify a free decoder,
 input allocator, or whole adaptive caller; those launch obligations remain. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

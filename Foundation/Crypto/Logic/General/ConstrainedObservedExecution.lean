@@ -4,6 +4,8 @@ import Foundation.Crypto.Logic.General.ObservedExecution
 Runtime profiles may carry arbitrary contexts; applications can require the
 exact intended challenge law/public inputs before registering class membership.
 The realized game and finite code are preserved; no runtime cost is added. -/
+open Crypto (CodeSystem)
+
 namespace CryptoLogic.General.ObservedExecution
 open Foundation.Probability
 universe u v

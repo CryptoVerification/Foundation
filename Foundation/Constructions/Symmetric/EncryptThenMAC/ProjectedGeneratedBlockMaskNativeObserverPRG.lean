@@ -6,7 +6,6 @@ Security of both message-dependent PRG distinguishers remains an explicit
 premise. Runtime contracts never imply cryptographic pseudorandomness. -/
 namespace Foundation.Symmetric.EncryptThenMAC.ProjectedGeneratedBlockMask.PRG.NativeObserver
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Examples
 open scoped ENNReal
 universe u v w x
 set_option backward.isDefEq.respectTransparency false

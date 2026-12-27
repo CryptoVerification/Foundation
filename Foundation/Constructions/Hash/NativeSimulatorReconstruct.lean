@@ -6,7 +6,6 @@ import Foundation.Crypto.Semantics.Oracle.UnaryFuel
 not code expansion. The IV guard is executed before fuel consumption. -/
 namespace Foundation.Hash.Native.SimulatorReconstruct
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 2000000
 variable {n κ : Nat}

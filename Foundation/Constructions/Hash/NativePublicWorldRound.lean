@@ -9,7 +9,7 @@ is selected. Supported format/length proofs certify that selection; they do
 not execute a decoder or replace the source by a host continuation. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
 

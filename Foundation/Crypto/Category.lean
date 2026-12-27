@@ -1,0 +1,115 @@
+import Foundation.Crypto.Meta.LossTreeOrder
+import Foundation.Crypto.Compile
+import Foundation.Crypto.Translation
+import Foundation.Logic.Products
+
+/-! The actual proof category for cryptographic signatures. A morphism has
+separate interpretations as a tuple of machine-typed plans, a monotone
+map on concrete advantages and a map on proofs of security. -/
+
+namespace Crypto
+open CryptoLogic
+
+open CategoryTheory
+open Foundation.Logic.Polygraph (Cell)
+open scoped ENNReal
+
+universe u v a b p
+set_option linter.checkUnivs false
+set_option backward.isDefEq.respectTransparency false
+
+
+variable {K : CodeSystem} {L : Language.{a, b} K}
+  {P : Params.{a, b, p} L} {S : Signature.{u, v} L}
+
+section
+variable {Γ Δ : Crypto.Context P}
+
+/-- The code model agrees with functorial compilation on every output. -/
+theorem compile_model (f : Γ ⟶ Δ) (i : Fin Δ.length) :
+    ((codeModel P Γ.length).semantics.map f
+      (PLift.up fun j code => [(j, ⟨L.machine (Γ.claim j).object, code⟩)])).down i =
+      ((compile P).map f i).run := code_eval (f.forest i)
+
+namespace Model
+
+/-- Simultaneous quantitative interpretation of a proof. -/
+def bounds (M : Model P S) : Crypto.Context P ⥤ PartOrd.{0} where
+  obj Γ := PartOrd.of (Fin Γ.length → Nat → ℝ≥0∞)
+  map f := PartOrd.ofHom
+    ⟨fun ε i n => (M.loss (f.forest i)).eval ε n, fun _ _ h i n => (M.loss (f.forest i)).eval_mono h n⟩
+  map_id _ := rfl
+  map_comp f g := by
+    apply ConcreteCategory.hom_ext
+    intro ε
+    funext i n
+    change (M.loss (Cell.forest (f ≫ g) i)).eval ε n = _
+    rw [Foundation.Logic.Context.forest_comp, M.loss_substitute, LossTree.eval_substitute]
+    rfl
+
+theorem bounds_model (M : Model P S) (f : Γ ⟶ Δ) (i : Fin Δ.length) :
+    ((advantageModel P S Γ.length).semantics.map f (PLift.up fun j ε n => ε j n)).down i =
+      fun ε => M.bounds.map f ε i := advantage_eval M (f.forest i)
+
+theorem map_bounded (M : Model P S) (f : Γ ⟶ Δ)
+    (ε : Fin Γ.length → Nat → ℝ≥0∞)
+    (h : ∀ i, (S.interpret (Γ.claim i).object).Bounded (M.family (Γ.claim i).family) (ε i)) :
+    ∀ i, (S.interpret (Δ.claim i).object).Bounded (M.family (Δ.claim i).family)
+      (M.bounds.map f ε i) := fun i => M.bounded (f.forest i) ε h
+
+theorem map_negligible (M : Model P S) (f : Γ ⟶ Δ)
+    (ε : Fin Γ.length → Nat → ℝ≥0∞) (h : ∀ i, Negligible (ε i)) :
+    ∀ i, Negligible (M.bounds.map f ε i) := fun i => M.loss_negligible (f.forest i) ε h
+
+theorem map_secure (M : Model P S) (f : Γ ⟶ Δ)
+    (h : ∀ i, (S.interpret (Γ.claim i).object).Secure (M.family (Γ.claim i).family)) :
+    ∀ i, (S.interpret (Δ.claim i).object).Secure (M.family (Δ.claim i).family) :=
+  (M.securityModel.semantics.map f (PLift.up h)).down
+
+end Model
+end
+
+section
+variable {Γ Δ : General.Context S} {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
+
+/-- Actual inverse maps, stronger than equivalence of derivability. -/
+def treeEquiv (Γ : General.Context S) (X) (F : InstanceFamily (S.interpret X).goal) :
+    General.Tree S Γ X F ≃ Arrow (quoteContext Γ) X F :=
+  Equiv.trans
+    (show General.Tree S Γ X F ≃ Crypto.Proof (quoteContext Γ) X F from
+      ⟨quote, (Model.ofSignature S).tree, tree_quote, quote_tree⟩)
+    (Foundation.Logic.Derivation.arrowEquiv _ _)
+
+theorem treeEquiv_forest (t : General.Tree S Γ X F) :
+    Cell.forest (treeEquiv Γ X F t) = fun _ => quote t :=
+  Foundation.Logic.Derivation.forest_arrow (quote t)
+
+theorem treeEquiv_cut (t : General.Tree S Γ X F)
+    (r : ∀ i, General.Tree S Δ (Γ.claim i).object (Γ.claim i).family) :
+    treeEquiv Δ X F (t.substitute r) =
+      (show quoteContext Δ ⟶ quoteContext Γ from Cell.ofForest fun i => quote (r i)) ≫
+        treeEquiv Γ X F t := by
+  apply Cell.ext
+  rw [Foundation.Logic.Context.forest_comp, treeEquiv_forest, Cell.forest_ofForest,
+    treeEquiv_forest, quote_substitute]
+
+theorem treeEquiv_plan (t : General.Tree S Γ X F) :
+    (compile (Params.ofSignature S)).map (treeEquiv Γ X F t) (0 : Fin 1) = t.plan := by
+  change Proof.plan (Cell.forest (treeEquiv Γ X F t) 0) = _
+  rw [treeEquiv_forest, quote_plan]
+
+theorem treeEquiv_loss (t : General.Tree S Γ X F) :
+    (Model.ofSignature S).loss (Cell.forest (treeEquiv Γ X F t) 0) = t.loss := by
+  rw [treeEquiv_forest, quote_loss]
+
+theorem treeEquiv_witnesses (t : General.Tree S Γ X F) (A) (W : (S.interpret X).Witness F A) :
+    (Model.ofSignature S).runWitnesses (Cell.forest (treeEquiv Γ X F t) 0) A W =
+      t.runWitnesses A W := by
+  rw [treeEquiv_forest, quote_runWitnesses]
+
+theorem proof_iff :
+    Nonempty (Arrow (quoteContext Γ) X F) ↔ Nonempty (General.Tree S Γ X F) :=
+  (treeEquiv Γ X F).symm.nonempty_congr
+
+end
+end Crypto

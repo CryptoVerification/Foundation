@@ -6,6 +6,7 @@ cell-invariant observations as a canonical entry containing only ciphertext.
 The ciphertext head is at its end; rewinding remains a charged operation.
 This is not a theorem about arbitrary inspection of the encoded zipper. -/
 namespace Machine.CleanBlockMask
+open Foundation (Bits)
 open Foundation.Probability
 universe u
 
@@ -25,12 +26,12 @@ theorem native_continuation {Observed : Type u} (context : Program) (horizon : N
     (input : Input) :
     (link.native.execution.semantics input).bind (fun result =>
       (evalConfigWithin context (result.resumeAt 0) horizon).map observe) =
-    (evalConfigWithin context (continuationEntry (OneTimePad.xorList input.key input.message)) horizon).map observe := by
+    (evalConfigWithin context (continuationEntry (Bits.xorList input.key input.message)) horizon).map observe := by
   have h := link.component.continuation_observation (fun _ result => result.inputTape.bits)
     continuationEntry continuation_entry_equivalent context horizon observe invariant input
   dsimp only [TypedNativeComposition.Link.component] at h
   have hCipher : (link.native.execution.semantics input).map (fun result => result.inputTape.bits) =
-      PMF.pure (OneTimePad.xorList input.key input.message) := by
+      PMF.pure (Bits.xorList input.key input.message) := by
     have hh := congrArg (fun distribution => distribution.map Prod.fst) (observation input)
     simpa only [PMF.map_comp, PMF.pure_map, Function.comp_def] using hh
   rw [hCipher, PMF.pure_bind] at h

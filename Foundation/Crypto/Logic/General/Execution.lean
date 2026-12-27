@@ -1,49 +1,18 @@
-import Foundation.Crypto.Semantics.Machine.BinaryReduction
+import Foundation.Crypto.Code
+import Foundation.Crypto.Semantics.Security.Transform
+
 
 /-! Machine-independent execution certificates. Executable code and compiler
 syntax are countable finite data. Runtime/resource evidence is separate and
 may depend on the protocol and public instance family. No execution cost is
 assigned by this interface: concrete adapters must supply real certificates. -/
+open Crypto (CodeSystem Compiler)
+
 namespace CryptoLogic.General
 
 universe u v
 
 set_option backward.isDefEq.respectTransparency false
-
-/-- A collection of code types and registered, typed compiler primitives.
-The evaluator receives only finite syntax and source code. -/
-structure CodeSystem where
-  Machine : Type
-  Code : Machine → Type
-  machineEncodable : Encodable Machine
-  Primitive : Machine → Machine → Type
-  codeEncodable : ∀ m, Encodable (Code m)
-  primitiveEncodable : ∀ m n, Encodable (Primitive m n)
-  runPrimitive : ∀ {m n}, Primitive m n → Code m → Code n
-
-inductive Compiler (K : CodeSystem) : K.Machine → K.Machine → Type where
-  | identity (m) : Compiler K m m
-  | primitive {m n} : K.Primitive m n → Compiler K m n
-  | comp {m n k} : Compiler K m n → Compiler K n k → Compiler K m k
-
-namespace Compiler
-
-variable {K : CodeSystem}
-
-def run {m n} : Compiler K m n → K.Code m → K.Code n
-  | .identity _, code => code
-  | .primitive p, code => K.runPrimitive p code
-  | .comp first second, code => second.run (first.run code)
-
-@[simp] theorem run_identity (m) (code : K.Code m) : (identity m).run code = code := rfl
-@[simp] theorem run_comp {m n k} (first : Compiler K m n) (second : Compiler K n k)
-    (code : K.Code m) : (first.comp second).run code = second.run (first.run code) := rfl
-
-theorem comp_assoc_run {m n k l} (first : Compiler K m n) (second : Compiler K n k)
-    (third : Compiler K k l) (code : K.Code m) :
-    ((first.comp second).comp third).run code = (first.comp (second.comp third)).run code := rfl
-
-end Compiler
 
 /-- Resources are analysis data. `ExecutesWithin` must express the concrete
 backend's stopping and resource guarantees; `Realizes` its semantic equality.

@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Machine.FreshMaskPacketServiceExactTime
 The complete trace retains the request, so no secrecy of that full trace
 is asserted by these execution equalities. -/
 namespace CryptoOracle.Interactive.FreshMaskCallerService
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 

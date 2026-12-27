@@ -58,7 +58,7 @@ noncomputable def padEncrypt (width : Nat) : Machine.Procedure (PadInput width) 
     (fun input => PMF.pure (OneTimePad.encrypt input.key input.message)) (fun _ => 8 * width + 2)
     (fun input => by
       simpa only [OneTimePad.Native.encryptionCode, Bits.length_toList, OneTimePad.encrypt,
-        Machine.OneTimePad.toList_xor, PMF.pure_map] using
+        Bits.toList_xor, PMF.pure_map] using
         Machine.OneTimePad.xor_run input.retained.input input.retained.output
           input.key.toList input.message.toList (by simp))
 

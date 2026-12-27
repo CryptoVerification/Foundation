@@ -8,7 +8,7 @@ runtime key/value. Native halt in the rewind is compiled to a return jump.
 This component requires positive tag width and a failed lookup; it does not
 implement terminal recognition or the caller's original lookup invocation. -/
 namespace Foundation.Hash.Native.SimulatorFreshAfterLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

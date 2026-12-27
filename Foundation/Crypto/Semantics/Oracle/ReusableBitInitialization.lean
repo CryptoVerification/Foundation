@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.Oracle.ReusableInitializationContinuation
 key width. Two real head moves align the generated tape for retained copying.
 The original caller configuration is retained throughout initialization. -/
 namespace CryptoOracle.Interactive.ReusableBitInitialization
-open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
+open Foundation (Bits)
+open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u v
 set_option backward.isDefEq.respectTransparency false
 variable {Component : Type v} {State : Type u}

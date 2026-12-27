@@ -7,7 +7,7 @@
 ## 証明の書き換えで何を保つか
 
 [推論図の構造変形](polygraphic-security.md) は同じ導出の括弧や恒等射を整理します。実行証拠まで同じになる経路には
-[`structural_refines`](../Foundation/Crypto/Logic/Presented/Refinement.lean) が両向きの比較と一致を与えます。
+[`Crypto.Diagram.structural_refines`](../Foundation/Crypto/Diagram/Normalize.lean) が両向きの比較と一致を与えます。
 一方向の比較 `Refinement M d e` は同じ解釈、文脈、結論の下で、出力される型付きコード列と仮定の出現順が一致し、
 あらゆる前提の上界に対して `d` の損失が `e` 以下であることを要求します。`cut` と `Compares.comp` でこの関係を合成できます。
 
@@ -35,7 +35,7 @@
 `allows_spend` は有限の許容量と既存の `BoundedQueries` の同値です。任意の並列実行や、他の部品が私有状態を変更する実行には、
 それぞれの新しい遷移について不変条件を示す必要があります。
 
-[規則と解釈](../Foundation/Crypto/Logic/Presented/ContextualRule.lean) は初期条件と問い合わせ範囲を別々の前提にします。
+[規則と解釈](../Foundation/Crypto/Contextual.lean) は初期条件と問い合わせ範囲を別々の前提にします。
 `under` は許可した観測を `ExactStep` に登録し、`initialized` は初期化時刻に条件づけた鍵分布と実際の受け渡しを使います。
 `firstArrival` は停止状態と最初の停止時刻の同時分布に対する契約を、実際の停止実行へ移します。
 [有限反例](../Foundation/Examples/ContextualGameHop.lean) では、一様なビットの二つの周辺分布を保ったまま、
@@ -57,17 +57,18 @@
 | ファイル | 役割 |
 |---|---|
 | `Foundation/Crypto/Semantics/Machine/CertifiedReduction.lean` | 有限プログラムの停止証拠、安全性の対象、認証された帰着を定義します。 |
-| [General/Syntax](../Foundation/Crypto/Logic/General/Syntax.lean) | 機械を添字に持つ言語、帰着式、実行計画、解釈された木を定義します。 |
-| [Presented/Syntax](../Foundation/Crypto/Logic/Presented/Syntax.lean) | 公開パラメータと型付き規則を指定し、導出を構成します。 |
-| [Presented/Category](../Foundation/Crypto/Logic/Presented/Category.lean) | 文脈の射と型付きの木を対応させ、合成と安全性の保存を証明します。 |
-| [Presented/Compilation](../Foundation/Crypto/Logic/Presented/Compilation.lean) | 射をコンパイル計画とプログラム変換へ送ります。 |
-| [Presented/Resources](../Foundation/Crypto/Logic/Presented/Resources.lean) | 指定した証明から損失と実行証拠を計算します。 |
+| [Code](../Foundation/Crypto/Code.lean)、[Language](../Foundation/Crypto/Language.lean)、[Plan](../Foundation/Crypto/Plan.lean) | 型付きコード、推論規則、帰着の列、実行計画を定義します。 |
+| [Signature](../Foundation/Crypto/Signature.lean)、[Tree](../Foundation/Crypto/Logic/General/Tree.lean) | 目標と規則に安全性の意味を与え、解釈された木を定義します。 |
+| [Proof](../Foundation/Crypto/Proof.lean) | 公開パラメータと型付き規則を指定し、導出を構成します。 |
+| [Category](../Foundation/Crypto/Category.lean) | 文脈の射と型付きの木を対応させ、合成と安全性の保存を証明します。 |
+| [Compile](../Foundation/Crypto/Compile.lean) | 射をコンパイル計画とプログラム変換へ送ります。 |
+| [Bounds](../Foundation/Crypto/Bounds.lean) | 指定した証明から損失と実行証拠を計算します。 |
 | [General/RegisteredPaths](../Foundation/Crypto/Meta/General/RegisteredPaths.lean) | 単項帰着の経路と、出力が一つの導出との対応を証明します。 |
 | `Foundation/Constructions/ElGamal/Logic.lean` | 既存の ElGamal から DDH への帰着を登録します。 |
 | `Foundation/Constructions/ElGamal/PrimeOrderLogic.lean` | 具体的な素数位数の群の実装を論理に接続します。 |
 | `Foundation/Examples/CryptoLogic.lean` | 合成順序、仮定の選択、仮定の置換、生成コードと停止予算を確認します。 |
 
-以下では、ビット機械用の実行証明を `CryptoLogic`、機械の型を指定する解釈を `CryptoLogic.General`、公開パラメータ付きの証明を `CryptoLogic.Presented` の名前で区別します。
+以下では、ビット機械用の実行証明を `CryptoLogic`、機械の型を指定する解釈を `CryptoLogic.General`、公開パラメータ付きの証明を `Crypto` の名前で区別します。
 
 ## 意味論の対象
 
@@ -99,22 +100,23 @@
 
 ## 構文と推論規則
 
-`General.Language` には、対象の名前、対象ごとの機械、単項・二項の帰着の名前とコンパイラを登録します。`Presented.Parameters` は公開パラメータの型と、帰着に沿ってその値を写す操作を与えます。`symbolicParameters` を選ぶと、写した値を式として保持できます。実際のゲームや攻撃者の分布を与える前に証明を組み立て、コードを生成できます。
+`Crypto.Language` には、対象の名前、対象ごとの機械、単項・二項の帰着の名前とコンパイラを登録します。`Crypto.Params` は公開パラメータの型と、帰着に沿ってその値を写す操作を与えます。公開パラメータが固定なら `Params.unit` を使い、`Params.symbolic` を選ぶと写した値を式として保持できます。実際のゲームや攻撃者の分布を与える前に証明を組み立て、コードを生成できます。
 
 | 操作 | 証明での働き |
 |---|---|
-| `hypothesis i` | 文脈の位置 `i` にある主張を使います。 |
-| `transport r F child` | `X` から `Y` への帰着 `r` で族 `F` を写し、その像についての `Y` の証明から `X(F)` を導きます。 |
-| `binary e F left right` | 登録した二つの変換に沿って前提の族を定め、両方の証明を使って結論を導きます。 |
+| `.hyp i` | 0 から始まる番号 `i` で仮定を選びます。範囲と判断の一致を型検査します。 |
+| `.step e child` | 基本の単項規則 `e` を一つ適用します。 |
+| `.unary r child` | `X` から `Y` への帰着 `r` で族 `F` を写し、その像についての `Y` の証明から `X(F)` を導きます。 |
+| `.binary e left right` | 登録した二つの変換に沿って前提の族を定め、両方の証明を使って結論を導きます。 |
 
-`General.ReductionExpr` の構成子は `identity`、`primitive`、`seq` です。攻撃者のコードは帰着の順序で変換します。安全性は写した先の対象から元の対象へ引き戻します。
+`Crypto.Route` の構成子は `identity`、`primitive`、`seq` です。攻撃者のコードは帰着の順序で変換します。安全性は写した先の対象から元の対象へ引き戻します。
 
-仮定の文脈を $Γ$、結論を $A$ とすると、`d : Presented.Derivation P Γ X F` は `A = X(F)` を結論とする導出です。`d.arrow` は文脈の圏の射 $Γ → [A]$ です。仮定ごとの証明を並べた射 $σ : Δ → Γ$ に対して `σ ≫ d.arrow` を作ると、$Δ$ から $A$ の導出になります。`Presented.compile` はこの合成を計画の代入に、`Presented.programs` は逆向きのコード変換の逐次実行に写します。
+仮定の文脈を $Γ$、結論を $A$ とすると、`d : Crypto.Proof Γ X F` は `A = X(F)` を結論とする導出です。`d.arrow` は文脈の圏の射 $Γ → [A]$ です。仮定ごとの証明を並べた射 $σ : Δ → Γ$ に対して `σ ≫ d.arrow` を作ると、$Δ$ から $A$ の導出になります。`Crypto.compile` はこの合成を計画の代入に、`Crypto.programs` は逆向きのコード変換の逐次実行に写します。
 
 ## 導出から得られる保証
 
-1. `Presented.Derivation.run d code` は、仮定の位置、対象の機械、生成コードの組を出現順に返します。`Plan.paths_run` は、各経路のコンパイラを走らせた結果が、計画の再帰的な実行と等しいことを示します。
-2. `M : Presented.Interpretation P S` を指定すると、`M.tree d` が、実際の族と資源条件を持つ `General.Tree` になります。`M.tree_plan` によりコンパイル計画が一致します。`M.runWitnesses d A W` は各出力の実行証拠を返します。`M.runWitnesses_emitted` は、この証拠から読み出したコード列と実行結果が等しいことを示します。
+1. `Crypto.Proof.run d code` は、仮定の位置、対象の機械、生成コードの組を出現順に返します。`Plan.paths_run` は、各経路のコンパイラを走らせた結果が、計画の再帰的な実行と等しいことを示します。
+2. `M : Crypto.Model P S` を指定すると、`M.tree d` が、実際の族と資源条件を持つ `General.Tree` になります。`M.tree_plan` によりコンパイル計画が一致します。`M.runWitnesses d A W` は各出力の実行証拠を返します。`M.runWitnesses_emitted` は、この証拠から読み出したコード列と実行結果が等しいことを示します。
 3. `M.loss d` は仮定の上界を組み合わせる式です。`M.bounded` は具体的な上界、`M.sound` は文脈の各仮定から結論の安全性を与えます。代入後の損失は `M.loss_substitute` で計算できます。
 
 [単項帰着とカットの例](../Foundation/Examples/CryptoLogic.lean) は、二番目の仮定を選ぶ証明に別の証明を代入します。位置が `1` から `0` に移り、ガードを付けたコードが生成されることを `cut_run` で、停止予算と実際の停止を `cut_budget`、`cut_halts` で確認できます。
@@ -123,7 +125,7 @@
 
 [`General.Registered.single_iff_path`](../Foundation/Crypto/Meta/General/RegisteredPaths.lean) は、実際の族をパラメータとする文脈で、一本のコンパイラ経路を持つ証明が存在する条件を特徴付けます。結論の対象からある仮定の対象まで、登録した単項帰着だけで到達でき、族の像がその位置の族と一致することが必要十分です。`path_reify` は経路から式を復元できることを保証します。
 
-二前提規則も登録できますが、通常の各枝には少なくとも一つの仮定が必要です。したがって、出力が一つなら二前提規則は使われません。`Interpretation.single_output` は指定した証明から位置と経路を取り出し、族、出力コード、実行証拠、損失の一致をまとめて示します。`secure_of_single` では、その位置にある仮定だけで結論が得られます。前提数がゼロの規則を含む場合は[終端の実行証拠](issue11.md)も調べます。
+二前提規則も登録できますが、通常の各枝には少なくとも一つの仮定が必要です。したがって、出力が一つなら二前提規則は使われません。`Model.single_output` は指定した証明から位置と経路を取り出し、族、出力コード、実行証拠、損失の一致をまとめて示します。`secure_of_single` では、その位置にある仮定だけで結論が得られます。前提数がゼロの規則を含む場合は[終端の実行証拠](issue11.md)も調べます。
 
 [RegisteredPaths.lean](../Foundation/Examples/RegisteredPaths.lean) は、二つの帰着を一つの式にまとめても完全な実行証拠が同じであることを検査します。式を経路に移してから復元し、コンパイラを `#eval` でも実行します。
 
@@ -135,7 +137,7 @@
 
 `Security/ThreeGames.lean` は、この証明書を三つの確率的な実験に適用します。各実験は安全性パラメータと、真偽値の要求に確率的な真偽値を返す攻撃者を受け取ります。優位性は、二つの実験が true を返す確率の絶対差です。`probabilityGap_triangle` が端点の確率差を隣接する二つの確率差の和で抑えます。同じ有限の入出力形式を使うため、二つの枝のコンパイラは恒等変換です。隣接する二組の実験を区別できないという仮定から、端点の実験を区別できないことを証明します。外部の実験や入出力解釈自身の実行費用を、この定理で認証したとは主張しません。
 
-`Presented.Derivation.binary` は両方の枝を同じ文脈で構成します。左の仮定と右の仮定は同じ位置でも構いません。`General.Tree.extract` は枝ごとに対象・族・コードの型を保った `BranchLeaf` を返します。`LossTree` の単項節点は損失関数の適用、二項節点は左右の損失付き上界の和です。
+`Crypto.Proof.binary` は両方の枝を同じ文脈で構成します。左の仮定と右の仮定は同じ位置でも構いません。`General.Tree.extract` は枝ごとに対象・族・コードの型を保った `BranchLeaf` を返します。`LossTree` の単項節点は損失関数の適用、二項節点は左右の損失付き上界の和です。
 
 [MultiAssumption.lean](../Foundation/Examples/MultiAssumption.lean) の `hybrid_run` では、入力を `p` とすると左の位置に `p`、右の位置に `p ++ [.halt]` を出力します。`repeated_run` と `shared_resources` では位置を一つにまとめても、二つの異なるコードと各停止予算を保持します。`emit_comp` は仮定の置換とコードの逐次実行を結びます。
 
@@ -220,7 +222,7 @@
 ## 確認方法
 
 ```sh
-lake build
+lake build Foundation.All Foundation.Examples
 ```
 
 このビルドは、一般の構成・停止・意味の保存・健全性の証明、具体的な ElGamal への接続、帰着の順序と仮定の置換、共有コードの命令取得と具体的な命令数を確認する例を含みます。
@@ -271,11 +273,11 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 `CryptoLogic.General` は、実行機械を指定して同じ安全性論理を使うための共通基盤です。推論規則は仮定の使用、単一の帰着による輸送、二前提の帰着です。各帰着には入力機械と出力機械の型が付きます。中間の機械が一致する帰着だけを合成できます。一つの導出から、異なる機械で動く複数の帰着コードを生成できます。
 
-[Execution.lean](../Foundation/Crypto/Logic/General/Execution.lean) の `CodeSystem` は、機械の識別子、コード、登録したコンパイラの構文を指定します。これらには自然数への符号化と復号を与えます。`Compiler` は恒等、登録したコンパイラ、合成からなる構文です。今回の具体的な実装では、有限の構文と元のコードだけから出力コードを計算します。
+[Code.lean](../Foundation/Crypto/Code.lean) の `CodeSystem` は、機械の識別子、コード、登録したコンパイラの構文を指定します。これらには自然数への符号化と復号を与えます。`Compiler` は恒等、登録したコンパイラ、合成からなる構文です。今回の具体的な実装では、有限の構文と元のコードだけから出力コードを計算します。
 
-`ExecutionInterface` は、資源の型、停止と資源上界を表す `ExecutesWithin`、攻撃者の分布との一致を表す `Realizes` を指定します。資源と意味論の証拠は、コンパイラの入力には入りません。`CertifiedTransform` と `CertifiedReduction` は、元のコードの証拠を出力コードの証拠へ変換します。`code_eq` は、その出力コードが登録したコンパイラの生成コードと厳密に等しいことを要求します。抽象的なインターフェースを与えるだけでは、具体的な停止証明や資源上界は得られません。
+[Execution.lean](../Foundation/Crypto/Logic/General/Execution.lean) の `ExecutionInterface` は、資源の型、停止と資源上界を表す `ExecutesWithin`、攻撃者の分布との一致を表す `Realizes` を指定します。資源と意味論の証拠は、コンパイラの入力には入りません。`CertifiedTransform` と `CertifiedReduction` は、元のコードの証拠を出力コードの証拠へ変換します。`code_eq` は、その出力コードが登録したコンパイラの生成コードと厳密に等しいことを要求します。抽象的なインターフェースを与えるだけでは、具体的な停止証明や資源上界は得られません。
 
-[Backends.lean](../Foundation/Crypto/Logic/General/Backends.lean) は、次の既存実装に接続します。
+[Backends.lean](../Foundation/Crypto/Logic/General/Backends.lean) は次の実行モデルに接続します。PRG 固有の証拠と変換は [PRGBackend.lean](../Foundation/Constructions/Symmetric/PRGBackend.lean) にあります。
 
 | 機械 | 保持する実行保証 |
 | --- | --- |
@@ -285,7 +287,7 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 前処理機械と問い合わせ機械では、時間と問い合わせの上界を安全性の対象に固定します。証拠側の資源値は `Unit` ですが、停止条件と上界が省略されるわけではありません。ビット機械では、証拠側に停止予算の関数を保持します。異なる機械の時間単位の同値性や、任意の機械間の自動変換は主張しません。
 
-[Presented/Syntax.lean](../Foundation/Crypto/Logic/Presented/Syntax.lean) の `Derivation.run` は仮定の位置、出力機械、生成コードを返します。証拠の変換は [General/Extraction.lean](../Foundation/Crypto/Meta/General/Extraction.lean) と [General/ResourceSecurity.lean](../Foundation/Crypto/Meta/General/ResourceSecurity.lean) で解釈します。`BranchLeaf.compiler_executes` と `compiler_realizes` は、各枝で停止・資源条件と分布の実現を保証します。
+[Proof.lean](../Foundation/Crypto/Proof.lean) の `Proof.run` は仮定の位置、出力機械、生成コードを返します。証拠の変換は [General/Extraction.lean](../Foundation/Crypto/Meta/General/Extraction.lean) と [General/ResourceSecurity.lean](../Foundation/Crypto/Meta/General/ResourceSecurity.lean) で解釈します。`BranchLeaf.compiler_executes` と `compiler_realizes` は、各枝で停止・資源条件と分布の実現を保証します。
 
 [GeneralExecution.lean](../Foundation/Examples/GeneralExecution.lean) は、ビット機械と前処理機械に分岐する証明と対話機械の証明を同じ言語で構成します。生成したコードから、実際の遷移数と問い合わせ履歴を調べる例もあります。
 
@@ -294,7 +296,7 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 [PRGLogic.lean](../Foundation/Constructions/Symmetric/PRGLogic.lean) の `certificate` は、有限 XOR 制御による左右の変換と損失の不等式をまとめます。`signature` がその帰着を登録した二前提規則に意味を与えます。
 
-[PRGPresented.lean](../Foundation/Constructions/Symmetric/PRGPresented.lean) の `twoProof` は二つの仮定の位置を使います。`proof` は `reuse` で両方に同じ PRG 仮定を代入した証明です。`proof_arrow` はこの操作が文脈の射の合成と一致することを示します。
+[PRGLogic.lean](../Foundation/Constructions/Symmetric/PRGLogic.lean) の `twoProof` は二つの仮定の位置を使います。`proof` は `twoProof.contract` で両方に同じ PRG 仮定を代入した証明です。`proof_arrow` はこの操作が文脈の対角射との合成になることを示します。`Proof.run_contract` により、同じ位置に対応する二つのプログラムが順序を保って残ります。
 
 `twoRun` と `run` は、出力の位置と左右のコードが `reductionPrograms` の指定どおりであることを示します。`twoWitnesses` と `witnesses` は、各枝に与えた実行証拠との一致を示します。
 
@@ -306,21 +308,21 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 ## 共通する資源安全性と導出のメタ定理
 
-`General.SecurityObject.Bounded F ε` は、対象の資源制約を満たす全ての攻撃者に共通の上界 `ε` を課します。[Presented/Resources.lean](../Foundation/Crypto/Logic/Presented/Resources.lean) では、`Interpretation.bounded` がこれを前提から結論へ運びます。`Interpretation.runWitnesses` が返す `CertifiedOutput` は、位置、写した攻撃者、機械固有の実行証拠を持ちます。
+`General.SecurityObject.Bounded F ε` は、対象の資源制約を満たす全ての攻撃者に共通の上界 `ε` を課します。[Bounds.lean](../Foundation/Crypto/Bounds.lean) では、`Model.bounded` がこれを前提から結論へ運びます。`Model.runWitnesses` が返す `CertifiedOutput` は、位置、写した攻撃者、機械固有の実行証拠を持ちます。
 
-[Metatheory.lean](../Foundation/Crypto/Meta/General/Metatheory.lean) の `Plan.paths_pos` と `Plan.run_length` は、単項・二項規則のどちらを使っても、出力数が仮定の出現数に等しく正であることを示します。`Interpretation.runWitnesses_length` により、実行証拠の数も一致します。`plan_substitute` と `loss_substitute` は、各仮定に証明を代入したときの計画と損失をそれぞれ与えます。
+[Plan.lean](../Foundation/Crypto/Plan.lean) の `Plan.paths_pos` と `Plan.run_length` は、単項・二項規則のどちらを使っても、出力数が仮定の出現数に等しく正であることを示します。`Model.runWitnesses_length` により、実行証拠の数も一致します。`plan_substitute` と `loss_substitute` は、各仮定に証明を代入したときの計画と損失をそれぞれ与えます。
 
 [GeneralResources.lean](../Foundation/Examples/GeneralResources.lean) は、ビット機械と前処理機械への分岐、対話機械の証拠付き出力、一つの PRG 仮定を二回使う場合のコード列・証拠数・損失式を検査します。新しい暗号方式の安全性を前提なしに結論する検査にはしていません。
 
 ## 帰着コンパイラの正規化
 
-[Normalization.lean](../Foundation/Crypto/Meta/General/Normalization.lean) は、恒等と合成を含む帰着コンパイラを、登録済みの基本コンパイラの順次列へ整理します。`CompilerChain` は、各基本コンパイラの入力と出力の機械が一致する場合だけ接続できる構文です。`Compiler.normalize` はこの列から、恒等の合成節点を含まない右結合のコンパイラを構成します。空の列は恒等、要素一つの列はその基本コンパイラになります。
+[Normalize.lean](../Foundation/Crypto/Normalize.lean) は、恒等と合成を含む帰着コンパイラを、登録済みの基本コンパイラの順次列へ整理します。`CompilerChain` は、各基本コンパイラの入力と出力の機械が一致する場合だけ接続できる構文です。`Compiler.normalize` はこの列から、恒等の合成節点を含まない右結合のコンパイラを構成します。空の列は恒等、要素一つの列はその基本コンパイラになります。
 
 正規化は、登録済みコンパイラの適用順序を保持します。基本コンパイラの内部の機械命令列は展開・変更しません。`normalize_run` は任意の元のコードについて、生成するコードが正規化前と厳密に一致することを証明します。`normalize_idempotent` は一回の正規化後に構文が固定点になることを示します。恒等の挿入と、合成の結合の仕方の変更についても、正規化後の構文の一致を証明します。異なる基本コンパイラが偶然同じコードを生成する場合に、それらを同一視する正規化ではありません。
 
 `Plan.normalizePaths` は結論から各仮定へ至るコンパイラ列を正規化します。`Plan.runNormalized_substitute` は、代入後に正規化した計画と、各枝の末尾で代入先を実行した結果が一致することを示します。
 
-`Tree.normalize_paths` は、各枝の認証済みコンパイラを正規化すると上の経路列が得られることを示します。`Tree.normalize_witnesses` は位置、資源値、停止証明、分布の実現を含む証拠列の一致を保証します。`Interpretation.normalized_emitted` は、その証拠列から取り出すコードが `Presented.Derivation.runNormalized` と一致することを示します。損失は同じ導出で評価します。
+[Normalization.lean](../Foundation/Crypto/Meta/General/Normalization.lean) の `Tree.normalize_paths` は、各枝の認証済みコンパイラを正規化すると上の経路列が得られることを示します。`Tree.normalize_witnesses` は位置、資源値、停止証明、分布の実現を含む証拠列の一致を保証します。`Model.normalized_emitted` は、その証拠列から取り出すコードが `Crypto.Proof.runNormalized` と一致することを示します。損失は同じ導出で評価します。
 
 [GeneralNormalization.lean](../Foundation/Examples/GeneralNormalization.lean) は、ビット機械から前処理機械への帰着で、恒等を挿入した9節点の構文が3節点に整理されることを検査します。PRG 暗号の左右の帰着は、それぞれ3節点から1節点になります。同じ仮定への二つのコードは両方とも保持されます。対話機械でのコード生成と、元の命令列が厳密に保存されることも検査します。
 
@@ -407,17 +409,17 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 `Foundation/Logic/Presentation.lean` は暗号のモジュールを参照しない論理の核です。判断の型、規則ごとの有限の前提と結論を指定して導出を作ります。仮定の置換、置換の恒等則と結合則、モデルへの解釈、解釈と置換の整合性を証明しています。モデルは命題に限定せず、数値や証明構造も保持できます。仮定の解釈を指定すると、自由な構文モデルからの解釈が一意に定まります。
 
-暗号の具体例は `Foundation/Crypto/Logic/Presented` に配置します。
+暗号の証明に使う共通部分を [`Foundation/Crypto`](../Foundation/Crypto) に置きます。方式固有の規則や証明は [`Foundation/Constructions`](../Foundation/Constructions) にあります。
 
 | ファイル | 役割 |
 |---|---|
-| `Syntax.lean` | 安全性を指定せずに、型付きの公開パラメータ、帰着規則、導出、コード生成を定義します。パラメータの変換を構文として保持する選択肢も提供します。 |
-| `Interpretation.lean` | パラメータの変換を保存する解釈を与え、安全性のモデルと証明構造を保持するモデルを構成します。仮定の置換との整合性を証明します。 |
-| `Reconstruction.lean` | パラメータに実際の族を使うと、導出と解釈された木が相互に復元できることを証明します。 |
-| `Resources.lean` | 解釈した明示的な証明構造から、優位性の上界と実行証明書を取り出します。再構成は停止・資源・分布を含む証明書全体を保存します。 |
+| `Proof.lean` | 安全性を指定せずに、型付きの公開パラメータ、帰着規則、導出、コード生成を定義します。パラメータの変換を構文として保持する選択肢も提供します。 |
+| `Model.lean` | パラメータの変換を保存する解釈を与え、安全性のモデルと証明構造を保持するモデルを構成します。仮定の置換との整合性を証明します。 |
+| `Quote.lean` | パラメータに実際の族を使うと、導出と解釈された木が相互に復元できることを証明します。 |
+| `Bounds.lean` | 解釈した明示的な証明構造から、優位性の上界と実行証明書を取り出します。再構成は停止・資源・分布を含む証明書全体を保存します。 |
 | `Category.lean` と `Representation.lean` | 代入、実行計画、損失、証拠列を保ったまま、証明木と文脈の射および自然変換を対応させます。 |
 
-`Generator.Presented.proof` は、生成器、時間上界、公開メッセージの族を受け取らない固定した導出です。コードはこの導出から生成します。解釈を指定すると、同じ仮定を二回使うことから、上界 `2ε` と二つの実行証拠が得られます。
+`Generator.Logic.proof` は、生成器、時間上界、公開メッセージの族を受け取らない固定した導出です。コードはこの導出から生成します。解釈を指定すると、同じ仮定を二回使うことから、上界 `2ε` と二つの実行証拠が得られます。
 
 この核は有限個の前提を持つ推論規則の自由な論理です。任意の依存型を含む一般化代数理論、無限個の前提、任意の証明等式による商を実装したとは主張しません。また、既存の登録済み規則との対応は、意味論上の全ての真な安全性主張を証明できるという完全性ではありません。再利用できる共通規則と具体的な接続は、末尾の [全体監査](#再利用に向けた一般化の全体監査) にまとめています。
 
@@ -1421,7 +1423,7 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 ### 任意のマスクと生成器の実装を接続する共通規則
 
-`BitstringXorLaws` の `Machine.OneTimePad.xorList_length` は、同じ長さの二つのビット列の排他的論理和が長さを保つことを証明します。既存のワンタイムパッドの実行証明は、この共通定理を参照します。`NativePadEncryption` は、任意の同長のマスクと平文について、暗号化と元データの消去を一つの45命令のコードにします。平文長を n とすると、実際の停止時間は `36n+16` 段階です。終了状態は暗号文だけから決まります。入口には実際に準備済みのマスク、平文と空白セルが必要です。この部品自体は入口の準備やマスクの生成を無料で実行したとは主張しません。
+[`Bits`](../Foundation/Bits.lean) の `xorList_length_right` は、同じ長さの二つのビット列の排他的論理和が長さを保つことを証明します。既存のワンタイムパッドの実行証明は、この共通定理を参照します。`NativePadEncryption` は、任意の同長のマスクと平文について、暗号化と元データの消去を一つの45命令のコードにします。平文長を n とすると、実際の停止時間は `36n+16` 段階です。終了状態は暗号文だけから決まります。入口には実際に準備済みのマスク、平文と空白セルが必要です。この部品自体は入口の準備やマスクの生成を無料で実行したとは主張しません。
 
 `NativePadObservation` は、暗号化の実際の終了状態から、巻き戻し、区切り付きの符号化、識別処理までを連結します。識別プログラムの命令数を r、時間上界を T とすると、全体は `r+92` 命令で、時間上界は `54n+40+T(2n+1)` 段階です。`costed_public` は、全終了状態と実際の停止時間の同時分布が暗号文だけから決まることを示します。`costed_distribution` は任意の入口の確率分布についてこの法則を与えます。一様なマスクという仮定は、この実行証明に含まれません。入口の `4n+5` セルを含む全実行途中の保存量にも多項式上界を与えます。
 

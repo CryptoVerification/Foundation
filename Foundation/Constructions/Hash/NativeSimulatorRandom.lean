@@ -8,7 +8,7 @@ are not implemented by this component. The final theorem's table update is
 explicitly a mathematical observation, not an executed memory operation. -/
 namespace Foundation.Hash.Native.SimulatorRandom
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- Logical observation of the packet already physically returned. This is

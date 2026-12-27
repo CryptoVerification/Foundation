@@ -7,9 +7,9 @@ whole-prefix encoded space. Security of a concrete stretching generator
 remains an explicit cryptographic assumption. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionSpaceSecurity
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Symmetric.EncryptThenMAC Foundation.Examples
+open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General
-open ReusableBlockPad.NativeObserver (publicCaller observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (publicCaller observer)
 open scoped ENNReal
 universe u v w
 set_option backward.isDefEq.respectTransparency false

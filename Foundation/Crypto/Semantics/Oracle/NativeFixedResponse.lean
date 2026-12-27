@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.QueryTransfer
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! Exact continuing-call law for an oracle with fixed response width.
 The time includes call capture, request export, capability invocation,

@@ -6,7 +6,6 @@ Only actual random instructions branch. Deterministic transitions are not
 charged as oracle capabilities or evaluated by a host-side table lookup. -/
 namespace Foundation.Hash.Native.NativeOracleExecution.Examples
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option cbv.warning false

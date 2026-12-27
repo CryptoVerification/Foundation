@@ -1,4 +1,4 @@
-import Foundation.Crypto.Semantics.Probability.Comp
+import Foundation.Probability.Discrete
 
 /-! Quantitative indistinguishability relative to an explicit observer class.
 No efficiency is inferred from a semantic observer predicate. A concrete

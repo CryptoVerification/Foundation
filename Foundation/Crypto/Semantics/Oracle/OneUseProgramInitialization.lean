@@ -9,7 +9,8 @@ import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
 caller program. Generation and consumer durations remain jointly distributed;
 terminal evidence, not fuel exhaustion, justifies the final run law. -/
 namespace CryptoOracle.Interactive.OneUseProgramInitialization
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}

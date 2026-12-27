@@ -6,8 +6,8 @@ loading, alignment, masking and native observation. Original caller data are
 retained explicitly, also during loading. All finite runtime codes are counted. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskChallenge.WholeResources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
-open Foundation.Examples
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine)
 open ReusableResponse.Initialized
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
@@ -71,7 +71,8 @@ private theorem loader_extent (frame : CryptoOracle.Interactive.Configuration Un
       ControllerExtent.frameExtent (fun _ : Unit => 0) frame + 1 := by
   rcases frame with ⟨state, control, trace⟩
   cases control <;> simp [loaderMachine, ControllerExtent.frameExtent, ControllerExtent.controlExtent,
-    Machine.ControllerExtent.machine, Tape.cells] <;> omega
+    Machine.ControllerExtent.machine, Tape.cells]
+  omega
 
 /-- A single constant growth allowance covers all phases. The initial
 reservation covers the finite incoming challenge as well as the public input. -/

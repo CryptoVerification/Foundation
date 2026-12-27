@@ -8,8 +8,8 @@ is not run by or charged to the adversary. Its loading is charged explicitly. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskChallenge
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open Foundation.Examples
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine publicCaller decision observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine publicCaller decision observer)
 universe u
 set_option backward.isDefEq.respectTransparency false
 

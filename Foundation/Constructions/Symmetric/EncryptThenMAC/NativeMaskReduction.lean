@@ -1,5 +1,5 @@
 import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverPRG
-import Foundation.Examples.ReusableBlockPadNativeObserverResources
+import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableBlockPadNativeObserverResources
 
 /-! Finite operational implementation of the PRG reduction after receipt of
 one challenge. The entry requires the challenge already on the actual retained
@@ -10,8 +10,8 @@ are all performed by the fixed reusable runtime. -/
 namespace Foundation.Symmetric.EncryptThenMAC.NativeMaskReduction
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
-open Foundation.Examples
-open ReusableBlockPad.NativeObserver (RuntimeState boundary publicMachine publicCaller decision observer)
+open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
+  (RuntimeState boundary publicMachine publicCaller decision observer)
 universe u
 set_option backward.isDefEq.respectTransparency false
 

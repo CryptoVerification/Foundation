@@ -1,5 +1,5 @@
 import Foundation.Examples.SelectedCouplingRepair
-import Foundation.Crypto.Semantics.Probability.Facts
+import Foundation.Probability.Events
 
 /-! A timing-of-information separation for selected correspondence repairs.
 A single triangle has two possible future cost profiles. A repair chosen

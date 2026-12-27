@@ -42,7 +42,7 @@ def registerExchange {A B : Type u} (f : A → B) (value : A)
       (path.left (constantGame (f value)))) :=
   Cell4.exchange path (.step (constantMap f value))
 
-theorem certified_exchange_specializes {K : General.CodeSystem} {m n : K.Machine}
+theorem certified_exchange_specializes {K : Crypto.CodeSystem} {m n : K.Machine}
     {X : General.SecurityObject.{0, 0} K m} {Y : General.SecurityObject.{0, 0} K n}
     (reduction : General.CertifiedReduction X Y) (F A) (W : X.Witness F A)
     {first last : Observed.{0}} (path : Path first last) :

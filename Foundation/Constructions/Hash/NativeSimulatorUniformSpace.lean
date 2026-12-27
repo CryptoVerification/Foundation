@@ -5,7 +5,7 @@ foreign capability is abstract. Its transcript, request and response buffers
 are charged, including each saved pair of pointers into the history. -/
 namespace Foundation.Hash.Native.SimulatorUniform
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric SimulatorIdealService
+open SimulatorIdealService
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat} {State : Type}

@@ -1,5 +1,5 @@
 import Foundation.Crypto.Semantics.Oracle.Program
-import Foundation.Constructions.Symmetric.OneTimePad
+import Foundation.Probability.Bits
 
 /-! Prefix-free block encoding and Merkle–Damgård iteration expressed in
 Foundation's adaptive oracle syntax. A data block has marker `false`; the
@@ -9,7 +9,6 @@ There is no fixed-width message-length field. -/
 namespace Foundation.Hash
 
 open CryptoOracle
-open Foundation.Symmetric
 
 variable {Payload Digest : Type}
 

@@ -19,17 +19,17 @@ def logicDerivation :=
     Machine.FramedProductSafeMultiply.program
 
 theorem logicDerivation_paths :
-    (Presented.Derivation.plan logicDerivation).paths =
+    (Crypto.Proof.plan logicDerivation).paths =
       [((0 : Fin 1), ⟨Kind.native, .comp
         (ElGamal.Logic.reductionExpr Machine.ChooseSafeValidation.program
           Machine.FramedProductSafeMultiply.program).compiler
-        (General.Compiler.identity (K := system) Kind.native)⟩)] :=
+        (Crypto.Compiler.identity (K := system) Kind.native)⟩)] :=
   ElGamal.Logic.derivation_paths _ _
 
 /-- Extraction produces the sole program at DDH position zero, with the
 same native code used by the shared representation. -/
 theorem logicDerivation_compiler (p : Machine.Program) :
-    Presented.Derivation.run logicDerivation p =
+    Crypto.Proof.run logicDerivation p =
       [(0, ⟨Kind.native, logicCompiler.run p⟩)] :=
   ElGamal.Logic.run Machine.ChooseSafeValidation.program
     Machine.FramedProductSafeMultiply.program p
@@ -38,7 +38,7 @@ theorem logicDerivation_compiler_run (p : Machine.Program) :
     logicCompiler.run p = chooseNormalizer.simulatorCode p := rfl
 
 theorem logicDerivation_programs (p : Machine.Program) :
-    (Presented.programs (ElGamal.Logic.parameters Machine.ChooseSafeValidation.program
+    (Crypto.programs (ElGamal.Logic.parameters Machine.ChooseSafeValidation.program
       Machine.FramedProductSafeMultiply.program)).map logicDerivation.arrow.op
         ⟨(0 : Fin 1), p⟩ = [⟨(0 : Fin 1), logicCompiler.run p⟩] :=
   ElGamal.Logic.programs_run _ _ p

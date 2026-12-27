@@ -6,7 +6,8 @@ import Foundation.Crypto.Semantics.Oracle.FreshMaskCallerServiceExactTime
 /-! First selection time and the joint invocation cost for the adaptive
 native caller. The next request is still the actual preceding ciphertext. -/
 namespace CryptoOracle.Interactive.FreshMaskAdaptiveRound
-open Machine Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Machine Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1500000
@@ -25,7 +26,7 @@ theorem selection_before (state : State) (remaining : Nat) (past : List (Option 
       Reification.timedStep, Reification.terminal, Reification.perform, Reification.action, transition,
       AdaptiveBitstringLoop.code, Machine.Instruction.next, Machine.Configuration.tape,
       Machine.Configuration.updateTape, Machine.Configuration.advance, Tape.ofBits, Tape.moveRight,
-      List.replicate_succ, PMF.pure_map]
+      List.replicate_succ]
   rw [show 2 * request.length + 4 = 2 + (2 * request.length + 2) by omega, TimedExecution.eval_add,
     hPrepare, PMF.pure_bind]
   exact SourcePrefix.capture_before AdaptiveBitstringLoop.code oracle
@@ -80,10 +81,9 @@ theorem round_costed (state : State) (remaining : Nat) (past : List (Option Bool
       (uniform (Bits request.length)).map
         (fun ciphertext => (ciphertext.toList, 72 * request.length + 58)) := by
   simp only [round, packet, TimedExecution.Procedure.observe, TimedExecution.Procedure.seq,
-    suffix, TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map, PMF.pure_bind,
-    PMF.map_comp, Function.comp_def]
+    suffix, TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map]
   rw [invocation_costed]
-  simp only [PMF.bind_map, PMF.pure_bind, PMF.bind_pure, PMF.map_comp, Function.comp_def]
+  simp only [PMF.bind_map, PMF.map_comp, Function.comp_def]
   congr 1
   funext ciphertext
   have hb := (NativePacketService.loaded_equivalent ciphertext.toList).2.2.2.bits

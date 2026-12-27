@@ -6,6 +6,8 @@ import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
 computational replacement, ideal-pad equality, and triangle. A new finite
 code tag selects the proved implementation; security is never introduced as
 one primitive rule. Full target witnesses carry the smaller resource bound. -/
+open Crypto (Compiler Signature)
+
 namespace Foundation.Symmetric.Generator.Optimized.Polygraph
 open Foundation.Probability
 open CryptoLogic.General
@@ -20,7 +22,7 @@ def machine : Object → Bool
   | .prg => true
   | .masked _ | .half _ | .encryption => false
 
-abbrev language : CryptoLogic.General.Language system where
+abbrev language : Crypto.Language system where
   Object := Object
   machine := machine
   Unary := Unary
@@ -31,27 +33,16 @@ abbrev language : CryptoLogic.General.Language system where
   binaryCompilers := fun e => match e with
     | .triangle => (Compiler.identity (K := system) false, Compiler.identity (K := system) false)
 
-abbrev parameters : CryptoLogic.Presented.Parameters language where
-  Family := fun _ => Unit
-  unary := fun _ _ => ()
-  left := fun _ _ => ()
-  right := fun _ _ => ()
+abbrev parameters := Crypto.Params.unit language
 
-abbrev context : CryptoLogic.Presented.Context parameters :=
-  Foundation.Logic.Context.singleton ⟨Generator.Polygraph.Object.prg, ()⟩
+abbrev context : Crypto.Context parameters :=
+  .one ⟨Generator.Polygraph.Object.prg, ()⟩
 
-def branch (side : Bool) : CryptoLogic.Polygraph.Derivation parameters context (.half side) () :=
-  CryptoLogic.Polygraph.Derivation.transport
-    (P := parameters) (Γ := context)
-    (.primitive (Generator.Polygraph.Unary.uniform side)) ()
-    (CryptoLogic.Polygraph.Derivation.transport
-      (P := parameters) (Γ := context)
-      (.primitive (Generator.Polygraph.Unary.replace side)) ()
-      (CryptoLogic.Polygraph.Derivation.hypothesis (P := parameters) (Γ := context) 0))
+def branch (side : Bool) : Crypto.Diagram context (.half side) () :=
+  .step (Generator.Polygraph.Unary.uniform side) (.step (Generator.Polygraph.Unary.replace side) (.hyp 0))
 
-def proof : CryptoLogic.Polygraph.Derivation parameters context .encryption () :=
-  CryptoLogic.Polygraph.Derivation.binary (P := parameters) (Γ := context)
-    Generator.Polygraph.Binary.triangle () (branch false) (branch true)
+def proof : Crypto.Diagram context .encryption () :=
+  .binary Generator.Polygraph.Binary.triangle (branch false) (branch true)
 
 noncomputable abbrev maskedGap := Generator.Polygraph.maskedGap
 noncomputable abbrev halfGap := Generator.Polygraph.halfGap
@@ -144,29 +135,21 @@ noncomputable def signature (G : Generator) (time : Nat → Nat)
 noncomputable def interpretation (G : Generator) (time : Nat → Nat)
     (ht : PolynomiallyBounded time) (hL : PolynomiallyBounded G.outputLength)
     (F : InstanceFamily G.encryptionGoal) :
-    CryptoLogic.Presented.Interpretation parameters (signature G time ht hL) where
-  family := fun {X} _ => match X with
-    | .prg | .masked _ | .half _ | .encryption => F
-  unary := by
-    intro X Y r F'
-    induction r with
-    | identity X => rfl
-    | primitive e => cases e <;> rfl
-    | seq first second hf hs =>
-        change _ = (second.eval (signature G time ht hL)).reduction.mapFamily
-          ((first.eval (signature G time ht hL)).reduction.mapFamily _)
-        rw [← hf, ← hs]
-  left := by intro X Y Z e F'; cases e; rfl
-  right := by intro X Y Z e F'; cases e; rfl
+    Crypto.Model parameters (signature G time ht hL) :=
+  .unit (signature G time ht hL) (fun X => match X with
+      | .prg | .masked _ | .half _ | .encryption => F)
+    (by intro _ _ e; cases e <;> rfl)
+    (by intro _ _ _ e; cases e; rfl)
+    (by intro _ _ _ e; cases e; rfl)
 
-theorem run (program : Machine.Program) : CryptoLogic.Polygraph.Derivation.run proof program =
+theorem run (program : Machine.Program) : Crypto.Diagram.run proof program =
     [(0, ⟨true, (.fused, Machine.Masking.compile false program)⟩),
      (0, ⟨true, (.fused, Machine.Masking.compile true program)⟩)] := rfl
 
 theorem loss (G : Generator) (time : Nat → Nat)
     (ht : PolynomiallyBounded time) (hL : PolynomiallyBounded G.outputLength)
     (F : InstanceFamily G.encryptionGoal) (ε : Fin 1 → Nat → ℝ≥0∞) (n : Nat) :
-    (CryptoLogic.Polygraph.Derivation.loss (interpretation G time ht hL F) proof).eval ε n =
+    (Crypto.Diagram.loss (interpretation G time ht hL F) proof).eval ε n =
       2 * ε 0 n := by
   change ε 0 n + ε 0 n = 2 * ε 0 n
   exact (two_mul _).symm
@@ -177,10 +160,10 @@ theorem bounded (G : Generator) (time : Nat → Nat)
     (h : (object G time ht hL .prg).Bounded F ε) :
     (object G time ht hL .encryption).Bounded F (fun n => 2 * ε n) := by
   intro A hA n
-  have bound := CryptoLogic.Polygraph.Derivation.bounded
+  have bound := Crypto.Diagram.bounded
     (interpretation G time ht hL F) proof (fun _ => ε) (fun _ => h) A hA n
   change advantageProfile G.encryptionGoal F A n ≤
-    (CryptoLogic.Polygraph.Derivation.loss (interpretation G time ht hL F) proof).eval
+    (Crypto.Diagram.loss (interpretation G time ht hL F) proof).eval
       (fun _ => ε) n at bound
   change advantageProfile G.encryptionGoal F A n ≤ 2 * ε n
   simpa only [loss] using bound
@@ -188,14 +171,14 @@ theorem bounded (G : Generator) (time : Nat → Nat)
 theorem resource_profiles (G : Generator) (time : Nat → Nat)
     (ht : PolynomiallyBounded time) (hL : PolynomiallyBounded G.outputLength)
     (F : InstanceFamily G.encryptionGoal) (A) (W : (source G time).Witness F A) :
-    (CryptoLogic.Polygraph.Derivation.runWitnesses (interpretation G time ht hL F)
+    (Crypto.Diagram.runWitnesses (interpretation G time ht hL F)
       proof A W).map (fun out => out.witness.resources) =
         [Optimized.time G time, Optimized.time G time] := rfl
 
 theorem output_constraints (G : Generator) (time : Nat → Nat)
     (ht : PolynomiallyBounded time) (hL : PolynomiallyBounded G.outputLength)
     (F : InstanceFamily G.encryptionGoal) (A) (W : (source G time).Witness F A) :
-    ∀ out ∈ CryptoLogic.Polygraph.Derivation.runWitnesses (interpretation G time ht hL F) proof A W,
+    ∀ out ∈ Crypto.Diagram.runWitnesses (interpretation G time ht hL F) proof A W,
       ∀ n, out.witness.resources n ≤ Optimized.time G time n := by
   intro out _
   exact out.witness.executes.2
@@ -212,8 +195,8 @@ def comparison : Foundation.Logic.Polygraph.Cartesian.Cell4 unitPath reconstruct
 theorem witnesses_path (G : Generator) (time : Nat → Nat)
     (ht : PolynomiallyBounded time) (hL : PolynomiallyBounded G.outputLength)
     (F : InstanceFamily G.encryptionGoal) (A) (W : (source G time).Witness F A) :
-    CryptoLogic.Polygraph.Derivation.runWitnesses (interpretation G time ht hL F) wrapped A W =
-      CryptoLogic.Polygraph.Derivation.runWitnesses (interpretation G time ht hL F) proof A W :=
-  CryptoLogic.Polygraph.Derivation.witnesses_path unitPath (interpretation G time ht hL F) A W
+    Crypto.Diagram.runWitnesses (interpretation G time ht hL F) wrapped A W =
+      Crypto.Diagram.runWitnesses (interpretation G time ht hL F) proof A W :=
+  Crypto.Diagram.witnesses_path unitPath (interpretation G time ht hL F) A W
 
 end Foundation.Symmetric.Generator.Optimized.Polygraph

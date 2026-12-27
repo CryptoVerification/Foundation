@@ -1,11 +1,11 @@
-import Foundation.Crypto.Logic.Presented.ContextualRule
+import Foundation.Crypto.Contextual
 import Foundation.Constructions.Symmetric.PRFCounterLogic
 
 /-! The product rule for two independent Boolean draws and a finite
 countermodel to inferring a joint law from its two marginals. -/
 namespace Foundation.Examples.ContextualGameHop
 
-open Foundation.Probability CryptoLogic.Presented CryptoOracle
+open Foundation.Probability Crypto CryptoOracle
 open scoped ENNReal
 noncomputable section
 

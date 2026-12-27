@@ -3,7 +3,7 @@ import Foundation.Constructions.Hash.NativeSimulatorLookupCode
 /-! Actual native stages of sequential simulator-table lookup. All stages
 retain opaque external state and the complete existing transcript. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

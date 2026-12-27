@@ -10,7 +10,6 @@ an explicit fallback key. Table lookup, sampling and decoding remain challenger
 operations; only native control/transfer time is charged by this machine. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 
 def fixedBits (width : Nat) : FiniteBitEncoding (Bits width) where

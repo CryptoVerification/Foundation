@@ -6,7 +6,7 @@ and physical export, including fixed code/environment, every represented
 blank, the full compression table, prior trace and retained export frame. -/
 namespace Foundation.Hash.Native
 open CryptoOracle CryptoOracle.Interactive Machine Foundation.Probability
-open Foundation.Symmetric TimedExecution
+open TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 

@@ -3,6 +3,8 @@ import Foundation.Crypto.Logic.General.Execution
 
 /-! Registration of the concrete integrity controller: finite source code,
 real CPU stopping certificates, and the actual MAC signing transcript. -/
+open Crypto (CodeSystem Compiler)
+
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityBackend
 open CryptoLogic CryptoLogic.General Foundation.Probability CryptoOracle
 open IntegrityGameCodec IntegrityGameObservation NativeIntegrityGame

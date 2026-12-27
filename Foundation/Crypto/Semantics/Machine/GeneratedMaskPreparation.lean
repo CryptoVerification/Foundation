@@ -8,7 +8,8 @@ import Foundation.Crypto.Semantics.Machine.TapeReading
 and rewinding the output request/key packet. The uniform key is retained in
 the actual output tape. This file never installs a secret by free loading. -/
 namespace Machine.GeneratedMaskPreparation
-open Foundation.Probability TimedExecution Foundation.Symmetric
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 def eraseInput (message : List Bool) (middle : Configuration) : NativeBackwardErasure.Input :=

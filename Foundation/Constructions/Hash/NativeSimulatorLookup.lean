@@ -5,7 +5,7 @@ import Foundation.Crypto.Semantics.BoundaryExactTime
 native code. Duplicate keys are permitted: the first matching entry is
 returned, as in the existing List.lookup semantics. -/
 namespace Foundation.Hash.Native.SimulatorLookup
-open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution Foundation.Symmetric
+open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 
 /-- A proof-side exact transition count. It is not a runtime lookup opcode. -/

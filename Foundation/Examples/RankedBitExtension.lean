@@ -1,6 +1,6 @@
 import Foundation.Constructions.Symmetric.EncryptThenMAC.RankedExpander
 import Foundation.Crypto.Semantics.Machine.OutputAppend
-import Foundation.Constructions.Symmetric.BitSampling
+import Foundation.Probability.Bits
 import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorResources
 
 /-! A genuine arbitrary-width stretching execution with an intentionally

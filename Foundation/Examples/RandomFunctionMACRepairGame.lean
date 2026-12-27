@@ -20,7 +20,7 @@ def finish (past : SigningOutcome) (tag : Bits 8) : GameOutcome :=
   finishTag past (RandomFunctionMACNativeCaller.decodeTag tag.toList)
 
 theorem target_decomposition :
-    RandomFunctionMACSchedules.Examples.attack.bind (fun forgery =>
+    RandomFunctionMACSchedules.ThreeQueries.attack.bind (fun forgery =>
       .query 7 fun actual => .done (decide (actual = forgery.2))) =
       RandomFunctionMACNativeCaller.target := rfl
 

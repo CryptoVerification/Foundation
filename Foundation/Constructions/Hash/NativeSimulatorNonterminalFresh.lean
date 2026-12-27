@@ -5,7 +5,6 @@ branch after rejection. The accepted continuation is the pending predecessor
 reconstruction stage; rejection is fully implemented without a host decision. -/
 namespace Foundation.Hash.Native.SimulatorNonterminalFresh
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Symmetric
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat}

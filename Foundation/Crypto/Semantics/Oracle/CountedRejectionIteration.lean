@@ -5,7 +5,8 @@ import Foundation.Crypto.Semantics.CostedIteration
 Finite iteration consumes the supplied marker list and retains all input
 data and response history. The empty case is an identity contract, not halt. -/
 namespace CryptoOracle.Interactive.CountedRejectionIteration
-open Foundation.Probability Foundation.Symmetric TimedExecution
+open Foundation (Bits)
+open Foundation.Probability TimedExecution
 universe u
 set_option backward.isDefEq.respectTransparency false
 
@@ -266,7 +267,7 @@ theorem prepare_semantics (input : Value State) :
       ((execution native oracle key hMismatch input.markers.length).semantics input).map
         (fun output => (output, ())) := by
   simp [prepare, Procedure.seq, Procedure.reindex, normalPreparation,
-    Procedure.dispatch, CountedCaller.preparation, Procedure.ofFixed, PMF.pure_map,
+    Procedure.dispatch, CountedCaller.preparation, Procedure.ofFixed,
     PMF.map, Function.comp_def]
 
 /-- Preserve the actual round costs and charge the suffix's real copy cost. -/
@@ -279,7 +280,7 @@ theorem prepare_costed (input : Value State) :
       (fun output => ((middle.1, output.1), middle.2 + output.2))) = _
   rw [execution_costed]
   simp [normalPreparation, Procedure.dispatch, CountedCaller.preparation,
-    Procedure.reindex, Procedure.ofFixed, PMF.pure_map, PMF.map, Function.comp_def]
+    Procedure.reindex, Procedure.ofFixed, PMF.map, Function.comp_def]
 
 theorem prepare_costed_eq (otherNative : Machine.Program) (otherKey : Bits width)
     (input : Value State) :

@@ -9,7 +9,7 @@ open Foundation.Probability
 open CryptoOracle CryptoOracle.Program CryptoOracle.RandomOracle
 open RandomFunctionMACNativeCaller (firstMessage secondMessage target)
 open RandomFunctionMACRepresentationGame (codec)
-open RandomFunctionMACSchedules.Examples (attack attack_queries)
+open RandomFunctionMACSchedules.ThreeQueries (attack attack_queries)
 set_option backward.isDefEq.respectTransparency true
 
 @[simp] private theorem response_union_const (values : Finset (Fin 8)) :
