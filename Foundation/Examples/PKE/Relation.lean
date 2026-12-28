@@ -1,65 +1,37 @@
 module
 
 public import Foundation.Examples.PKE.INDCCA2
-public import Foundation.Examples.PKE.INDCPA
 public import Foundation.Notions.PKE.INDCCA2.FromINDCPA
 
 /-!
-# Relating security goals for public-key encryption
+# Transport between concrete encryption games
+
+The embedding preserves the game on the existing Boolean example, and the reduction
+transports arbitrary family bounds with no change in the scheme or the bound.
 -/
 
-@[expose] public section
+public section
 
+namespace ConcreteINDCCA2Examples
+
+open Foundation.Probability ConcreteINDCPAExamples
 open scoped ENNReal
 
-namespace Foundation.Notions.PKE.RelationExamples
+example : INDCCA2.experiment leakyScheme leakyAdversary.toCCA2 = PMF.pure true := by
+  rw [INDCPAAdversary.experiment_toCCA2, indCPAExperiment]
+  simp [leakyScheme, leakyAdversary]
 
-open Foundation.Notions.PKE.Examples (Plain)
+example : leakyAdversary.toCCA2.Bounded 0 0 :=
+  leakyAdversary.toCCA2_bounded
 
-theorem dummyCompatibility : INDCPACCA2Compatibility Plain
-    Foundation.Notions.PKE.Examples.dummySemantics
-    Foundation.Notions.PKE.CCAExamples.dummySemantics where
-  advantage_eq := by
-    intro n scheme A
-    rfl
+example (F : Nat → PKE ProbComp) : INDCCA2.cpaReduction.mapFamily F = F := rfl
 
-def dummyReduction : Reduction
-    (INDCPA Plain Foundation.Notions.PKE.Examples.dummySemantics)
-    (INDCCA2 Plain Foundation.Notions.PKE.CCAExamples.dummySemantics) :=
-  indCPA_to_indCCA2_reduction Plain
-    Foundation.Notions.PKE.Examples.dummySemantics
-    Foundation.Notions.PKE.CCAExamples.dummySemantics
-    dummyCompatibility
+example (F : Nat → PKE ProbComp) (ε : Nat → ℝ≥0∞) (h : BoundedByOn INDCCA2 F ε) :
+    BoundedByOn (INDCPA ProbComp concreteINDCPASemantics) F ε :=
+  INDCCA2.cpa_of_cca2 h
 
-theorem dummyReducesTo : ReducesTo
-    (INDCPA Plain Foundation.Notions.PKE.Examples.dummySemantics)
-    (INDCCA2 Plain Foundation.Notions.PKE.CCAExamples.dummySemantics) :=
-  ⟨dummyReduction⟩
+example {S : PKE ProbComp} (A : INDCCA2Adversary S) (h : A.Bounded 0 0) :
+    INDCCA2.experiment S A.toCPA.toCCA2 = INDCCA2.experiment S A := by
+  rw [INDCPAAdversary.experiment_toCCA2, INDCCA2Adversary.experiment_toCPA h]
 
-theorem mappedFamily_eq :
-    dummyReduction.mapFamily Foundation.Notions.PKE.Examples.fixedSchemeFamily =
-      Foundation.Notions.PKE.CCAExamples.sharedFamily := by
-  rfl
-
-theorem boundTransport (ε : Nat → ℝ≥0∞)
-    (hCCA2 : BoundedByOn
-      (INDCCA2 Plain Foundation.Notions.PKE.CCAExamples.dummySemantics)
-      Foundation.Notions.PKE.CCAExamples.sharedFamily ε) :
-    BoundedByOn
-      (INDCPA Plain Foundation.Notions.PKE.Examples.dummySemantics)
-      Foundation.Notions.PKE.Examples.fixedSchemeFamily ε := by
-  have hMapped : BoundedByOn
-      (INDCCA2 Plain Foundation.Notions.PKE.CCAExamples.dummySemantics)
-      (dummyReduction.mapFamily Foundation.Notions.PKE.Examples.fixedSchemeFamily) ε := by
-    rw [mappedFamily_eq]
-    exact hCCA2
-  exact dummyReduction.boundedByOn
-    Foundation.Notions.PKE.Examples.fixedSchemeFamily hMapped
-
-theorem dummyBoundViaCCA2 : BoundedByOn
-    (INDCPA Plain Foundation.Notions.PKE.Examples.dummySemantics)
-    Foundation.Notions.PKE.Examples.fixedSchemeFamily (fun _ => 0) :=
-  boundTransport (fun _ => 0)
-    Foundation.Notions.PKE.CCAExamples.sharedFamilyBound
-
-end Foundation.Notions.PKE.RelationExamples
+end ConcreteINDCCA2Examples

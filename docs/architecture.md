@@ -38,9 +38,11 @@ Diagram.Model ──→ Diagram
 - [`CodeSystem`](../Foundation/Crypto/Code.lean) はコードの型と基本コンパイラを与え、[`Language`](../Foundation/Crypto/Language.lean) は規則とコンパイラを対応させます。`Proof` と `Diagram` からのコード生成は、この情報だけで決まります。
 - [`Signature`](../Foundation/Crypto/Signature.lean) は各目標に安全性の意味を与えます。各規則には証明付きの帰着を登録し、そのコンパイラが `Language` の指定と一致することを示します。`Model` は公開パラメータを実際のインスタンス族に写し、規則に沿った引き戻しと可換になることを保証します。
 - [`Foundation.Notions`](../Foundation/Notions.lean) と [`Foundation.Assumptions`](../Foundation/Assumptions.lean) には、安全性の定義と仮定があります。[`Foundation.Resources`](../Foundation/Resources.lean) では、特定の機械を選ぶ前に実行時間や手続きの合成を扱えます。
-- [`Foundation.Backends`](../Foundation/Backends.lean) が帰着規則と実行モデルを結びます。[`Foundation.Machine`](../Foundation/Machine.lean) と [`Foundation.Oracle`](../Foundation/Oracle.lean) は具体的な実行を扱います。方式の証明は [`Foundation.Hash`](../Foundation/Hash)、[`Foundation.Symmetric`](../Foundation/Symmetric)、[`Foundation.ElGamal`](../Foundation/ElGamal) に置きます。たとえば [PRG の実行との接続](../Foundation/Symmetric/PRG/Backend.lean) は [共通の実行モデル](../Foundation/Crypto/Logic/General/Backends.lean) を利用します。
+- [`Foundation.Backends`](../Foundation/Backends.lean) が帰着規則と実行モデルを結びます。[`Foundation.Machine`](../Foundation/Machine.lean) と [`Foundation.Oracle`](../Foundation/Oracle.lean) は具体的な実行を扱います。方式の証明は [`Foundation.CHK`](../Foundation/CHK)、[`Foundation.Hash`](../Foundation/Hash)、[`Foundation.Symmetric`](../Foundation/Symmetric)、[`Foundation.ElGamal`](../Foundation/ElGamal) に置きます。たとえば [PRG の実行との接続](../Foundation/Symmetric/PRG/Backend.lean) は [共通の実行モデル](../Foundation/Crypto/Logic/General/Backends.lean) を利用します。
 
 ### 必要な定義だけを読む
+
+[IND-CCA2 の証明](ind-cca2.md) では、`Foundation.Probability.Query` が適応的な要求と乱択を表し、`Foundation.Notions` がゲームの規則を定めます。`Foundation.CHK` が方式を構成し、二つの帰着と安全性を証明します。既存のオラクルプログラムからの変換は [`Foundation.Oracle.Query.Stateless`](../Foundation/Oracle/Query/Stateless.lean) に置いています。
 
 [PRG 暗号の定義](../Foundation/Symmetric/PRG/Encryption.lean) は `import Foundation.Symmetric.PRG.Encryption` で読めます。[方式全体](../Foundation/Symmetric/PRG.lean) を使う場合は `import Foundation.Symmetric.PRG` と書きます。実行モデルにも `Foundation.Machine.Binary`、`Foundation.Machine.Native`、`Foundation.Oracle.OneUse` などの入口があります。
 

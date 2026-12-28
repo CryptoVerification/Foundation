@@ -1,5 +1,6 @@
 module
 
+import Foundation.CHK
 import Foundation.Crypto.Diagram.Normalize
 import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 import Foundation.Crypto.Meta.Polygraph.UniformHybrid
@@ -21,6 +22,7 @@ import Foundation.Machine.TapeMotion
 import Foundation.Machine.TapeSwap
 import Foundation.Oracle.OneUse.BitInitialization
 import Foundation.Oracle.OneUse.XorInvocation
+import Foundation.Oracle.Query.Stateless
 import Foundation.Symmetric.EncryptThenMAC.ConcreteSecurity
 import Foundation.Symmetric.EncryptThenMAC.Polygraph
 import Foundation.Symmetric.PRG.Logic
@@ -29,6 +31,42 @@ import Foundation.Symmetric.PRG.Resource
 
 -- Representative end-to-end consequences and the proof transformations
 -- that justify preserving or weakening their guarantees.
+#print axioms Foundation.Probability.Stoch.two_mul_guessingAdvantage
+#print axioms Foundation.Probability.Stoch.guessingAdvantage_eq_zero_iff
+#print axioms Foundation.Probability.Query.run_handle
+#print axioms Foundation.Probability.Query.Bounded.handle
+#print axioms Foundation.Probability.Query.gap_le_monitor
+#print axioms CryptoOracle.Program.run_toQuery
+#print axioms CryptoOracle.Program.bounded_toQuery_iff
+#print axioms INDCCA2.reject
+#print axioms INDCCA2.answer
+#print axioms INDCCA2.guess_congr
+#print axioms INDCCA2.advantage_eq_zero_iff
+#print axioms INDCCA2.two_mul_advantage
+#print axioms INDCCA2.advantage_le_half
+#print axioms INDCCA2.advantage_eq_zero_of_same_message
+#print axioms INDCPAAdversary.experiment_toCCA2
+#print axioms INDCCA2Adversary.experiment_toCPA
+#print axioms INDCCA2.zero_queries_iff
+#print axioms INDCCA2.cpa_of_cca2
+#print axioms INDCCA2.cpa_bounded
+#print axioms INDCCA2.cpa_secure
+#print axioms OneTime.reject_replay
+#print axioms CHK.correct
+#print axioms CHK.run_simulation
+#print axioms CHK.toIBE_bounded
+#print axioms CHK.before_agree
+#print axioms CHK.after_agree
+#print axioms CHK.experiment_real
+#print axioms CHK.experiment_ideal
+#print axioms CHK.experiment_monitored
+#print axioms CHK.trial_gap
+#print axioms CHK.success_gap
+#print axioms CHK.advantage_le
+#print axioms CHK.bounded
+#print axioms CHK.Preserves.withQueries
+#print axioms CHK.boundedOn
+#print axioms CHK.secure
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.terminating
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin

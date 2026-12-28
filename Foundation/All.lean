@@ -3,6 +3,7 @@ module
 public import Foundation
 public import Foundation.Assumptions
 public import Foundation.Backends
+public import Foundation.CHK
 public import Foundation.ElGamal
 public import Foundation.Games
 public import Foundation.Hash
