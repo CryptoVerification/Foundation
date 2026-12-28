@@ -52,9 +52,9 @@ jobs:
             df -h . | tee -a .lake/verification/checkout.log
           fi
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-        with:
-          # A disposable Linux VM needs no system-wide daemon or nixbld users.
-          install_options: ${{ runner.environment == 'github-hosted' && runner.os == 'Linux' && '--no-daemon' || '' }}
+        env:
+          # Use system UIDs on hosted Ubuntu so the daemon can build in its sandbox.
+          NIX_FIRST_BUILD_UID: ${{ runner.environment == 'github-hosted' && runner.os == 'Linux' && '500' || '' }}
       - name: Restore toolchain and mathlib archives for the locked versions
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
