@@ -73,8 +73,8 @@ def additional_targets():
 def read_imports():
     sources = [ROOT / "Foundation.lean"] + sorted((ROOT / "Foundation").rglob("*.lean"))
     inputs = "".join(f"{p.relative_to(ROOT)}\n" for p in sources)
-    proc = subprocess.run(["lean", "--run", "scripts/lean_imports.lean"], input=inputs,
-                          text=True, capture_output=True, cwd=ROOT)
+    proc = subprocess.run(["lean", "-DwarningAsError=true", "--run", "scripts/lean_imports.lean"],
+                          input=inputs, text=True, capture_output=True, cwd=ROOT)
     if proc.returncode or proc.stderr:
         raise ValueError(proc.stdout[-1200:] + proc.stderr)
     lines = proc.stdout.splitlines()

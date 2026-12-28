@@ -93,7 +93,7 @@ python3 scripts/verify.py --quick --fetch-cache
 lake env lean Foundation/Examples/Trace.lean
 ```
 
-2回目からは `python3 scripts/verify.py --quick` で、依存関係と入門例、README のコードを確認できます。`lake build` は標準入口をビルドします。全機能と使用例は `lake build Foundation.All Foundation.Examples` で検査できます。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
+2回目からは `python3 scripts/verify.py --quick` で、依存関係と入門例、README のコードを確認できます。`lake build` は標準入口をビルドします。全機能と使用例は `lake --wfail build Foundation.All Foundation.Examples` で検査できます。CI と同じく、警告があれば失敗します。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
 
 ## ドキュメント
 

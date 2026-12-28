@@ -20,6 +20,7 @@ from check_public_imports import additional_targets
 PINS = ("flake.nix", "flake.lock", "lean-toolchain", "lakefile.toml", "lake-manifest.json")
 EXTRA = ROOT / "docs/additional-build-targets.txt"
 QUICK_TARGETS = ("Foundation.Examples.Start", "Foundation.Examples.Trace")
+LAKE_BUILD = ("lake", "--wfail", "build")
 
 
 def pins():
@@ -75,6 +76,18 @@ def check_version(tool, version, required):
         raise ValueError(f"Expected Lean {required} in {tool}, got {version.strip()!r}")
 
 
+def fetch_mathlib_cache(run, roots):
+    """Fetch the requested modules, or all of mathlib when no roots are given."""
+    if sys.platform == "darwin":
+        # The pinned Lean libraries target different macOS versions.
+        # Interpret the same cache CLI without linking a native executable.
+        run("cache-deps", *LAKE_BUILD, "mathlib/+Cache.Main:deps")
+        run("mathlib-cache", "lake", "env", "lean", "-DwarningAsError=true",
+            "--run", ".lake/packages/mathlib/Cache/Main.lean", "get", *roots)
+    else:
+        run("mathlib-cache", "lake", "--wfail", "exe", "cache", "get", *roots)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch-cache", action="store_true",
@@ -113,7 +126,7 @@ def main():
                 log.write(line)
                 # Long builds continue with independent modules after a failed one.
                 # Surface the first diagnostics while those modules build.
-                if line.startswith("error: Foundation") and reported < 10:
+                if line.startswith(("warning: Foundation", "error: Foundation")) and reported < 10:
                     print(line.rstrip()[:500], flush=True)
                     log.flush()
                     reported += 1
@@ -153,19 +166,19 @@ def main():
         if args.fetch_cache:
             roots = json.loads(coverage)["mathlib_roots"] if args.quick else []
             if roots or not args.quick:
-                run("mathlib-cache", "lake", "exe", "cache", "get", *roots)
+                fetch_mathlib_cache(run, roots)
         check_version("lake-lean", run("lake-lean", "lake", "env", "lean", "--version"), required)
         summary["packages"] = package_revisions()
         if args.quick:
-            run("quick", "lake", "build", *QUICK_TARGETS)
+            run("quick", *LAKE_BUILD, *QUICK_TARGETS)
         else:
-            run("build", "lake", "build")
+            run("build", *LAKE_BUILD)
         for i, source in enumerate(readme_examples((ROOT / "README.md").read_text()), start=1):
             example = logs / f"Readme{i}.lean"
             example.write_text(source, encoding="utf-8")
             run(f"readme-{i}", "lake", "env", "lean", "-DwarningAsError=true", str(example))
         if not args.quick:
-            run("additional", "lake", "build", *additional_targets())
+            run("additional", *LAKE_BUILD, *additional_targets())
             run("axioms", sys.executable, "scripts/audit_axioms.py", "--logs", str(logs))
         if package_revisions() != summary["packages"] or output("git", "rev-parse", "HEAD") != summary["commit"]:
             raise ValueError("The checkout changed during verification")
