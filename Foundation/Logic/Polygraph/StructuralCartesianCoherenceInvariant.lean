@@ -1,13 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianTrackNaturality
+module
 
-/-! An algebraic countermodel for coherence of the OLD partial pure-wire basis.
+public import Foundation.Logic.Polygraph.StructuralCartesianTrackNaturality
+
+/-!
+# An invariant detecting incomplete wire coherence
+
+An algebraic countermodel for coherence of the OLD partial pure-wire basis.
 Integer labels live at output atoms. A left-unit rewrite contributes one at
 all outputs; other roots contribute zero. Postcomposition routes labels, and
 all old local higher generators preserve the resulting track annotation.
-These labels are not runtime, certificate size, probability, or proof support. -/
+These labels are not runtime, certificate size, probability, or proof support.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 @[reducible] def Weight : Shape Atom → Type
   | .atom _ => Int
   | .unit => PUnit
@@ -109,7 +117,8 @@ theorem push_sound {a b : Shape Atom} {p q : Wire a b} (change : Step p q) (x : 
   | tensorLeft change fixed ih => exact congrArg (fun v => (v, push fixed x.2)) (ih x.1)
   | tensorRight fixed change ih => exact congrArg (fun v => (push fixed x.1, v)) (ih x.2)
 
-private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) = (0 : Weight (.pair a b)) := rfl
+private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) =
+    (0 : Weight (.pair a b)) := rfl
 
 private theorem zero_fst {a b : Shape Atom} : (0 : Weight (.pair a b)).1 = (0 : Weight a) := rfl
 private theorem zero_snd {a b : Shape Atom} : (0 : Weight (.pair a b)).2 = (0 : Weight b) := rfl

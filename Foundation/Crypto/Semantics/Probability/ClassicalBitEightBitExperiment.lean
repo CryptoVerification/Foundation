@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSampler
+module
 
-/-! Exact joint key/ciphertext laws for executable table operations on eight bits.
-The observation retains the secret key. Machine compilation remains separate. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSampler
+
+/-!
+# Joint laws of keys and ciphertexts from eight fair bits
+
+Exact joint key/ciphertext laws for executable table operations on eight bits.
+The observation retains the secret key. Machine compilation remains separate.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators ENNReal
 

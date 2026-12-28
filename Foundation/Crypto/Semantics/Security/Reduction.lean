@@ -1,6 +1,17 @@
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
-import Foundation.Crypto.Semantics.Security.Asymptotic
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+
+/-!
+# Transport of security along reductions
+
+Transfer a quantitative or asymptotic security statement using bounds on advantage and
+preservation of admissibility.
+-/
+
+public section
 
 universe u v
 

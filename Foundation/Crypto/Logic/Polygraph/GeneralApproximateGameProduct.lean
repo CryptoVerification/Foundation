@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.GeneralApproximateDiagramEdits
-import Foundation.Crypto.Semantics.Probability.GeneralKernelFrames
+module
 
-/-! Independent product contexts, parallel composition and exact exchange
+public import Foundation.Crypto.Logic.Polygraph.GeneralApproximateDiagramEdits
+public import Foundation.Crypto.Semantics.Probability.GeneralKernelFrames
+
+/-!
+# Independent products of approximate discrete paths
+
+Independent product contexts, parallel composition and exact exchange
 for approximate cells on arbitrary discrete outcome types. A retained value
-is kept from the initial sample, without resampling its register. -/
+is kept from the initial sample, without resampling its register.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment
 open Foundation.Probability
 open GameCoherence
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 theorem general_left_discrepancy {a b : Observed}
@@ -32,7 +40,7 @@ theorem general_right_discrepancy {a b : Observed}
     (fun s => (p.right context).kernel s) (fun s => (q.right context).kernel s) = _
   simp_rw [Path.right_kernel]
   have h := GeneralKernelVariation.mapped_eq (product context a).program.eval
-    Prod.snd (fun s y => (s.1,y)) (fun _ => Prod.snd) p.kernel q.kernel (fun _ _ => rfl)
+    Prod.snd (fun s y => (s.1, y)) (fun _ => Prod.snd) p.kernel q.kernel (fun _ _ => rfl)
   rw [product_right] at h
   exact h
 

@@ -1,22 +1,32 @@
-import Foundation.Crypto.Semantics.Oracle.RandomOracleRepresentation
-import Foundation.Examples.RandomFunctionMACRepairGame
+module
 
-/-! Genuinely different lazy-cache games, with Fin 256 public responses and
+public import Foundation.Examples.RandomFunctionMACRepairGame
+public import Foundation.Oracle.RandomOracle.Representation
+
+/-!
+# Comparing lazy cache games with different representations
+
+Genuinely different lazy-cache games, with Fin 256 public responses and
 8-bit stored responses. A history-dependent representation is selected after
-signing, then an operational decoded-cache oracle performs verification. -/
+signing, then an operational decoded-cache oracle performs verification.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACRepresentationGame
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.RandomOracle
 open RandomFunctionMACPosterior RandomFunctionMACCouplingRepair
 open RandomFunctionMACRepairGame
-set_option backward.isDefEq.respectTransparency false
 
 abbrev StoredOutcome := Outcome (Fin 8) (Fin 256) Bool (Table (Fin 8) (Bits 8))
 
 def codec (mask : Bool) (input : Fin 8) : Fin 256 ≃ Bits 8 :=
-  RandomFunctionMACNativeCaller.Backend.tagEquiv.trans (twistEquiv 8 (if input = 7 then mask else false))
+  RandomFunctionMACNativeCaller.Backend.tagEquiv.trans (twistEquiv 8 (if input =
+      7 then mask else false))
 
-def encode (mask : Bool) : GameOutcome → StoredOutcome := Program.mapState (Representation.table (codec mask))
+def encode (mask : Bool) : GameOutcome → StoredOutcome :=
+  Program.mapState (Representation.table (codec mask))
 
 def decode (mask : Bool) : StoredOutcome → GameOutcome :=
   Program.mapState (Representation.table (fun input => (codec mask input).symm))
@@ -29,13 +39,16 @@ def lastProgram (past : SigningOutcome) : Program (Fin 8) (Fin 256) Bool :=
   .query 7 fun response => .done (decide (response = past.result.2))
 
 noncomputable def suffix (mask : Bool) (past : SigningOutcome) : PMF StoredOutcome :=
-  ((lastProgram past).run (Representation.oracle (codec mask)) (Representation.table (codec mask) past.state)).map
+  ((lastProgram past).run (Representation.oracle (codec mask)) (Representation.table
+      (codec mask) past.state)).map
     (fun out => {out with trace := past.trace ++ out.trace})
 
-noncomputable def storedGame (masks : SigningOutcome → Bool) : PMF (SigningOutcome × StoredOutcome) :=
+noncomputable def storedGame (masks : SigningOutcome → Bool) :
+    PMF (SigningOutcome × StoredOutcome) :=
   signingHistory.bind fun past => (suffix (masks past) past).map fun out => (past, out)
 
-theorem suffix_law (mask : Bool) (past : SigningOutcome) (supported : past ∈ signingHistory.support) :
+theorem suffix_law (mask : Bool) (past : SigningOutcome)
+    (supported : past ∈ signingHistory.support) :
     suffix mask past = (uniform (Bits 8)).map (fun tag => encode mask (finish past tag)) := by
   unfold suffix
   rw [← Representation.run]
@@ -126,7 +139,8 @@ def publicAnswer (out : StoredOutcome) : Fin 256 :=
   ((out.trace.reverse.head?).map Prod.snd).getD 0
 
 theorem public_answer_encode_finish (mask : Bool) (past : SigningOutcome) (tag : Bits 8) :
-    RandomFunctionMACNativeCaller.Backend.tagBits (publicAnswer (encode mask (finish past tag))) = tag := by
+    RandomFunctionMACNativeCaller.Backend.tagBits (publicAnswer
+      (encode mask (finish past tag))) = tag := by
   simp only [publicAnswer, encode, finish, finishTag, Program.mapState, List.reverse_append,
     List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
     List.head?_cons, Option.map_some, Option.getD_some]

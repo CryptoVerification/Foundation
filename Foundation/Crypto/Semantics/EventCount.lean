@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.OneUseCounter
+module
 
-/-! A ghost event counter is bounded by the number of actual transitions.
-Counting does not change the machine's marginal execution or runtime cost. -/
+public import Foundation.Crypto.Semantics.OneUseCounter
+
+/-!
+# Counting events along a probabilistic execution
+
+A ghost event counter is bounded by the number of actual transitions.
+Counting does not change the machine's marginal execution or runtime cost.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution.EventCount
 universe u
 variable {State : Type u} (step : State → PMF State) (event : State → Bool)
@@ -24,6 +33,7 @@ theorem growth (fuel : Nat) (start result : State × Nat)
       cases hEvent : event start.1 <;> simp [hEvent] at hb <;> omega
 
 theorem bound (fuel : Nat) (start : State) (result : State × Nat)
-    (h : result ∈ (eval (OneUseCounter.countedStep step event) fuel (start, 0)).support) : result.2 ≤ fuel := by
+    (h : result ∈ (eval (OneUseCounter.countedStep step event) fuel (start, 0)).support) :
+      result.2 ≤ fuel := by
   simpa using growth step event fuel (start, 0) result h
 end Foundation.Probability.TimedExecution.EventCount

@@ -1,15 +1,24 @@
-import Foundation.Logic.Presentation
+module
 
-/-! A translation maps judgments to judgments and each inference rule to an
-entire target derivation from the translated premises. It therefore supports
-derived rules, including rules with zero or more than two premises. -/
+public import Foundation.Logic.Presentation
+
+/-!
+# Translation between rule presentations
+
+A translation maps judgments to judgments and each inference rule to an entire target derivation
+from the translated premises. It therefore supports derived rules, including rules with zero or
+more than two premises.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic
 
 universe j r k s l q v
-set_option backward.isDefEq.respectTransparency false
 
 namespace Context
 
+/-- Apply a function to every judgment without changing the positions in the context. -/
 abbrev map {T : Presentation.{j, r}} {U : Presentation.{k, s}}
     (Γ : Context T) (f : T.Judgment → U.Judgment) : Context U where
   length := Γ.length
@@ -19,20 +28,25 @@ end Context
 
 namespace Presentation
 
+/-- The premises of a rule as a context in their original order. -/
 abbrev ruleContext (T : Presentation.{j, r}) (rule : T.Rule) : Context T where
   length := T.arity rule
   claim := T.premise rule
 
 end Presentation
 
+/-- A map on judgments and, for each rule, a target derivation from the translated premises. -/
 structure Translation (T : Presentation.{j, r}) (U : Presentation.{k, s}) where
+  /-- Translate each judgment of the source presentation. -/
   judgment : T.Judgment → U.Judgment
+  /-- Derive the translated conclusion in the context of the translated premises. -/
   rule : ∀ r, Derivation U ((T.ruleContext r).map judgment) (judgment (T.conclusion r))
 
 namespace Translation
 
 variable {T : Presentation.{j, r}} {U : Presentation.{k, s}} {V : Presentation.{l, q}}
 
+/-- Replace each rule application by its chosen derivation in the target presentation. -/
 def translate (f : Translation T U) {Γ : Context T} :
     {A : T.Judgment} → Derivation T Γ A → Derivation U (Γ.map f.judgment) (f.judgment A)
   | _, .hypothesis i => Derivation.hypothesis (T := U) (Γ := Γ.map f.judgment) i
@@ -52,6 +66,7 @@ theorem translate_substitute (f : Translation T U) {Γ Δ : Context T} {A}
       simp only [Derivation.substitute, translate, Derivation.substitute_assoc]
       exact congrArg ((f.rule rule).substitute) (funext ih)
 
+/-- Translate each judgment to itself and each rule to its own application. -/
 abbrev identity (T : Presentation.{j, r}) : Translation T T where
   judgment := id
   rule := fun r => Derivation.apply (T := T) (Γ := (T.ruleContext r).map id) r
@@ -65,6 +80,7 @@ abbrev identity (T : Presentation.{j, r}) : Translation T T where
       change Derivation.apply rule (fun i => (identity T).translate (children i)) = _
       exact congrArg (Derivation.apply rule) (funext ih)
 
+/-- Translate the derived rules of the first translation through the second translation. -/
 abbrev comp (first : Translation T U) (second : Translation U V) : Translation T V where
   judgment := fun A => second.judgment (first.judgment A)
   rule := fun r => second.translate (first.rule r)

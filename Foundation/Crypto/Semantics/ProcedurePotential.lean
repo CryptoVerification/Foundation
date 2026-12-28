@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.ExecutionPotential
-import Foundation.Crypto.Semantics.ProcedureStage
-import Foundation.Crypto.Semantics.ProcedureDispatch
+module
 
-/-! Turn invariant-indexed families of existing execution contracts into
+public import Foundation.Crypto.Semantics.ExecutionPotential
+public import Foundation.Crypto.Semantics.ProcedureDispatch
+public import Foundation.Crypto.Semantics.ProcedureStage
+
+/-!
+# Potentials from invariant-indexed contracts
+
+Turn invariant-indexed families of existing execution contracts into
 whole adaptive executions with a remaining-budget certificate. Only the
-states represented by the coordinate type need individual contracts. -/
+states represented by the coordinate type need individual contracts.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Stage.Potential
 universe u v
 variable {Source : Type u} {Target : Type v} {step : Target → PMF Target}
@@ -40,6 +49,7 @@ theorem whole_run (count : Nat) (start : Source)
     (horizon : Nat) (hBudget : potential start ≤ horizon) :
     eval step horizon (embed start) =
       (eval (fun source => (family source).semantics ()) count start).map embed :=
-  final_run (next embed family hEntry hExit) potential hConsume _ (fun source => (family source).correct ()) count start hFinal horizon hBudget
+  final_run (next embed family hEntry hExit) potential hConsume _ (fun source =>
+    (family source).correct ()) count start hFinal horizon hBudget
 
 end Foundation.Probability.TimedExecution.Stage.Potential

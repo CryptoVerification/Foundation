@@ -1,13 +1,23 @@
-import Mathlib.Tactic
+module
 
-/-! Arithmetic certificates for a restricted nested rewinding model.
+public import Mathlib.Algebra.Order.Field.Rat
+
+import Mathlib.Tactic.Linarith
+
+/-!
+# Arithmetic certificates for nested rewinding
+
+Arithmetic certificates for a restricted nested rewinding model.
 
 Entries are expected fresh-query and accepted-opening counts, outermost first.
 `Linked` requires an injection from fresh parent queries to child completions.
 Neither that injection nor the fair-coin inequality is asserted for arbitrary
 cryptographic simulators. Those operational and computational bridges remain
 separate proof obligations. This file does not establish novelty or a need for
-infinity-categories. -/
+infinity-categories.
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.NestedRewindingCost
 

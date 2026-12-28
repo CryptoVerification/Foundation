@@ -1,7 +1,15 @@
-import Foundation.Crypto.Semantics.Machine.PPT
-import Foundation.Examples.MachineAdversary
-import Foundation.Examples.MachinePolynomialTime
-import Foundation.Crypto.Semantics.Security.Asymptotic
+module
+
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+public import Foundation.Examples.MachineAdversary
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.PPT
+
+/-!
+# Probabilistic polynomial time in the machine model
+-/
+
+public section
 
 namespace Machine.Examples
 

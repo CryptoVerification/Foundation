@@ -1,11 +1,20 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegrityGameObservation
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.GameObservation
+
+/-!
+# The Encrypt-then-MAC integrity game
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityGameExamples
 open Machine Foundation.Probability CryptoOracle IntegrityGameCodec IntegrityGameObservation
 
 def haltCode : Interactive.Code := [.native .halt]
 
-theorem halt_stops (width : Nat → Nat) (n : Nat) (macKey : TableMAC.Key (width n)) (input : List Bool) :
+theorem halt_stops (width : Nat → Nat) (n : Nat) (macKey : TableMAC.Key (width n))
+    (input : List Bool) :
     SourceStops width n macKey haltCode 1 input := by
   intro key hKey final hFinal
   simp [Interactive.Reification.eval, Interactive.Reification.terminal,
@@ -26,7 +35,8 @@ example (width : Nat → Nat) (n : Nat) (macKey : TableMAC.Key (width n)) (input
   execution_outcome width n macKey haltCode 1 input (halt_stops width n macKey input)
 
 example (width : Nat → Nat) (n : Nat) (macKey : TableMAC.Key (width n)) (input : List Bool) :
-    IntegrityMachine.HaltsWithin haltCode (byteSigningOracle macKey) (IntegrityMachine.initial () input)
+    IntegrityMachine.HaltsWithin haltCode (byteSigningOracle macKey)
+      (IntegrityMachine.initial () input)
       (IntegrityMachine.executionBudget (width n) 1) :=
   execution_halts width n macKey haltCode 1 input (halt_stops width n macKey input)
 

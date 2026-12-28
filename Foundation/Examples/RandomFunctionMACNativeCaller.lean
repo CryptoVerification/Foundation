@@ -1,10 +1,18 @@
-import Foundation.Constructions.Symmetric.RandomFunctionMACNativeExecution
+module
 
-/-! Concrete path checks for the full caller. These cover both attacker coin
+public import Foundation.Symmetric.RandomFunctionMAC.NativeExecution
+
+/-!
+# Checking paths of a native MAC caller
+
+Concrete path checks for the full caller. These cover both attacker coin
 choices, both parity branches, success/failure, and consistent/inconsistent
 repeated responses. They do not replace universal correctness, halting or
 service-time proofs for the 8-message/256-tag experiment.
 -/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACNativeCaller.Examples
 open CryptoOracle CryptoOracle.Interactive Foundation.Probability
 set_option maxRecDepth 10000
@@ -49,7 +57,8 @@ def check (scenario : Scenario) : Bool :=
     (decision result.1.control == scenario.wins) &&
     (result.1.state == 4) &&
     (result.1.reverseTrace.reverse.map Prod.fst ==
-      [encodeMessage (firstMessage scenario.coin), encodeMessage (secondMessage (firstTag scenario)),
+      [encodeMessage (firstMessage scenario.coin),
+        encodeMessage (secondMessage (firstTag scenario)),
        encodeMessage (firstMessage scenario.coin), encodeMessage 7]) &&
     decide (result.2 ≤ 343)
 

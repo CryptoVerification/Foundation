@@ -1,4 +1,12 @@
-import Foundation.Assumptions.DDH.DDH
+module
+
+public import Foundation.Assumptions.DDH.DDH
+
+/-!
+# Structured DDH instances
+-/
+
+@[expose] public section
 
 /-- A DDH problem instance with an identifying tag. The tag carries no
 algebraic or security claim; `params` contains the underlying DDH syntax. -/

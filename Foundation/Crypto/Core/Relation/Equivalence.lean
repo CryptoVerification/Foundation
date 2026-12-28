@@ -1,4 +1,15 @@
-import Foundation.Crypto.Core.Relation.ReducesTo
+module
+
+public import Foundation.Crypto.Core.Relation.ReducesTo
+
+/-!
+# Mutual reducibility
+
+Two goals are equivalent when each reduces to the other. The two reductions need not be
+inverses.
+-/
+
+@[expose] public section
 
 universe u v w
 

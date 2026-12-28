@@ -1,10 +1,20 @@
-import Foundation.Constructions.Symmetric.PRFCounterLogic
-import Foundation.Examples.CounterMasking
+module
+
+public import Foundation.Examples.CounterMasking
+public import Foundation.Symmetric.PRFCounter.Logic
+
+meta import Foundation.Examples.CounterMasking
+meta import Foundation.Symmetric.PRFCounter.Logic
+
+/-!
+# The complete counter experiment
+-/
+
+@[expose] public section
 
 namespace CryptoOracle.CounterWholeExamples
 open Foundation (Bits)
 open Foundation.Probability CounterMasking CounterMasking.Whole
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 
@@ -95,7 +105,7 @@ theorem sourceExecution : SourceExecution scheme time allowance
     intro n side table out ho
     change out ∈ (sourceRun (compile side CounterMaskingExamples.attack) (padTable table)
       27 (initial (Machine.encodeSecurityParameter n) [true])).support at ho
-    rw [one_run _ side _ _ (pad_zero n table), PMF.mem_support_pure_iff] at ho
+    erw [one_run _ side _ _ (pad_zero n table), PMF.mem_support_pure_iff] at ho
     subst out
     exact Nat.le_refl 1
 
@@ -135,7 +145,7 @@ example :
       (fun _ => typedAttack) sourceWitness).map CertifiedOutput.emitted =
     [(0, ⟨Kind.target, compile false CounterMaskingExamples.attack⟩),
      (0, ⟨Kind.target, compile true CounterMaskingExamples.attack⟩)] := by
-  rw [Logic.runWitnesses]
+  erw [Logic.runWitnesses]
   exact Logic.run CounterMaskingExamples.attack
 
 /-- The conservative certified whole-program budget is 1809 transitions. -/
@@ -174,7 +184,8 @@ def emittedPrograms (output : List (Nat × Sigma system.Code)) :
 #guard_msgs in
 #eval (emittedPrograms (Crypto.Proof.run Logic.proof
     CounterMaskingExamples.attack)).map fun (_, code) =>
-  let (out, used) := simulate code CounterMaskingExamples.pad false 38 (initial (Machine.encodeSecurityParameter 3) [true])
+  let (out, used) := simulate code CounterMaskingExamples.pad false 38
+    (initial (Machine.encodeSecurityParameter 3) [true])
   (result out, used)
 
 
@@ -315,7 +326,7 @@ theorem adaptiveExecution : SourceExecution adaptiveScheme adaptiveTime adaptive
     intro n side table out ho
     change out ∈ (sourceRun (compile side adaptiveNative) (padTable table)
       55 (initial (Machine.encodeSecurityParameter n) [true, true])).support at ho
-    rw [adaptive_run _ side _ _ _ (adaptive_pad n table).1 (adaptive_pad n table).2,
+    erw [adaptive_run _ side _ _ _ (adaptive_pad n table).1 (adaptive_pad n table).2,
       PMF.mem_support_pure_iff] at ho
     subst out
     exact Nat.le_refl 2
@@ -352,7 +363,7 @@ example :
       Logic.proof (fun _ => adaptiveTyped) adaptiveWitness).map CertifiedOutput.emitted =
     [(0, ⟨Kind.target, compile false adaptiveNative⟩),
      (0, ⟨Kind.target, compile true adaptiveNative⟩)] := by
-  rw [Logic.runWitnesses]
+  erw [Logic.runWitnesses]
   exact Logic.run adaptiveNative
 
 end CryptoOracle.CounterWholeExamples

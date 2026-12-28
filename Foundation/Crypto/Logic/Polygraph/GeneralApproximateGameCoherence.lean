@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherence
-import Foundation.Crypto.Semantics.Probability.GeneralVariationObservers
-import Foundation.Crypto.Logic.Polygraph.ApproximateGameCoherence
+module
 
-/-! Proof-relevant approximate four-cells with arbitrary discrete endpoint
+public import Foundation.Crypto.Logic.Polygraph.ApproximateGameCoherence
+public import Foundation.Crypto.Logic.Polygraph.GameCoherence
+public import Foundation.Crypto.Semantics.Probability.GeneralVariationObservers
+
+/-!
+# Approximate coherence on arbitrary discrete states
+
+Proof-relevant approximate four-cells with arbitrary discrete endpoint
 state types. Extended nonnegative kernel budgets compose by addition, and
 allocated game-path losses remain equal. These are semantic certificates;
-no machine execution or necessity claim is inferred from the state type. -/
+no machine execution or necessity claim is inferred from the state type.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence
 open Foundation.Probability
 open scoped BigOperators ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 structure Comparison {left right : Observed}
@@ -20,10 +28,11 @@ structure Comparison {left right : Observed}
 namespace Comparison
 
 theorem ofExact {left right : Observed}
-    {p q : GameCoherence.Path left right} (h : GameCoherence.Comparison p q) : Comparison p q 0 := by
+    {p q : GameCoherence.Path left right} (h : GameCoherence.Comparison p q) :
+      Comparison p q 0 := by
   constructor
   · have same : p.kernel = q.kernel := funext h.kernel_eq
-    rw [same,GeneralKernelVariation.self]
+    rw [same, GeneralKernelVariation.self]
   · exact h.loss_eq
 
 end Comparison
@@ -53,36 +62,43 @@ theorem sound {left right : Observed}
   induction cell with
   | generator h => exact h
   | exact h => exact Comparison.ofExact h.sound
-  | refl p => exact ⟨by rw [GeneralKernelVariation.self],rfl⟩
-  | symm h ih => exact ⟨by rw [GeneralKernelVariation.symm]; exact ih.kernel_bound,ih.loss_eq.symm⟩
+  | refl p => exact ⟨by rw [GeneralKernelVariation.self], rfl⟩
+  | symm h ih => exact ⟨by rw [GeneralKernelVariation.symm]; exact ih.kernel_bound, ih.loss_eq.symm⟩
   | trans h k ih ik =>
-    exact ⟨(GeneralKernelVariation.triangle _ _ _ _).trans (add_le_add ih.kernel_bound ik.kernel_bound),
+    exact ⟨(GeneralKernelVariation.triangle _ _ _ _).trans
+      (add_le_add ih.kernel_bound ik.kernel_bound),
       ih.loss_eq.trans ik.loss_eq⟩
-  | weaken h bound ih => exact ⟨ih.kernel_bound.trans bound,ih.loss_eq⟩
+  | weaken h bound ih => exact ⟨ih.kernel_bound.trans bound, ih.loss_eq⟩
   | @seq left middle right p p' q q' δ ε h k ih ik =>
     constructor
     · exact (GeneralKernelVariation.seq left.program.eval middle.program.eval
-        p.kernel p'.kernel q.kernel q'.kernel p'.preserve).trans (add_le_add ih.kernel_bound ik.kernel_bound)
+        p.kernel p'.kernel q.kernel q'.kernel p'.preserve).trans
+          (add_le_add ih.kernel_bound ik.kernel_bound)
     · exact congrArg₂ (· + ·) ih.loss_eq ik.loss_eq
 
 def pre {before left right : Observed}
-    (beforePath : GameCoherence.Path before left) {p q : GameCoherence.Path left right} {δ : ℝ≥0∞} (cell : Cell4 p q δ) :
+    (beforePath : GameCoherence.Path before left) {p q : GameCoherence.Path left right}
+      {δ : ℝ≥0∞} (cell : Cell4 p q δ) :
     Cell4 (.seq beforePath p) (.seq beforePath q) δ :=
   by simpa only [zero_add] using Cell4.seq (Cell4.refl beforePath) cell
 
 def post {left right after : Observed}
-    {p q : GameCoherence.Path left right} {δ : ℝ≥0∞} (cell : Cell4 p q δ) (afterPath : GameCoherence.Path right after) :
+    {p q : GameCoherence.Path left right} {δ : ℝ≥0∞} (cell : Cell4 p q δ)
+      (afterPath : GameCoherence.Path right after) :
     Cell4 (.seq p afterPath) (.seq q afterPath) δ :=
   by simpa only [add_zero] using Cell4.seq cell (Cell4.refl afterPath)
 
 def contextual {before left right after : Observed}
 
-    (beforePath : GameCoherence.Path before left) {p q : GameCoherence.Path left right} {δ : ℝ≥0∞} (cell : Cell4 p q δ)
-    (afterPath : GameCoherence.Path right after) : Cell4 (.seq (.seq beforePath p) afterPath) (.seq (.seq beforePath q) afterPath) δ :=
+    (beforePath : GameCoherence.Path before left) {p q : GameCoherence.Path left right}
+      {δ : ℝ≥0∞} (cell : Cell4 p q δ)
+    (afterPath : GameCoherence.Path right after) :
+      Cell4 (.seq (.seq beforePath p) afterPath) (.seq (.seq beforePath q) afterPath) δ :=
   (cell.pre beforePath).post afterPath
 
 def strictOfZero {left right : Observed}
-    {p q : GameCoherence.Path left right} (cell : Cell4 p q 0) (full : ∀ x, x ∈ left.program.eval.support) :
+    {p q : GameCoherence.Path left right} (cell : Cell4 p q 0) (full : ∀ x,
+      x ∈ left.program.eval.support) :
     GameCoherence.Cell4 p q := by
   apply GameCoherence.Cell4.generator
   constructor
@@ -93,10 +109,12 @@ def strictOfZero {left right : Observed}
 theorem joint_observer_bound {left right : Observed}
     {p q : GameCoherence.Path left right} {δ : ℝ≥0∞} (cell : Cell4 p q δ) {T : Type}
     (observer : left.Outcome × right.Outcome → PMF T) (event : T → Prop) :
-    probabilityGap (eventProb (p.joint.bind observer) event) (eventProb (q.joint.bind observer) event) ≤ δ := by
-  have bound := (GeneralKernelVariation.joint_observer_bound left.program.eval p.kernel q.kernel observer event).trans
+    probabilityGap (eventProb (p.joint.bind observer) event)
+      (eventProb (q.joint.bind observer) event) ≤ δ := by
+  have bound := (GeneralKernelVariation.joint_observer_bound left.program.eval p.kernel
+    q.kernel observer event).trans
     cell.sound.kernel_bound
-  simpa only [GeneralKernelVariation.joint,GameCoherence.Path.joint] using bound
+  exact bound
 
 end Cell4
 

@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Machine.CopyContracts
-import Foundation.Crypto.Semantics.Machine.ProcedureCall
+module
 
-/-! A charged native copy with arbitrary retained prefixes and suffixes,
+public import Foundation.Machine.CopyContracts
+public import Foundation.Machine.ProcedureCall
+
+/-!
+# Copying a block with retained data
+
+A charged native copy with arbitrary retained prefixes and suffixes,
 while an entire caller configuration remains isolated. Payload preparation
-is a physical entry precondition and is not inferred from this contract. -/
+is a physical entry precondition and is not inferred from this contract.
+-/
+
+@[expose] public section
+
 namespace Foundation.CopyContractExamples
 open Foundation.Probability TimedExecution
 open Machine CopyContracts
@@ -24,7 +33,8 @@ theorem run (input : SegmentInput) (caller : Configuration) :
       input.afterInput input.payload input.blanks), caller) := by
   have h := ProcedureCall.saved_run segment (fun _ _ _ => rfl) (fun _ _ => ())
     (fun _ output => by cases output; rfl) input caller _ (Nat.le_refl _)
-  simpa only [CopyContracts.segment, Machine.Procedure.ofFixed, TimedExecution.Procedure.ofFixed, PMF.pure_map] using h
+  simpa only [CopyContracts.segment, Machine.Procedure.ofFixed, TimedExecution.Procedure.ofFixed,
+    PMF.pure_map] using h
 
 theorem retained_call (input : RetainedInput) :
     eval (ProcedureCall.step retained.code) (8 * input.payload.length + 6)
@@ -33,6 +43,7 @@ theorem retained_call (input : RetainedInput) :
   have h := ProcedureCall.run retained (fun _ _ _ => rfl) (fun _ _ => ())
     (fun _ output => by cases output; rfl) input (8 * input.payload.length + 6)
     (by change 8 * input.payload.length + 5 + 1 ≤ 8 * input.payload.length + 6; omega)
-  simpa only [retained, Machine.Procedure.ofFixed, TimedExecution.Procedure.ofFixed, PMF.pure_map] using h
+  simpa only [retained, Machine.Procedure.ofFixed, TimedExecution.Procedure.ofFixed,
+    PMF.pure_map] using h
 
 end Foundation.CopyContractExamples

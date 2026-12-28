@@ -1,12 +1,21 @@
-import Foundation.Logic.Polygraph.Basic
+module
 
-/-! Diagrams interpret as ordered families of existing proof trees. The
-interpretation retains repeated hypothesis occurrences and all rule nodes. -/
+public import Foundation.Logic.Polygraph.Basic
+
+/-!
+# Diagrams and forests of derivations
+
+Diagrams interpret as ordered families of existing proof trees. The interpretation retains
+repeated hypothesis occurrences and all rule nodes.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 
 universe j r
-set_option backward.isDefEq.respectTransparency false
 
+/-- A derivation from `Γ` for each output position of `Δ`. -/
 abbrev Forest {T : Presentation.{j, r}} (Γ Δ : Logic.Context T) :=
   ∀ i, Logic.Derivation T Γ (Δ.claim i)
 
@@ -14,6 +23,7 @@ namespace Diagram
 
 variable {T : Presentation.{j, r}}
 
+/-- Translate a diagram into its ordered family of output derivations. -/
 def toForest : {Γ Δ : Logic.Context T} → Diagram T Γ Δ → Forest Γ Δ
   | _, _, .identity _ => fun i => .hypothesis i
   | _, _, .generator rule => fun _ => .apply rule
@@ -30,6 +40,7 @@ def toForest : {Γ Δ : Logic.Context T} → Diagram T Γ Δ → Forest Γ Δ
             (Context.append_right Γ Γ'))
   | _, _, .tuple children => fun i => toForest (children i) 0
 
+/-- Draw a single derivation with one output. -/
 def ofDerivation {Γ : Logic.Context T} {A} (d : Logic.Derivation T Γ A) :
     Diagram T Γ (Logic.Context.singleton A) :=
   match d with
@@ -37,6 +48,7 @@ def ofDerivation {Γ : Logic.Context T} {A} (d : Logic.Derivation T Γ A) :
   | .apply rule children =>
       .seq (.tuple (fun i => ofDerivation (children i))) (.generator rule)
 
+/-- Assemble the individual derivation diagrams into a tuple. -/
 def ofForest {Γ Δ : Logic.Context T} (f : Forest Γ Δ) : Diagram T Γ Δ :=
   .tuple (fun i => ofDerivation (f i))
 

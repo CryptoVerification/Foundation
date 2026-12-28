@@ -1,11 +1,19 @@
-import Foundation.Notions.PKE.INDCPA.Concrete
+module
+
+public import Foundation.Notions.PKE.INDCPA.Concrete
+
+/-!
+# A concrete IND-CPA experiment
+-/
+
+@[expose] public section
 
 namespace ConcreteINDCPAExamples
 
 open Foundation.Probability
 
 /-- A deliberately revealing toy scheme for experiment sanity checks. -/
-noncomputable def leakyScheme : PKE ProbComp where
+noncomputable abbrev leakyScheme : PKE ProbComp where
   PublicKey := Unit
   SecretKey := Unit
   Message := Bool
@@ -14,6 +22,7 @@ noncomputable def leakyScheme : PKE ProbComp where
   encrypt := fun _ message => PMF.pure message
   decrypt := fun _ ciphertext => some ciphertext
 
+/-- The Boolean test adversary returns the observed ciphertext as its guess. -/
 noncomputable def leakyAdversary : INDCPAAdversary ProbComp leakyScheme where
   State := Unit
   choose := fun _ => PMF.pure (false, true, ())

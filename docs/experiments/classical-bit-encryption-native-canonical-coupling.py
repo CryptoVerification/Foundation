@@ -5,63 +5,63 @@ control. The target wrapper is executed and charged. Public-output equality
 also holds with the original unwrapped 930-step target reference program.
 No general coherent coupling family or free arbitrary continuation is claimed.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.NativeCanonicalCoupling'
-DECLARATIONS = ['Machine.NativeCouplingExitAdapter.leaf', 'Machine.NativeCouplingExitAdapter.leaf_run', 'Machine.NativeCouplingExitAdapter.leaf_stops', 'Machine.NativeCouplingExitAdapter.decoder', 'Machine.NativeCouplingExitAdapter.code', 'Machine.NativeCouplingExitAdapter.decoder_stops', 'Machine.NativeCouplingExitAdapter.stops', 'Machine.NativeCouplingExitAdapter.finish', 'Machine.NativeCouplingExitAdapter.run', 'Machine.NativeCouplingExitAdapter.finish_equivalent', 'Machine.NativeCouplingExitAdapter.kernelAt', 'Machine.NativeCouplingExitAdapter.kernelAt_clean', 'Machine.NativeCouplingExitAdapter.code_length', 'Machine.NativeCanonicalCouplingExecution.code', 'Machine.NativeCanonicalCouplingExecution.padding', 'Machine.NativeCanonicalCouplingExecution.targetCode', 'Machine.NativeCanonicalCouplingExecution.halt_padding_stops', 'Machine.NativeCanonicalCouplingExecution.padding_stops', 'Machine.NativeCanonicalCouplingExecution.final_control_equal', 'Machine.NativeCanonicalCouplingExecution.transformed_law', 'Machine.NativeCanonicalCouplingExecution.target_framed_law', 'Machine.NativeCanonicalCouplingExecution.target_initial_law', 'Machine.NativeCanonicalCouplingExecution.full_cell_law_equal', 'Machine.NativeCanonicalCouplingExecution.stops', 'Machine.NativeCanonicalCouplingExecution.target_stops', 'Machine.NativeCanonicalCouplingExecution.haltsWithin', 'Machine.NativeCanonicalCouplingExecution.target_haltsWithin', 'Machine.NativeCanonicalCouplingExecution.bounded', 'Machine.NativeCanonicalCouplingExecution.targetBounded', 'Machine.NativeCanonicalCouplingExecution.polynomial_time', 'Machine.NativeCanonicalCouplingExecution.target_polynomial_time', 'Machine.NativeCanonicalCouplingExecution.padding_length', 'Machine.NativeCanonicalCouplingExecution.code_length_equal', 'Machine.NativeCanonicalCouplingExecution.outputView', 'Machine.NativeCanonicalCouplingExecution.public_law_equal', 'Machine.NativeCanonicalCouplingExecution.outputView_finish', 'Machine.NativeCanonicalCouplingExecution.outputView_encode', 'Machine.NativeCanonicalCouplingExecution.target_public_reference', 'Machine.NativeCanonicalCouplingExecution.public_reference_law_equal', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullLaw', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.targetLaw', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.nativeGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.targetGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.full_law_equal', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullReification', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullContextPath', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicTargetGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicReification', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicContextPath']
+DECLARATIONS = [
+    'Machine.NativeCouplingExitAdapter.leaf', 'Machine.NativeCouplingExitAdapter.leaf_run',
+    'Machine.NativeCouplingExitAdapter.leaf_stops', 'Machine.NativeCouplingExitAdapter.decoder',
+    'Machine.NativeCouplingExitAdapter.code', 'Machine.NativeCouplingExitAdapter.decoder_stops',
+    'Machine.NativeCouplingExitAdapter.stops', 'Machine.NativeCouplingExitAdapter.finish',
+    'Machine.NativeCouplingExitAdapter.run', 'Machine.NativeCouplingExitAdapter.finish_equivalent',
+    'Machine.NativeCouplingExitAdapter.kernelAt',
+    'Machine.NativeCouplingExitAdapter.kernelAt_clean',
+    'Machine.NativeCouplingExitAdapter.code_length',
+    'Machine.NativeCanonicalCouplingExecution.code',
+    'Machine.NativeCanonicalCouplingExecution.padding',
+    'Machine.NativeCanonicalCouplingExecution.targetCode',
+    'Machine.NativeCanonicalCouplingExecution.halt_padding_stops',
+    'Machine.NativeCanonicalCouplingExecution.padding_stops',
+    'Machine.NativeCanonicalCouplingExecution.final_control_equal',
+    'Machine.NativeCanonicalCouplingExecution.transformed_law',
+    'Machine.NativeCanonicalCouplingExecution.target_framed_law',
+    'Machine.NativeCanonicalCouplingExecution.target_initial_law',
+    'Machine.NativeCanonicalCouplingExecution.full_cell_law_equal',
+    'Machine.NativeCanonicalCouplingExecution.stops',
+    'Machine.NativeCanonicalCouplingExecution.target_stops',
+    'Machine.NativeCanonicalCouplingExecution.haltsWithin',
+    'Machine.NativeCanonicalCouplingExecution.target_haltsWithin',
+    'Machine.NativeCanonicalCouplingExecution.bounded',
+    'Machine.NativeCanonicalCouplingExecution.targetBounded',
+    'Machine.NativeCanonicalCouplingExecution.polynomial_time',
+    'Machine.NativeCanonicalCouplingExecution.target_polynomial_time',
+    'Machine.NativeCanonicalCouplingExecution.padding_length',
+    'Machine.NativeCanonicalCouplingExecution.code_length_equal',
+    'Machine.NativeCanonicalCouplingExecution.outputView',
+    'Machine.NativeCanonicalCouplingExecution.public_law_equal',
+    'Machine.NativeCanonicalCouplingExecution.outputView_finish',
+    'Machine.NativeCanonicalCouplingExecution.outputView_encode',
+    'Machine.NativeCanonicalCouplingExecution.target_public_reference',
+    'Machine.NativeCanonicalCouplingExecution.public_reference_law_equal',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullLaw',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.targetLaw',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.nativeGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.targetGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.full_law_equal',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullReification',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.fullContextPath',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicTargetGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicReification',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCoupling.publicContextPath',
+]
 THEOREM_COUNT = 29
 DEFINITION_COUNT = 21
 
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
-
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -89,8 +89,7 @@ def main():
         'arbitrary_logical_continuations_given_free_native_runtime': False,
         'general_coherent_coupling_family_claimed': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

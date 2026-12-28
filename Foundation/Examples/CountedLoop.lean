@@ -1,4 +1,15 @@
-import Foundation.Crypto.Meta.General.UniformHybrid
+module
+
+public import Foundation.Crypto.Meta.General.UniformHybrid
+
+meta import Foundation.Oracle.CountedLoop
+meta import Foundation.Oracle.InteractiveMachine
+
+/-!
+# A machine loop with a counter
+-/
+
+@[expose] public section
 
 namespace CryptoOracle.CountedLoopExamples
 open Interactive CountedLoop
@@ -22,7 +33,8 @@ def flipOracle (state : Nat) (request : List Bool) : Nat × List Bool :=
     (Configuration.initial 0 (List.replicate 1 true))
   (out.result, used, out.state, out.reverseTrace.reverse)
 
-/-- info: (some false, 62, 4, [([false], [true]), ([true], [false]), ([false], [true]), ([true], [false])]) -/
+/-- info: (some false, 62, 4, [([false], [true]), ([true], [false]), ([false], [true]), ([true],
+[false])]) -/
 #guard_msgs in
 #eval
   let (out, used) := simulate code flipOracle false 62
@@ -53,7 +65,8 @@ example {State : Type} (world : Nat → Nat → BoolOracle State) (state : Nat �
     (ε : Nat → ℝ≥0∞)
     (h : ∀ n i, i < n → Foundation.Probability.probabilityGap
       (CryptoLogic.General.UniformHybrid.loopProbability world state (fun n => n * n) n i)
-      (CryptoLogic.General.UniformHybrid.loopProbability world state (fun n => n * n) n (i + 1)) ≤ ε n)
+      (CryptoLogic.General.UniformHybrid.loopProbability world state (fun n =>
+          n * n) n (i + 1)) ≤ ε n)
     (hε : Negligible ε) :
     Negligible (fun n => Foundation.Probability.probabilityGap
       (CryptoLogic.General.UniformHybrid.loopProbability world state (fun n => n * n) n 0)

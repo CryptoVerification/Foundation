@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.StoredGuessLayout
+module
+
+public import Foundation.Machine.Stored.GuessLayout
+
+/-!
+# Completing a guess with stored state
+-/
+
+public section
 
 namespace Foundation.Examples.StoredGuessCompletion
 
@@ -37,7 +45,8 @@ example :
       { left := [some false, some true], right := [none, none, none] } := by decide_cbv
 
 example (before : List (Option Bool)) (boundary : Option Bool)
-    (front back : List (List Bool)) (challenge : Bool) (bits : List Bool) (inBlanks outBlanks : Nat) :
+    (front back : List (List Bool)) (challenge : Bool) (bits : List Bool)
+      (inBlanks outBlanks : Nat) :
     (evalConfigWithin (finishStoredGuess front.length back.length)
       (prepareStoredGuessStart before boundary front back challenge bits inBlanks outBlanks)
       (finishStoredGuessSteps front back bits)).map (fun c => (c.halted, c.outputBits)) =
@@ -75,7 +84,8 @@ example :
 
 example (front back : List (List Bool)) (bits : List Bool) :
     finishStoredGuessSteps front back bits ≤
-      5 * bits.length + 4 * ((front.map List.length).sum + (back.map List.length).sum + front.length + back.length) + 33 :=
+      5 * bits.length + 4 * ((front.map List.length).sum + (back.map List.length).sum +
+        front.length + back.length) + 33 :=
   finishStoredGuess_steps_le front back bits
 
 /-- All retained guarded regions, including their encoded logical blank
@@ -91,6 +101,7 @@ example (before : List (Option Bool)) (boundary : Option Bool)
       (prepareStoredGuessStart before boundary front back challenge bits inBlanks outBlanks)
       budget).map (fun c => (c.halted, c.outputBits)) =
       PMF.pure (true, [taggedGuessValue bits == challenge]) :=
-  finishStoredGuess_evalResult_of_le before boundary front back challenge bits inBlanks outBlanks budget hFits
+  finishStoredGuess_evalResult_of_le before boundary front back challenge bits
+    inBlanks outBlanks budget hFits
 
 end Foundation.Examples.StoredGuessCompletion

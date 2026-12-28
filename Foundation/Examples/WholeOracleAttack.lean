@@ -1,5 +1,16 @@
-import Foundation.Crypto.Semantics.Oracle.WholeAttack
-import Foundation.Examples.OracleQueries
+module
+
+public import Foundation.Examples.OracleQueries
+public import Foundation.Oracle.WholeAttack
+
+meta import Foundation.Machine.Adversary
+meta import Foundation.Oracle.InteractiveMachine
+
+/-!
+# Two adaptive queries in an oracle experiment
+-/
+
+@[expose] public section
 
 namespace CryptoOracle.Examples
 
@@ -61,7 +72,8 @@ theorem loopingCode_eval (oracle : Interactive.BitOracle Nat) (input : List Bool
         Interactive.Configuration.initial, Machine.Configuration.initial, Machine.Instruction.next]
 
 example (oracle : Interactive.BitOracle Nat) (input : List Bool) (fuel : Nat) :
-    ¬ Interactive.HaltsWithin loopingCode oracle (Interactive.Configuration.initial 0 input) fuel := by
+    ¬ Interactive.HaltsWithin loopingCode oracle
+      (Interactive.Configuration.initial 0 input) fuel := by
   unfold Interactive.HaltsWithin
   rw [loopingCode_eval]
   simp [Interactive.Configuration.complete,
@@ -114,7 +126,8 @@ set_option maxRecDepth 10000 in
 example : ¬ Interactive.HaltsWithin adaptiveCode
     (wholeInterface.bitOracle (countingOracle true))
     (Interactive.Configuration.initial 0 []) 24 := by
-  simp [Interactive.HaltsWithin, Interactive.eval, Interactive.step, Interactive.transition, adaptiveCode,
+  simp [Interactive.HaltsWithin, Interactive.eval, Interactive.step,
+    Interactive.transition, adaptiveCode,
     Interactive.Configuration.initial, Machine.Configuration.initial,
     wholeInterface, WholeInterface.bitOracle, countingOracle,
     FiniteBitEncoding.bool, Machine.Instruction.next,

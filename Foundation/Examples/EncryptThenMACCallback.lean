@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacyCallback
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.Callback
+
+meta import Foundation.Symmetric.EncryptThenMAC.Privacy.Callback
+
+/-!
+# A callback for Encrypt-then-MAC
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.CallbackExamples
 open Machine PrivacyMachine
@@ -35,16 +45,19 @@ def statefulOracle (state : Nat) (_ : List Bool) : Nat × List Bool :=
   (state + 1, if state == 17 then [true, true] else [false])
 
 #guard
-  let initial : Frame Nat := ⟨17, .source (PrivateKeyGeneration.store key) (.awaiting machine [false, true]),
+  let initial : Frame Nat := ⟨17, .source (PrivateKeyGeneration.store key)
+    (.awaiting machine [false, true]),
     [([true], [false])], [([false], [true])]⟩
   let (frame, used) := simulate code statefulOracle false 97 initial
   let expected := callbackResult machine [false, true] 18 [([true], [false])]
-    [([false, true], [true, true]), ([false], [true])] (ResponseHandoff.retainedKey key) key (some true)
+    [([false, true], [true, true]), ([false], [true])]
+      (ResponseHandoff.retainedKey key) key (some true)
   used == 97 && (frame.state, frame.control, frame.sourceTrace, frame.externalTrace) ==
     (expected.state, expected.control, expected.sourceTrace, expected.externalTrace)
 
 #guard
-  let initial : Frame Nat := ⟨18, .source (PrivateKeyGeneration.store key) (.awaiting machine [false, true]),
+  let initial : Frame Nat := ⟨18, .source (PrivateKeyGeneration.store key)
+    (.awaiting machine [false, true]),
     [([true], [false])], [([false], [true])]⟩
   let (frame, used) := simulate code statefulOracle false 57 initial
   let expected := callbackResult machine [false, true] 19 [([true], [false])]
@@ -54,7 +67,8 @@ def statefulOracle (state : Nat) (_ : List Bool) : Nat × List Bool :=
 
 example (ciphertext : Option Bool) (result : Frame Nat × Nat)
     (h : result ∈ (generatedCallback code (fun state _ => PMF.pure (state + 1, []))
-      machine [false, true] 17 [([true], [false])] [([false], [true])] key ciphertext).outcome.support) :
+      machine [false, true] 17 [([true], [false])] [([false], [true])] key
+          ciphertext).outcome.support) :
     result.2 ≤ 96 :=
   generatedCallback_bounded code _ machine [false, true] 17 _ _ key ciphertext result h
 

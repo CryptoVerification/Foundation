@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Resource.ProgramMeasure
-import Foundation.Crypto.Semantics.Resource.UniformReduction
-import Foundation.Crypto.Semantics.Resource.PolynomialBound
+module
+
+public import Foundation.Crypto.Semantics.Resource.PolynomialBound
+public import Foundation.Crypto.Semantics.Resource.ProgramMeasure
+public import Foundation.Crypto.Semantics.Resource.UniformReduction
+
+/-!
+# Resource bounds for program reductions
+-/
+
+@[expose] public section
 
 universe u v w a b c
 

@@ -1,6 +1,16 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteOperational
-import Foundation.Examples.EncryptThenMACNativeGame
-import Foundation.Examples.EncryptThenMACIntegrityGame
+module
+
+meta import Foundation.Symmetric.EncryptThenMAC.ConcreteOperational
+
+public import Foundation.Examples.EncryptThenMACIntegrityGame
+public import Foundation.Examples.EncryptThenMACNativeGame
+public import Foundation.Symmetric.EncryptThenMAC.ConcreteOperational
+
+/-!
+# Execution of a concrete Encrypt-then-MAC construction
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.ConcreteOperationalExamples
 open CryptoLogic.General CryptoOracle ConcreteOperational

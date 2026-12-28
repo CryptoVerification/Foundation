@@ -1,5 +1,10 @@
+module
+
 import Foundation.Crypto.Proof
 import Mathlib.Logic.Equiv.List
+
+meta import Foundation.Crypto.Proof
+meta import Mathlib.Logic.Equiv.List
 
 /-!
 # Follow the two branches of a proof
@@ -7,6 +12,7 @@ import Mathlib.Logic.Equiv.List
 Run `lake env lean Foundation/Examples/Trace.lean` to see both output lists.
 Here a program records the labels it visits. No security model is involved.
 -/
+
 namespace Foundation.Examples.Trace
 
 open Crypto
@@ -30,6 +36,7 @@ inductive Unary : Goal → Goal → Type where
 inductive Binary : Goal → Goal → Goal → Type where
   | split : Binary .target .premise .premise
 
+/-- Rules label the two branches and record each passage through a compiler. -/
 abbrev rules : Language traces where
   Object := Goal
   machine := fun _ => ()
@@ -40,8 +47,10 @@ abbrev rules : Language traces where
   binaryCompilers := fun rule => match rule with
     | .split => (.primitive 1, .primitive 2)
 
+/-- The assumption used by both branches, with trivial public parameters. -/
 abbrev premise : Claim (.unit rules) := ⟨.premise, ()⟩
 
+/-- Apply a binary rule, then a unary rule on the left branch. -/
 def proof : Proof (.copies 2 premise) .target () :=
   .binary Binary.split (.step (Unary.record 3) (.hyp 0)) (.hyp 1)
 

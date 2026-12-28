@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.LimitExecution
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.LimitExecution
+
+/-!
+# The limit of finite machine executions
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

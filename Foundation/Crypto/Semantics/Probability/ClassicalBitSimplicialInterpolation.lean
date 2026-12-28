@@ -1,8 +1,19 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitBoundaryCertificate
+module
 
-/-! A canonical finite barycentric realization and its cipher interpolation.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitBoundaryCertificate
+public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
+public import Mathlib.Analysis.Convex.Contractible
+
+/-!
+# Simplicial interpolation with finite barycentric data
+
+A canonical finite barycentric realization and its cipher interpolation.
 Continuity, zero-sum preservation, and the single-cell cover are derived from
-coordinates and abstract faces, rather than supplied as opaque premises. -/
+coordinates and abstract faces, rather than supplied as opaque premises.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators

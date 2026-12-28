@@ -1,12 +1,20 @@
-import Foundation.Crypto.Logic.Polygraph.NativeRetainedTransition
+module
 
-/-! Native and table presentations of the same labelled statistical
-transition agree on conditional kernels, not merely endpoint probabilities. -/
+public import Foundation.Crypto.Logic.Polygraph.NativeRetainedTransition
+
+/-!
+# Coherence of native and tabulated retained states
+
+Native and table presentations of the same labelled statistical
+transition agree on conditional kernels, not merely endpoint probabilities.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativeRetained
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open GameCoherence
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def referenceGame (v : Vertex) (message : Bool) (event : Result → Prop) : Observed :=
@@ -32,13 +40,15 @@ def direct (u v : Vertex) (message : Bool) (event : Result → Prop) :
 def factored (u v : Vertex) (message : Bool) (event : Result → Prop) :
     Path (game u message event) (game v message event) :=
   .seq (.step (toReference u message event))
-    (.seq (.step (FiniteMaximal.step (tableEightBitLaw u message) (tableEightBitLaw v message) event))
+    (.seq (.step (FiniteMaximal.step (tableEightBitLaw u message)
+          (tableEightBitLaw v message) event))
       (.step (fromReference v message event)))
 
 theorem factorization_kernel (u v : Vertex) (message : Bool) (event : Result → Prop) (x : Result) :
     (direct u v message event).kernel x = (factored u v message event).kernel x := by
   simp only [direct, factored, Path.kernel, toReference, fromReference, Step.ofMap,
-    PMF.pure_bind, id_eq, PMF.bind_pure]
+    id_eq]
+  erw [PMF.pure_bind, PMF.bind_pure]
   change FiniteMaximalCoupling.kernel (nativeLaw u message) (nativeLaw v message) x =
     FiniteMaximalCoupling.kernel (tableEightBitLaw u message) (tableEightBitLaw v message) x
   rw [nativeLaw_eq, nativeLaw_eq]
@@ -46,7 +56,8 @@ theorem factorization_kernel (u v : Vertex) (message : Bool) (event : Result →
 theorem factorization_loss (u v : Vertex) (message : Bool) (event : Result → Prop) :
     (direct u v message event).loss = (factored u v message event).loss := by
   change ENNReal.ofReal (finiteVariation (nativeLaw u message) (nativeLaw v message)) =
-    0 + (ENNReal.ofReal (finiteVariation (tableEightBitLaw u message) (tableEightBitLaw v message)) + 0)
+    0 + (ENNReal.ofReal (finiteVariation (tableEightBitLaw u message)
+        (tableEightBitLaw v message)) + 0)
   rw [nativeLaw_eq, nativeLaw_eq, add_zero, zero_add]
 
 def factorizationCell (u v : Vertex) (message : Bool) (event : Result → Prop) :

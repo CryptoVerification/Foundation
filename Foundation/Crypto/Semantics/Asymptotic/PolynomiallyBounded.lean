@@ -1,5 +1,15 @@
-import Mathlib.Algebra.Order.Ring.Nat
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+/-!
+# Polynomial growth
+
+Bound natural-valued resource functions by polynomials and combine the resulting estimates.
+-/
+
+@[expose] public section
 
 open Filter
 

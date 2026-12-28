@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.BoundaryStability
+module
 
-/-! Exact first-arrival time from a local countdown. The boundary need
+public import Foundation.Crypto.Semantics.BoundaryStability
+
+/-!
+# First-arrival times from a local countdown
+
+Exact first-arrival time from a local countdown. The boundary need
 not be absorbing: subsequent execution may continue after the handoff.
-Branching and the complete physical endpoint distribution are preserved. -/
+Branching and the complete physical endpoint distribution are preserved.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -25,9 +34,8 @@ theorem runToBoundary_countdown_joint (step : State → PMF State)
         · have := (zero start).1 h; omega
       simp only [runToBoundary, hb, Bool.false_eq_true, ↓reduceIte, eval,
         PMF.map_bind]
-      rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-      congr 1
-      funext next hNext
+      apply Foundation.Probability.bind_congr_of_support
+      intro next hNext
       have hnNext : remaining next = count := by
         have := decreases start hb next hNext
         omega

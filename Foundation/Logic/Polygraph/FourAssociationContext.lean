@@ -1,8 +1,17 @@
-import Foundation.Logic.Polygraph.FourAssociation
+module
 
-/-! Run the existing proof-pasting elaborators in the current goal's local
+public import Foundation.Logic.Polygraph.FourAssociation
+
+/-!
+# Associative pasting in a higher context
+
+Run the existing proof-pasting elaborators in the current goal's local
 context, including locally named paths. The output remains an ordinary
-kernel-checked Four term. -/
+kernel-checked Four term.
+-/
+
+public meta section
+
 namespace Foundation.Logic.Polygraph.FourAssociationContext
 open Lean Elab Tactic
 elab "four_assoc_ctx" : tactic => withMainContext do

@@ -1,92 +1,95 @@
-import Foundation.Crypto.Semantics.Oracle.AdaptiveBitstringLoopCost
-import Foundation.Crypto.Semantics.Oracle.AutomaticRepresentationEdit
-import Foundation.Crypto.Semantics.Oracle.BitSampling
-import Foundation.Crypto.Semantics.Oracle.BoundaryExtent
-import Foundation.Crypto.Semantics.Oracle.CallerExecution
-import Foundation.Crypto.Semantics.Oracle.CellEquivalence
-import Foundation.Crypto.Semantics.Oracle.ChangeFrontier
-import Foundation.Crypto.Semantics.Oracle.CodePrefixExecution
-import Foundation.Crypto.Semantics.Oracle.ComponentResponseEncoding
-import Foundation.Crypto.Semantics.Oracle.ContextualTransform
-import Foundation.Crypto.Semantics.Oracle.CountedLoop
-import Foundation.Crypto.Semantics.Oracle.CountedRejectionIteration
-import Foundation.Crypto.Semantics.Oracle.CounterStorage
-import Foundation.Crypto.Semantics.Oracle.CoupledRun
-import Foundation.Crypto.Semantics.Oracle.FieldOverwrite
-import Foundation.Crypto.Semantics.Oracle.FiniteExtension
-import Foundation.Crypto.Semantics.Oracle.FiniteWiringSwitch
-import Foundation.Crypto.Semantics.Oracle.FirstAcceptance
-import Foundation.Crypto.Semantics.Oracle.ForwardConstantCheck
-import Foundation.Crypto.Semantics.Oracle.FreshMaskAdaptivePublicSecurity
-import Foundation.Crypto.Semantics.Oracle.FreshMaskAdaptiveResources
-import Foundation.Crypto.Semantics.Oracle.History
-import Foundation.Crypto.Semantics.Oracle.IncrementalRepresentationEdit
-import Foundation.Crypto.Semantics.Oracle.IndexedRandomOracle
-import Foundation.Crypto.Semantics.Oracle.InformationSchedule
-import Foundation.Crypto.Semantics.Oracle.InitializationAllocation
-import Foundation.Crypto.Semantics.Oracle.InitializationSteps
-import Foundation.Crypto.Semantics.Oracle.InteractionEncoding
-import Foundation.Crypto.Semantics.Oracle.LeftBlankAllocate
-import Foundation.Crypto.Semantics.Oracle.MarkedBackwardCopy
-import Foundation.Crypto.Semantics.Oracle.NativeCheckedRelocation
-import Foundation.Crypto.Semantics.Oracle.NativeCodeResources
-import Foundation.Crypto.Semantics.Oracle.NativeCodeTapeEquivalence
-import Foundation.Crypto.Semantics.Oracle.NativeCompactRequest
-import Foundation.Crypto.Semantics.Oracle.NativeCompareBlock
-import Foundation.Crypto.Semantics.Oracle.NativeCompressionCall
-import Foundation.Crypto.Semantics.Oracle.NativeFixedResponse
-import Foundation.Crypto.Semantics.Oracle.NativePacketComponentPrefix
-import Foundation.Crypto.Semantics.Oracle.NativePacketFlagResponse
-import Foundation.Crypto.Semantics.Oracle.NativePacketLaunchResources
-import Foundation.Crypto.Semantics.Oracle.NativePacketSuffix
-import Foundation.Crypto.Semantics.Oracle.NativeRandomAppend
-import Foundation.Crypto.Semantics.Oracle.NativeSubroutine
-import Foundation.Crypto.Semantics.Oracle.NativeTrace
-import Foundation.Crypto.Semantics.Oracle.NativeUniformPacketResources
-import Foundation.Crypto.Semantics.Oracle.NativeVerdictRestore
-import Foundation.Crypto.Semantics.Oracle.OneUseCallerInitialization
-import Foundation.Crypto.Semantics.Oracle.OneUseInitializedRounds
-import Foundation.Crypto.Semantics.Oracle.OneUseLayoutStopping
-import Foundation.Crypto.Semantics.Oracle.OneUseProgramObservation
-import Foundation.Crypto.Semantics.Oracle.OneUseSourceHalt
-import Foundation.Crypto.Semantics.Oracle.OutputSeekFlag
-import Foundation.Crypto.Semantics.Oracle.PacketResponseHalt
-import Foundation.Crypto.Semantics.Oracle.PacketResponseHandlerTransport
-import Foundation.Crypto.Semantics.Oracle.PacketResponseServiceOperational
-import Foundation.Crypto.Semantics.Oracle.QueryDecode
-import Foundation.Crypto.Semantics.Oracle.QueryMonitor
-import Foundation.Crypto.Semantics.Oracle.QueryReification
-import Foundation.Crypto.Semantics.Oracle.RandomOracleFiniteCollision
-import Foundation.Crypto.Semantics.Oracle.RandomOracleGuessing
-import Foundation.Crypto.Semantics.Oracle.RejectionContinuation
-import Foundation.Crypto.Semantics.Oracle.ResponseLoadingResources
-import Foundation.Crypto.Semantics.Oracle.RestoreRawQuery
-import Foundation.Crypto.Semantics.Oracle.ReusableBitInitialization
-import Foundation.Crypto.Semantics.Oracle.ReusableCertifiedSource
-import Foundation.Crypto.Semantics.Oracle.ReusableInitializationEncoding
-import Foundation.Crypto.Semantics.Oracle.ReusableInitializationStorage
-import Foundation.Crypto.Semantics.Oracle.ReusableNativeObservation
-import Foundation.Crypto.Semantics.Oracle.ReusableProjectedInitialization
-import Foundation.Crypto.Semantics.Oracle.ReusableResponseRound
-import Foundation.Crypto.Semantics.Oracle.ReusableSupportedResponse
-import Foundation.Crypto.Semantics.Oracle.ReverseOutputCopy
-import Foundation.Crypto.Semantics.Oracle.SelectiveHaltReturn
-import Foundation.Crypto.Semantics.Oracle.ServicePacketBounds
-import Foundation.Crypto.Semantics.Oracle.ServiceReachability
-import Foundation.Crypto.Semantics.Oracle.ServiceTransport
-import Foundation.Crypto.Semantics.Oracle.SharedReferenceCache
-import Foundation.Crypto.Semantics.Oracle.SourceActionAddresses
-import Foundation.Crypto.Semantics.Oracle.SourceActionExtent
-import Foundation.Crypto.Semantics.Oracle.SourceCallback
-import Foundation.Crypto.Semantics.Oracle.SourcePrefixStraightLine
-import Foundation.Crypto.Semantics.Oracle.SpentIteration
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramCoherent
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramHistoryBoundary
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramProofSupport
-import Foundation.Crypto.Semantics.Oracle.StructuredPacketStorage
-import Foundation.Crypto.Semantics.Oracle.StructuredPrivateStorage
-import Foundation.Crypto.Semantics.Oracle.TerminalCopy
-import Foundation.Crypto.Semantics.Oracle.UnaryCounterTransfer
-import Foundation.Crypto.Semantics.Oracle.WholeAttack
+module
 
-/-! Interactive programs, oracles and whole-run resource contracts. -/
+public import Foundation.Oracle.AdaptiveBitstringLoopCost
+public import Foundation.Oracle.AutomaticRepresentationEdit
+public import Foundation.Oracle.BitSampling
+public import Foundation.Oracle.CallerExecution
+public import Foundation.Oracle.CellEquivalence
+public import Foundation.Oracle.ChangeFrontier
+public import Foundation.Oracle.CodePrefixExecution
+public import Foundation.Oracle.ComponentResponseEncoding
+public import Foundation.Oracle.ContextualTransform
+public import Foundation.Oracle.CountedLoop
+public import Foundation.Oracle.CountedRejectionIteration
+public import Foundation.Oracle.CounterStorage
+public import Foundation.Oracle.CoupledRun
+public import Foundation.Oracle.FieldOverwrite
+public import Foundation.Oracle.FiniteExtension
+public import Foundation.Oracle.FiniteWiringSwitch
+public import Foundation.Oracle.FirstAcceptance
+public import Foundation.Oracle.ForwardConstantCheck
+public import Foundation.Oracle.FreshMaskAdaptivePublicSecurity
+public import Foundation.Oracle.FreshMaskAdaptiveResources
+public import Foundation.Oracle.History
+public import Foundation.Oracle.IncrementalRepresentationEdit
+public import Foundation.Oracle.IndexedRandomOracle
+public import Foundation.Oracle.InformationSchedule
+public import Foundation.Oracle.InitializationAllocation
+public import Foundation.Oracle.InitializationSteps
+public import Foundation.Oracle.InteractionEncoding
+public import Foundation.Oracle.LeftBlankAllocate
+public import Foundation.Oracle.MarkedBackwardCopy
+public import Foundation.Oracle.Native.CheckedRelocation
+public import Foundation.Oracle.Native.CodeResources
+public import Foundation.Oracle.Native.CodeTapeEquivalence
+public import Foundation.Oracle.Native.CompactRequest
+public import Foundation.Oracle.Native.CompareBlock
+public import Foundation.Oracle.Native.CompressionCall
+public import Foundation.Oracle.Native.FixedResponse
+public import Foundation.Oracle.Native.PacketComponentPrefix
+public import Foundation.Oracle.Native.PacketFlagResponse
+public import Foundation.Oracle.Native.PacketLaunchResources
+public import Foundation.Oracle.Native.PacketSuffix
+public import Foundation.Oracle.Native.RandomAppend
+public import Foundation.Oracle.Native.Subroutine
+public import Foundation.Oracle.Native.Trace
+public import Foundation.Oracle.Native.UniformPacketResources
+public import Foundation.Oracle.Native.VerdictRestore
+public import Foundation.Oracle.OneUse
+public import Foundation.Oracle.OutputSeekFlag
+public import Foundation.Oracle.Packet.ResponseHalt
+public import Foundation.Oracle.Packet.ResponseHandlerTransport
+public import Foundation.Oracle.Packet.ResponseServiceOperational
+public import Foundation.Oracle.Query.Decode
+public import Foundation.Oracle.Query.Monitor
+public import Foundation.Oracle.Query.Reification
+public import Foundation.Oracle.Query.Stateless
+public import Foundation.Oracle.RandomOracle.FiniteCollision
+public import Foundation.Oracle.RandomOracle.Guessing
+public import Foundation.Oracle.RejectionContinuation
+public import Foundation.Oracle.ResponseLoadingResources
+public import Foundation.Oracle.RestoreRawQuery
+public import Foundation.Oracle.Reusable.BitInitialization
+public import Foundation.Oracle.Reusable.CertifiedSource
+public import Foundation.Oracle.Reusable.InitializationEncoding
+public import Foundation.Oracle.Reusable.InitializationStorage
+public import Foundation.Oracle.Reusable.NativeObservation
+public import Foundation.Oracle.Reusable.ProjectedInitialization
+public import Foundation.Oracle.Reusable.ResponseRound
+public import Foundation.Oracle.Reusable.SupportedResponse
+public import Foundation.Oracle.ReverseOutputCopy
+public import Foundation.Oracle.SelectedCoupling
+public import Foundation.Oracle.SelectiveHaltReturn
+public import Foundation.Oracle.ServicePacketBounds
+public import Foundation.Oracle.ServiceReachability
+public import Foundation.Oracle.ServiceTransport
+public import Foundation.Oracle.SharedReferenceCache
+public import Foundation.Oracle.Source.ActionAddresses
+public import Foundation.Oracle.Source.ActionExtent
+public import Foundation.Oracle.Source.Callback
+public import Foundation.Oracle.Source.PrefixStraightLine
+public import Foundation.Oracle.SpentIteration
+public import Foundation.Oracle.Stateful.DiagramCoherent
+public import Foundation.Oracle.Stateful.DiagramHistoryBoundary
+public import Foundation.Oracle.Stateful.DiagramProofSupport
+public import Foundation.Oracle.StructuredPacketStorage
+public import Foundation.Oracle.StructuredPrivateStorage
+public import Foundation.Oracle.TerminalCopy
+public import Foundation.Oracle.UnaryCounterTransfer
+public import Foundation.Oracle.WholeAttack
+
+/-!
+# Oracle programs and resource contracts
+
+Interactive programs, oracles and whole-run resource contracts.
+-/

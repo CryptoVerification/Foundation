@@ -1,14 +1,23 @@
-import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotationCritical
-import Foundation.Logic.Polygraph.StructuralCartesianDistributionUnitCoherence
+module
 
-/-! Exact annotation constraints for the 27-form distribution extension.
+public import Foundation.Logic.Polygraph.StructuralCartesianDistributionUnitCoherence
+public import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotationCritical
+
+/-!
+# Annotation constraints for distribution
+
+Exact annotation constraints for the 27-form distribution extension.
 The new diagrams impose coefficient 7 = 0. This scalar countermodel class
 also proves concrete strictness over the previous product-critical basis.
-It does not classify every possible invariant or establish full coherence. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.DistributionCritical.Annotation
+It does not classify every possible invariant or establish full coherence.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace DistributionCritical.Annotation
 open CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 attribute [local instance] CoherenceInvariant.weightGroup
 
 structure Admissible (coeff : Fin 18 → Int) : Prop extends RootAnnotation.Admissible coeff where
@@ -30,18 +39,23 @@ theorem generator_weight (valid : Admissible coeff) {a b : Shape Atom} {p q : Wi
 
 def Preserves (coeff : Fin 18 → Int) : Prop :=
   ∀ {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q},
-    DistributionCritical.Generator first second → RootAnnotation.trackWeight coeff first = RootAnnotation.trackWeight coeff second
+    DistributionCritical.Generator first second → RootAnnotation.trackWeight coeff first =
+      RootAnnotation.trackWeight coeff second
 
-theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) : Admissible coeff := by
+theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) :
+    Admissible coeff := by
   have old : RootAnnotation.Admissible coeff := RootAnnotation.admissible_of_preserves name
     (fun generator => preserves (.existing generator))
   let a : Shape Atom := .atom name
-  have projected := preserves (DistributionCritical.Generator.fst (Wire.identity a) (Wire.identity a) (Wire.identity a))
+  have projected := preserves (DistributionCritical.Generator.fst (Wire.identity a)
+    (Wire.identity a) (Wire.identity a))
   change coeff 7 + coeff 3 = coeff 0 + coeff 3 at projected
   exact ⟨old, by have zero := old.assoc; omega⟩
 
-theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔ Preserves (Atom := Atom) coeff :=
-  ⟨fun valid _ _ _ _ _ _ generator => generator_weight valid generator, admissible_of_preserves name⟩
+theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔
+    Preserves (Atom := Atom) coeff :=
+  ⟨fun valid _ _ _ _ _ _ generator => generator_weight valid generator,
+    admissible_of_preserves name⟩
 
 theorem homotopy_weight (valid : Admissible coeff) {a b : Shape Atom} {p q : Wire a b}
     {first second : ProofTrack p q} (cell : DistributionCritical.Cell first second) :
@@ -86,7 +100,8 @@ theorem identity_not_comparable (name : Atom) :
       (identityDistributed (atomicIdentity name) (atomicIdentity name))
       (identityDirect (atomicIdentity name) (atomicIdentity name))) := by
   rintro ⟨cell⟩
-  have impossible : (1 : Int) = 0 := congrArg Prod.fst (RootAnnotation.homotopy_weight forkCoeff_admissible cell)
+  have impossible : (1 : Int) = 0 :=
+    congrArg Prod.fst (RootAnnotation.homotopy_weight forkCoeff_admissible cell)
   omega
 
 theorem strict_extension (name : Atom) :
@@ -98,4 +113,5 @@ theorem strict_extension (name : Atom) :
       (identityDirect (atomicIdentity name) (atomicIdentity name))) :=
   ⟨⟨identityCell _ _⟩, identity_not_comparable name⟩
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.DistributionCritical.Annotation
+end DistributionCritical.Annotation
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

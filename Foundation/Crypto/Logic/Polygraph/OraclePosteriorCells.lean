@@ -1,17 +1,24 @@
-import Foundation.Crypto.Logic.Polygraph.OracleLocalEdits
-import Foundation.Crypto.Semantics.Oracle.PosteriorCoupling
+module
 
-/-! A common realization of a mixed square: elementary history/cache proof
+public import Foundation.Crypto.Logic.Polygraph.OracleLocalEdits
+public import Foundation.Oracle.PosteriorCoupling
+
+/-!
+# Posterior cells for mixed oracle squares
+
+A common realization of a mixed square: elementary history/cache proof
 editing horizontally, and eager/lazy sampling with different hidden state
 types vertically. The whole finite function is retained in the witness.
 Reconstructing it independently is not identified with retaining it.
 This construction uses the endpoint soundness of edits; it is not a proof
 that higher cells are necessary or that ordinary lemma sharing is weaker.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.PosteriorCells
 open Foundation.Probability CryptoOracle.RandomOracle
 open CryptoOracle.RandomOracle.Posterior
-set_option backward.isDefEq.respectTransparency false
 variable {Input Tag Result : Type} [DecidableEq Input]
   [Fintype Input] [Fintype Tag] [Nonempty Tag]
 

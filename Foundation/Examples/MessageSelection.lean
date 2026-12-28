@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.NormalizedMessageSelection
-import Foundation.Crypto.Semantics.Machine.MultiplyPrefixPreparation
-import Foundation.Constructions.ElGamal.MachineNormalization
+module
+
+public import Foundation.ElGamal.MachineNormalization
+public import Foundation.Machine.MultiplyPrefixPreparation
+public import Foundation.Machine.NormalizedMessageSelection
+
+/-!
+# Selecting a message
+-/
+
+public section
 
 namespace Foundation.Examples.MessageSelection
 
@@ -38,9 +46,12 @@ example : PolynomialTime prepareSelectedMessage := prepareSelectedMessage_polyno
 -- needed by subsequent native multiplication-request construction.
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) (finish : Configuration)
     (run : PaddedRunsFor prepareSelectedMessage
-      ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
-      finish (400 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 500)) :
-    ∃ after remaining, finish.outputTape = { left := after, right := List.replicate remaining none } :=
+      ({ inputTape := input, outputTape :=
+        { left := saved, right := List.replicate blanks none } } : Configuration)
+      finish (400 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 500)) :
+    ∃ after remaining, finish.outputTape =
+      { left := after, right := List.replicate remaining none } :=
   prepareSelectedMessage_output_layout_anyTape _ _ _ _ run
 
 example (input output : Tape) (finish : Configuration)
@@ -51,9 +62,11 @@ example (input output : Tape) (finish : Configuration)
 
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used after remaining,
-      used ≤ 200000 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 200000 ∧
+      used ≤ 200000 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 200000 ∧
       RunsFor prepareMultiplyPrefix
-        ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := after, right := List.replicate remaining none } :=
   prepareMultiplyPrefix_terminates_with_output_layout _ _ _
@@ -62,7 +75,8 @@ example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
 -- any pair of messages. Both actual random branches still halt.
 example (finish : Configuration)
     (run : PaddedRunsFor prepareSelectedMessage
-      ({ inputTape := { left := [none, some true], current := some false, right := [some true, none, some false] },
+      ({ inputTape := { left := [none, some true], current := some false, right :=
+            [some true, none, some false] },
          outputTape := { left := [some true], right := [none] } } : Configuration)
       finish (400 * (6 + 3) + 500)) : finish.halted = true := by
   exact prepareSelectedMessage_haltsFrom_anyTape _ _ finish run
@@ -81,14 +95,16 @@ example (normalizer : Program) (input : List Bool)
     let returned := (rawResultFrom normalizer input beforeInput (none :: saved) c).swapTapes
     ∀ finish, PaddedRunsFor prepareSelectedMessage (returned.resumeAt 0) finish
       (400 * (returned.inputTape.cells + returned.outputTape.cells) + 500) →
-      ∃ after remaining, finish.outputTape = { left := after, right := List.replicate remaining none } :=
+      ∃ after remaining, finish.outputTape =
+        { left := after, right := List.replicate remaining none } :=
   selectNormalizedMessage_output_layout _ _ _ _ _
 
 -- The following separator and data cells are preserved even when a field
 -- is empty. This is not restricted to a trailing all-blank tape region.
 example : evalConfigWithin skipDelimited
     (skipDelimitedStart [some true] [] [none, some true, some false] { left := [some false] }) 3 =
-    PMF.pure (skipDelimitedFinish [some true] [] [none, some true, some false] { left := [some false] }) :=
+    PMF.pure (skipDelimitedFinish [some true] [] [none, some true, some false] { left :=
+        [some false] }) :=
   skipDelimited_eval _ _ _ _
 
 example : (skipDelimitedFinish [some true] [] [none, some true, some false]
@@ -97,11 +113,13 @@ example : (skipDelimitedFinish [some true] [] [none, some true, some false]
   rw [skipDelimitedFinish_layout]
   rfl
 
-example (beforeInput beforeOutput : List (Option Bool)) (first second state : List Bool) (blanks : Nat) :
+example (beforeInput beforeOutput : List (Option Bool))
+    (first second state : List Bool) (blanks : Nat) :
     evalConfigWithin prepareSelectedMessage
       (prepareMessageSelectionStart beforeInput beforeOutput first second state blanks)
       (prepareSelectedMessageSteps first second state) =
-      sampleBit.map (prepareSelectedMessageFinish beforeInput beforeOutput first second state blanks) :=
+      sampleBit.map (prepareSelectedMessageFinish beforeInput beforeOutput
+        first second state blanks) :=
   prepareSelectedMessage_eval _ _ _ _ _ _
 
 -- Saved bits remain behind an actual blank, and the parser status bit has
@@ -177,7 +195,8 @@ example (before beforeOutput : List (Option Bool)) (original reply first second 
     let returned := prepareSelectedMessageFinish saved beforeOutput first second state blanks bit
     evalConfigWithin restoreStoredInput (returned.resumeAt 0)
       (restoreStoredInputSteps original reply (selectedMessageConsumed first second bit)) =
-      PMF.pure (restoreStoredInputFinish before original reply (selectedMessageConsumed first second bit)
+      PMF.pure (restoreStoredInputFinish before original reply
+        (selectedMessageConsumed first second bit)
         returned.inputTape.current returned.inputTape.right returned.outputTape) :=
   selectedMessage_restore_eval _ _ _ _ _ _ _ _ _
 
@@ -199,9 +218,11 @@ example (beforeInput beforeOutput : List (Option Bool)) (n : Nat)
     (instanceBits tupleTail reply consumed selected : List Bool) (current : Option Bool)
     (right : List (Option Bool)) :
     evalConfigWithin prepareMultiplyPrefix
-      (prepareMultiplyPrefixStart beforeInput beforeOutput n instanceBits tupleTail reply consumed selected current right)
+      (prepareMultiplyPrefixStart beforeInput beforeOutput n instanceBits tupleTail reply
+        consumed selected current right)
       (prepareMultiplyPrefixSteps n instanceBits tupleTail reply consumed) =
-      PMF.pure (prepareMultiplyPrefixFinish beforeInput beforeOutput n instanceBits tupleTail reply consumed selected current right) :=
+      PMF.pure (prepareMultiplyPrefixFinish beforeInput beforeOutput n instanceBits tupleTail reply
+        consumed selected current right) :=
   prepareMultiplyPrefix_eval _ _ _ _ _ _ _ _ _ _
 
 end Foundation.Examples.MessageSelection

@@ -1,14 +1,26 @@
-import Mathlib.Data.List.OfFn
+module
 
-/-! Fixed-length bitstrings and their list encoding. -/
+public import Mathlib.Data.List.OfFn
+
+/-!
+# Fixed-width bitstrings
+
+Fixed-length bitstrings and their list encoding.
+-/
+
+@[expose] public section
+
 namespace Foundation
 
+/-- A bitstring indexed by its positions, with its width fixed in the type. -/
 abbrev Bits (length : Nat) := Fin length → Bool
 
 namespace Bits
 
+/-- Take the exclusive or of two equal-width bitstrings at each position. -/
 def xor {length : Nat} (x y : Bits length) : Bits length := fun i => Bool.xor (x i) (y i)
 
+/-- List the bits in increasing order of their indices. -/
 def toList {length : Nat} (x : Bits length) : List Bool := List.ofFn x
 
 @[simp] theorem length_toList {length : Nat} (x : Bits length) : x.toList.length = length := by
@@ -53,7 +65,8 @@ theorem xorList_length_right (key message : List Bool) (hLength : key.length = m
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
-      | cons m messages => simp only [xorList, List.length_cons, ih messages (by simpa using hLength)]
+      | cons m messages =>
+          simp only [xorList, List.length_cons, ih messages (by simpa using hLength)]
 
 theorem xorList_length_left (key message : List Bool) (h : key.length = message.length) :
     (xorList key message).length = key.length :=

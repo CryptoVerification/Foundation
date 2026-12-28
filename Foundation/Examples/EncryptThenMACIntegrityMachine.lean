@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegrityMachine
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.Machine
+
+meta import Foundation.Symmetric.EncryptThenMAC.Integrity.Machine
+
+/-!
+# The machine in the Encrypt-then-MAC integrity experiment
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityMachineExamples
 open Machine IntegrityMachine

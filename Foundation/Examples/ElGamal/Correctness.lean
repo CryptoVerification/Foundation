@@ -1,6 +1,14 @@
-import Foundation.Constructions.ElGamal.Correctness
-import Foundation.Examples.ElGamal.ConcreteReduction
-import Foundation.Constructions.ElGamal.MachineSecurity
+module
+
+public import Foundation.ElGamal.Correctness
+public import Foundation.ElGamal.MachineSecurity
+public import Foundation.Examples.ElGamal.ConcreteReduction
+
+/-!
+# Correctness of ElGamal decryption
+-/
+
+@[expose] public section
 
 namespace ElGamal.CorrectnessExamples
 

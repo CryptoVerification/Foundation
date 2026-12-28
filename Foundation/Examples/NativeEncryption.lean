@@ -1,4 +1,12 @@
-import Foundation.Constructions.ElGamal.PrimeOrderNativeEncryption
+module
+
+public import Foundation.ElGamal.PrimeOrderNativeEncryption
+
+/-!
+# The native encryption program
+-/
+
+public section
 
 namespace Foundation.Examples.NativeEncryption
 
@@ -10,8 +18,8 @@ example (bits : List Bool) :
     Machine.outputMassFrom Machine.NativeEncryption.program
       (Machine.Configuration.initial (Machine.NativeEncryption.request 0 7 2 3 4 2)) bits =
       ((Foundation.Probability.uniform (Fin 3)).map (fun a =>
-        Machine.frame (Machine.Binary.encode 3 (2^a.val % 7)) ++
-          Machine.frame (Machine.Binary.encode 3 (2*(4^a.val % 7) % 7)))) bits :=
+        Machine.frame (Machine.Binary.encode 3 (2 ^ a.val % 7)) ++
+          Machine.frame (Machine.Binary.encode 3 (2 * (4 ^ a.val % 7) % 7)))) bits :=
   Machine.NativeEncryption.outputMass_from_frame 0 7 2 4 2 3
     (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) bits
@@ -34,9 +42,9 @@ example : Machine.expectedSteps Machine.NativeEncryption.program
 
 example : PolynomiallyBounded (fun n =>
     Machine.SavedFramedScalarInput.validBudget n
-      (Machine.Binary.encode (n+3) 7)
-      (Machine.Binary.encode (n+3) 2 ++ Machine.Binary.encode (n+3) 4 ++
-        Machine.Binary.encode (n+3) 2) + 1 +
+      (Machine.Binary.encode (n + 3) 7)
+      (Machine.Binary.encode (n + 3) 2 ++ Machine.Binary.encode (n + 3) 4 ++
+        Machine.Binary.encode (n + 3) 2) + 1 +
       Machine.NativeEncryptionSample.expectedBudget n) :=
   Machine.NativeEncryption.expectedBudget_polynomiallyBounded
     (fun _ => 7) (fun _ => 2) (fun _ => 4) (fun _ => 2)
@@ -51,7 +59,8 @@ example (n : Nat) (x : ElGamal.PrimeOrderRepresentation.Domain n)
       ((ElGamal.PrimeOrderRepresentation.embed n x).toElGamalInstance.scheme.encrypt pk m).map
         (fun ciphertext =>
           Machine.frame ((ElGamal.PrimeOrderRepresentation.elementCode n x).encode ciphertext.1) ++
-            Machine.frame ((ElGamal.PrimeOrderRepresentation.elementCode n x).encode ciphertext.2)) :=
+            Machine.frame ((ElGamal.PrimeOrderRepresentation.elementCode n
+                  x).encode ciphertext.2)) :=
   ElGamal.PrimeOrderRepresentation.nativeEncryption_exact n x pk m
 
 end Foundation.Examples.NativeEncryption

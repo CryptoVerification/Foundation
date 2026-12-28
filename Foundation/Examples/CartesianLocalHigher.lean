@@ -1,16 +1,31 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCartesianLocalHigher
-import Foundation.Examples.TypedCartesianWiring
+module
 
-/-! Actual duplicated/erased-argument diagrams with bounded rewrite boundaries,
+public import Foundation.Crypto.Logic.Polygraph.MixedCartesianLocalHigher
+public import Foundation.Examples.TypedCartesianWiring
+
+meta import Foundation.Crypto.Logic.Polygraph.MixedCartesianLocalHigher
+meta import Foundation.Examples.TypedCartesianWiring
+
+/-!
+# Duplicating and erasing arguments in cartesian diagrams
+
+Actual duplicated/erased-argument diagrams with bounded rewrite boundaries,
 plus the existing full-state MAC kernel in a surrounding context. These are
-local examples, not a proof of global cartesian higher coherence. -/
+local examples, not a proof of global cartesian higher coherence.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.Examples
 variable {Atom : Type}
 
-def copyStep (shape : Shape Atom) : Step (.copy shape) (fork (.identity shape) (.identity shape)) := .root (.copyExpand shape)
+def copyStep (shape : Shape Atom) : Step (.copy shape) (fork (.identity shape) (.identity shape)) :=
+  .root (.copyExpand shape)
 def etaCell (shape : Shape Atom) := argumentCell (Variation.eta shape shape shape) (copyStep shape)
-def eraseCell (shape : Shape Atom) := argumentCell (Variation.betaFstLast (Wire.identity shape)) (copyStep shape)
-def duplicateCell (shape : Shape Atom) := argumentCell (Variation.forkFirst (fst shape shape) (snd shape shape)) (copyStep shape)
+def eraseCell (shape : Shape Atom) :=
+  argumentCell (Variation.betaFstLast (Wire.identity shape)) (copyStep shape)
+def duplicateCell (shape : Shape Atom) :=
+  argumentCell (Variation.forkFirst (fst shape shape) (snd shape shape)) (copyStep shape)
 
 theorem eta_counts (shape : Shape Atom) :
     (stepCount (beforeRule (Variation.eta shape shape shape) (copyStep shape)),
@@ -18,20 +33,26 @@ theorem eta_counts (shape : Shape Atom) :
 
 theorem erase_counts (shape : Shape Atom) :
     (stepCount (beforeRule (Variation.betaFstLast (Wire.identity shape)) (copyStep shape)),
-      stepCount (afterRule (Variation.betaFstLast (Wire.identity shape)) (copyStep shape))) = (2, 1) := by rfl
+      stepCount (afterRule (Variation.betaFstLast (Wire.identity shape)) (copyStep shape))) =
+        (2, 1) := by rfl
 
 theorem duplicate_counts (shape : Shape Atom) :
-    (stepCount (beforeRule (Variation.forkFirst (fst shape shape) (snd shape shape)) (copyStep shape)),
-      stepCount (afterRule (Variation.forkFirst (fst shape shape) (snd shape shape)) (copyStep shape))) = (2, 3) := by rfl
+    (stepCount (beforeRule (Variation.forkFirst (fst shape shape) (snd shape shape))
+        (copyStep shape)),
+      stepCount (afterRule (Variation.forkFirst (fst shape shape) (snd shape shape))
+          (copyStep shape))) = (2, 3) := by rfl
 
 def a : Shape (Fin 2) := .atom 0
 def b : Shape (Fin 2) := .atom 1
 
 /-- info: ((3, 2), (2, 1), (2, 3), 1) -/
 #guard_msgs in
-#eval ((stepCount (beforeRule (.eta a a a) (copyStep a)), stepCount (afterRule (.eta a a a) (copyStep a))),
-  (stepCount (beforeRule (.betaFstLast (.identity a)) (copyStep a)), stepCount (afterRule (.betaFstLast (.identity a)) (copyStep a))),
-  (stepCount (beforeRule (.forkFirst (fst a a) (snd a a)) (copyStep a)), stepCount (afterRule (.forkFirst (fst a a) (snd a a)) (copyStep a))),
+#eval ((stepCount (beforeRule (.eta a a a) (copyStep a)),
+    stepCount (afterRule (.eta a a a) (copyStep a))),
+  (stepCount (beforeRule (.betaFstLast (.identity a)) (copyStep a)),
+    stepCount (afterRule (.betaFstLast (.identity a)) (copyStep a))),
+  (stepCount (beforeRule (.forkFirst (fst a a) (snd a a)) (copyStep a)),
+    stepCount (afterRule (.forkFirst (fst a a) (snd a a)) (copyStep a))),
   Homotopy.constructorCount (etaCell a))
 
 /-- info: (9, 6, 11, 12, 13) -/
@@ -68,34 +89,37 @@ open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
-set_option backward.isDefEq.respectTransparency false
 
 def framedEta (stage : Nat) :=
-  CartesianWiring.Higher.inContext (Placement.seqRight (MAC.before stage)) (Cartesian.Higher.Examples.etaCell MAC.finish)
+  CartesianWiring.Higher.inContext (Placement.seqRight (MAC.before stage))
+    (Cartesian.Higher.Examples.etaCell MAC.finish)
 
 theorem framedEta_support (stage : Nat) : PresentedCell.support (framedEta stage) = {stage} := by
-  simp [framedEta, CartesianWiring.Higher.inContext_support, Placement.needs, MAC.before,
-    Circuit.needs, MAC.signature, MACNormalization.layout]
+  erw [framedEta, CartesianWiring.Higher.inContext_support]
+  simp [Placement.needs, MAC.before, Circuit.needs, MAC.signature, MACNormalization.layout]
 
 def discardedEta (stage : Nat) :=
   (framedEta stage).whisker (Placement.seqLeft (.wire (.discard (.pair MAC.finish MAC.finish))))
 
-theorem discardedEta_support (stage : Nat) : PresentedCell.support (discardedEta stage) = {stage} := by
-  simp [discardedEta, PresentedCell.whisker_support, framedEta_support, Placement.needs, Circuit.needs]
+theorem discardedEta_support (stage : Nat) : PresentedCell.support
+    (discardedEta stage) = {stage} := by
+  simp [discardedEta, PresentedCell.whisker_support, framedEta_support,
+    Placement.needs, Circuit.needs]
 
-theorem discardedEta_count (stage : Nat) : PresentedCell.constructorCount (discardedEta stage) = 1 := by
+theorem discardedEta_count (stage : Nat) : PresentedCell.constructorCount
+    (discardedEta stage) = 1 := by
   rw [discardedEta, PresentedCell.whisker_constructorCount]
-  simp [framedEta, CartesianWiring.Higher.inContext, PresentedCell.whisker_constructorCount,
-    CartesianWiring.Higher.embedPure_constructorCount, Cartesian.Higher.Examples.etaCell,
-    Cartesian.Higher.argumentCell, Cartesian.Higher.Homotopy.constructorCount]
+  rfl
 
-theorem discardedEta_fresh (stage : Nat) : fresh (PresentedCell.support (discardedEta stage)) {stage + 1} = ∅ := by
+theorem discardedEta_fresh (stage : Nat) : fresh (PresentedCell.support (discardedEta stage))
+    {stage + 1} = ∅ := by
   rw [discardedEta_support]
   simp [fresh]
 
 /-- info: (1, 1, 0) -/
 #guard_msgs in
-#eval ((PresentedCell.support (discardedEta 0)).card, PresentedCell.constructorCount (discardedEta 0),
+#eval ((PresentedCell.support (discardedEta 0)).card,
+  PresentedCell.constructorCount (discardedEta 0),
   (fresh (PresentedCell.support (discardedEta 0)) {1}).card)
 
 /-- Keep the MAC result on the left; only the pure right branch is discarded. -/
@@ -103,9 +127,10 @@ def observedFrame (stage : Nat) :=
   CartesianWiring.Higher.inContext (Placement.tensorRight (MAC.before stage))
     (Cartesian.Higher.Examples.erasedEtaComparison MAC.finish)
 
-theorem observedFrame_support (stage : Nat) : PresentedCell.support (observedFrame stage) = {stage} := by
-  simp [observedFrame, CartesianWiring.Higher.inContext_support, Placement.needs,
-    MAC.before, Circuit.needs, MAC.signature, MACNormalization.layout]
+theorem observedFrame_support (stage : Nat) : PresentedCell.support
+    (observedFrame stage) = {stage} := by
+  erw [observedFrame, CartesianWiring.Higher.inContext_support]
+  simp [Placement.needs, MAC.before, Circuit.needs, MAC.signature, MACNormalization.layout]
 
 /-- info: 1 -/
 #guard_msgs in

@@ -1,11 +1,19 @@
-import Foundation.Crypto.Semantics.ProcedureIteration
+module
 
-/-! A completed operational contract records genuine terminal exits.
+public import Foundation.Crypto.Semantics.ProcedureIteration
+
+/-!
+# Contracts for completed executions
+
+A completed operational contract records genuine terminal exits.
 Its logical result is the complete physical configuration. It can be formed
-from any existing procedure without padding or changing its actual costs. -/
+from any existing procedure without padding or changing its actual costs.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure Completion {State : Type u} (step : State → PMF State)
     (start : State) (terminal : State → Prop) where

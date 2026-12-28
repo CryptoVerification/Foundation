@@ -1,8 +1,17 @@
-import Foundation.Examples.InformationScheduleBaseline
+module
 
-/-! Extract local obligations before checking a schedule certificate. Registry
+public import Foundation.Examples.InformationScheduleBaseline
+
+/-!
+# Local repair obligations for an information schedule
+
+Extract local obligations before checking a schedule certificate. Registry
 edits only require rechecking obligations whose keys were changed. This module
-uses ordinary lists and shared lemmas, with no diagram imports. -/
+uses ordinary lists and shared lemmas, with no diagram imports.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.InformationSchedule.LocalRepair
 open Foundation.Probability
 variable {Variable Key : Type} [DecidableEq Variable] [DecidableEq Key]
@@ -26,8 +35,10 @@ def exchangeChecks : Action Variable Key → Action Variable Key → List (Check
   | .reveal input, .commit key | .commit key, .reveal input => [.absent key input]
   | .commit first, .commit second => [.fixed (decide (first ≠ second))]
 
-theorem exchangeChecks_holds (signature : Key → Finset Variable) (first second : Action Variable Key) :
-    (exchangeChecks first second).all (Check.holds signature) = independent signature first second := by
+theorem exchangeChecks_holds (signature : Key → Finset Variable)
+    (first second : Action Variable Key) :
+    (exchangeChecks first second).all (Check.holds signature) =
+      independent signature first second := by
   cases first <;> cases second <;> simp [exchangeChecks, Check.holds, independent]
 
 def sourceChecks (seen : Finset Variable) : List (Action Variable Key) → List (Check Variable Key)
@@ -49,9 +60,11 @@ theorem sourceChecks_holds (signature : Key → Finset Variable) (word : List (A
             simp [sourceChecks, scan, Check.holds, available, ih]
 
 /-- The shape of an exchange script is independent of the registry. -/
-def swapPlan : Nat → List (Action Variable Key) → Option (List (Action Variable Key) × List (Check Variable Key))
+def swapPlan : Nat → List (Action Variable Key) → Option (List (Action Variable Key) ×
+    List (Check Variable Key))
   | 0, first :: second :: rest => some (second :: first :: rest, exchangeChecks first second)
-  | position + 1, first :: rest => (swapPlan position rest).map fun pair => (first :: pair.1, pair.2)
+  | position + 1, first :: rest => (swapPlan position rest).map fun pair =>
+    (first :: pair.1, pair.2)
   | _, _ => none
 
 def replayPlan (word : List (Action Variable Key)) : List Nat →
@@ -63,12 +76,14 @@ def replayPlan (word : List (Action Variable Key)) : List Nat →
       pure (last.1, first.2 ++ last.2)
 
 def evaluate (signature : Key → Finset Variable)
-    (pair : List (Action Variable Key) × List (Check Variable Key)) : Option (List (Action Variable Key)) :=
+    (pair : List (Action Variable Key) × List (Check Variable Key)) :
+      Option (List (Action Variable Key)) :=
   if pair.2.all (Check.holds signature) then some pair.1 else none
 
 theorem swapPlan_evaluate (signature : Key → Finset Variable) (position : Nat)
     (word : List (Action Variable Key)) :
-    (swapPlan position word).bind (evaluate signature) = Baseline.swapAt signature position word := by
+    (swapPlan position word).bind (evaluate signature) =
+      Baseline.swapAt signature position word := by
   induction position generalizing word with
   | zero =>
       cases word with
@@ -90,7 +105,8 @@ theorem swapPlan_evaluate (signature : Key → Finset Variable) (position : Nat)
 
 theorem replayPlan_evaluate (signature : Key → Finset Variable) (positions : List Nat)
     (word : List (Action Variable Key)) :
-    (replayPlan word positions).bind (evaluate signature) = Baseline.replay signature word positions := by
+    (replayPlan word positions).bind (evaluate signature) =
+      Baseline.replay signature word positions := by
   induction positions generalizing word with
   | nil => simp [replayPlan, evaluate, Baseline.replay]
   | cons position rest ih =>
@@ -148,19 +164,23 @@ theorem recheck_iff (old new : Key → Finset Variable) (changed : Finset Key)
     exact valid check (List.mem_of_mem_filter member)
   · intro valid check member
     cases affected : check.affected changed with
-    | false => rw [← Check.unchanged old new changed agree check affected]; exact accepted check member
+    | false =>
+      rw [← Check.unchanged old new changed agree check affected]; exact accepted check member
     | true => exact valid check (List.mem_filter.mpr ⟨member, affected⟩)
 
 theorem compiled_validates_iff (signature : Key → Finset Variable) (seen : Finset Variable)
-    (word target : List (Action Variable Key)) (positions : List Nat) (checks : List (Check Variable Key))
+    (word target : List (Action Variable Key)) (positions : List Nat)
+      (checks : List (Check Variable Key))
     (compiled : compile seen word positions = some (target, checks)) :
-    Baseline.validates signature seen word target positions = true ↔ checks.all (Check.holds signature) = true := by
+    Baseline.validates signature seen word target positions = true ↔
+      checks.all (Check.holds signature) = true := by
   rw [← compile_validates signature seen word target positions, compiled]
   cases accepted : checks.all (Check.holds signature) <;> simp [evaluate, accepted]
 
 theorem repaired_validates_iff (old new : Key → Finset Variable) (changed : Finset Key)
     (agree : ∀ key ∉ changed, old key = new key) (seen : Finset Variable)
-    (word target : List (Action Variable Key)) (positions : List Nat) (checks : List (Check Variable Key))
+    (word target : List (Action Variable Key)) (positions : List Nat)
+      (checks : List (Check Variable Key))
     (compiled : compile seen word positions = some (target, checks))
     (accepted : Baseline.validates old seen word target positions = true) :
     Baseline.validates new seen word target positions = true ↔
@@ -173,14 +193,17 @@ theorem repaired_validates_iff (old new : Key → Finset Variable) (changed : Fi
 that changing a policy preserves the old program's distribution. -/
 theorem repaired_kernel {Choice : Type} (old new : Key → Finset Variable) (changed : Finset Key)
     (agree : ∀ key ∉ changed, old key = new key) (seen : Finset Variable)
-    (word target : List (Action Variable Key)) (positions : List Nat) (checks : List (Check Variable Key))
+    (word target : List (Action Variable Key)) (positions : List Nat)
+      (checks : List (Check Variable Key))
     (compiled : compile seen word positions = some (target, checks))
     (accepted : Baseline.validates old seen word target positions = true)
     (rechecked : (checks.filter (Check.affected changed)).all (Check.holds new) = true)
-    (policy : (key : Key) → ({v // v ∈ new key} → Bool) → PMF Choice) (state : State Variable Key Choice) :
+    (policy : (key : Key) → ({v // v ∈ new key} → Bool) → PMF Choice)
+      (state : State Variable Key Choice) :
     run new policy word state = run new policy target state := by
   exact Baseline.validated_kernel new policy seen word target positions
-    ((repaired_validates_iff old new changed agree seen word target positions checks compiled accepted).mpr rechecked) state
+    ((repaired_validates_iff old new changed agree seen word target positions checks compiled
+        accepted).mpr rechecked) state
 
 omit [DecidableEq Variable] in
 theorem recheck_count_le (changed : Finset Key) (checks : List (Check Variable Key)) :

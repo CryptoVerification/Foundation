@@ -1,17 +1,26 @@
-import Foundation.Crypto.Logic.General.ObservedExecution
-import Foundation.Crypto.Semantics.BoundaryStability
+module
 
-/-! Machine-independent registration with actual first-terminal time.
+public import Foundation.Crypto.Logic.General.ObservedExecution
+public import Foundation.Crypto.Semantics.BoundaryStability
+
+/-!
+# Observations at the first terminal time
+
+Machine-independent registration with actual first-terminal time.
 The supplied joint law must equal the stopped physical execution and all
 its branches must terminate. Peak bounds refer to the same unstopped step
-relation, initial state, finite code and analysis horizon. -/
+relation, initial state, finite code and analysis horizon.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General.FirstArrivalObservedBackend
 open Foundation.Probability TimedExecution
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 
+-- Contexts and run states may live in different universes.
 set_option linter.checkUnivs false in
 structure Runtime (K : CodeSystem) (m : K.Machine) where
   Context : Type v
@@ -23,14 +32,15 @@ structure Runtime (K : CodeSystem) (m : K.Machine) where
     step code context state = PMF.pure state
   observe : K.Code m → Context → State × Nat → Bool
 
-structure Profile {K : CodeSystem} {m : K.Machine} (P : CryptoGoal.{u}) (R : Runtime.{v,w} K m) where
+structure Profile {K : CodeSystem} {m : K.Machine} (P : CryptoGoal.{u})
+    (R : Runtime.{v, w} K m) where
   context : ∀ n, P.Instance n → Bool → R.Context
   horizon : Nat → Nat
   jointLaw : K.Code m → ∀ n, P.Instance n → Bool → PMF (R.State × Nat)
 
 namespace Profile
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (R : Runtime.{v,w} K m) (r : Profile P R)
+    (R : Runtime.{v, w} K m) (r : Profile P R)
 
 def ExecutesWithin (F : InstanceFamily P) (code : K.Code m) : Prop :=
   PolynomiallyBounded r.horizon ∧ ∀ n side,
@@ -40,10 +50,12 @@ def ExecutesWithin (F : InstanceFamily P) (code : K.Code m) : Prop :=
     ∀ result ∈ (r.jointLaw code n (F n) side).support,
       R.terminal code (r.context n (F n) side) result.1 = true
 
-noncomputable def logicalGame (code : K.Code m) (n : Nat) (instanceValue : P.Instance n) (side : Bool) : PMF Bool :=
+noncomputable def logicalGame (code : K.Code m) (n : Nat) (instanceValue : P.Instance n)
+    (side : Bool) : PMF Bool :=
   (r.jointLaw code n instanceValue side).map (R.observe code (r.context n instanceValue side))
 
-noncomputable def nativeGame (F : InstanceFamily P) (code : K.Code m) (n : Nat) (side : Bool) : PMF Bool :=
+noncomputable def nativeGame (F : InstanceFamily P) (code : K.Code m) (n : Nat)
+    (side : Bool) : PMF Bool :=
   (runToBoundary (R.step code (r.context n (F n) side))
     (R.terminal code (r.context n (F n) side)) (r.horizon n)
     (R.initial code (r.context n (F n) side))).map (R.observe code (r.context n (F n) side))
@@ -76,7 +88,7 @@ def WithinPeak (measure : K.Code m → R.Context → R.State → Nat) (cap : Nat
 end Profile
 
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (R : Runtime.{v,w} K m)
+    (R : Runtime.{v, w} K m)
     (modelGame : ∀ F : InstanceFamily P, AdversaryFamily P F → Nat → Bool → PMF Bool)
     (hAdvantage : ∀ F A n, advantageProfile P F A n =
       probabilityGap (eventProb (modelGame F A n false) (· = true))
@@ -101,7 +113,8 @@ def witness (F A) (code : K.Code m) (r : Profile P R)
 noncomputable def peakRegistration (measure : K.Code m → R.Context → R.State → Nat) :
     ObservedExecution K m P where
   Resources := Profile P R × (Nat → Nat)
-  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧ r.1.WithinPeak R measure r.2 F code
+  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧
+    r.1.WithinPeak R measure r.2 F code
   game := fun F code r => r.1.nativeGame R F code
   modelGame := modelGame
   advantage_eq := hAdvantage

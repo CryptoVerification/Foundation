@@ -1,4 +1,12 @@
-import Foundation.Constructions.Symmetric.PRFCounterPrivacy
+module
+
+public import Foundation.Symmetric.PRFCounter.Privacy
+
+/-!
+# A PRF in counter mode
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.PRFCounterExamples
 open CryptoOracle Foundation.Probability PRFCounter

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
+module
 
-/-! An actual grid edge attaining the proposed five-key upper bound.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
+
+/-!
+# A grid edge attaining the eight-bit bound
+
+An actual grid edge attaining the proposed five-key upper bound.
 This witness does not depend on the exhaustive neighbor certificate.
-The distance includes the secret key label, not merely the ciphertext. -/
+The distance includes the secret key label, not merely the ciphertext.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section

@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Security.Bound
-import Foundation.Crypto.Semantics.Asymptotic.Negligible
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.Negligible
+public import Foundation.Crypto.Semantics.Security.Bound
+
+/-!
+# Adversaries indexed by a security parameter
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

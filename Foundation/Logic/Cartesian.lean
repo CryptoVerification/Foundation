@@ -1,9 +1,17 @@
-import Foundation.Logic.Products
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+module
 
-/-! Finite products in semantics and under a change of presentation.
-The parallel operator of the polygraph is the product of arrows for the
-chosen concatenation cones. This result only concerns logical contexts. -/
+public import Foundation.Logic.Products
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+
+/-!
+# Cartesian structure of models and translations
+
+Finite products in semantics and under a change of presentation. The parallel operator of the
+polygraph is the product of arrows for the chosen concatenation cones. This result only concerns
+logical contexts.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic
 open CategoryTheory CategoryTheory.Limits
@@ -11,7 +19,6 @@ open Polygraph (Cell)
 open Polygraph.Context (append append_left append_right)
 
 universe j r v k s u w
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}} {U : Presentation.{k, s}}
 variable {Γ Δ Γ' Δ' : Context T}
 
@@ -141,7 +148,7 @@ namespace Translation
 
 /-- A term for each translated output is an environment for the pulled-back
 free model. Evaluating in this model is simultaneous substitution. -/
-private abbrev terms (f : Translation T U) (W : Context U) :=
+abbrev terms (f : Translation T U) (W : Context U) :=
   f.pullback (Model.termModel U W)
 
 private theorem eval_terms {W V : Context U} {A : U.Judgment}
@@ -151,7 +158,8 @@ private theorem eval_terms {W V : Context U} {A : U.Judgment}
   | hypothesis => rfl
   | apply rule children ih => exact congrArg (Derivation.apply rule) (funext ih)
 
-private theorem comp_forest (f : Translation T U) {W : Context U}
+/-- Composing into a translated context evaluates the forest in the pulled-back term model. -/
+theorem comp_forest (f : Translation T U) {W : Context U}
     (m : W ⟶ f.contexts.obj Γ) (d : Γ ⟶ Δ) :
     Cell.forest (m ≫ f.contexts.map d) = Cell.eval (f.terms W) d m.forest := by
   rw [Context.forest_comp]
@@ -162,6 +170,7 @@ private theorem comp_forest (f : Translation T U) {W : Context U}
   exact (eval_terms (f.translate (d.forest i)) m.forest).symm.trans
     (f.eval_translate _ _ (d.forest i))
 
+/-- The translated projections still exhibit the translated concatenation as a product. -/
 def appendLimit (f : Translation T U) (Γ Δ : Context T) :
     IsLimit (BinaryFan.mk (f.contexts.map (Context.fst Γ Δ))
       (f.contexts.map (Context.snd Γ Δ))) := by
@@ -169,13 +178,15 @@ def appendLimit (f : Translation T U) (Γ Δ : Context T) :
     ((f.terms c.pt).join (Γ := Γ) (Δ := Δ) c.fst.forest c.snd.forest)) ?_ ?_ ?_
   · intro c
     apply Cell.ext
-    rw [f.comp_forest, Cell.forest_ofForest, Model.join_fst]
+    erw [f.comp_forest, Cell.forest_ofForest, Model.join_fst]
+    rfl
   · intro c
     apply Cell.ext
-    rw [f.comp_forest, Cell.forest_ofForest, Model.join_snd]
+    erw [f.comp_forest, Cell.forest_ofForest, Model.join_snd]
+    rfl
   · intro c m h k
     apply Cell.ext
-    rw [Cell.forest_ofForest, ← h, ← k, f.comp_forest, f.comp_forest]
+    erw [Cell.forest_ofForest, ← h, ← k, f.comp_forest, f.comp_forest]
     exact ((f.terms c.pt).join_eta (Γ := Γ) (Δ := Δ) m.forest).symm
 
 instance preservesFiniteProducts (f : Translation T U) : PreservesFiniteProducts f.contexts := by

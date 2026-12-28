@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.ExecutionStage
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! Bridge procedure contracts and source-indexed execution refinements.
+public import Foundation.Crypto.Semantics.ExecutionStage
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# Relating procedure contracts to execution stages
+
+Bridge procedure contracts and source-indexed execution refinements.
 A source coordinate may include layout invariants. Its embedding must match
 both physical entry and physical return; neither direction compiles that
-proof coordinate into a new runtime program. Actual joint costs are retained. -/
+proof coordinate into a new runtime program. Actual joint costs are retained.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Stage
 universe u v
 variable {Source : Type u} {Target : Type v}
@@ -67,8 +76,10 @@ theorem iterateProcedure_semantics (P : Procedure step Source Source)
     (hEntry : ∀ source, P.entry source = embed source)
     (hExit : ∀ source next, P.exit source next = embed next)
     (cap : Nat) (hCap : ∀ source, P.budget source ≤ cap) (count : Nat) (start : Source) :
-    (iterateProcedure P hEntry hExit cap hCap count).semantics start = eval P.semantics count start :=
-  iteratedProcedure_semantics (ofProcedure P hEntry hExit) cap hCap P.semantics P.correct count start
+    (iterateProcedure P hEntry hExit cap hCap count).semantics start =
+      eval P.semantics count start :=
+  iteratedProcedure_semantics (ofProcedure P hEntry hExit) cap hCap P.semantics
+    P.correct count start
 
 /-- Completion still requires an absorbing physical exit at every supported
 logical result. A finite iteration alone is not a stopping certificate. -/

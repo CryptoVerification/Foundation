@@ -1,4 +1,12 @@
-import Foundation.Examples.ResourceReduction
+module
+
+public import Foundation.Examples.ResourceReduction
+
+/-!
+# Composing resource bounds
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ResourceReductionComposition
 

@@ -1,5 +1,16 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.AuthenticateResponse
-import Foundation.Examples.OneTimePadNative
+module
+
+public import Foundation.Examples.OneTimePadNative
+public import Foundation.Symmetric.EncryptThenMAC.AuthenticateResponse
+
+meta import Foundation.Examples.OneTimePadNative
+meta import Foundation.Symmetric.EncryptThenMAC.AuthenticateResponse
+
+/-!
+# Forming a response in Encrypt-then-MAC
+-/
+
+public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.ResponseExamples
 open Machine Foundation.Symmetric.OneTimePadExamples
@@ -27,7 +38,8 @@ open Machine Foundation.Symmetric.OneTimePadExamples
   (runProgram AuthenticateResponse.code raw false (4 * raw.length + 8)).1.isSome
 
 example {width : Nat} (key : TableMAC.Key width) (ciphertext : Option Bool) :
-    HaltsWithin AuthenticateResponse.code (AuthenticateResponse.input key ciphertext) (8 * width + 14) :=
+    HaltsWithin AuthenticateResponse.code (AuthenticateResponse.input key ciphertext)
+      (8 * width + 14) :=
   AuthenticateResponse.halts_typed key ciphertext
 
 example (raw : List Bool) : HaltsWithin AuthenticateResponse.code raw (4 * raw.length + 8) :=

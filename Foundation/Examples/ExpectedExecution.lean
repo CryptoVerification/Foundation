@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.ExpectedExecution
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.ExpectedExecution
+
+/-!
+# Expected execution cost
+-/
+
+public section
 
 namespace Machine.Examples
 

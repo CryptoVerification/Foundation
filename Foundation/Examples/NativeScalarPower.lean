@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.ScalarGeneratorPower
-import Foundation.Crypto.Semantics.Machine.ReturnFramedPower
-import Foundation.Constructions.ElGamal.PrimeOrderSavedScalarSampler
+module
+
+public import Foundation.ElGamal.PrimeOrderSavedScalarSampler
+public import Foundation.Machine.ReturnFramedPower
+public import Foundation.Machine.Scalar.GeneratorPower
+
+/-!
+# Computing a scalar power on the native machine
+-/
+
+public section
 
 namespace Examples.NativeScalarPower
 
@@ -13,11 +21,13 @@ example :
     ∃ target used,
       RunsFor ScalarGeneratorPower.program
         ({inputTape := {left := List.replicate 3 (some true) ++ none::
-            (encodeSecurityParameter 0 ++ frame (Binary.encode 3 7 ++ Binary.encode 3 3 ++ Binary.encode 3 2)).reverse.map some},
+            (encodeSecurityParameter 0 ++ frame (Binary.encode 3 7 ++ Binary.encode 3 3 ++
+                Binary.encode 3 2)).reverse.map some},
           outputTape := {left := (Binary.encode 3 1).reverse.map some}} : Configuration)
         target used ∧ target.halted = true ∧
       target.inputTape.bits =
-        encodeSecurityParameter 0 ++ frame (Binary.encode 3 7 ++ Binary.encode 3 1 ++ Binary.encode 3 2) ++ Binary.encode 3 2 := by
+        encodeSecurityParameter 0 ++ frame (Binary.encode 3 7 ++ Binary.encode 3 1 ++
+          Binary.encode 3 2) ++ Binary.encode 3 2 := by
   obtain ⟨c, target, used, _, run, halted, _, _, _, _, bits⟩ :=
     ScalarGeneratorPower.runs_numbers 0 7 3 2 1 (by decide) (by decide)
       (by decide) (by decide)

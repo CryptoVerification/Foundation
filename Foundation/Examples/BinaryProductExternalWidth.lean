@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryProductExternalWidth
+module
+
+public import Foundation.Machine.Binary.ProductExternalWidth
+
+/-!
+# External width of a binary product
+-/
+
+public section
 
 namespace Machine.Examples.BinaryProductExternalWidth
 

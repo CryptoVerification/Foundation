@@ -1,17 +1,25 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
+module
 
-/-! Probabilistic game edits commute with an existing certified machine
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
+
+/-!
+# Commuting game edits with a certified machine reduction
+
+Probabilistic game edits commute with an existing certified machine
 reduction on a separate retained witness register. The register contains the
 full witness, including resources and actual realization evidence. An optional
 representation equality connects the source game probability to the reduction's
-security goal; it is required before deriving a cryptographic advantage bound. -/
+security goal; it is required before deriving a cryptographic advantage bound.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 open Foundation.Probability General
 open scoped ENNReal
 universe u
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def constantGame {A : Type u} (value : A) : Observed.{u} := ⟨A, .pure value, fun _ => True⟩
@@ -49,11 +57,7 @@ def interchange (gamePath : Path first last) :
 theorem witness_law (gamePath : Path first last) (state : first.Outcome) :
     ((gameFirst reduction F A W gamePath).kernel (state, W)).map Prod.snd =
       PMF.pure (reduction.mapWitness F A W) := by
-  simp only [gameFirst, Path.parallel_kernel, certificatePath, Path.kernel,
-    constantMap, Step.ofMap, PMF.pure_map, PMF.map_bind]
-  change (gamePath.kernel state).map (Function.const last.Outcome
-    (reduction.mapWitness F A W)) = _
-  exact PMF.map_const _ _
+  exact gamePath.parallel_snd (certificatePath reduction F A W) (state, W)
 
 theorem alternate_witness_law (gamePath : Path first last) (state : first.Outcome) :
     ((reductionFirst reduction F A W gamePath).kernel (state, W)).map Prod.snd =

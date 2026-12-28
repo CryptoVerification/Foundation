@@ -1,12 +1,21 @@
-import Foundation.Crypto.Semantics.Oracle.RandomOracle
+module
 
-/-! A local-to-global construction for deterministic replay of adaptive MAC
+public import Foundation.Oracle.RandomOracle
+
+/-!
+# From local to global realization of MAC constraints
+
+A local-to-global construction for deterministic replay of adaptive MAC
 games. Each implementation executes independently from one retained function
 and coin tape. Only a one-query response law and preservation of a local cache
 invariant are inputs. No whole-program relation or joint realization is an
 input. This is ordinary structural induction, not a higher-dimensional
 separation theorem. The random-world law is supplied; fresh independent lazy
-sampling marginals are NOT proved by this module. -/
+sampling marginals are NOT proved by this module.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RandomFunctionMACLocalRealization
 open CryptoOracle
 
@@ -48,14 +57,16 @@ def execute (model : Model Input Tag) (function : Input → Tag) (coins : Nat �
       let tail := execute model function coins cursor answer.1 (next answer.2)
       ⟨{ tail.observation with transcript := (request, answer.2) :: tail.observation.transcript },
         tail.state⟩
-  | cursor, state, .coin next => execute model function coins (cursor + 1) state (next (coins cursor))
+  | cursor, state, .coin next => execute model function coins (cursor +
+    1) state (next (coins cursor))
 
 /-- The entire adaptive transcript, result, coin alignment and final invariant
 are generated from the two one-step laws. The client supplies no global relation. -/
 theorem execute_correct (model : Model Input Tag) (function : Input → Tag) (coins : Nat → Bool)
     (program : Program Input Tag Result) (cursor : Nat) (state : model.State)
     (valid : model.valid function state) :
-    (execute model function coins cursor state program).observation = reference function coins cursor program ∧
+    (execute model function coins cursor state program).observation =
+      reference function coins cursor program ∧
       model.valid function (execute model function coins cursor state program).state := by
   induction program generalizing cursor state with
   | done result => exact ⟨rfl, valid⟩
@@ -104,7 +115,8 @@ def Storage.model (storage : Storage Input Tag) (memo : Bool) : Model Input Tag 
   step function state request :=
     match storage.lookup state.1 request with
     | some tag => ((state.1, if memo then state.2 else state.2 ++ [request]), tag)
-    | none => ((storage.put state.1 request (function request), state.2 ++ [request]), function request)
+    | none => ((storage.put state.1 request (function request), state.2 ++ [request]),
+      function request)
   initial_valid := by
     intro function request tag found
     rw [storage.empty_lookup] at found
@@ -147,7 +159,8 @@ structure GameObservation (Input Tag : Type) where
 def finishObservation (past : Observation Input Tag (Input × Tag)) (answer : Tag) :
     GameObservation Input Tag :=
   ⟨past.result, past.transcript,
-    decide (past.result.1 ∉ past.transcript.map Prod.fst) && decide (answer = past.result.2), past.cursor⟩
+    decide (past.result.1 ∉ past.transcript.map Prod.fst) && decide (answer =
+      past.result.2), past.cursor⟩
 
 def referenceGame (function : Input → Tag) (coins : Nat → Bool)
     (attack : Program Input Tag (Input × Tag)) : GameObservation Input Tag :=
@@ -160,7 +173,8 @@ def game (model : Model Input Tag) (early : Bool) (function : Input → Tag) (co
     (attack : Program Input Tag (Input × Tag)) : GameObservation Input Tag × model.State :=
   let past := execute model function coins 0 model.initial attack
   if early && decide (past.observation.result.1 ∈ past.observation.transcript.map Prod.fst) then
-    (⟨past.observation.result, past.observation.transcript, false, past.observation.cursor⟩, past.state)
+    (⟨past.observation.result, past.observation.transcript, false,
+        past.observation.cursor⟩, past.state)
   else
     let answer := model.step function past.state past.observation.result.1
     (finishObservation past.observation answer.2, answer.1)
@@ -180,7 +194,8 @@ theorem game_correct (model : Model Input Tag) (early : Bool) (function : Input 
   split
   · rename_i rejected
     have member : (execute model function coins 0 model.initial attack).observation.result.1 ∈
-        (execute model function coins 0 model.initial attack).observation.transcript.map Prod.fst := by
+        (execute model function coins 0 model.initial attack).observation.transcript.map
+          Prod.fst := by
       by_contra absent
       simp [absent] at rejected
     simp only [same] at member ⊢
@@ -204,10 +219,12 @@ The supplied world law has no claimed independent-lazy-sampling marginal. -/
 noncomputable def joint {Index : Type} (law : PMF (World Input Tag))
     (models : Index → Model Input Tag) (early : Index → Bool)
     (attack : Program Input Tag (Input × Tag)) :=
-  law.map fun world => (world, fun index => (game (models index) (early index) world.1 world.2 attack).1)
+  law.map fun world => (world, fun index =>
+    (game (models index) (early index) world.1 world.2 attack).1)
 
 theorem joint_retains_world {Index : Type} (law : PMF (World Input Tag))
-    (models : Index → Model Input Tag) (early : Index → Bool) (attack : Program Input Tag (Input × Tag)) :
+    (models : Index → Model Input Tag) (early : Index →
+      Bool) (attack : Program Input Tag (Input × Tag)) :
     (joint law models early attack).map Prod.fst = law := by
   rw [joint, PMF.map_comp]
   change law.map id = law
@@ -221,7 +238,8 @@ theorem joint_vertex {Index : Type} (law : PMF (World Input Tag))
   simp only [joint, PMF.map_comp, Function.comp_def]
 
 theorem joint_generated {Index : Type} (law : PMF (World Input Tag))
-    (models : Index → Model Input Tag) (early : Index → Bool) (attack : Program Input Tag (Input × Tag)) :
+    (models : Index → Model Input Tag) (early : Index →
+      Bool) (attack : Program Input Tag (Input × Tag)) :
     joint law models early attack =
       law.map (fun world => (world, fun _ : Index => referenceGame world.1 world.2 attack)) := by
   unfold joint

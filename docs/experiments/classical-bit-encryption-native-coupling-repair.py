@@ -4,63 +4,82 @@ A disjoint integer partition repairs one-sided recovery at unchanged local
 loss. Coherent paths use finite indices of reachable complete cell states;
 an identity on all unreachable raw states is not asserted.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.NativeCouplingRepair'
-DECLARATIONS = ['Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.Result', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.sourceResult', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.parent', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.targetResult', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts_sum', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.forward', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.forward_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.sourceLaw', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.source_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.targetLaw', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.singleton', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.map_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.target_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.source_law', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.target_law', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts_compatible', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.parent_supported', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.recovers', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_preserves', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.result_agrees', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badDecidable', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.joint', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badCount', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badCount_sum', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad_probability', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseBad', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseBadDecidable', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseJoint', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseCount', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseCount_sum', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_bad_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_bad_probability', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceView', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetView', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.source_native_law', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.target_native_law', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.source_parent', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceView_injective', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetView_injective', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stateForward', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stateReverse', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_roundtrip', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_forward_preserves', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_reverse_preserves', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.supported_state_recovers', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceGame', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetGame', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.forwardStep', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.reverseStep', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip_kernel', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip_loss', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stationaryStep', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stationary', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.recoveryCell', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.recoveryEdit', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.contextualRecovery', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.forward_changed', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.same_forward_budget', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.same_reverse_budget', 'CryptoLogic.Polygraph.Experiment.NativeRecoverable.exists_repaired_state_kernels']
+DECLARATIONS = [
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.Result',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.sourceResult',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.parent',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.targetResult',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts_sum',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.forward',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.forward_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.sourceLaw',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.source_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.targetLaw',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.singleton',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.map_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.target_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.source_law',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.target_law',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.counts_compatible',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.parent_supported',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.recovers',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_preserves',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.result_agrees',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badDecidable',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.joint',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badCount',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.badCount_sum',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.bad_probability',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseBad',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseBadDecidable',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseJoint',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseCount',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverseCount_sum',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_bad_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Recoverable.reverse_bad_probability',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceView',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetView',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.source_native_law',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.target_native_law',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.source_parent',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceView_injective',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetView_injective',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stateForward',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stateReverse',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_roundtrip',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_forward_preserves',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.state_reverse_preserves',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.supported_state_recovers',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.sourceGame',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.targetGame',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.forwardStep',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.reverseStep',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip_kernel',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.roundtrip_loss',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stationaryStep',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.stationary',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.recoveryCell',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.recoveryEdit',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.contextualRecovery',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.forward_changed',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.same_forward_budget',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.same_reverse_budget',
+    'CryptoLogic.Polygraph.Experiment.NativeRecoverable.exists_repaired_state_kernels',
+]
 THEOREM_COUNT = 34
 DEFINITION_COUNT = 30
 
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
-
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -93,8 +112,7 @@ def main():
         'coupling_sampler_native_runtime_compiled': False,
         'general_path_independent_coupling_family_claimed': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

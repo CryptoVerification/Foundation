@@ -1,15 +1,23 @@
-import Foundation.Crypto.Semantics.ProcedureInterval
-import Foundation.Crypto.Semantics.ProcedurePhysical
-import Foundation.Crypto.Semantics.ProcedureDispatch
-import Foundation.Crypto.Semantics.ProcedureInvariant
-import Foundation.Crypto.Semantics.BoundaryReachability
+module
 
-/-! A residual execution law alone is not a proof that each reported return
+public import Foundation.Crypto.Semantics.BoundaryReachability
+public import Foundation.Crypto.Semantics.ProcedureDispatch
+public import Foundation.Crypto.Semantics.ProcedureInterval
+public import Foundation.Crypto.Semantics.ProcedureInvariant
+public import Foundation.Crypto.Semantics.ProcedurePhysical
+
+/-!
+# Reachability of procedure results
+
+A residual execution law alone is not a proof that each reported return
 was reached at its reported cost. Record that additional operational fact and
-preserve it through ordinary contract constructors. -/
+preserve it through ordinary contract constructors.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w x
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Middle : Type w} {Output : Type x}
     {step : State → PMF State}
 
@@ -36,10 +44,12 @@ theorem operational_reindex {NewInput : Type*} (P : Procedure step Input Output)
 
 theorem operational_observe {Observed : Type*} (P : Procedure step Input Output)
     (hP : Operational P) (view : Output → Observed) (exit : Input → Observed → State)
-    (hExit : ∀ input output, output ∈ (P.semantics input).support → exit input (view output) = P.exit input output) :
+    (hExit : ∀ input output, output ∈ (P.semantics input).support → exit input (view output) =
+      P.exit input output) :
     Operational (P.observe view exit hExit) := by
   intro input result hs
-  change result ∈ ((P.costed input).map (fun original => (view original.1, original.2))).support at hs
+  change result ∈ ((P.costed input).map (fun original =>
+      (view original.1, original.2))).support at hs
   rw [PMF.mem_support_map_iff] at hs
   obtain ⟨original, ho, he⟩ := hs
   subst result
@@ -80,11 +90,14 @@ theorem operational_restrictInvariant {Value : Type*} (P : Procedure step Value 
   operational_certify (P.reindex Subtype.val) (fun input => hP input.val input.property) predicate _
 
 set_option maxHeartbeats 1000000 in
-theorem operational_seq (first : Procedure step Input Middle) (second : Procedure step Middle Output)
+theorem operational_seq (first : Procedure step Input Middle)
+    (second : Procedure step Middle Output)
     (hFirst : Operational first) (hSecond : Operational second)
-    (handoff : ∀ input middle, middle ∈ (first.semantics input).support → second.entry middle = first.exit input middle)
+    (handoff : ∀ input middle, middle ∈ (first.semantics input).support → second.entry middle =
+      first.exit input middle)
     (cap : Input → Nat)
-    (hCap : ∀ input middle, middle ∈ (first.semantics input).support → second.budget middle ≤ cap input) :
+    (hCap : ∀ input middle, middle ∈ (first.semantics input).support →
+      second.budget middle ≤ cap input) :
     Operational (first.seq second handoff cap hCap) := by
   intro input result hs
   change result ∈ ((first.costed input).bind (fun middle => (second.costed middle.1).map
@@ -94,7 +107,8 @@ theorem operational_seq (first : Procedure step Input Middle) (second : Procedur
   rw [PMF.mem_support_map_iff] at hs
   obtain ⟨output, ho, he⟩ := hs
   subst result
-  change second.exit middle.1 output.1 ∈ (eval step (middle.2 + output.2) (first.entry input)).support
+  change second.exit middle.1 output.1 ∈ (eval step (middle.2 + output.2)
+    (first.entry input)).support
   rw [eval_add, PMF.mem_support_bind_iff]
   refine ⟨first.exit input middle.1, hFirst input middle hm, ?_⟩
   rw [← handoff input middle.1 (first.result_support input middle hm)]
@@ -103,11 +117,14 @@ theorem operational_seq (first : Procedure step Input Middle) (second : Procedur
 theorem operational_interval {Source : Type*} (sourceStep : Source → PMF Source)
     (sourceBoundary : Source → Bool) (targetBoundary : State → Bool) (embed : Source → State)
     (hBoundary : ∀ source, targetBoundary (embed source) = sourceBoundary source)
-    (hStep : ∀ source, sourceBoundary source = false → step (embed source) = (sourceStep source).map embed)
+    (hStep : ∀ source, sourceBoundary source = false → step (embed source) =
+      (sourceStep source).map embed)
     (fuel : Nat) :
-    Operational (interval sourceStep step sourceBoundary targetBoundary embed hBoundary hStep fuel) := by
+    Operational (interval sourceStep step sourceBoundary targetBoundary embed
+      hBoundary hStep fuel) := by
   intro input result hs
-  have ht : (embed result.1, result.2) ∈ (runToBoundary step targetBoundary fuel (embed input)).support := by
+  have ht : (embed result.1, result.2) ∈ (runToBoundary step targetBoundary fuel
+    (embed input)).support := by
     rw [runToBoundary_map sourceStep step sourceBoundary targetBoundary embed hBoundary hStep,
       PMF.mem_support_map_iff]
     exact ⟨result, hs, rfl⟩

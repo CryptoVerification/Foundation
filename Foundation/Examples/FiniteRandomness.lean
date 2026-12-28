@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.FiniteRandomness
-import Foundation.Crypto.Semantics.Machine.Adversary
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.Adversary
+public import Foundation.Machine.FiniteRandomness
+
+/-!
+# Machine execution with finite randomness
+-/
+
+public section
 
 namespace Machine.Examples
 

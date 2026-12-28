@@ -1,5 +1,13 @@
-import Foundation.Assumptions.DDH.DDH
-import Foundation.Probability.Discrete
+module
+
+public import Foundation.Assumptions.DDH.DDH
+public import Foundation.Probability.Discrete
+
+/-!
+# Concrete DDH experiments
+-/
+
+@[expose] public section
 
 open Foundation.Probability
 open scoped ENNReal

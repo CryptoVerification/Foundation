@@ -1,7 +1,18 @@
-import Foundation.Constructions.Symmetric.RandomFunctionMACQueries
+module
 
-/-! The same chosen-message forgery claim in the shared and literal formats.
-The numerical examples count certificate structure, not kernel time or bytes. -/
+public import Foundation.Symmetric.RandomFunctionMAC.Queries
+
+meta import Foundation.Symmetric.RandomFunctionMAC.Queries
+
+/-!
+# A schedule certificate for a chosen-message MAC game
+
+The same chosen-message forgery claim in the shared and literal formats.
+The numerical examples count certificate structure, not kernel time or bytes.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACSchedules.Examples
 
 open Foundation.Probability Foundation.Logic.Polygraph.ScheduleCertificate CryptoOracle

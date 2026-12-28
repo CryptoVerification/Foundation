@@ -1,23 +1,34 @@
-import Foundation.Crypto.Translation
+module
 
-/-! A two-stage reduction offered as a single derived inference rule. The
-source theory retains all old rules and adds the macro. Expansion preserves
-emitted code and advantage bounds; resource certificates use the expanded
-explicit tree and are kept in their backend's original units. -/
+public import Foundation.Crypto.Translation
+
+/-!
+# Composition as a derived rule
+
+A two-stage reduction offered as a single derived inference rule. The source theory retains all
+old rules and adds the macro. Expansion preserves emitted code and advantage bounds; resource
+certificates use the expanded explicit tree and are kept in their backend's original units.
+-/
+
+@[expose] public section
+
 namespace Crypto.CompositeRule
 open CryptoLogic
 
 open scoped ENNReal
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
 
+/-- An original rule or a pair of consecutive unary routes packaged as one rule. -/
 inductive Rule (P : Params.{a, b, p} L) where
+  /-- Use one of the original rules with its given parameters. -/
   | base : Crypto.Rule P → Rule P
+  /-- Package two consecutive routes and the starting parameters into one unary rule. -/
   | seq {X Y Z} (first : Route L X Y)
       (second : Route L Y Z) (F : P.Family X) : Rule P
 
+/-- The rule presentation in which the intermediate judgment of a composite is implicit. -/
 abbrev presentation (P : Params L) : Foundation.Logic.Presentation where
   Judgment := Claim P
   Rule := Rule P
@@ -63,6 +74,7 @@ theorem compactCode_pullback (length : Nat) : compactCode P length =
   | base r => cases r <;> rfl
   | seq r s F => rfl
 
+/-- Expanding a composite into two steps preserves the code emitted for each hypothesis. -/
 def codePreservation (length : Nat) : Foundation.Logic.Model.Hom (compactCode P length)
     ((expansion (P := P)).pullback (Crypto.codeModel P length)) where
   map := fun _ value => value
@@ -78,11 +90,9 @@ theorem code_preserved {Γ : Foundation.Logic.Context (presentation P)} {A}
     d.eval (compactCode P Γ.length)
       (fun i code => [(i, ⟨L.machine (Γ.claim i).object, code⟩)]) =
     (Crypto.Proof.plan ((expansion (P := P)).translate d)).run := by
-  calc
-    _ = ((expansion (P := P)).translate d).eval (Crypto.codeModel P Γ.length)
-        (fun i code => [(i, ⟨L.machine (Γ.claim i).object, code⟩)]) :=
-      (Foundation.Logic.Translation.eval_preserving _ (codePreservation Γ.length) _ d).symm
-    _ = _ := Crypto.code_eval _
+  exact (Foundation.Logic.Translation.eval_preserving _ (codePreservation Γ.length)
+    (fun i code => [(i, ⟨L.machine (Γ.claim i).object, code⟩)]) d).symm.trans
+    (Crypto.code_eval ((expansion (P := P)).translate d))
 
 /-- Direct advantage analysis contracts the two losses into their composed
 monotone bound, rather than retaining two unary loss-tree nodes. -/
@@ -93,7 +103,8 @@ def compactLoss (S : Signature.{u, v} L) (length : Nat) :
     | .base (.transport r _) => (r.eval S).reduction.loss.eval n (children 0 ε n)
     | .base (.binary e _) => (S.binary e).leftLoss.eval n (children 0 ε n) +
         (S.binary e).rightLoss.eval n (children 1 ε n)
-    | .seq r s _ => ((r.eval S).reduction.loss.comp (s.eval S).reduction.loss).eval n (children 0 ε n)
+    | .seq r s _ =>
+        ((r.eval S).reduction.loss.comp (s.eval S).reduction.loss).eval n (children 0 ε n)
 
 theorem compactLoss_pullback (S : Signature.{u, v} L) (length : Nat) :
     compactLoss (P := P) S length =
@@ -105,6 +116,7 @@ theorem compactLoss_pullback (S : Signature.{u, v} L) (length : Nat) :
   | base r => cases r <;> rfl
   | seq r s F => rfl
 
+/-- Expanding a composite applies the same two loss bounds in the same order. -/
 def lossPreservation (S : Signature.{u, v} L) (length : Nat) :
     Foundation.Logic.Model.Hom (compactLoss (P := P) S length)
       ((expansion (P := P)).pullback (Crypto.advantageModel P S length)) where
@@ -122,11 +134,9 @@ theorem loss_preserved {S : Signature.{u, v} L} (M : Model P S)
     (d : Foundation.Logic.Derivation (presentation P) Γ A) :
     d.eval (compactLoss (P := P) S Γ.length) (fun i ε n => ε i n) =
       fun ε n => (M.loss ((expansion (P := P)).translate d)).eval ε n := by
-  calc
-    _ = ((expansion (P := P)).translate d).eval (Crypto.advantageModel P S Γ.length)
-        (fun i ε n => ε i n) :=
-      (Foundation.Logic.Translation.eval_preserving _ (lossPreservation S Γ.length) _ d).symm
-    _ = _ := Crypto.advantage_eval M _
+  exact (Foundation.Logic.Translation.eval_preserving _ (lossPreservation S Γ.length)
+    (fun i ε n => ε i n) d).symm.trans
+    (Crypto.advantage_eval M ((expansion (P := P)).translate d))
 
 /-- Concrete security using the compact, independently specified analysis. -/
 theorem bounded {S : Signature.{u, v} L} (M : Model P S)

@@ -1,8 +1,17 @@
-import Foundation.Logic.Presentation
+module
+
+public import Foundation.Logic.Presentation
+
+meta import Foundation.Logic.Presentation
+
+/-!
+# Derivations in a presentation
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic.Examples
 
-set_option backward.isDefEq.respectTransparency false
 
 inductive Rule where
   | closed | triple

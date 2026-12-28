@@ -1,21 +1,31 @@
-import Foundation.Logic.Polygraph.Interpretation
+module
 
-/-! The free cartesian inference category. Equality is equality of formal
-terms, not equality in one chosen security model. In particular distinct rule
-symbols remain distinct. The quotient removes precisely the redundant diagram
-notation; `forestEquiv` identifies its homs with families of free terms. -/
+public import Foundation.Logic.Polygraph.Interpretation
+
+/-!
+# The free cartesian category of diagrams
+
+The free cartesian inference category. Equality is equality of formal terms, not equality in one
+chosen security model. In particular distinct rule symbols remain distinct. The quotient removes
+precisely the redundant diagram notation; `forestEquiv` identifies its homs with families of
+free terms.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 
 universe j r v
-set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}}
 
+/-- Diagrams are structurally equivalent when they yield the same ordered forest. -/
 def structuralSetoid (T : Presentation.{j, r}) (Γ Δ : Logic.Context T) :
     Setoid (Diagram T Γ Δ) where
   r f g := f.toForest = g.toForest
   iseqv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
 
+/-- A diagram modulo equality of its output derivations. -/
 def Cell (T : Presentation.{j, r}) (Γ Δ : Logic.Context T) :=
   Quotient (structuralSetoid T Γ Δ)
 
@@ -23,8 +33,10 @@ namespace Cell
 
 variable {Γ Δ Θ Ξ Γ' Δ' : Logic.Context T}
 
+/-- Pass from a raw diagram to its structural equivalence class. -/
 def ofDiagram (d : Diagram T Γ Δ) : Cell T Γ Δ := Quotient.mk _ d
 
+/-- Read the derivation for each output of a cell, independently of its representative. -/
 def forest : Cell T Γ Δ → Forest Γ Δ :=
   Quotient.lift Diagram.toForest (fun _ _ h => h)
 
@@ -39,6 +51,7 @@ theorem ofDiagram_eq_iff (f g : Diagram T Γ Δ) :
     induction g using Quotient.inductionOn with | _ g =>
       exact Quotient.sound h
 
+/-- Assemble a cell from the given output derivations. -/
 def ofForest (f : Forest Γ Δ) : Cell T Γ Δ := ofDiagram (Diagram.ofForest f)
 
 @[simp] theorem forest_ofForest (f : Forest Γ Δ) : forest (ofForest f) = f :=
@@ -48,14 +61,17 @@ def ofForest (f : Forest Γ Δ) : Cell T Γ Δ := ofDiagram (Diagram.ofForest f)
   apply ext
   simp
 
+/-- Cells from `Γ` to `Δ` correspond to forests deriving the judgments of `Δ` from `Γ`. -/
 def forestEquiv : Cell T Γ Δ ≃ Forest Γ Δ where
   toFun := forest
   invFun := ofForest
   left_inv := ofForest_forest
   right_inv := forest_ofForest
 
+/-- The cell returning each input as the corresponding output. -/
 def identity (Γ : Logic.Context T) : Cell T Γ Γ := ofDiagram (.identity Γ)
 
+/-- Compose cells by substituting the first cell's outputs into the second cell's derivations. -/
 def seq (f : Cell T Γ Δ) (g : Cell T Δ Θ) : Cell T Γ Θ :=
   ofForest (fun i => (forest g i).substitute (forest f))
 
@@ -84,6 +100,7 @@ theorem seq_assoc (f : Cell T Γ Δ) (g : Cell T Δ Θ) (h : Cell T Θ Ξ) :
   apply ext
   simp [identity, Diagram.toForest]
 
+/-- Place two cells side by side, concatenating their inputs and outputs. -/
 def tensor (f : Cell T Γ Δ) (g : Cell T Γ' Δ') :
     Cell T (Context.append Γ Γ') (Context.append Δ Δ') :=
   ofDiagram (.tensor (Diagram.ofForest (forest f)) (Diagram.ofForest (forest g)))
@@ -93,9 +110,11 @@ theorem tensor_ofDiagram (f : Diagram T Γ Δ) (g : Diagram T Γ' Δ') :
   apply ext
   simp [tensor, Diagram.toForest]
 
+/-- Combine single-output cells with a common input context into a cell with all their outputs. -/
 def tuple (f : ∀ i, Cell T Γ (Logic.Context.singleton (Δ.claim i))) : Cell T Γ Δ :=
   ofForest (fun i => forest (f i) 0)
 
+/-- The cell selecting the judgment at the given input position. -/
 def projection (Δ : Logic.Context T) (i : Fin Δ.length) :
     Cell T Δ (Logic.Context.singleton (Δ.claim i)) := ofDiagram (.wiring (.select Δ i))
 
@@ -113,6 +132,7 @@ def projection (Δ : Logic.Context T) (i : Fin Δ.length) :
   funext i
   simp [tuple, projection, Diagram.toForest, Wiring.select]
 
+/-- Evaluate the cell's output derivations in the supplied model and environment. -/
 def eval (M : Model.{j, r, v} T) (f : Cell T Γ Δ) (env : Environment M Γ) :
     Environment M Δ := fun i => (forest f i).eval M env
 
@@ -159,7 +179,9 @@ theorem eq_iff_all_models (f g : Cell T Γ Δ) : f = g ↔
     apply ext
     have ht := h (Model.termModel T Γ) (fun i => Logic.Derivation.hypothesis i)
     funext i
-    simpa only [eval, eval_term] using congrFun ht i
+    have hi := congrFun ht i
+    simp only [eval, eval_term] at hi
+    exact hi
 
 @[simp] private theorem cast_roundtrip {J : Type j} (C : J → Sort v) {x y : J}
     (h : x = y) (z : C x) : (h.symm ▸ (h ▸ z : C y) : C x) = z := by

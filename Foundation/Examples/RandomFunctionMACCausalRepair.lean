@@ -1,17 +1,25 @@
-import Foundation.Examples.CausalCouplingRepair
-import Foundation.Examples.RandomFunctionMACRepresentationGame
+module
 
-/-! Timing-of-information repair gap at the actual first MAC query. A private
+public import Foundation.Examples.CausalCouplingRepair
+public import Foundation.Examples.RandomFunctionMACRepresentationGame
+
+/-!
+# Causal constraints on MAC repair
+
+Timing-of-information repair gap at the actual first MAC query. A private
 repair policy may see the caller's coin but must choose before the first tag.
 The tag then selects the future cost profile. These are proof repair costs,
-not cryptographic success probabilities or machine running times. -/
+not cryptographic success probabilities or machine running times.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACCausalRepair
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.RandomOracle
 open RandomFunctionMACNativeCaller (firstMessage secondMessage)
 open CausalRepair
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 abbrev PrefixOutcome := Outcome (Fin 8) (Fin 256) (Bool × Fin 256) (Table (Fin 8) (Fin 256))
 
@@ -43,9 +51,11 @@ def prefixOutput (coin : Bool) (answer : Table (Fin 8) (Fin 256) × Fin 256) : P
 
 /-- Binding the private policy before the oracle call enforces the information
 restriction; the policy cannot take the future response as an argument. -/
-noncomputable def beforeFirst (policy : Bool → PMF (Vertex → Bool)) : PMF (PrefixOutcome × (Vertex → Bool)) :=
+noncomputable def beforeFirst (policy : Bool → PMF (Vertex → Bool)) :
+    PMF (PrefixOutcome × (Vertex → Bool)) :=
   sampleBit.bind fun coin => (policy coin).bind fun candidate =>
-    (RandomOracle.oracle [] (firstMessage coin)).map fun answer => (prefixOutput coin answer, candidate)
+    (RandomOracle.oracle [] (firstMessage coin)).map fun answer =>
+      (prefixOutput coin answer, candidate)
 
 theorem prefix_preserved (policy : Bool → PMF (Vertex → Bool)) :
     (beforeFirst policy).map Prod.fst = firstProgram.run RandomOracle.oracle [] := by
@@ -61,7 +71,8 @@ exactly the independent fair profile used by the abstract separation. -/
 theorem response_cost_law (expensive : Nat) (coin : Bool) (candidate : Vertex → Bool)
     (valid : candidate (.inr false) ≠ candidate (.inr true)) :
     (RandomOracle.oracle [] (firstMessage coin)).map (fun answer =>
-      (Fan.graph 1).cutCost (weights expensive (challenge answer.2)) candidate) = priceLaw expensive := by
+      (Fan.graph 1).cutCost (weights expensive (challenge answer.2)) candidate) =
+        priceLaw expensive := by
   rw [fresh [] (firstMessage coin) rfl, PMF.map_comp]
   simp only [Function.comp_def]
   have law := congrArg (fun p => p.map (fun observed => price expensive observed
@@ -89,7 +100,8 @@ theorem before_cost_law (expensive : Nat) (policy : Bool → PMF (Vertex → Boo
 
 noncomputable def afterCost (expensive : Nat) : PMF Nat :=
   (firstProgram.run RandomOracle.oracle []).map fun out =>
-    (Fan.graph 1).cutCost (weights expensive (challenge out.result.2)) (cut (!challenge out.result.2))
+    (Fan.graph 1).cutCost (weights expensive (challenge out.result.2))
+      (cut (!challenge out.result.2))
 
 theorem after_cost_law (expensive : Nat) : afterCost expensive = PMF.pure 1 := by
   unfold afterCost
@@ -122,11 +134,13 @@ noncomputable def fullRun (policy : Bool → PMF (Vertex → Bool)) :
 theorem full_run_prefix (policy : Bool → PMF (Vertex → Bool)) :
     (fullRun policy).map Prod.fst = beforeFirst policy := by
   simp only [fullRun, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change ((beforeFirst policy).bind fun pair => (continuation pair.1).map (Function.const _ pair)) = _
+  change ((beforeFirst policy).bind fun pair =>
+    (continuation pair.1).map (Function.const _ pair)) = _
   simp only [PMF.map_const, PMF.bind_pure]
 
 theorem full_run_game (policy : Bool → PMF (Vertex → Bool)) :
-    (fullRun policy).map Prod.snd = RandomFunctionMACNativeCaller.target.run RandomOracle.oracle [] := by
+    (fullRun policy).map Prod.snd = RandomFunctionMACNativeCaller.target.run
+      RandomOracle.oracle [] := by
   rw [← actual_prefix, Program.run_bind]
   change (fullRun policy).map Prod.snd = (firstProgram.run RandomOracle.oracle []).bind continuation
   have law := congrArg (fun p => p.bind continuation) (prefix_preserved policy)
@@ -139,9 +153,11 @@ theorem full_run_cost_law (expensive : Nat) (policy : Bool → PMF (Vertex → B
     (valid : ∀ coin candidate, candidate ∈ (policy coin).support →
       candidate (.inr false) ≠ candidate (.inr true)) :
     (fullRun policy).map (fun out =>
-      (Fan.graph 1).cutCost (weights expensive (challenge out.1.1.result.2)) out.1.2) = priceLaw expensive := by
+      (Fan.graph 1).cutCost (weights expensive (challenge out.1.1.result.2)) out.1.2) =
+        priceLaw expensive := by
   have law := congrArg (fun p => p.map (fun pair : PrefixOutcome × (Vertex → Bool) =>
-    (Fan.graph 1).cutCost (weights expensive (challenge pair.1.result.2)) pair.2)) (full_run_prefix policy)
+    (Fan.graph 1).cutCost (weights expensive (challenge pair.1.result.2)) pair.2))
+      (full_run_prefix policy)
   simp only [PMF.map_comp, Function.comp_def] at law
   exact law.trans (before_cost_law expensive policy valid)
 

@@ -5,63 +5,75 @@ raw experiment plus recovery has full-cell identity against an executed common
 terminal wrapper. The index kernels in the recovery cell are native observed
 kernels. Unreachable states and arbitrary contexts have no free native claims.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.NativeCompiledRecovery'
-DECLARATIONS = ['Machine.NativeRecoveryWriter.sourceKey', 'Machine.NativeRecoveryWriter.result', 'Machine.NativeRecoveryWriter.source_test', 'Machine.NativeRecoveryWriter.leaf', 'Machine.NativeRecoveryWriter.leafFinish', 'Machine.NativeRecoveryWriter.leaf_run', 'Machine.NativeRecoveryWriter.leaf_stops', 'Machine.NativeRecoveryWriter.leaves', 'Machine.NativeRecoveryWriter.decoder', 'Machine.NativeRecoveryWriter.cleanup', 'Machine.NativeRecoveryWriter.code', 'Machine.NativeRecoveryWriter.entry', 'Machine.NativeRecoveryWriter.beforeCleanup', 'Machine.NativeRecoveryWriter.decoder_run', 'Machine.NativeRecoveryWriter.decoder_stops', 'Machine.NativeRecoveryWriter.cleanup_stops', 'Machine.NativeRecoveryWriter.finish', 'Machine.NativeRecoveryWriter.cleanup_run', 'Machine.NativeRecoveryWriter.run', 'Machine.NativeRecoveryWriter.entry_equivalent', 'Machine.NativeRecoveryWriter.finish_equivalent', 'Machine.NativeRecoveryWriter.stops', 'Machine.NativeRecoveryWriter.code_length', 'Machine.NativeReverseCoupling.code', 'Machine.NativeReverseCoupling.prepared_equivalent', 'Machine.NativeReverseCoupling.writer_kernel', 'Machine.NativeReverseCoupling.run_at', 'Machine.NativeReverseCoupling.kernelAt', 'Machine.NativeReverseCoupling.reconstruct_target', 'Machine.NativeReverseCoupling.kernelAt_target', 'Machine.NativeReverseCoupling.stops', 'Machine.NativeReverseCoupling.haltsWithin', 'Machine.NativeReverseCoupling.bounded', 'Machine.NativeReverseCoupling.polynomial_time', 'Machine.NativeReverseCoupling.code_length', 'Machine.NativeCompiledRecovery.forwardCode', 'Machine.NativeCompiledRecovery.forward_stops', 'Machine.NativeCompiledRecovery.forwardKernelAt', 'Machine.NativeCompiledRecovery.forward_composition', 'Machine.NativeCompiledRecovery.forward_source', 'Machine.NativeCompiledRecovery.roundtripCode', 'Machine.NativeCompiledRecovery.roundtrip_stops', 'Machine.NativeCompiledRecovery.roundtripKernelAt', 'Machine.NativeCompiledRecovery.roundtrip_composition', 'Machine.NativeCompiledRecovery.roundtrip_source', 'Machine.NativeCompiledRecovery.code', 'Machine.NativeCompiledRecovery.raw_law', 'Machine.NativeCompiledRecovery.stops', 'Machine.NativeCompiledRecovery.haltsWithin', 'Machine.NativeCompiledRecovery.bounded', 'Machine.NativeCompiledRecovery.polynomial_time', 'Machine.NativeCompiledRecovery.roundtrip_code_length', 'Machine.NativeRecoveryIdentity.padding', 'Machine.NativeRecoveryIdentity.stationaryCode', 'Machine.NativeRecoveryIdentity.padding_stops', 'Machine.NativeRecoveryIdentity.final_control_equal', 'Machine.NativeRecoveryIdentity.stationary_framed_law', 'Machine.NativeRecoveryIdentity.stationary_initial_law', 'Machine.NativeRecoveryIdentity.full_cell_identity', 'Machine.NativeRecoveryIdentity.stationary_stops', 'Machine.NativeRecoveryIdentity.stationary_haltsWithin', 'Machine.NativeRecoveryIdentity.stationaryBounded', 'Machine.NativeRecoveryIdentity.public_identity', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.decode_finish', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeForward', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeForward_eq', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeReverse', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeReverse_eq', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.forwardStep', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.reverseStep', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip_kernel', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip_loss', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.recoveryCell', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.path_matches_continuing_machine', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.recoveryEdit', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.contextualRecovery', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.executionGame', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.stationaryExecutionGame', 'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.executionReification']
+DECLARATIONS = [
+    'Machine.NativeRecoveryWriter.sourceKey', 'Machine.NativeRecoveryWriter.result',
+    'Machine.NativeRecoveryWriter.source_test', 'Machine.NativeRecoveryWriter.leaf',
+    'Machine.NativeRecoveryWriter.leafFinish', 'Machine.NativeRecoveryWriter.leaf_run',
+    'Machine.NativeRecoveryWriter.leaf_stops', 'Machine.NativeRecoveryWriter.leaves',
+    'Machine.NativeRecoveryWriter.decoder', 'Machine.NativeRecoveryWriter.cleanup',
+    'Machine.NativeRecoveryWriter.code', 'Machine.NativeRecoveryWriter.entry',
+    'Machine.NativeRecoveryWriter.beforeCleanup', 'Machine.NativeRecoveryWriter.decoder_run',
+    'Machine.NativeRecoveryWriter.decoder_stops', 'Machine.NativeRecoveryWriter.cleanup_stops',
+    'Machine.NativeRecoveryWriter.finish', 'Machine.NativeRecoveryWriter.cleanup_run',
+    'Machine.NativeRecoveryWriter.run', 'Machine.NativeRecoveryWriter.entry_equivalent',
+    'Machine.NativeRecoveryWriter.finish_equivalent', 'Machine.NativeRecoveryWriter.stops',
+    'Machine.NativeRecoveryWriter.code_length', 'Machine.NativeReverseCoupling.code',
+    'Machine.NativeReverseCoupling.prepared_equivalent',
+    'Machine.NativeReverseCoupling.writer_kernel', 'Machine.NativeReverseCoupling.run_at',
+    'Machine.NativeReverseCoupling.kernelAt', 'Machine.NativeReverseCoupling.reconstruct_target',
+    'Machine.NativeReverseCoupling.kernelAt_target', 'Machine.NativeReverseCoupling.stops',
+    'Machine.NativeReverseCoupling.haltsWithin', 'Machine.NativeReverseCoupling.bounded',
+    'Machine.NativeReverseCoupling.polynomial_time', 'Machine.NativeReverseCoupling.code_length',
+    'Machine.NativeCompiledRecovery.forwardCode', 'Machine.NativeCompiledRecovery.forward_stops',
+    'Machine.NativeCompiledRecovery.forwardKernelAt',
+    'Machine.NativeCompiledRecovery.forward_composition',
+    'Machine.NativeCompiledRecovery.forward_source', 'Machine.NativeCompiledRecovery.roundtripCode',
+    'Machine.NativeCompiledRecovery.roundtrip_stops',
+    'Machine.NativeCompiledRecovery.roundtripKernelAt',
+    'Machine.NativeCompiledRecovery.roundtrip_composition',
+    'Machine.NativeCompiledRecovery.roundtrip_source', 'Machine.NativeCompiledRecovery.code',
+    'Machine.NativeCompiledRecovery.raw_law', 'Machine.NativeCompiledRecovery.stops',
+    'Machine.NativeCompiledRecovery.haltsWithin', 'Machine.NativeCompiledRecovery.bounded',
+    'Machine.NativeCompiledRecovery.polynomial_time',
+    'Machine.NativeCompiledRecovery.roundtrip_code_length',
+    'Machine.NativeRecoveryIdentity.padding', 'Machine.NativeRecoveryIdentity.stationaryCode',
+    'Machine.NativeRecoveryIdentity.padding_stops',
+    'Machine.NativeRecoveryIdentity.final_control_equal',
+    'Machine.NativeRecoveryIdentity.stationary_framed_law',
+    'Machine.NativeRecoveryIdentity.stationary_initial_law',
+    'Machine.NativeRecoveryIdentity.full_cell_identity',
+    'Machine.NativeRecoveryIdentity.stationary_stops',
+    'Machine.NativeRecoveryIdentity.stationary_haltsWithin',
+    'Machine.NativeRecoveryIdentity.stationaryBounded',
+    'Machine.NativeRecoveryIdentity.public_identity',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.decode_finish',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeForward',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeForward_eq',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeReverse',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.nativeReverse_eq',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.forwardStep',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.reverseStep',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip_kernel',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.roundtrip_loss',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.recoveryCell',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.path_matches_continuing_machine',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.recoveryEdit',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.contextualRecovery',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.executionGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.stationaryExecutionGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCompiledRecovery.executionReification',
+]
 THEOREM_COUNT = 46
 DEFINITION_COUNT = 34
 
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
-
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -95,8 +107,7 @@ def main():
         'identity_on_unreachable_states_claimed': False,
         'general_coherent_coupling_family_claimed': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

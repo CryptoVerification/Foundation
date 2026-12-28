@@ -29,7 +29,7 @@
 独立な乱数を付加する `independent` には実際の積分布を使います。`retain` で相関した状態を残す場合には、
 元の観測と追加の状態の両方が一つのカップリングで一致することを証明します。
 
-[適応的な問い合わせ](../Foundation/Crypto/Semantics/Oracle/ContextualTransform.lean) では、`Round.common` が共通の応答と左右の私有状態の分布を一組として抽出します。各側でその状態分布から標本を取り、応答と組にすると、元の一回の実行と同じ分布になります。
+[適応的な問い合わせ](../Foundation/Oracle/ContextualTransform.lean) では、`Round.common` が共通の応答と左右の私有状態の分布を一組として抽出します。各側でその状態分布から標本を取り、応答と組にすると、元の一回の実行と同じ分布になります。
 同じ応答に複数の状態分布の組が対応してもよく、正の確率で選ばれる全ての組で不変条件の保存を要求します。`pointwise` は通常の状態間の関係からこの契約を作ります。
 `Contract.run` は応答に応じた分岐と局所乱数を含む対話全体について、結果・履歴の一致と最後の私有状態の関係を示します。
 `allows_spend` は有限の許容量と既存の `BoundedQueries` の同値です。任意の並列実行や、他の部品が私有状態を変更する実行には、
@@ -41,11 +41,11 @@
 [有限反例](../Foundation/Examples/ContextualGameHop.lean) では、一様なビットの二つの周辺分布を保ったまま、
 独立な二回の抽出と一つを共有する抽出で同時観測の確率差がそれぞれ 0、1 になります。公開出力だけを保って時刻が異なる例もあります。
 
-[PRF カウンター暗号](../Foundation/Constructions/Symmetric/PRFCounterContext.lean) の `Adaptive.full_law` は、
+[PRF カウンター暗号](../Foundation/Symmetric/PRFCounter/Context.lean) の `Adaptive.full_law` は、
 同じ表を保持しても、未使用の範囲が一様なまま残ることを各問い合わせで証明します。返り値・全履歴・最後のカウンターが、
 成功時に新しい一様値を使う実行と一致します。使い切った後の失敗応答も含みます。
-[既存の安全性定理](../Foundation/Constructions/Symmetric/PRFCounterPrivacy.lean) はこの結果を射影して使います。
-[帰着の資源証拠](../Foundation/Constructions/Symmetric/PRFCounterStorage.lean) は元の実行証拠から同じ生成コードについて
+[既存の安全性定理](../Foundation/Symmetric/PRFCounter/Privacy.lean) はこの結果を射影して使います。
+[帰着の資源証拠](../Foundation/Symmetric/PRFCounter/Storage.lean) は元の実行証拠から同じ生成コードについて
 時間、問い合わせ、入力長、全途中状態の保存量を導きます。外部の関数表そのものは保存量に含めません。
 
 [前提数 0 の終端](issue11.md) では、仮定なしで閉じる分布一致と、計算量仮定を要する帰着を合成できます。
@@ -56,7 +56,7 @@
 
 | ファイル | 役割 |
 |---|---|
-| `Foundation/Crypto/Semantics/Machine/CertifiedReduction.lean` | 有限プログラムの停止証拠、安全性の対象、認証された帰着を定義します。 |
+| `Foundation/Machine/CertifiedReduction.lean` | 有限プログラムの停止証拠、安全性の対象、認証された帰着を定義します。 |
 | [Code](../Foundation/Crypto/Code.lean)、[Language](../Foundation/Crypto/Language.lean)、[Plan](../Foundation/Crypto/Plan.lean) | 型付きコード、推論規則、帰着の列、実行計画を定義します。 |
 | [Signature](../Foundation/Crypto/Signature.lean)、[Tree](../Foundation/Crypto/Logic/General/Tree.lean) | 目標と規則に安全性の意味を与え、解釈された木を定義します。 |
 | [Proof](../Foundation/Crypto/Proof.lean) | 公開パラメータと型付き規則を指定し、導出を構成します。 |
@@ -64,8 +64,8 @@
 | [Compile](../Foundation/Crypto/Compile.lean) | 射をコンパイル計画とプログラム変換へ送ります。 |
 | [Bounds](../Foundation/Crypto/Bounds.lean) | 指定した証明から損失と実行証拠を計算します。 |
 | [General/RegisteredPaths](../Foundation/Crypto/Meta/General/RegisteredPaths.lean) | 単項帰着の経路と、出力が一つの導出との対応を証明します。 |
-| `Foundation/Constructions/ElGamal/Logic.lean` | 既存の ElGamal から DDH への帰着を登録します。 |
-| `Foundation/Constructions/ElGamal/PrimeOrderLogic.lean` | 具体的な素数位数の群の実装を論理に接続します。 |
+| `Foundation/ElGamal/Logic.lean` | 既存の ElGamal から DDH への帰着を登録します。 |
+| `Foundation/ElGamal/PrimeOrderLogic.lean` | 具体的な素数位数の群の実装を論理に接続します。 |
 | `Foundation/Examples/CryptoLogic.lean` | 合成順序、仮定の選択、仮定の置換、生成コードと停止予算を確認します。 |
 
 以下では、ビット機械用の実行証明を `CryptoLogic`、機械の型を指定する解釈を `CryptoLogic.General`、公開パラメータ付きの証明を `Crypto` の名前で区別します。
@@ -135,7 +135,7 @@
 
 `CertifiedBinaryReduction X Y Z` は二つの枝と、元の攻撃者の優位性が二つの変換後の優位性の損失付きの和以下になる証明を保持します。各枝の損失は、無視できる優位性を無視できるままに保つ必要があります。`secure` は、写した族についての Y と Z の安全性から X の安全性を導きます。二つの仮定、ゲーム、乱数の独立性を要求する規則ではありません。安全性の証明は攻撃者ごとの無視できる上界を使い、全攻撃者で共通の無視できる上界を仮定しません。
 
-`Security/ThreeGames.lean` は、この証明書を三つの確率的な実験に適用します。各実験は安全性パラメータと、真偽値の要求に確率的な真偽値を返す攻撃者を受け取ります。優位性は、二つの実験が true を返す確率の絶対差です。`probabilityGap_triangle` が端点の確率差を隣接する二つの確率差の和で抑えます。同じ有限の入出力形式を使うため、二つの枝のコンパイラは恒等変換です。隣接する二組の実験を区別できないという仮定から、端点の実験を区別できないことを証明します。外部の実験や入出力解釈自身の実行費用を、この定理で認証したとは主張しません。
+`Machine/ThreeGames.lean` は、この証明書を三つの確率的な実験に適用します。各実験は安全性パラメータと、真偽値の要求に確率的な真偽値を返す攻撃者を受け取ります。優位性は、二つの実験が true を返す確率の絶対差です。`probabilityGap.triangle` が端点の確率差を隣接する二つの確率差の和で抑えます。同じ有限の入出力形式を使うため、二つの枝のコンパイラは恒等変換です。隣接する二組の実験を区別できないという仮定から、端点の実験を区別できないことを証明します。外部の実験や入出力解釈自身の実行費用を、この定理で認証したとは主張しません。
 
 `Crypto.Proof.binary` は両方の枝を同じ文脈で構成します。左の仮定と右の仮定は同じ位置でも構いません。`General.Tree.extract` は枝ごとに対象・族・コードの型を保った `BranchLeaf` を返します。`LossTree` の単項節点は損失関数の適用、二項節点は左右の損失付き上界の和です。
 
@@ -213,7 +213,7 @@
 
 `transition` は計算可能な次の遷移を構成します。`step` はその同じ遷移に、公平な局所乱数と確率的なオラクルの意味を与えます。`simulate` は、決定的な検証用オラクルと指定した乱数の値に対して、その遷移を実行します。完了後のパディングを含めず、使用したステップ数を返します。`HaltsWithin` は、指定したステップ数の時点ですべての分岐が本当に完了していることを要求します。燃料を使い切っただけの未完了状態は、この条件を満たしません。`eval_stable` と `eval_eq_of_halts` は、正しい停止上界を増やしても実行結果の分布が変わらないことを証明します。
 
-[WholeInterface](../Foundation/Crypto/Semantics/Oracle/WholeAttack.lean) は公開入力、要求、返答の符号化を与えます。`J.runtime time queries` に時間と問い合わせ回数の予算を与えると、二つの世界の全実行を評価する [WholeRuntime](../Foundation/Crypto/Semantics/Oracle/WholeRuntime.lean) が得られます。`WholeRuntime.Witness` には、安全性パラメータの外で固定した一つのコード、その実行が両方の予算を満たす証明、結果と全履歴および終了状態の分布の一致を持たせます。
+[WholeInterface](../Foundation/Oracle/WholeAttack.lean) は公開入力、要求、返答の符号化を与えます。`J.runtime time queries` に時間と問い合わせ回数の予算を与えると、二つの世界の全実行を評価する [WholeRuntime](../Foundation/Oracle/WholeRuntime.lean) が得られます。`WholeRuntime.Witness` には、安全性パラメータの外で固定した一つのコード、その実行が両方の予算を満たす証明、結果と全履歴および終了状態の分布の一致を持たせます。
 
 `WholeRuntime.WholeReduction` はコンパイラと証拠の変換を保持します。`compiler_halts`、`compiler_queries`、`emitted_observation` は生成した同じコードの停止、問い合わせ上限、観測を保証します。`bounded` と `secure` が優位性の上界と安全性を運びます。`WholeInterface.relax` で予算を緩めたときの保存は `WholeRuntime.Witness.mono` が証明します。
 
@@ -227,7 +227,7 @@ lake build Foundation.All Foundation.Examples
 
 このビルドは、一般の構成・停止・意味の保存・健全性の証明、具体的な ElGamal への接続、帰着の順序と仮定の置換、共有コードの命令取得と具体的な命令数を確認する例を含みます。
 
-一般の健全性・停止・意味の保存の定理については、`#print axioms` でも依存を確認できます。具体的な素数位数の群への接続で使う機械の命令列は、`decide_cbv` や各部分プログラムの定理の合成で検査します。たとえば [範囲検査後の巻き戻し](../Foundation/Crypto/Semantics/Machine/ChooseRangeInputRewind.lean) では、二つの部分プログラムが乱数命令を持たないことから、結合したプログラムも乱数命令を持たないと証明します。[全モジュールの監査](../README.md#ci-と同じ検査) は、`native_decide` が生成する追加公理への依存も検出します。
+一般の健全性・停止・意味の保存の定理については、`#print axioms` でも依存を確認できます。具体的な素数位数の群への接続で使う機械の命令列は、`decide_cbv` や各部分プログラムの定理の合成で検査します。たとえば [範囲検査後の巻き戻し](../Foundation/Machine/Choose/RangeInputRewind.lean) では、二つの部分プログラムが乱数命令を持たないことから、結合したプログラムも乱数命令を持たないと証明します。[全モジュールの監査](../README.md#ci-と同じ検査) は、`native_decide` が生成する追加公理への依存も検出します。
 
 ## PRG から作る一回限りの共通鍵暗号
 
@@ -235,10 +235,10 @@ lake build Foundation.All Foundation.Examples
 
 | ファイル | 役割 |
 |---|---|
-| `Constructions/Symmetric/OneTimePad.lean` | 長さ付きビット列、XOR、一様乱数、ワンタイムパッドの正しさと完全秘匿性を証明します。 |
-| `Constructions/Symmetric/PRGEncryption.lean` | PRG と一回限りの暗号の識別実験、および二つの帰着による優位性の上界を定義します。 |
-| `Crypto/Semantics/Machine/Masking.lean` | ビット単位の前処理と既存の有限攻撃コードを組み合わせる実行機械を定義します。 |
-| `Constructions/Symmetric/PRGResource.lean` | 生成コードの停止、意味の実現、問い合わせ数、具体的資源上界と安全性の輸送を証明します。 |
+| `Symmetric/OneTimePad.lean` | 長さ付きビット列、XOR、一様乱数、ワンタイムパッドの正しさと完全秘匿性を証明します。 |
+| `Symmetric/PRGEncryption.lean` | PRG と一回限りの暗号の識別実験、および二つの帰着による優位性の上界を定義します。 |
+| `Machine/Masking.lean` | ビット単位の前処理と既存の有限攻撃コードを組み合わせる実行機械を定義します。 |
+| `Symmetric/PRGResource.lean` | 生成コードの停止、意味の実現、問い合わせ数、具体的資源上界と安全性の輸送を証明します。 |
 | `Examples/PRGEncryption.lean` | 帰着の実行、停止時間の境界、両方の乱数分岐、攻撃者の範囲が空でないことを確認します。 |
 
 ワンタイムパッドの `ciphertext_uniform` は、平文を固定しても暗号文が一様分布になることを等式として証明します。`perfect_secrecy` は、任意の確率的な観測者について左右の平文から得る観測分布が等しいことを証明します。計算量の制限は不要です。長さゼロも含みます。
@@ -277,7 +277,7 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 [Execution.lean](../Foundation/Crypto/Logic/General/Execution.lean) の `ExecutionInterface` は、資源の型、停止と資源上界を表す `ExecutesWithin`、攻撃者の分布との一致を表す `Realizes` を指定します。資源と意味論の証拠は、コンパイラの入力には入りません。`CertifiedTransform` と `CertifiedReduction` は、元のコードの証拠を出力コードの証拠へ変換します。`code_eq` は、その出力コードが登録したコンパイラの生成コードと厳密に等しいことを要求します。抽象的なインターフェースを与えるだけでは、具体的な停止証明や資源上界は得られません。
 
-[Backends.lean](../Foundation/Crypto/Logic/General/Backends.lean) は次の実行モデルに接続します。PRG 固有の証拠と変換は [PRGBackend.lean](../Foundation/Constructions/Symmetric/PRGBackend.lean) にあります。
+[Backends.lean](../Foundation/Crypto/Logic/General/Backends.lean) は次の実行モデルに接続します。PRG 固有の証拠と変換は [PRGBackend.lean](../Foundation/Symmetric/PRG/Backend.lean) にあります。
 
 | 機械 | 保持する実行保証 |
 | --- | --- |
@@ -294,9 +294,9 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 ## PRG 暗号の二前提帰着の登録
 
-[PRGLogic.lean](../Foundation/Constructions/Symmetric/PRGLogic.lean) の `certificate` は、有限 XOR 制御による左右の変換と損失の不等式をまとめます。`signature` がその帰着を登録した二前提規則に意味を与えます。
+[PRGLogic.lean](../Foundation/Symmetric/PRG/Logic.lean) の `certificate` は、有限 XOR 制御による左右の変換と損失の不等式をまとめます。`signature` がその帰着を登録した二前提規則に意味を与えます。
 
-[PRGLogic.lean](../Foundation/Constructions/Symmetric/PRGLogic.lean) の `twoProof` は二つの仮定の位置を使います。`proof` は `twoProof.contract` で両方に同じ PRG 仮定を代入した証明です。`proof_arrow` はこの操作が文脈の対角射との合成になることを示します。`Proof.run_contract` により、同じ位置に対応する二つのプログラムが順序を保って残ります。
+[PRGLogic.lean](../Foundation/Symmetric/PRG/Logic.lean) の `twoProof` は二つの仮定の位置を使います。`proof` は `twoProof.contract` で両方に同じ PRG 仮定を代入した証明です。`proof_arrow` はこの操作が文脈の対角射との合成になることを示します。`Proof.run_contract` により、同じ位置に対応する二つのプログラムが順序を保って残ります。
 
 `twoRun` と `run` は、出力の位置と左右のコードが `reductionPrograms` の指定どおりであることを示します。`twoWitnesses` と `witnesses` は、各枝に与えた実行証拠との一致を示します。
 
@@ -330,7 +330,7 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 [FiniteHybrid.lean](../Foundation/Crypto/Meta/General/FiniteHybrid.lean) の `proof k` は、隣接する `k + 1` 本の比較から両端を比較する導出です。`run` は、元のビット機械のコードを各仮定に順に渡すことを証明します。`interpretation games` を指定すると、`loss` と `bounded` が上界の和を、`bounded_uniform` が共通上界と段数の積を与えます。`witnesses_edges` で各辺の実行証拠を確認し、`witnesses_budget` で実際の予算を合計できます。0本の場合は `bounded_zero` を使います。
 
-[CountedLoop.lean](../Foundation/Crypto/Semantics/Oracle/CountedLoop.lean) は、一つの固定された8命令のコードで、入力に指定した回数だけビットの問い合わせを行います。各返答を次の要求として使います。`run` は状態・結果・問い合わせ記録を含む分布の一致を証明します。`halts` と `queries` は任意の確率的な返答に対して、問い合わせ回数 `q` の場合に `14q+6` 遷移以内で停止し、記録にちょうど `q` 回の問い合わせがあることを証明します。`profile_halts` は、回数を安全性パラメータの関数 `q(n)` としてもコードが変わらない場合です。`profile_time_polynomial` は `q(n)` の多項式上界から時間の多項式上界を導きます。これはビットの応答を扱う実行核です。任意長の暗号文を扱う帰着コンパイラの証明には、別途、メッセージの処理と転送の証明が必要です。
+[CountedLoop.lean](../Foundation/Oracle/CountedLoop.lean) は、一つの固定された8命令のコードで、入力に指定した回数だけビットの問い合わせを行います。各返答を次の要求として使います。`run` は状態・結果・問い合わせ記録を含む分布の一致を証明します。`halts` と `queries` は任意の確率的な返答に対して、問い合わせ回数 `q` の場合に `14q+6` 遷移以内で停止し、記録にちょうど `q` 回の問い合わせがあることを証明します。`profile_halts` は、回数を安全性パラメータの関数 `q(n)` としてもコードが変わらない場合です。`profile_time_polynomial` は `q(n)` の多項式上界から時間の多項式上界を導きます。これはビットの応答を扱う実行核です。任意長の暗号文を扱う帰着コンパイラの証明には、別途、メッセージの処理と転送の証明が必要です。
 
 [UniformHybrid.lean](../Foundation/Crypto/Meta/General/UniformHybrid.lean) は、可変段数 `q(n)` の各段階に共通する上界 `ε(n)` がある場合に、両端の確率差が `q(n)ε(n)` 以下になることを証明します。`negligible` は、`q(n)` が多項式で抑えられ、`ε(n)` が無視できる場合に、両端の確率差も無視できることを示します。各固定位置に対する無視できる上界だけでは、この共通上界の前提を満たしません。数値定理に加えて、`loopProbability` は固定された8命令の実行の受理確率を定義します。`executed_bounded` と `executed_negligible` は、この実行の各段階の共通上界から両端の上界を導きます。`executed_resources` は、同じコードが全ての実験で停止し、指定した回数だけ問い合わせることを証明します。ハイブリッドの段数と問い合わせ回数は別々の関数として指定できます。実験を構成して隣接する実験の上界を証明する作業は、この定理の前提です。
 
@@ -338,17 +338,17 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 ## 擬似乱数関数の実験定義
 
-[PRF.lean](../Foundation/Constructions/Symmetric/PRF.lean) は、有限領域の擬似乱数関数の実験を定義します。実際の実験では鍵を一度だけ生成します。理想実験では一様な関数表を一度だけ選びます。両方とも実験中は同じ関数を使うため、同じ入力には同じ応答を返します。関数表全体の選択は確率分布の定義であり、帰着機械が実行する処理ではありません。`repeated_query` は同じ入力への二回の応答と記録の一致を証明します。`zero_queries` は問い合わせがない攻撃の出力分布が両実験で等しいことを証明します。
+[PRF.lean](../Foundation/Symmetric/PRF.lean) は、有限領域の擬似乱数関数の実験を定義します。実際の実験では鍵を一度だけ生成します。理想実験では一様な関数表を一度だけ選びます。両方とも実験中は同じ関数を使うため、同じ入力には同じ応答を返します。関数表全体の選択は確率分布の定義であり、帰着機械が実行する処理ではありません。`repeated_query` は同じ入力への二回の応答と記録の一致を証明します。`zero_queries` は問い合わせがない攻撃の出力分布が両実験で等しいことを証明します。
 
 `QuerySecure` は問い合わせ回数だけを制約します。時間も制約する安全性は、後述の `PRFCounterResource` が定義する有限コードの攻撃者クラスと、共通の `Bounded`・`Secure` を使って指定します。
 
-[PRFCounter.lean](../Foundation/Constructions/Symmetric/PRFCounter.lean) は、暗号化ごとにカウンターを進める方式と、その意味論上の帰着を定義します。カウンターの範囲を使い切った場合には暗号文を返さず、以前の値を再利用しません。`correctness` は復号の正しさを証明します。`simulation`、`real_simulation`、`ideal_simulation` は、適応的に平文を選ぶ攻撃について、帰着と元の暗号化実験の出力分布が等しいことを証明します。`queries` は帰着が問い合わせ回数を増やさないことを示します。`advantage_bound` は左右の PRF 優位性と理想暗号化の確率差を明示的に残します。この定理は理想暗号化の確率差を残した一般の上界です。次の専用モジュールで完全秘匿性を証明し、この項を除去します。帰着に含まれるカウンターと排他的論理和の操作は、後述の `CounterMasking` と `CounterWhole` で有限コードに接続しています。[検査例](../Foundation/Examples/PRFCounter.lean) は、容量が2回のときに3回目の暗号化要求を拒否し、PRF への問い合わせが2回以下になることを検査します。
+[PRFCounter.lean](../Foundation/Symmetric/PRFCounter/Basic.lean) は、暗号化ごとにカウンターを進める方式と、その意味論上の帰着を定義します。カウンターの範囲を使い切った場合には暗号文を返さず、以前の値を再利用しません。`correctness` は復号の正しさを証明します。`simulation`、`real_simulation`、`ideal_simulation` は、適応的に平文を選ぶ攻撃について、帰着と元の暗号化実験の出力分布が等しいことを証明します。`queries` は帰着が問い合わせ回数を増やさないことを示します。`advantage_bound` は左右の PRF 優位性と理想暗号化の確率差を明示的に残します。この定理は理想暗号化の確率差を残した一般の上界です。次の専用モジュールで完全秘匿性を証明し、この項を除去します。帰着に含まれるカウンターと排他的論理和の操作は、後述の `CounterMasking` と `CounterWhole` で有限コードに接続しています。[検査例](../Foundation/Examples/PRFCounter.lean) は、容量が2回のときに3回目の暗号化要求を拒否し、PRF への問い合わせが2回以下になることを検査します。
 
-[PRFCounterPrivacy.lean](../Foundation/Constructions/Symmetric/PRFCounterPrivacy.lean) は、理想暗号化の完全秘匿性を証明します。`uniform_resample` は、一様な関数表の一つの値を独立に選び直しても、表全体の分布が変わらないことを示します。`run_future_congr` は、使用を終えたカウンターの値が後の攻撃の出力に影響しないことを示します。これらを使う `ideal_fresh` は、単一のランダム関数を新しいカウンターに対して使う実験と、各成功時に独立な一様暗号文を返す実験の出力分布が等しいことを証明します。`ideal_privacy` は、適応的な平文選択と攻撃者の乱択を含め、左右の理想実験が厳密に等しいことを示します。容量ゼロ、平文長ゼロ、容量の枯渇も含みます。
+[PRFCounterPrivacy.lean](../Foundation/Symmetric/PRFCounter/Privacy.lean) は、理想暗号化の完全秘匿性を証明します。`uniform_resample` は、一様な関数表の一つの値を独立に選び直しても、表全体の分布が変わらないことを示します。`run_future_congr` は、使用を終えたカウンターの値が後の攻撃の出力に影響しないことを示します。これらを使う `ideal_fresh` は、単一のランダム関数を新しいカウンターに対して使う実験と、各成功時に独立な一様暗号文を返す実験の出力分布が等しいことを証明します。`ideal_privacy` は、適応的な平文選択と攻撃者の乱択を含め、左右の理想実験が厳密に等しいことを示します。容量ゼロ、平文長ゼロ、容量の枯渇も含みます。
 
 `advantage_le_prf` は、暗号化の識別優位を左右二つの PRF 帰着の識別優位の和で抑えます。`query_secure` は、問い合わせ回数 `q(n)` での PRF の共通上界 `ε(n)` から、複数回暗号化の上界 `2ε(n)` を導きます。`query_secure_asymptotic` は、攻撃者ごとに異なる無視できる上界を許した漸近的な安全性を輸送します。これらの定理が制約するのは問い合わせ回数です。CPU 時間を制約した PRF 安全性の仮定で使う場合は、後述の `PRFCounterLogic.bounded` を使います。
 
-[CounterMasking.lean](../Foundation/Crypto/Semantics/Oracle/CounterMasking.lean) は、元の有限対話コードと平文を選ぶ一つのビットから帰着コードを構成します。コードは自然数に符号化できます。容量とカウンターは単項表現のテープデータとして保持します。要求は左右の平文ビットを交互に並べたものです。制御部分は一対を選び、カウンターをセルごとに転送し、PRF 応答との排他的論理和をビットごとに計算します。返答は、成功を表すビット、単項カウンターの終端を含む表現、暗号文を連結したものです。容量の枯渇時には失敗を表すビットだけを返し、PRF に問い合わせません。
+[CounterMasking.lean](../Foundation/Oracle/CounterMasking.lean) は、元の有限対話コードと平文を選ぶ一つのビットから帰着コードを構成します。コードは自然数に符号化できます。容量とカウンターは単項表現のテープデータとして保持します。要求は左右の平文ビットを交互に並べたものです。制御部分は一対を選び、カウンターをセルごとに転送し、PRF 応答との排他的論理和をビットごとに計算します。返答は、成功を表すビット、単項カウンターの終端を含む表現、暗号文を連結したものです。容量の枯渇時には失敗を表すビットだけを返し、PRF に問い合わせません。
 
 `select_eval`、`masking_eval`、各コピー・反転補題は、このコードの制御部分の遷移数と結果を証明します。`query_controller_eval` は、平文長が `L` ビット、カウンターが `i` セルの場合に、問い合わせの制御部分が `4L+2i+7` 遷移で返却データを構成することを示します。`deliver_eval` は、さらに一遷移で元の対話機械の応答転送処理へ戻ることを示します。[実行例](../Foundation/Examples/CounterMasking.lean) は、元の有限対話コードを包み、左右の平文選択、PRF の問い合わせ記録、返却する暗号文を検査します。両方の例は39遷移で完了し、38遷移では未停止です。一回ごとの証明は、後述の `CounterWhole.run` で元の攻撃の全実行に合成しています。
 
@@ -359,7 +359,7 @@ PRG の全ての許された攻撃の識別優位が、上の時間上界で `ε
 
 ## 複数回暗号化の全実行と論理への登録
 
-[CounterWhole.lean](../Foundation/Crypto/Semantics/Oracle/CounterWhole.lean) は、元の攻撃の暗号化オラクルを一遷移の能力として扱い、帰着コードの全実行との分布の一致を証明します。`Safe` は、元の攻撃が全ての実行分岐で停止することと、成功する要求が宣言した平文長の形式を満たすことを記述します。帰着コードの停止や正しさはこの前提に含めません。通常の元の実行の停止と各時点の要求の形式から `safe_of_source` で証拠を構成できます。`segment` は元の一遷移に対応する帰着の実遷移列を構成します。`run` はこれを合成し、元の状態・暗号文の記録・PRF の記録を含む分布全体の一致を証明します。元の局所乱数による両方の分岐も含みます。
+[CounterWhole.lean](../Foundation/Oracle/CounterWhole.lean) は、元の攻撃の暗号化オラクルを一遷移の能力として扱い、帰着コードの全実行との分布の一致を証明します。`Safe` は、元の攻撃が全ての実行分岐で停止することと、成功する要求が宣言した平文長の形式を満たすことを記述します。帰着コードの停止や正しさはこの前提に含めません。通常の元の実行の停止と各時点の要求の形式から `safe_of_source` で証拠を構成できます。`segment` は元の一遷移に対応する帰着の実遷移列を構成します。`run` はこれを合成し、元の状態・暗号文の記録・PRF の記録を含む分布全体の一致を証明します。元の局所乱数による両方の分岐も含みます。
 
 元の時間上界を `t(n)`、平文長を `L(n)` とすると、帰着の時間上界は
 
@@ -369,18 +369,18 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 です。`halts` はこの上界での全分岐の停止を証明します。`queries` は、元の暗号化問い合わせが `q(n)` 回以下なら、帰着の PRF 問い合わせも `q(n)` 回以下になることを示します。`budget_polynomial` は `t` と `L` の多項式上界から `t′` の多項式上界を導きます。オラクル内部の関数評価は実験側の能力であり、帰着の CPU 遷移数には含めません。要求と応答の転送、カウンターの処理、排他的論理和、元の攻撃の実行は計上します。
 
-[PRFCounterResource.lean](../Foundation/Constructions/Symmetric/PRFCounterResource.lean) は、方式と時間・問い合わせ上界を指定した攻撃者クラスを定義します。一つの有限コードを選んだ後で、全ての安全性パラメータに対する停止と分布の一致を要求します。`SourceExecution` は元の実行の時間・問い合わせ上界と要求の形式を保証します。`SourceRealization` は元のコードが型付きの暗号化実験の出力分布を実現することを保証します。`compiled_execution` と `compiled_realization` は、この二つの元の証拠から、実際に生成した帰着コードの停止・時間・問い合わせ回数と、PRF 実験の分布の実現を導きます。`transform` はこれらを共通論理の証拠付きコード変換に接続します。
+[PRFCounterResource.lean](../Foundation/Symmetric/PRFCounter/Resource.lean) は、方式と時間・問い合わせ上界を指定した攻撃者クラスを定義します。一つの有限コードを選んだ後で、全ての安全性パラメータに対する停止と分布の一致を要求します。`SourceExecution` は元の実行の時間・問い合わせ上界と要求の形式を保証します。`SourceRealization` は元のコードが型付きの暗号化実験の出力分布を実現することを保証します。`compiled_execution` と `compiled_realization` は、この二つの元の証拠から、実際に生成した帰着コードの停止・時間・問い合わせ回数と、PRF 実験の分布の実現を導きます。`transform` はこれらを共通論理の証拠付きコード変換に接続します。
 
 現在の実行モデルでは、安全性パラメータの符号化に加え、問い合わせ上限を公開テープの入力として与えます。容量を `c(n)` とすると、容量テープは `min(q(n), c(n))` セルです。したがって入力長は `n+1+q(n)` 以下です。指数的に大きい関数領域の全容量を初期化する必要はありません。容量の切り詰めと型付き実験の一致は `SourceRealization` の前提で確認します。コードをパラメータごとに生成し直す操作はありません。このモデルは、公開上限を受け取るモデルです。安全性パラメータだけから任意の上限関数を計算することや、そのモデルとの同値性を主張していません。
 
-[PRFCounterLogic.lean](../Foundation/Constructions/Symmetric/PRFCounterLogic.lean) は、この帰着を既存の二前提規則に登録します。`bounded_sum` は左右の PRF 上界 `ε₀`・`ε₁` から暗号化の上界 `ε₀+ε₁` を導きます。`twoProof` の二つの前提に同じ位置を代入した `proof` は、PRF 仮定を二回使います。`run` は元の任意の有限コードから、左右二つの帰着コードが生成されることを証明します。`loss` は損失が `2ε` になることを証明します。共通の証拠付き帰着抽出は、生成コードそのものに停止・資源・分布の証拠を付けます。`bounded` は時間 `t′`、問い合わせ回数 `q` の PRF 安全性から、時間 `t`、問い合わせ回数 `q` の暗号化安全性を導きます。`secure` は同じ資源クラスで漸近的な安全性を輸送します。
+[PRFCounterLogic.lean](../Foundation/Symmetric/PRFCounter/Logic.lean) は、この帰着を既存の二前提規則に登録します。`bounded_sum` は左右の PRF 上界 `ε₀`・`ε₁` から暗号化の上界 `ε₀+ε₁` を導きます。`twoProof` の二つの前提に同じ位置を代入した `proof` は、PRF 仮定を二回使います。`run` は元の任意の有限コードから、左右二つの帰着コードが生成されることを証明します。`loss` は損失が `2ε` になることを証明します。共通の証拠付き帰着抽出は、生成コードそのものに停止・資源・分布の証拠を付けます。`bounded` は時間 `t′`、問い合わせ回数 `q` の PRF 安全性から、時間 `t`、問い合わせ回数 `q` の暗号化安全性を導きます。`secure` は同じ資源クラスで漸近的な安全性を輸送します。
 
 [CounterWhole の例](../Foundation/Examples/CounterWhole.lean) は、暗号化を一回問い合わせる固定コードについて、任意のパラメータ・左右の選択・関数表での元の停止と出力分布を証明します。このコードの証拠を論理へ渡し、抽出した資源証拠のコードと生成コードが一致することを確認します。元のコードは27遷移、保守的な帰着上界は1809遷移です。左右の生成コードは実際には39遷移で停止し、38遷移では未停止です。さらに、一回目の暗号文を二回目の左平文として使う有限コードについても、任意の関数表で元の停止・出力分布を証明し、論理の証拠付き帰着抽出へ接続しています。この元のコードは55遷移、帰着上界は6765遷移です。全状態と二回分の記録の一致を証明し、実行は81遷移で完了、80遷移では未停止となることを検査します。検査用の関数は意図的に安全でないため、安全性の結論には PRF 安全性の仮定が必要です。
 
 
 ## ワンタイムパッドの有限コードと無条件の安全性
 
-[Machine/OneTimePad.lean](../Foundation/Crypto/Semantics/Machine/OneTimePad.lean) と [OneTimePadNative.lean](../Foundation/Constructions/Symmetric/OneTimePadNative.lean) は、一様な同じ長さの鍵を一回だけ使うワンタイムパッドを実装します。平文と鍵が `L` ビットの場合、暗号化は `k ⊕ m`、復号は `k ⊕ c` です。`⊕` は各ビットの排他的論理和です。計算困難性の仮定は使いません。機械が使う乱数は、既存の公平な一ビットの乱数命令です。
+[Machine/OneTimePad.lean](../Foundation/Machine/OneTimePad.lean) と [OneTimePadNative.lean](../Foundation/Symmetric/OneTimePad/Native.lean) は、一様な同じ長さの鍵を一回だけ使うワンタイムパッドを実装します。平文と鍵が `L` ビットの場合、暗号化は `k ⊕ m`、復号は `k ⊕ c` です。`⊕` は各ビットの排他的論理和です。計算困難性の仮定は使いません。機械が使う乱数は、既存の公平な一ビットの乱数命令です。
 
 鍵生成コードは6命令、暗号化・復号コードは共通の17命令です。鍵生成には、幅を表す `L` セルの公開入力を与えます。暗号化・復号の入力形式は、鍵と本文のビットを交互に配置した `2L` セルの要求です。これらのコードは幅を変えても同じです。一遷移で行う処理は、一セルの読み書き、ヘッド移動、分岐、乱数ビットの生成など、既存のビット機械の命令です。
 
@@ -409,7 +409,7 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 `Foundation/Logic/Presentation.lean` は暗号のモジュールを参照しない論理の核です。判断の型、規則ごとの有限の前提と結論を指定して導出を作ります。仮定の置換、置換の恒等則と結合則、モデルへの解釈、解釈と置換の整合性を証明しています。モデルは命題に限定せず、数値や証明構造も保持できます。仮定の解釈を指定すると、自由な構文モデルからの解釈が一意に定まります。
 
-暗号の証明に使う共通部分を [`Foundation/Crypto`](../Foundation/Crypto) に置きます。方式固有の規則や証明は [`Foundation/Constructions`](../Foundation/Constructions) にあります。
+暗号の証明に使う共通部分を [`Foundation/Crypto`](../Foundation/Crypto) に置きます。方式固有の規則や証明は [`Foundation.Hash`](../Foundation/Hash)、[`Foundation.Symmetric`](../Foundation/Symmetric)、[`Foundation.ElGamal`](../Foundation/ElGamal) にあります。
 
 | ファイル | 役割 |
 |---|---|
@@ -1726,7 +1726,7 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 `EncryptThenMAC/Polygraph` は、高水準の二前提規則を秘匿性・完全性・結合へ展開します。任意の高水準の図についてコード・上界・実行証拠を保存し、固定した証明では二つの出力コードと上界 `ε + δ` を得ます。
 
-`Examples.PolygraphCoherence` は、結合則を2回使う経路と3回使う経路が異なるデータであり、構成した4胞体で比較できることを検証します。`PolygraphExperiments` は、統計的な上界を完全一致と混同できないこと、独立な標本化の交換、四段のハイブリッドのコード順序、暗号への接続を検証します。公理依存は `PolygraphAudit.lean` で確認します。
+`Examples.PolygraphCoherence` は、結合則を2回使う経路と3回使う経路が異なるデータであり、構成した4胞体で比較できることを検証します。`PolygraphExperiments` は、統計的な上界を完全一致と混同できないこと、独立な標本化の交換、四段のハイブリッドのコード順序、暗号への接続を検証します。公理依存は [ポリグラフの公理監査](polygraph-axioms.lean) で確認します。
 
 `Examples.FinitePolygraphCoherence` は、新しい有限種類の図式からの比較を検証します。規則の各重なり、部分式との変形順序、独立した位置の交換、文脈内の分岐、逆経路、空の辺列を扱います。PRG と Encrypt-then-MAC について、異なる恒等除去経路の比較と、コード・上界・実行証拠全体の保存も確認します。
 
@@ -1746,9 +1746,9 @@ PRG の具体的な帰着について、`MaskingFused`、`PRGOptimized`、`PRGOp
 
 `Logic/Polygraph/StateCube` は、保持状態の変換の局所的な正方形から、変形順序によらない状態構成を導きます。集合ごとに異なる状態型を扱えます。`Crypto/Logic/Polygraph/StateCube` は、各辺が分布を移す証拠から、全頂点と指定した全辺のカップリングを一つの初期乱数で同時に実現し、その同時分布の一意性を証明します。共有する失敗事象を別途与えれば、一つの失敗確率で任意の二頂点を比較し、既存の統計的なゲーム変形へ接続できます。変換回数と明示した費用の上界もありますが、機械実装の時間を自動的に保証するものではありません。状態型が増える例と、各辺の周辺分布だけでは同時実現できない反例を `Examples.StateCube` で検証します。詳しい利用方法と保証範囲は [実装文書](polygraphic-security.md#保持状態の局所的な正方形から共通の実現を構成する) にまとめています。
 
-`Crypto/Logic/Polygraph/RandomOracle` は、ランダムオラクルの値を先に取り出す局所変換を、適応的なプログラム全体の前後で交換する証明を構成します。取り出す座標集合が異なる全実験を、プログラム内部の乱数も共有する一つの同時分布で実現し、結果と順序付きの公開履歴の一致を示します。既存の遅延生成のオラクルへ、実際の表も含む同時分布で接続します。`Constructions/Hash/PolygraphLookup` は、その共通の実現と有限命令の表検索を対応させ、応答と正確な遷移数を保持します。評価する時間は符号化済みの表に対する検索部分です。新しい値の生成・挿入を含む費用への拡張は、続く `PolygraphOracle` の段落で説明します。[接続の詳細](polygraphic-security.md#ランダムオラクルと実際の表検索への接続) に、前提と実行例を記載しています。
+`Crypto/Logic/Polygraph/RandomOracle` は、ランダムオラクルの値を先に取り出す局所変換を、適応的なプログラム全体の前後で交換する証明を構成します。取り出す座標集合が異なる全実験を、プログラム内部の乱数も共有する一つの同時分布で実現し、結果と順序付きの公開履歴の一致を示します。既存の遅延生成のオラクルへ、実際の表も含む同時分布で接続します。`Hash/PolygraphLookup` は、その共通の実現と有限命令の表検索を対応させ、応答と正確な遷移数を保持します。評価する時間は符号化済みの表に対する検索部分です。新しい値の生成・挿入を含む費用への拡張は、続く `PolygraphOracle` の段落で説明します。[接続の詳細](polygraphic-security.md#ランダムオラクルと実際の表検索への接続) に、前提と実行例を記載しています。
 
-`Constructions/Hash/PolygraphOracle` は、新しい値の生成・挿入・応答の読出しまでを含む各問い合わせの物理的な到着分布を、費用付きのオラクルへ接続します。返された物理テープは次の問い合わせに再利用できます。前節の共通の実現へ、同じ実行履歴に対応する累積費用を追加します。空の表から高々 `q` 回の適応的な問い合わせを行うと、その累積費用は `q{q(15n+12κ+26)+21n+12κ+40}` 以下です。`n > 0` は応答の幅、`κ` はペイロード幅です。`Constructions/Hash/NativeOracleExecution` は、呼出し側の命令による要求の構成、局所計算、応答の受渡し、次の問い合わせ、最後の停止までを、一つの遷移関数で合成します。実際の両側の状態を引き継ぎ、各区間の実所要時間を加えます。呼出し側ごとの到達・形式・不変条件・停止の証明が前提です。初期の表の準備と、幅全体に共通する一つのコードの構成は別途必要です。二回の問い合わせ後に反転値を計算する例では、全体の停止が224遷移、223遷移では未停止であることを証明します。 `Examples.NativeOraclePolicy` は、この呼出し側の要求形式、25遷移以内の要求選択、保存表が高々一件であること、到達可能性の保存、三区間目までの停止を証明し、一般定理へ適用します。各区間の一律上限を合成した上限は477遷移です。[累積費用の条件と検証例](polygraphic-security.md#遅延生成オラクルの生成挿入と累積費用) に詳細を記載しています。
+`Hash/PolygraphOracle` は、新しい値の生成・挿入・応答の読出しまでを含む各問い合わせの物理的な到着分布を、費用付きのオラクルへ接続します。返された物理テープは次の問い合わせに再利用できます。前節の共通の実現へ、同じ実行履歴に対応する累積費用を追加します。空の表から高々 `q` 回の適応的な問い合わせを行うと、その累積費用は `q{q(15n+12κ+26)+21n+12κ+40}` 以下です。`n > 0` は応答の幅、`κ` はペイロード幅です。`Hash/NativeOracleExecution` は、呼出し側の命令による要求の構成、局所計算、応答の受渡し、次の問い合わせ、最後の停止までを、一つの遷移関数で合成します。実際の両側の状態を引き継ぎ、各区間の実所要時間を加えます。呼出し側ごとの到達・形式・不変条件・停止の証明が前提です。初期の表の準備と、幅全体に共通する一つのコードの構成は別途必要です。二回の問い合わせ後に反転値を計算する例では、全体の停止が224遷移、223遷移では未停止であることを証明します。 `Examples.NativeOraclePolicy` は、この呼出し側の要求形式、25遷移以内の要求選択、保存表が高々一件であること、到達可能性の保存、三区間目までの停止を証明し、一般定理へ適用します。各区間の一律上限を合成した上限は477遷移です。[累積費用の条件と検証例](polygraphic-security.md#遅延生成オラクルの生成挿入と累積費用) に詳細を記載しています。
 
 分配と射影について二種類の局所図式を追加し、恒等写像と分配の比較を左右の射影から導出しました。既存の認証符号の証明ライブラリと三種類の正規化契約を保持し、相関した過去・状態・入力を含む分布の保証へ接続しています。18種類の書換えに整数を付ける注釈について、図式が値を保存する必要十分条件も証明しました。この条件により、新しい27種類の純粋な図式でも、実際の横合成の正規化の比較には不足があることを証明しています。全体ビルド4,535ジョブと、公理依存監査4,839宣言を通過しました。全構造の完全性や新規性の確定ではありません。[定理と保証範囲](polygraphic-security.md#分配と射影の局所図式および整数による不足の検出)に詳細を記録しています。
 

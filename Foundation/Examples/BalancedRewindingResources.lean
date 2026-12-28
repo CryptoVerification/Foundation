@@ -1,6 +1,17 @@
-import Foundation.Examples.LocalRewindingCompiler
+module
 
-/-! Resource arithmetic for balanced two-session rewinding.
+public import Foundation.Examples.LocalRewindingCompiler
+
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-!
+# Resource arithmetic for balanced rewinding
+
+Resource arithmetic for balanced two-session rewinding.
 
 A private permutation of an independent uniform tag makes each first-challenge
 class have equal mass, even when the permutation depends on group commitments.
@@ -8,6 +19,8 @@ Full stochastic execution and the Schnorr transcript law are proved separately.
 Snapshot and restoration costs are explicit: preparation savings alone do not
 establish a wall-clock improvement or optimality among simulators.
 -/
+
+@[expose] public section
 
 namespace Foundation.Examples.BalancedRewindingResources
 

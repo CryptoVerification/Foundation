@@ -1,13 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofComputational
-import Foundation.Crypto.Logic.Polygraph.Experiment
+module
 
-/-! A balanced additive charge bag is insufficient for computational loss
+public import Foundation.Crypto.Logic.Polygraph.Experiment
+public import Foundation.Crypto.Logic.Polygraph.GameProofComputational
+
+/-!
+# Why additive charges alone do not determine computational loss
+
+A balanced additive charge bag is insufficient for computational loss
 composition, even when both loss functions preserve negligible advantages.
 The obstruction is realized by certified identity programs on a zero
-observation, so neither machine code nor execution evidence is the cause. -/
-namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.ComputationalLossBoundary
+observation, so neither machine code nor execution evidence is the cause.
+-/
+
+@[expose] public section
+
+namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
+namespace Examples.ComputationalLossBoundary
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def twice : AdvantageBound where
   eval _ ε := ε + ε
@@ -20,7 +29,8 @@ noncomputable def prefixError : AdvantageBound where
     · simpa only [if_pos zero] using add_le_add bound (le_refl (1 : ℝ≥0∞))
     · simp only [if_neg zero]; exact bound
 
-theorem twice_negligible : twice.PreservesNegligible := fun _ negligible => negligible.add negligible
+theorem twice_negligible : twice.PreservesNegligible := fun _ negligible =>
+  negligible.add negligible
 
 theorem prefixError_negligible : prefixError.PreservesNegligible := by
   intro ε negligible
@@ -34,7 +44,8 @@ def observedZero (object : General.SecurityObject.{0, 0} K machine) :=
   Experiment.observe object (fun _ _ _ => 0)
 
 def identityWithLoss (object : General.SecurityObject.{0, 0} K machine) (loss : AdvantageBound)
-    (negligible : loss.PreservesNegligible) : General.CertifiedReduction (observedZero object) (observedZero object) where
+    (negligible : loss.PreservesNegligible) : General.CertifiedReduction (observedZero object)
+      (observedZero object) where
   reduction := {
     mapInstance := id
     reduce := fun _ observer => observer
@@ -46,20 +57,25 @@ def identityWithLoss (object : General.SecurityObject.{0, 0} K machine) (loss : 
   negligible := negligible
 
 noncomputable def firstOrder (object : General.SecurityObject.{0, 0} K machine) :=
-  (identityWithLoss object twice twice_negligible).comp (identityWithLoss object prefixError prefixError_negligible)
+  (identityWithLoss object twice twice_negligible).comp
+    (identityWithLoss object prefixError prefixError_negligible)
 
 noncomputable def secondOrder (object : General.SecurityObject.{0, 0} K machine) :=
-  (identityWithLoss object prefixError prefixError_negligible).comp (identityWithLoss object twice twice_negligible)
+  (identityWithLoss object prefixError prefixError_negligible).comp
+    (identityWithLoss object twice twice_negligible)
 
 theorem same_program (object : General.SecurityObject.{0, 0} K machine) (code : K.Code machine) :
     (firstOrder object).compiler.run code = (secondOrder object).compiler.run code := rfl
 
-theorem same_packet (object : General.SecurityObject.{0, 0} K machine) (packet : (observedZero object).Packet) :
+theorem same_packet (object : General.SecurityObject.{0, 0} K machine)
+    (packet : (observedZero object).Packet) :
     (firstOrder object).runPacket packet = (secondOrder object).runPacket packet := rfl
 
 theorem different_loss (object : General.SecurityObject.{0, 0} K machine) :
-    (firstOrder object).reduction.loss.eval 0 0 = 2 ∧ (secondOrder object).reduction.loss.eval 0 0 = 1 := by
-  constructor <;> norm_num [firstOrder, secondOrder, identityWithLoss, General.CertifiedReduction.comp,
+    (firstOrder object).reduction.loss.eval 0 0 = 2 ∧
+      (secondOrder object).reduction.loss.eval 0 0 = 1 := by
+  constructor <;> norm_num [firstOrder, secondOrder, identityWithLoss,
+    General.CertifiedReduction.comp,
     Reduction.comp, AdvantageBound.comp, twice, prefixError]
 
 theorem no_comparison (object : General.SecurityObject.{0, 0} K machine) :
@@ -98,10 +114,13 @@ def relators (_ : Unit) : Relator layout where
 /-- The syntax admits a charge-balanced root, but that root cannot be
 interpreted in this checked computational model. -/
 theorem no_higher_model (object : General.SecurityObject.{0, 0} K machine) :
-    ¬∃ higher : Computational.HigherModel K layout relators (fun _ => True), higher.base = model object := by
+    ¬∃ higher : Computational.HigherModel K layout relators (fun _ => True),
+      higher.base = model object := by
   rintro ⟨higher, base⟩
-  have comparison := higher.comparison () (fun _ _ => trivial) (fun _ _ => trivial) (fun _ _ => trivial)
+  have comparison := higher.comparison () (fun _ _ => trivial) (fun _ _ =>
+    trivial) (fun _ _ => trivial)
   rw [base] at comparison
   exact no_comparison object comparison
 
-end CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.ComputationalLossBoundary
+end Examples.ComputationalLossBoundary
+end CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements

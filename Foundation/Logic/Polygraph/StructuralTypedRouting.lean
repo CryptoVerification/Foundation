@@ -1,8 +1,17 @@
-import Foundation.Logic.Polygraph.StructuralTransport
+module
 
-/-! Typed symbolic inputs for arbitrary many-sorted product shapes. Routing
+public import Foundation.Logic.Polygraph.StructuralTransport
+
+/-!
+# Typed symbolic inputs and routing
+
+Typed symbolic inputs for arbitrary many-sorted product shapes. Routing
 normal forms retain atom types and characterize equality for all value families.
-This semantic characterization adds no rewrite or coherence generator. -/
+This semantic characterization adds no rewrite or coherence generator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.TypedRouting
 variable {Atom : Type}
 
@@ -21,7 +30,8 @@ def read {family : Atom → Type} : {shape : Shape Atom} → {name : Atom} →
 def universal : (shape : Shape Atom) → shape.Value (Slot shape)
   | .atom name => .here name
   | .unit => PUnit.unit
-  | .pair a b => (a.map (fun _ => Slot.left) (universal a), b.map (fun _ => Slot.right) (universal b))
+  | .pair a b => (a.map (fun _ => Slot.left) (universal a), b.map (fun _ =>
+      Slot.right) (universal b))
 
 theorem read_map {Old New : Atom → Type} (maps : ∀ name, Old name → New name)
     {shape : Shape Atom} {name} (slot : Slot shape name) (value : shape.Value Old) :
@@ -33,7 +43,8 @@ theorem read_map {Old New : Atom → Type} (maps : ∀ name, Old name → New na
 
 theorem map_map {Old Middle New : Atom → Type} (first : ∀ name, Old name → Middle name)
     (second : ∀ name, Middle name → New name) (shape : Shape Atom) (value : shape.Value Old) :
-    shape.map second (shape.map first value) = shape.map (fun name x => second name (first name x)) value := by
+    shape.map second (shape.map first value) = shape.map (fun name x =>
+      second name (first name x)) value := by
   induction shape with
   | atom => rfl
   | unit => rfl
@@ -46,7 +57,8 @@ theorem map_identity {family : Atom → Type} (shape : Shape Atom) (value : shap
   | unit => cases value; rfl
   | pair a b one two => exact congrArg₂ Prod.mk (one value.1) (two value.2)
 
-theorem read_universal {shape : Shape Atom} {name} (slot : Slot shape name) : read slot (universal shape) = slot := by
+theorem read_universal {shape : Shape Atom} {name} (slot : Slot shape name) :
+    read slot (universal shape) = slot := by
   induction slot with
   | here => rfl
   | left slot ih => simp only [universal, read, read_map, ih]
@@ -65,12 +77,14 @@ abbrev Layout (input output : Shape Atom) := output.Value (Slot input)
 
 def normal {a b : Shape Atom} (wire : Wire a b) : Layout a b := wire.eval (Slot a) (universal a)
 
-theorem normal_correct {family : Atom → Type} {a b : Shape Atom} (wire : Wire a b) (value : a.Value family) :
+theorem normal_correct {family : Atom → Type} {a b : Shape Atom} (wire : Wire a b)
+    (value : a.Value family) :
     b.map (fun _ slot => read slot value) (normal wire) = wire.eval family value := by
   rw [normal, Wire.naturality, map_universal]
 
 theorem normal_complete {a b : Shape Atom} (first second : Wire a b) :
-    normal first = normal second ↔ ∀ (family : Atom → Type) (value : a.Value family), first.eval family value = second.eval family value := by
+    normal first = normal second ↔ ∀ (family : Atom → Type) (value : a.Value family),
+      first.eval family value = second.eval family value := by
   constructor
   · intro same family value
     rw [← normal_correct first value, ← normal_correct second value, same]

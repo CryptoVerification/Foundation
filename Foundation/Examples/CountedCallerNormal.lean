@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Oracle.CountedCaller
-import Foundation.Examples.OneUseAdaptiveSecrecy
+module
 
-/-! Normal encryption from the actual counted caller's blank separator.
+public import Foundation.Examples.OneUseAdaptiveSecrecy
+public import Foundation.Oracle.CountedCaller
+
+/-!
+# Normal encryption by a counted caller
+
+Normal encryption from the actual counted caller's blank separator.
 The retained marker prefix is arbitrary; normal preparation executes the
-entry branch, delimiter move, jump, copy, and rewind before encryption. -/
+entry branch, delimiter move, jump, copy, and rewind before encryption.
+-/
+
+@[expose] public section
+
 namespace Foundation.CountedCallerNormalExamples
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {width : Nat} (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (past : List (Option Bool)) (hWidth : width ≠ 0)
 
@@ -17,13 +25,16 @@ theorem nonempty (bits : Bits width) : bits.toList ≠ [] := by
   have hl : width = 0 := by simpa using congrArg List.length he
   exact hWidth hl
 
-def machine (bits : Bits width) := (CountedCaller.ready past bits.toList).rebasePc CountedCaller.before.length
+def machine (bits : Bits width) := (CountedCaller.ready past bits.toList).rebasePc
+  CountedCaller.before.length
 
 noncomputable def before (message key : Bits width) :=
   (CountedCaller.preparation Machine.OneTimePad.Prepared.listProcedure.code oracle
-    (Machine.PairPreparation.operand [] key.toList []) state trace).reindex (fun _ : Unit => (past, message.toList))
+    (Machine.PairPreparation.operand [] key.toList []) state trace).reindex (fun _ : Unit =>
+      (past, message.toList))
 
-theorem before_budget (message key : Bits width) : (before oracle state trace past message key).budget () = 11 * width + 8 := by
+theorem before_budget (message key : Bits width) :
+    (before oracle state trace past message key).budget () = 11 * width + 8 := by
   change 11 * message.toList.length + 8 = _
   simp
 
@@ -44,9 +55,11 @@ theorem handoff (message key : Bits width) (start result : Unit)
 
 noncomputable def ciphertext (message : Bits width) :=
   (uniform (Bits width)).bind (fun key =>
-    (TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code CountedCaller.code oracle)
+    (TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code
+        CountedCaller.code oracle)
       (44 * width + 42) (.source false (Machine.PairPreparation.operand [] key.toList [])
-        ⟨state, .running (CountedCaller.waiting past [] message.toList), trace⟩)).map OneUseAdaptiveSecrecyExamples.packet)
+        ⟨state, .running (CountedCaller.waiting past [] message.toList), trace⟩)).map
+          OneUseAdaptiveSecrecyExamples.packet)
 
 include hWidth in
 theorem perfect_secrecy (left right : Bits width) (observer : List Bool → PMF Bool) :

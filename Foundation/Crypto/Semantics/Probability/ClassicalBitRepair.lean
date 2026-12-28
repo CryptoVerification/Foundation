@@ -1,6 +1,16 @@
-import Mathlib
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
+# Algebraic and continuity certificates for repair
+
 Algebraic and continuity certificates for repairing a noisy classical bit cipher.
 
 The key distribution is independent of the message. Encryption and decryption
@@ -11,6 +21,9 @@ are retained, while the repair may remove a branch by giving it weight zero.
 This file does not certify a bounded fair-coin implementation, a sphere
 classification, or a topological nonextension theorem.
 -/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators

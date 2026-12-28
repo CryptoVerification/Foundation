@@ -1,14 +1,22 @@
-import Foundation.Logic.Polygraph.CartesianCoherence
-import Foundation.Logic.Polygraph.Translation
+module
 
-/-! A local-to-global relational interpretation theorem for the full diagram
+public import Foundation.Logic.Polygraph.CartesianCoherence
+public import Foundation.Logic.Polygraph.Translation
+
+/-!
+# Relational interpretation of diagrams
+
+A local-to-global relational interpretation theorem for the full diagram
 syntax. Relations may express directed resource improvement as well as
 semantic equality. They must be preserved by every rule, including the
 interaction with related input witnesses; pointwise replacement alone is
-insufficient. Structural paths can be chosen independently on both sides. -/
+insufficient. Structural paths can be chosen independently on both sides.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 universe j r v w
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 
 structure InterpretationRelation (M : Model.{j, r, v} T) (N : Model.{j, r, w} T) where

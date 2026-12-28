@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Oracle.CountedRejectionIteration
-import Foundation.Examples.CountedCallerNormal
+module
 
-/-! Actual finite counted rejection followed by normal encryption and halt.
-The prefix observer retains history but erases the carried plaintext. -/
+public import Foundation.Examples.CountedCallerNormal
+public import Foundation.Oracle.CountedRejectionIteration
+
+/-!
+# Encryption after a counted sequence of rejections
+
+Actual finite counted rejection followed by normal encryption and halt.
+The prefix observer retains history but erases the carried plaintext.
+-/
+
+@[expose] public section
+
 namespace Foundation.CountedRejectionThenEncryptExamples
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open CountedRejectionIteration
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {width : Nat} (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (past : List (Option Bool))
     (markers : List Bool) (hMismatch : width ≠ 1) (hWidth : width ≠ 0)
@@ -27,7 +35,8 @@ noncomputable def before (message key : Bits width) :=
       rw [prepare_semantics, PMF.mem_support_map_iff] at h
       obtain ⟨value, hValue, he⟩ := h
       subst output
-      have hp := payload_preserved Machine.OneTimePad.Prepared.listProcedure.code oracle key hMismatch
+      have hp := payload_preserved Machine.OneTimePad.Prepared.listProcedure.code
+        oracle key hMismatch
         markers.length (start state trace past markers message) value hValue
       change value.payload = message.toList at hp
       simp only [erasePayload]
@@ -65,7 +74,8 @@ def machine (value : Value State) (bits : Bits width) :=
 
 include hWidth in
 theorem handoff (message key : Bits width) (input : Unit) (output : Value State)
-    (_ : output ∈ ((before oracle state trace past markers hMismatch message key).semantics input).support) :
+    (_ : output ∈ ((before oracle state trace past markers hMismatch message
+          key).semantics input).support) :
     (OneUseAdaptiveSecrecyExamples.normal CountedCaller.code oracle Value.state Value.trace
       (fun _ => message) machine
       (fun value bits => CountedCaller.ready_active value.past bits.toList)
@@ -77,7 +87,8 @@ theorem handoff (message key : Bits width) (input : Unit) (output : Value State)
 
 noncomputable def ciphertext (message : Bits width) :=
   (uniform (Bits width)).bind (fun key =>
-    (TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code CountedCaller.code oracle)
+    (TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code
+        CountedCaller.code oracle)
       (markers.length * (12 * min width 1 + 36) + 44 * width + 42)
       (.source false (Machine.PairPreparation.operand [] key.toList [])
         (frame (start state trace past markers message)))).map OneUseAdaptiveSecrecyExamples.packet)

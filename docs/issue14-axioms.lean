@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.InteractiveStructuredCodeEncoding
 
 #print axioms CryptoOracle.Interactive.StructuredCodeStorage.roundtrip

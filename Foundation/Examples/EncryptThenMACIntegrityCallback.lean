@@ -1,10 +1,22 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegrityCallback
-import Foundation.Constructions.Symmetric.EncryptThenMAC.TableMAC
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.Callback
+public import Foundation.Symmetric.EncryptThenMAC.TableMAC
+
+meta import Foundation.Symmetric.EncryptThenMAC.Integrity.Callback
+meta import Foundation.Symmetric.EncryptThenMAC.TableMAC
+
+/-!
+# A callback for Encrypt-then-MAC integrity
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityCallbackExamples
 open Machine Foundation.Probability IntegrityMachine
 
-noncomputable def oracle {width : Nat} (macKey : TableMAC.Key width) (_ : Unit) (ciphertext : Bool) :
+noncomputable def oracle {width : Nat} (macKey : TableMAC.Key width) (_ : Unit)
+    (ciphertext : Bool) :
     PMF (Unit × List Bool) := PMF.pure ((), (TableMAC.sign macKey ciphertext).toList)
 
 theorem tag_length {width : Nat} (macKey : TableMAC.Key width) (ciphertext : Bool)
@@ -22,7 +34,8 @@ example {width : Nat} (macKey : TableMAC.Key width) (encKey used : Bool)
     eval code (oracle macKey) (queryBudget used width + 1)
       ⟨(), .source encKey used (.awaiting machine request), sourceTrace, signingTrace⟩ =
       queryResult used encKey machine request () sourceTrace signingTrace (oracle macKey) :=
-  awaiting_query_run code (oracle macKey) encKey machine request () sourceTrace signingTrace used width
+  awaiting_query_run code (oracle macKey) encKey machine request
+    () sourceTrace signingTrace used width
     (fun answer h => tag_length macKey _ answer h)
 
 def testOracle (count : Nat) (ciphertext : Bool) : Nat × List Bool :=

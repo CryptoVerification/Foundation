@@ -1,8 +1,17 @@
-import Foundation.Logic.FiniteCodecGenerator
+module
 
-/-! Validate only a supplied finite scope. Outside that scope the generated
+public import Foundation.Logic.FiniteCodecGenerator
+
+/-!
+# Checking a codec on a finite scope
+
+Validate only a supplied finite scope. Outside that scope the generated
 total codec is identity, not the unchecked forward declaration. An operational
-use must separately prove that ignored entries cannot be inspected or recoded. -/
+use must separately prove that ignored entries cannot be inspected or recoded.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.FiniteCodecRestriction
 open FiniteCodecGenerator
 variable {Index : Type} [DecidableEq Index] {width : Nat}
@@ -26,8 +35,10 @@ theorem complete (used : Finset Index) (encoder : Index → Fin (width + 1) → 
     simp [compile, checked]
 
 theorem forward_spec (used : Finset Index) (encoder : Index → Fin (width + 1) → Fin (width + 1))
-    (family : Index → Fin (width + 1) ≃ Fin (width + 1)) (compiled : compile used encoder = some family)
-    (index : Index) (included : index ∈ used) (value : Fin (width + 1)) : family index value = encoder index value := by
+    (family : Index → Fin (width + 1) ≃ Fin (width + 1))
+      (compiled : compile used encoder = some family)
+    (index : Index) (included : index ∈ used) (value : Fin (width + 1)) : family index value =
+      encoder index value := by
   unfold compile at compiled
   split at compiled
   · cases compiled
@@ -36,7 +47,8 @@ theorem forward_spec (used : Finset Index) (encoder : Index → Fin (width + 1) 
   · contradiction
 
 theorem inverse_spec (used : Finset Index) (encoder : Index → Fin (width + 1) → Fin (width + 1))
-    (family : Index → Fin (width + 1) ≃ Fin (width + 1)) (compiled : compile used encoder = some family)
+    (family : Index → Fin (width + 1) ≃ Fin (width + 1))
+      (compiled : compile used encoder = some family)
     (index : Index) (included : index ∈ used) (stored : Fin (width + 1)) :
     (family index).symm stored = FiniteCodecGenerator.inverse (encoder index) stored := by
   unfold compile at compiled
@@ -47,7 +59,8 @@ theorem inverse_spec (used : Finset Index) (encoder : Index → Fin (width + 1) 
   · contradiction
 
 theorem outside_spec (used : Finset Index) (encoder : Index → Fin (width + 1) → Fin (width + 1))
-    (family : Index → Fin (width + 1) ≃ Fin (width + 1)) (compiled : compile used encoder = some family)
+    (family : Index → Fin (width + 1) ≃ Fin (width + 1))
+      (compiled : compile used encoder = some family)
     (index : Index) (outside : index ∉ used) : family index = Equiv.refl _ := by
   unfold compile at compiled
   split at compiled

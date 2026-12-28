@@ -1,15 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.OracleLocalEdits
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
+module
 
-/-! Restricted comparisons between elementary oracle proof edits. Two explicit
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
+public import Foundation.Crypto.Logic.Polygraph.OracleLocalEdits
+
+/-!
+# Comparing elementary oracle edits
+
+Restricted comparisons between elementary oracle proof edits. Two explicit
 overlaps compare history operations with cached-response substitution. This is
 not an enumeration of all critical branchings or a completeness theorem.
 The game interpretation deliberately uses identity state transport for these
 exact edits; it therefore cannot by itself establish a proof-size advantage.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 variable {Input Tag Result : Type} [DecidableEq Input]
 
 namespace LocalEdit
@@ -33,7 +40,8 @@ def freshCachedLeft (facts : List (Input × Tag)) (message request : Input) (tag
     LocalEdit facts (.fresh message (fun bit => .query request (next bit)))
       (.query request (fun _ => .fresh message (fun bit => next bit tag))) :=
   .trans (.freshQuery facts message request next)
-    (.cachedQuery facts request tag known (fun response => .fresh message (fun bit => next bit response)))
+    (.cachedQuery facts request tag known (fun response =>
+        .fresh message (fun bit => next bit response)))
 
 def freshCachedRight (facts : List (Input × Tag)) (message request : Input) (tag : Tag)
     (known : (request, tag) ∈ facts) (next : Bool → Tag → Command Input Tag Result) :
@@ -60,13 +68,15 @@ inductive LocalCell : {facts : List (Input × Tag)} → {p q : Command Input Tag
       (third : LocalEdit facts r s) :
       LocalCell (.trans (.trans first second) third) (.trans first (.trans second third))
   | leftUnit {facts p q} (edit : LocalEdit facts p q) : LocalCell (.trans (.refl facts p) edit) edit
-  | rightUnit {facts p q} (edit : LocalEdit facts p q) : LocalCell (.trans edit (.refl facts q)) edit
+  | rightUnit {facts p q} (edit : LocalEdit facts p q) :
+    LocalCell (.trans edit (.refl facts q)) edit
   | query (facts message) {p q : Tag → Command Input Tag Result}
       {first second : ∀ tag, LocalEdit ((message, tag) :: facts) (p tag) (q tag)} :
       (∀ tag, LocalCell (first tag) (second tag)) →
         LocalCell (.query facts message first) (.query facts message second)
   | record (facts message) {p q} {first second : LocalEdit facts p q} :
-      LocalCell first second → LocalCell (.record facts message first) (.record facts message second)
+      LocalCell first second → LocalCell (.record facts message first)
+        (.record facts message second)
   | fresh (facts message) {p q : Bool → Command Input Tag Result}
       {first second : ∀ bit, LocalEdit facts (p bit) (q bit)} :
       (∀ bit, LocalCell (first bit) (second bit)) →

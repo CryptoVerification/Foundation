@@ -1,13 +1,22 @@
-import Foundation.Probability.Events
-import Mathlib.Data.Rat.Defs
+module
 
-/-! A feasibility test for an obstruction-based non-realizability argument.
+public import Foundation.Probability.Events
+public import Mathlib.Data.Rat.Defs
+
+/-!
+# Pairwise marginals of incompatible three-bit laws
+
+A feasibility test for an obstruction-based non-realizability argument.
 All two-coordinate marginals of the prescribed three-bit laws are uniform,
 but no nonnegative four-bit law realizes all four three-bit laws.
 This is a higher-arity marginal obstruction, NOT an H² computation or a
 black-box cryptographic separation. The simulator theorem only excludes
 context-independent, common-output finite-seed simulators with the displayed
-local laws. It does not prove that cryptographic reductions must have them. -/
+local laws. It does not prove that cryptographic reductions must have them.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.HigherMarginalObstruction
 open scoped BigOperators
 
@@ -112,7 +121,8 @@ theorem pushforward_marginal {Seed : Type} [Fintype Seed] (weight : Seed → ℚ
   unfold marginal pushforward
   have distribute (x : Quad) :
       (if drop face x = value then ∑ seed, if output seed = x then weight seed else 0 else 0) =
-        ∑ seed, if output seed = x then (if drop face x = value then weight seed else 0) else 0 := by
+        ∑ seed, if output seed = x then (if drop face x =
+          value then weight seed else 0) else 0 := by
     by_cases selected : drop face x = value <;> simp [selected]
   simp_rw [distribute]
   rw [Finset.sum_comm]
@@ -126,7 +136,8 @@ allowed to choose different outputs for different triple contexts. -/
 theorem no_common_output_simulator {Seed : Type} [Fintype Seed] (weight : Seed → ℚ)
     (nonnegative : ∀ seed, 0 ≤ weight seed) (output : Seed → Quad)
     (localLaws : ∀ face value,
-      (∑ seed, if drop face (output seed) = value then weight seed else 0) = target value) : False := by
+      (∑ seed, if drop face (output seed) = value then weight seed else 0) =
+        target value) : False := by
   apply no_joint
   refine ⟨pushforward weight output, pushforward_nonnegative weight output nonnegative, ?_⟩
   intro face value
@@ -146,7 +157,8 @@ theorem context_aware_exact : ∀ value,
 
 /-- Some global assignment lies in every local support. Thus a mere absence
 of globally compatible assignments is not the certificate used above. -/
-theorem support_has_global_assignment : ∀ face, 0 < target (drop face (false, false, false, false)) := by
+theorem support_has_global_assignment : ∀ face, 0 < target
+    (drop face (false, false, false, false)) := by
   intro face
   fin_cases face <;> norm_num [drop, target]
 

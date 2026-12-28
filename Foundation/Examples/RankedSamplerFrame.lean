@@ -1,14 +1,22 @@
-import Foundation.Crypto.Semantics.Machine.RankedFamilyRefinement
-import Foundation.Crypto.Semantics.Machine.TapeObservationAssertions
-import Foundation.Crypto.Semantics.Machine.PrivateBitGenerationRanking
+module
 
-/-! Combine independently proved sampling termination and input-bit
+public import Foundation.Machine.PrivateBitGenerationRanking
+public import Foundation.Machine.RankedFamilyRefinement
+public import Foundation.Machine.TapeObservationAssertions
+
+/-!
+# A ranked sampler in a retained frame
+
+Combine independently proved sampling termination and input-bit
 preservation at every finite input, including empty and non-marker inputs.
-There is one runtime code. Refinement adds neither time nor physical state. -/
+There is one runtime code. Refinement adds neither time nor physical state.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RankedSamplerFrame
 open Machine Foundation.Probability TimedExecution
 open Machine.PrivateBitGeneration
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def base : Program.RankedFamily OneTimePad.keygen (List Bool) where
   assertions := fun _ => Ranked.assertions
@@ -35,7 +43,8 @@ theorem budget (bits : List Bool) : refined.execution.budget bits = 5 * bits.len
   change Ranked.rank (Configuration.initial bits) + 1 = _
   simp [Ranked.rank, Configuration.initial, Ranked.remaining_initial]
 
-theorem same_costed (bits : List Bool) : refined.execution.costed bits = base.execution.costed bits :=
+theorem same_costed (bits : List Bool) : refined.execution.costed bits =
+    base.execution.costed bits :=
   base.enrich_costed extra extra_verified extra_initial bits
 
 /-- Clients of the old contract receive the stronger conclusion too. -/
@@ -71,7 +80,8 @@ theorem storage_peak (bits : List Bool) (elapsed : Nat) (hElapsed : elapsed ≤ 
     change Ranked.rank (Configuration.initial input) + 1 ≤ _
     simp [Ranked.rank, Configuration.initial, Ranked.remaining_initial, hLength]
   · change elapsed ≤ Ranked.rank (Configuration.initial bits) + 1
-    simpa [Ranked.rank, Configuration.initial, Ranked.remaining_initial, Nat.add_assoc] using hElapsed
+    simpa [Ranked.rank, Configuration.initial, Ranked.remaining_initial,
+      Nat.add_assoc] using hElapsed
 
 /-- A destructive input write cannot obtain this syntactic certificate. -/
 theorem input_write_rejected : ¬ Program.preservesBits [Instruction.write .input false] .input := by

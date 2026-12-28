@@ -1,16 +1,21 @@
-import Foundation.Probability.Category
-import Mathlib.CategoryTheory.MarkovCategory.Basic
-import Mathlib.CategoryTheory.CopyDiscardCategory.Deterministic
+module
 
-/-! The symmetric tensor draws independently. Copying, by contrast,
-duplicates an already sampled value. These operations make the PMF
-Kleisli category a Markov category in the sense of Mathlib. -/
+public import Foundation.Probability.Category
+public import Mathlib.CategoryTheory.CopyDiscardCategory.Deterministic
+public import Mathlib.CategoryTheory.MarkovCategory.Basic
+
+/-!
+# Independent products and copying in the Markov category
+
+The symmetric tensor draws independently. Copying, by contrast, duplicates an already sampled
+value. These operations make the PMF Kleisli category a Markov category in the sense of Mathlib.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability.Stoch
 
 open CategoryTheory MonoidalCategory ComonObj
-
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 universe u
@@ -21,7 +26,7 @@ instance tensorData : MonoidalCategoryStruct Stoch.{u} where
   whiskerLeft _ {_ _} f := Kernel.tensor (Kernel.det id) f
   whiskerRight {_ _} f _ := Kernel.tensor f (Kernel.det id)
   tensorHom {_ _ _ _} f g := Kernel.tensor f g
-  tensorUnit := of PUnit.{u+1}
+  tensorUnit := of PUnit.{u + 1}
   associator X Y Z := iso (Equiv.prodAssoc (carrier X) (carrier Y) (carrier Z))
   leftUnitor X := iso (Equiv.punitProd (carrier X))
   rightUnitor X := iso (Equiv.prodPUnit (carrier X))
@@ -91,34 +96,35 @@ private theorem whiskerL (X : Stoch.{u}) {Y Z : Stoch.{u}} (f : Y ⟶ Z) :
 private theorem whiskerR {X Y : Stoch.{u}} (f : X ⟶ Y) (Z : Stoch.{u}) :
     f ▷ Z = f ⊗ₘ 𝟙 Z := rfl
 
-private def swap (X Y : Stoch.{u}) : X ⊗ Y ≅ Y ⊗ X :=
+/-- The deterministic isomorphism that exchanges the two outputs of a tensor product. -/
+def swapIso (X Y : Stoch.{u}) : X ⊗ Y ≅ Y ⊗ X :=
   iso (Equiv.prodComm (carrier X) (carrier Y))
 
-private theorem swap_apply {X Y : Stoch.{u}} (a : carrier (X ⊗ Y)) :
-    (swap X Y).hom a = PMF.pure (a.2, a.1) := rfl
+theorem swapIso_apply {X Y : Stoch.{u}} (a : carrier (X ⊗ Y)) :
+    (swapIso X Y).hom a = PMF.pure (a.2, a.1) := rfl
 
 instance braided : BraidedCategory Stoch.{u} where
-  braiding := swap
+  braiding := swapIso
   braiding_naturality_right := by
     intros
     funext x
-    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swap_apply,
+    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swapIso_apply,
       PMF.pure_bind, PMF.pure_map, PMF.bind_map, Function.comp_def]
   braiding_naturality_left := by
     intros
     funext x
-    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swap_apply,
+    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swapIso_apply,
       PMF.pure_bind, PMF.pure_map, PMF.bind_bind]
     rfl
   hexagon_forward := by
     intros
     funext x
-    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swap_apply,
+    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swapIso_apply,
       assoc_apply, PMF.pure_bind, PMF.pure_map]
   hexagon_reverse := by
     intros
     funext x
-    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swap_apply,
+    simp only [whiskerL, whiskerR, comp_apply, tensor_apply, id_apply, swapIso_apply,
       assoc_inv_apply, PMF.pure_bind, PMF.pure_map]
 
 private theorem braiding_apply {X Y : Stoch.{u}} (a : carrier (X ⊗ Y)) :
@@ -175,6 +181,27 @@ instance copyDiscard : CopyDiscardCategory Stoch.{u} where
 
 instance markov : MarkovCategory Stoch.{u} where
   discard_natural f := funext fun x => PMF.bind_const (f x) (PMF.pure PUnit.unit)
+
+/-- Copying an intermediate value and applying a kernel to one copy forms its joint law. -/
+theorem copy_comp_apply {X Y Z : Stoch.{u}} (p : X ⟶ Y) (f : Y ⟶ Z) (x : carrier X) :
+    (p ≫ Δ[Y] ≫ (𝟙 Y ⊗ₘ f)) x = Kernel.joint (p x) f := by
+  apply congrArg (PMF.bind (p x))
+  funext y
+  simp only [comp_apply, copy_apply, tensor_apply, id_apply, PMF.pure_bind]
+
+/-- Keeping the intermediate value makes equality of composites equivalent to agreement
+on every intermediate state that can occur. -/
+theorem copy_comp_eq_iff {X Y Z : Stoch.{u}} (p : X ⟶ Y) (f g : Y ⟶ Z) :
+    p ≫ Δ[Y] ≫ (𝟙 Y ⊗ₘ f) = p ≫ Δ[Y] ≫ (𝟙 Y ⊗ₘ g) ↔
+      ∀ x y, y ∈ (p x).support → f y = g y := by
+  constructor
+  · intro same x
+    apply (Kernel.joint_eq_iff (p x) f g).mp
+    simpa only [copy_comp_apply] using congrFun same x
+  · intro same
+    funext x
+    rw [copy_comp_apply, copy_comp_apply]
+    exact (Kernel.joint_eq_iff (p x) f g).mpr (same x)
 
 theorem det_deterministic {X Y : Stoch.{u}} (g : carrier X → carrier Y) :
     Deterministic (X := X) (Y := Y) (Kernel.det g) where

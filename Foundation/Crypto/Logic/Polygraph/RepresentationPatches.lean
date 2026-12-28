@@ -1,9 +1,18 @@
-import Foundation.Logic.FiniteCodecDifference
+module
 
-/-! Concrete row-replacement paths and elementary exchange diagrams. Paths
+public import Foundation.Logic.FiniteCodecDifference
+
+/-!
+# Replacing rows in a representation
+
+Concrete row-replacement paths and elementary exchange diagrams. Paths
 are generated from exact declaration differences, not semantic equality
 premises. Only distinct row writes commute; there is no rule for arbitrary
-kernels, duplication, discard or horizontal composition in this language. -/
+kernels, duplication, discard or horizontal composition in this language.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.RandomOracle.Representation.Patches
 open Foundation.Logic
 variable {Index : Type} [DecidableEq Index] {width : Nat}
@@ -29,7 +38,8 @@ theorem generate_length (indices : List Index) (target : Encoder Index width) :
     (generate indices target).length = indices.length := List.length_map _
 
 theorem run_generated (indices : List Index) (source target : Encoder Index width) (index : Index) :
-    run (generate indices target) source index = if index ∈ indices then target index else source index := by
+    run (generate indices target) source index = if index ∈ indices then
+      target index else source index := by
   induction indices generalizing source with
   | nil => rfl
   | cons head tail ih =>
@@ -45,16 +55,19 @@ theorem run_generated (indices : List Index) (source target : Encoder Index widt
 /-- An explicit enumeration makes path construction executable without
 choosing an order on an arbitrary finite-set quotient. Repeated indices are
 allowed but repeat the same replacement. -/
-def generated (indices : List Index) (source target : Encoder Index width) : List (Edit Index width) :=
+def generated (indices : List Index) (source target : Encoder Index width) :
+    List (Edit Index width) :=
   generate (indices.filter (fun index => source index ≠ target index)) target
 
 omit [DecidableEq Index] in
 theorem generated_length (indices : List Index) (source target : Encoder Index width) :
-    (generated indices source target).length = (indices.filter (fun index => source index ≠ target index)).length := by
+    (generated indices source target).length = (indices.filter (fun index =>
+        source index ≠ target index)).length := by
   exact generate_length _ _
 
 theorem generated_endpoint (indices : List Index) (source target : Encoder Index width) :
-    run (generated indices source target) source = fun index => if index ∈ indices then target index else source index := by
+    run (generated indices source target) source = fun index => if index ∈ indices then
+      target index else source index := by
   funext index
   rw [generated, run_generated]
   simp only [List.mem_filter, decide_eq_true_eq]
@@ -79,7 +92,8 @@ theorem generated_member (indices : List Index) (source target : Encoder Index w
   cases same
   exact ⟨(List.mem_filter.mp included).1, rfl⟩
 
-theorem run_bijective (used : Finset Index) (word : List (Edit Index width)) (source : Encoder Index width)
+theorem run_bijective (used : Finset Index) (word : List (Edit Index width))
+    (source : Encoder Index width)
     (initial : ∀ index ∈ used, Function.Bijective (source index))
     (writes : ∀ edit ∈ word, Function.Bijective edit.forward) :
     ∀ index ∈ used, Function.Bijective (run word source index) := by
@@ -98,22 +112,26 @@ theorem run_bijective (used : Finset Index) (word : List (Edit Index width)) (so
 /-- Successful final validation certifies every intermediate generated path
 prefix, not merely the final overwritten declaration. -/
 theorem generated_prefix_accepted (indices : List Index) (source target : Encoder Index width)
-    (earlier later : List (Edit Index width)) (split : earlier ++ later = generated indices source target)
+    (earlier later : List (Edit Index width)) (split : earlier ++ later =
+      generated indices source target)
     (oldAccepted : (FiniteCodecRestriction.compile indices.toFinset source).isSome = true)
     (newAccepted : (FiniteCodecRestriction.compile indices.toFinset target).isSome = true) :
     (FiniteCodecRestriction.compile indices.toFinset (run earlier source)).isSome = true := by
   apply (FiniteCodecRestriction.complete _ _).mpr
-  apply run_bijective indices.toFinset earlier source ((FiniteCodecRestriction.complete _ _).mp oldAccepted)
+  apply run_bijective indices.toFinset earlier source
+    ((FiniteCodecRestriction.complete _ _).mp oldAccepted)
   intro edit member
   have inGenerated : edit ∈ generated indices source target := by
     rw [← split]
     exact List.mem_append_left later member
   obtain ⟨included, same⟩ := generated_member indices source target edit inGenerated
   rw [same]
-  exact (FiniteCodecRestriction.complete _ _).mp newAccepted edit.index (List.mem_toFinset.mpr included)
+  exact (FiniteCodecRestriction.complete _ _).mp newAccepted edit.index
+    (List.mem_toFinset.mpr included)
 
 theorem Edit.exchange (first second : Edit Index width) (different : first.index ≠ second.index)
-    (source : Encoder Index width) : second.apply (first.apply source) = first.apply (second.apply source) := by
+    (source : Encoder Index width) : second.apply (first.apply source) =
+      first.apply (second.apply source) := by
   funext index
   by_cases one : index = first.index
   · subst index
@@ -131,12 +149,14 @@ inductive Cell : List (Edit Index width) → List (Edit Index width) → Type wh
   | symm {first second} : Cell first second → Cell second first
   | trans {first middle last} : Cell first middle → Cell middle last → Cell first last
 
-theorem Cell.sound {first second : List (Edit Index width)} (cell : Cell first second) (source : Encoder Index width) :
+theorem Cell.sound {first second : List (Edit Index width)} (cell : Cell first second)
+    (source : Encoder Index width) :
     run first source = run second source := by
   induction cell generalizing source with
   | refl => rfl
   | exchange first second different tail =>
-    change run tail (second.apply (first.apply source)) = run tail (first.apply (second.apply source))
+    change run tail (second.apply (first.apply source)) =
+      run tail (first.apply (second.apply source))
     rw [Edit.exchange first second different]
   | cons edit cell ih => exact ih (edit.apply source)
   | symm cell ih => exact (ih source).symm
@@ -145,7 +165,8 @@ theorem Cell.sound {first second : List (Edit Index width)} (cell : Cell first s
 /-- A concrete elementary exchange diagram for generated replacements.
 If both indices coincide the generated words already coincide. -/
 def exchangeCell (first second : Index) (tail : List Index) (target : Encoder Index width) :
-    Cell (generate (first :: second :: tail) target) (generate (second :: first :: tail) target) := by
+    Cell (generate (first :: second :: tail) target)
+      (generate (second :: first :: tail) target) := by
   by_cases same : first = second
   · subst second
     exact .refl _
@@ -153,7 +174,8 @@ def exchangeCell (first second : Index) (tail : List Index) (target : Encoder In
 
 /-- Any permutation is accounted for by the elementary schemata. This is
 existence from a proposition, not an algorithm extracting a sorting script. -/
-theorem order_cell_exists {first second : List Index} (order : first.Perm second) (target : Encoder Index width) :
+theorem order_cell_exists {first second : List Index} (order : first.Perm second)
+    (target : Encoder Index width) :
     Nonempty (Cell (generate first target) (generate second target)) := by
   induction order with
   | nil => exact ⟨.refl []⟩
@@ -167,7 +189,8 @@ theorem order_cell_exists {first second : List Index} (order : first.Perm second
     exact ⟨.trans one two⟩
 
 theorem order_sound {first second : List Index} (order : first.Perm second)
-    (source target : Encoder Index width) : run (generate first target) source = run (generate second target) source := by
+    (source target : Encoder Index width) : run (generate first target) source =
+      run (generate second target) source := by
   obtain ⟨cell⟩ := order_cell_exists order target
   exact cell.sound source
 

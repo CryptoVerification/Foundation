@@ -1,19 +1,28 @@
-import Foundation.Crypto.Logic.Polygraph.ApproximateGameProduct
+module
 
-/-! A frame may correlate its retained register with the active game input.
+public import Foundation.Crypto.Logic.Polygraph.ApproximateGameProduct
+
+/-!
+# Game frames with correlated registers
+
+A frame may correlate its retained register with the active game input.
 Lifting a path requires preservation of the whole joint law. Conditional
 preservation for each register value constructs this obligation locally.
-The lift is semantic and does not compile the original path into a machine. -/
+The lift is semantic and does not compile the original path into a machine.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.CorrelatedGameFrames
 open Foundation.Probability GameCoherence
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 structure Frame (game : Observed) (C : Type) where
   law : PMF (game.Outcome × C)
   marginal : law.map Prod.fst = game.program.eval
 
-def Frame.observed {game : Observed} {C : Type} (frame : Frame game C) (test : C → Prop) : Observed where
+def Frame.observed {game : Observed} {C : Type} (frame : Frame game C)
+    (test : C → Prop) : Observed where
   Outcome := game.Outcome × C
   program := .sample frame.law
   event s := game.event s.1 ∧ test s.2
@@ -28,13 +37,14 @@ def framedKernel {a b : Observed} {C : Type} (path : GameCoherence.Path a b) :
 def Compatible {a b : Observed} {C : Type} (source : Frame a C) (target : Frame b C)
     (path : GameCoherence.Path a b) : Prop := source.law.bind (framedKernel path) = target.law
 
-theorem joint_project {a b : Observed} {C : Type} (source : Frame a C) (path : GameCoherence.Path a b) :
-    (source.law.bind (fun s => (framedKernel path s).map (fun t => (s,t)))).map
+theorem joint_project {a b : Observed} {C : Type} (source : Frame a C)
+    (path : GameCoherence.Path a b) :
+    (source.law.bind (fun s => (framedKernel path s).map (fun t => (s, t)))).map
       (fun pair => (pair.1.1, pair.2.1)) = path.joint := by
   simp only [framedKernel, PMF.map_bind, PMF.map_comp, Function.comp_def]
   have h := congrArg (fun law : PMF a.Outcome =>
-    law.bind (fun x => (path.kernel x).map (fun y => (x,y)))) source.marginal
-  simpa only [PMF.bind_map, Function.comp_def, Path.joint] using h
+    law.bind (fun x => (path.kernel x).map (fun y => (x, y)))) source.marginal
+  simpa only [PMF.bind_map, Function.comp_def, Path.joint, Kernel.joint] using h
 
 def lift {a b : Observed} {C : Type} (source : Frame a C) (target : Frame b C)
     (test : C → Prop) (path : GameCoherence.Path a b) (preserve : Compatible source target path) :
@@ -50,7 +60,7 @@ def lift {a b : Observed} {C : Type} (source : Frame a C) (target : Frame b C)
   loss := path.loss
   bound := by
     have h := eventProb_map
-      (source.law.bind (fun s => (framedKernel path s).map (fun t => (s,t))))
+      (source.law.bind (fun s => (framedKernel path s).map (fun t => (s, t))))
       (fun pair => (pair.1.1, pair.2.1)) (mismatch a b)
     rw [joint_project] at h
     exact h.symm.trans_le path.mismatch_bound }
@@ -63,7 +73,8 @@ theorem lift_loss {a b : Observed} {C : Type} (source : Frame a C) (target : Fra
     (test : C → Prop) (path : GameCoherence.Path a b) (preserve : Compatible source target path) :
     (lift source target test path preserve).loss = path.loss := rfl
 
-theorem lift_distance {a b : Observed} {C : Type} [Fintype a.Outcome] [Fintype b.Outcome] [Fintype C]
+theorem lift_distance {a b : Observed} {C : Type} [Fintype a.Outcome]
+    [Fintype b.Outcome] [Fintype C]
     (source : Frame a C) (target : Frame b C) (test : C → Prop) (p q : GameCoherence.Path a b)
     (hp : Compatible source target p) (hq : Compatible source target q) :
     FiniteKernelVariation.distance (source.observed test).program.eval
@@ -78,7 +89,8 @@ def liftCell {a b : Observed} {C : Type} [Fintype a.Outcome] [Fintype b.Outcome]
     (source : Frame a C) (target : Frame b C) (test : C → Prop)
     {p q : GameCoherence.Path a b} {δ} (cell : ApproximateGameCoherence.Cell4 p q δ)
     (hp : Compatible source target p) (hq : Compatible source target q) :
-    ApproximateGameCoherence.Cell4 (lift source target test p hp) (lift source target test q hq) δ :=
+    ApproximateGameCoherence.Cell4 (lift source target test p hp)
+      (lift source target test q hq) δ :=
   .generator ⟨by rw [lift_distance]; exact cell.sound.kernel_bound, cell.sound.loss_eq⟩
 
 def liftExact {a b : Observed} {C : Type}
@@ -91,7 +103,7 @@ def liftExact {a b : Observed} {C : Type}
 
 def mixture {game : Observed} {C : Type} (labels : PMF C) (conditional : C → PMF game.Outcome)
     (marginal : labels.bind conditional = game.program.eval) : Frame game C where
-  law := labels.bind (fun c => (conditional c).map (fun x => (x,c)))
+  law := labels.bind (fun c => (conditional c).map (fun x => (x, c)))
   marginal := by
     simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
     change labels.bind (fun c => (conditional c).map id) = _
@@ -100,7 +112,8 @@ def mixture {game : Observed} {C : Type} (labels : PMF C) (conditional : C → P
 theorem compatible_of_fibres {a b : Observed} {C : Type} (labels : PMF C)
     (source : C → PMF a.Outcome) (target : C → PMF b.Outcome)
     (hs : labels.bind source = a.program.eval) (ht : labels.bind target = b.program.eval)
-    (path : GameCoherence.Path a b) (localPreserve : ∀ c ∈ labels.support, (source c).bind path.kernel = target c) :
+    (path : GameCoherence.Path a b) (localPreserve : ∀ c ∈ labels.support,
+      (source c).bind path.kernel = target c) :
     Compatible (mixture labels source hs) (mixture labels target ht) path := by
   unfold Compatible mixture framedKernel
   simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def]
@@ -119,7 +132,8 @@ theorem compatible_seq {a b c : Observed} {C : Type}
     (hp : Compatible source middle p) (hq : Compatible middle target q) :
     Compatible source target (.seq p q) := by
   unfold Compatible at *
-  have same : framedKernel (C := C) (.seq p q) = fun s => (framedKernel p s).bind (framedKernel q) :=
+  have same : framedKernel (C := C) (.seq p q) = fun s =>
+    (framedKernel p s).bind (framedKernel q) :=
     funext (framed_seq p q)
   rw [same, ← PMF.bind_bind, hp, hq]
 
@@ -179,14 +193,14 @@ theorem compatible_copy_stationary {a : Observed} (path : GameCoherence.Path a a
   intro x hx
   have fixed : ∀ y ∈ (path.kernel x).support, y = x := by
     intro y hy
-    have sourceSupported : (x,x) ∈ (tagged a id).law.support :=
-      (PMF.mem_support_map_iff _ _ _).mpr ⟨x,hx,rfl⟩
-    have nextSupported : (y,x) ∈ (framedKernel path (x,x)).support :=
-      (PMF.mem_support_map_iff _ _ _).mpr ⟨y,hy,rfl⟩
-    have jointSupported : (y,x) ∈ ((tagged a id).law.bind (framedKernel path)).support :=
-      (PMF.mem_support_bind_iff _ _ _).mpr ⟨(x,x),sourceSupported,nextSupported⟩
+    have sourceSupported : (x, x) ∈ (tagged a id).law.support :=
+      (PMF.mem_support_map_iff _ _ _).mpr ⟨x, hx, rfl⟩
+    have nextSupported : (y, x) ∈ (framedKernel path (x, x)).support :=
+      (PMF.mem_support_map_iff _ _ _).mpr ⟨y, hy, rfl⟩
+    have jointSupported : (y, x) ∈ ((tagged a id).law.bind (framedKernel path)).support :=
+      (PMF.mem_support_bind_iff _ _ _).mpr ⟨(x, x), sourceSupported, nextSupported⟩
     rw [preserve] at jointSupported
-    obtain ⟨z,_,same⟩ := (PMF.mem_support_map_iff _ _ _).mp jointSupported
+    obtain ⟨z, _, same⟩ := (PMF.mem_support_map_iff _ _ _).mp jointSupported
     exact (congrArg Prod.fst same).symm.trans (congrArg Prod.snd same)
   calc
     path.kernel x = (path.kernel x).bind PMF.pure := (PMF.bind_pure _).symm

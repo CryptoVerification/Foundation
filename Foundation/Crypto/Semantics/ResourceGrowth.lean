@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! Local resource growth bounds for arbitrary probabilistic machines.
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Local bounds on resource growth
+
+Local resource growth bounds for arbitrary probabilistic machines.
 The measure describes the complete physical state chosen by the client.
 Bounds hold on every supported branch, and at every inspected prefix.
-Boundary execution retains its actual cost rather than charging its budget. -/
+Boundary execution retains its actual cost rather than charging its budget.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth
 universe u
 variable {State : Type u} (step : State → PMF State) (size : State → Nat)

@@ -3,24 +3,72 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from audit_axioms import (ROOT, analyse, analyse_modules, check_file, check_probe,
                           cross_duplicates, module_probe, read_manifest)
-from check_public_imports import EXAMPLES, LIBRARY, check, local_graph, mathlib_roots
-from verify import LAKE_BUILD, check_version, readme_examples, verification_table
+from check_public_imports import (EXAMPLES, LIBRARY, check, local_graph, mathlib_roots,
+                                  read_imports, sources, test_targets as lake_test_targets)
+from verify import (LAKE_BUILD, check_version, fetch_mathlib_cache, readme_examples,
+                    verification_summary, verification_table)
 
 
 def info(text):
     return json.dumps({"severity": "information", "data": text})
 
 
+class ExperimentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with patch.object(sys, "path", [str(ROOT / "docs/experiments"), *sys.path]):
+            import lean_support
+        cls.support = lean_support
+
+    def test_names_and_warnings(self):
+        support = self.support
+        report = {"errors": [], "axioms": {"Example.a": [], "Example.b": ["propext"]}}
+        with (patch.object(support.subprocess, "run") as run,
+              patch.object(support, "check_file", return_value=report) as check):
+            run.return_value.returncode = 0
+            actual = support._check_declarations("Foundation.Logic", ["b", "a"], "Example.")
+            self.assertEqual(actual, {"a": [], "b": ["propext"]})
+            self.assertEqual(check.call_args.args[1], ["Example.b", "Example.a"])
+            self.assertEqual(run.call_args.args[0], ["lake", "--wfail", "build", "Foundation.Logic"])
+            report["errors"].append("Lean warning")
+            with self.assertRaisesRegex(RuntimeError, "Lean warning"):
+                support._check_declarations("Foundation.Logic", ["a"], "Example.")
+
+    def test_changed_source(self):
+        support = self.support
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Proof.lean"
+            source.write_text("module")
+            with (patch.object(support, "ROOT", root),
+                  patch.object(support, "_inputs", return_value=[source]),
+                  patch.object(support, "_check_declarations") as check,
+                  patch.object(support, "_prerequisite", return_value={"Proof.lean": "wrong"})):
+                with self.assertRaisesRegex(RuntimeError, "Prerequisite source changed"):
+                    support.verify("script.py", "Foundation", ["x"], prerequisites=["old.py"])
+                check.assert_not_called()
+                check.side_effect = lambda *_: source.write_text("module\nimport Init")
+                with self.assertRaisesRegex(RuntimeError, "Source changed during verification"):
+                    support.verify("script.py", "Foundation", ["x"])
+
+
 class AuditTests(unittest.TestCase):
+    def test_brouwer_sources(self):
+        checker = ROOT / "docs/experiments/classical-bit-encryption-lean-brouwer.py"
+        subprocess.run([sys.executable, checker, "--check-sources"], cwd=ROOT, check=True)
+
     def lean(self, source):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "Probe.lean"
-            path.write_text(source + "\n#print axioms probe\n", encoding="utf-8")
+            path.write_text("module\n\npublic section\n" + source + "\n#print axioms probe\n",
+                            encoding="utf-8")
             return check_file(path, ["probe"], Path(d), in_lake=False)
 
     def test_comment_and_no_axioms(self):
@@ -63,11 +111,23 @@ class AuditTests(unittest.TestCase):
         prime = info("'Namespace.a'' does not depend on any axioms")
         self.assertFalse(analyse(["Namespace.a'"], prime, 0)["errors"])
 
+    def test_lean_identifier_punctuation(self):
+        header = "module\n\nimport Foundation.Machine.Subroutine\n"
+        for name in ("Machine.Program.followedBy_getElem?_halt", "read!", "x'", "φ₁"):
+            self.assertFalse(check_probe(header + f"#print axioms {name}\n", [name]))
+            result = analyse([name], info(f"'{name}' does not depend on any axioms"), 0)
+            self.assertFalse(result["errors"], result)
+            self.assertEqual(result["axioms"], {name: []})
+        for name in ("?hole", "a..b", "A.!", "x #eval true"):
+            self.assertTrue(check_probe(header + f"#print axioms {name}\n", [name]))
+
     def test_direct_queries_only(self):
-        header = "import Foundation.A\n-- sorry inside a comment\n"
+        header = "module\n\nimport Foundation.A\n-- sorry inside a comment\n"
         query = "#print axioms probe\n"
         self.assertFalse(check_probe(header + query, ["probe"]))
-        for extra in ("theorem probe : True := True.intro", "axiom probe : False",
+        self.assertTrue(check_probe(header.removeprefix("module\n") + query, ["probe"]))
+        for extra in ("module", "import all Foundation", "theorem probe : True := True.intro",
+                      "axiom probe : False",
                       '#eval IO.println "fake"', "#print axioms other", "#print axioms probe"):
             self.assertTrue(check_probe(header + extra + "\n" + query, ["probe"]))
         self.assertTrue(check_probe(header, ["probe"]))
@@ -115,8 +175,19 @@ class AuditTests(unittest.TestCase):
         self.assertIn("| build | failed | 42.5 |", table)
         self.assertIn("| interrupted | incomplete | — |", table)
 
+    def test_verification_summary(self):
+        report = {"commands": [], "scope": "full", "archives": "hit", "project_cache": "partial"}
+        self.assertNotIn("Checked axiom dependencies", verification_summary(report))
+        report["coverage"] = {"covered": 7, "default_modules": 3, "public_modules": 5,
+                              "example_modules": 2}
+        report["audit"] = {"declarations": 2400, "unique": 8}
+        summary = verification_summary(report)
+        self.assertIn("7 local modules", summary)
+        self.assertIn("2,400 declarations", summary)
+        self.assertIn("8 individually tracked names", summary)
+
     def test_readme_examples(self):
-        code = "import Foundation\n"
+        code = "module\n\nimport Foundation\n"
         markdown = f"```lean\n{code}```\n```sh\nlake build\n```\n```lean\n{code}```"
         self.assertEqual(readme_examples(markdown), [code, code])
         for empty in ["no examples", "```lean\n\n```"]:
@@ -135,10 +206,10 @@ class AuditTests(unittest.TestCase):
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
             # Informational output from examples is allowed.
-            source.write_text("#check Nat\n")
+            source.write_text("module\n\n#check Nat\n")
             clean = build(*LAKE_BUILD)
             self.assertEqual(clean.returncode, 0, clean.stdout)
-            source.write_text("example (unused : Nat) : True := True.intro\n")
+            source.write_text("module\n\nexample (unused : Nat) : True := True.intro\n")
             fresh = build(*LAKE_BUILD)
             self.assertIn("warning: Probe.lean", fresh.stdout)
             self.assertNotEqual(fresh.returncode, 0, fresh.stdout)
@@ -149,6 +220,47 @@ class AuditTests(unittest.TestCase):
             self.assertIn("warning: Probe.lean", replay.stdout)
             self.assertNotEqual(replay.returncode, 0, replay.stdout)
 
+    def test_lake_test_driver(self):
+        self.assertIn(LIBRARY, lake_test_targets())
+        self.assertIn(EXAMPLES, lake_test_targets())
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "lakefile.toml"
+            driver = 'testDriver = "Checks"\n[[lean_lib]]\nname = "Checks"\n'
+            for bad in ["", driver, driver + 'roots = ["Other"]',
+                        driver + 'roots = ["Foundation.A", "Foundation.A"]']:
+                with self.subTest(config=bad), self.assertRaises(ValueError):
+                    path.write_text(bad)
+                    lake_test_targets(path)
+
+    def test_module_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / "Foundation.lean"
+            path.write_text("/- /- import X -/ -/\nmodule\n\npublic import Foundation.A\n"
+                            "import Foundation.B\nmeta import Foundation.A\n"
+                            "public meta import Foundation.C\n")
+            imports, exports = read_imports(sources(root))
+            self.assertEqual(imports, {"Foundation": ["Foundation.A", "Foundation.B", "Foundation.C"]})
+            self.assertEqual(exports, {"Foundation": ["Foundation.A"]})
+            path.write_text("module\npublic import Foundation.A\nimport Foundation.A\n")
+            with self.assertRaisesRegex(ValueError, "Duplicate imports"):
+                read_imports(sources(root))
+            path.write_text("-- module\nimport Foundation.A\n")
+            with self.assertRaisesRegex(ValueError, "Missing module header"):
+                read_imports(sources(root))
+
+    def test_module_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            src = root / "Foundation"
+            (src / "A").mkdir(parents=True)
+            (src / "A/B.lean").touch()
+            self.assertEqual(sources(root)["Foundation.A.B"], src / "A/B.lean")
+            # A dotted filename could otherwise mask a nested module in the full audit.
+            (src / "A.B.lean").touch()
+            with self.assertRaisesRegex(ValueError, "Invalid local module path"):
+                sources(root)
+
     def test_public_coverage(self):
         targets = [LIBRARY, EXAMPLES]
         graph = {"Foundation": ["Foundation.A"], "Foundation.A": ["Foundation.B"],
@@ -156,36 +268,43 @@ class AuditTests(unittest.TestCase):
                  EXAMPLES: ["Foundation.Examples.Test"], "Foundation.Examples.Test": ["Foundation.C"]}
         # Even though Test sees C, C must be independently reachable by clients.
         with self.assertRaisesRegex(ValueError, "Foundation.C"):
-            check(graph, targets)
+            check(graph, targets, graph)
         graph[LIBRARY].append("Foundation.C")
-        report = check(graph, targets)
-        self.assertEqual(report["default_modules"], 2)
-        self.assertEqual(report["public_modules"], 4)
+        with self.assertRaisesRegex(ValueError, "Foundation.C"):
+            check(graph, targets, {**graph, LIBRARY: ["Foundation"]})
+        report = check(graph, targets, graph)
+        self.assertEqual(report["default_modules"], 3)
+        self.assertEqual(report["public_modules"], 5)
         self.assertEqual(report["example_modules"], 2)
-        self.assertEqual(report["covered"], 6)
+        self.assertEqual(report["covered"], 7)
         with self.assertRaisesRegex(ValueError, "Missing build target"):
-            check(graph, [LIBRARY])
+            check(graph, [LIBRARY], graph)
         with self.assertRaisesRegex(ValueError, "Missing local module"):
-            check(graph, [*targets, "Foundation.D"])
+            check(graph, [*targets, "Foundation.D"], graph)
         graph[EXAMPLES] = []
         with self.assertRaisesRegex(ValueError, "Foundation.Examples.Test"):
-            check(graph, targets)
+            check(graph, targets, graph)
 
     def test_subject_coverage(self):
-        scheme = "Foundation.Constructions.Symmetric.Scheme"
+        scheme = "Foundation.Symmetric.Scheme"
         # A direct All import would hide the omission from Symmetric.
         graph = {"Foundation": [], LIBRARY: ["Foundation", "Foundation.Symmetric", scheme],
                  "Foundation.Symmetric": [], scheme: [], EXAMPLES: []}
         with self.assertRaisesRegex(ValueError, "Missing from Foundation.Symmetric"):
-            check(graph, [LIBRARY, EXAMPLES])
+            check(graph, [LIBRARY, EXAMPLES], graph)
         graph["Foundation.Symmetric"].append(scheme)
-        check(graph, [LIBRARY, EXAMPLES])
+        with self.assertRaisesRegex(ValueError, "Missing from Foundation.Symmetric"):
+            check(graph, [LIBRARY, EXAMPLES], {**graph, "Foundation.Symmetric": []})
+        check(graph, [LIBRARY, EXAMPLES], graph)
 
-    def test_quick_cache_roots(self):
+    def test_mathlib_cache_roots(self):
         imports = {
             "Foundation": ["Foundation.A", "Mathlib.B", "Init", "MathlibOther"],
             "Foundation.A": ["Mathlib.B", "Mathlib.A"],
             "Foundation.Unused": ["Mathlib"],
+            LIBRARY: ["Foundation", "Foundation.Extra"],
+            EXAMPLES: ["Foundation.Examples.Trace", "Mathlib.D"],
+            "Foundation.Extra": ["Mathlib.E", "Foundation.A"],
             "Foundation.Examples.Trace": ["Mathlib.C"],
         }
         graph = local_graph(imports)
@@ -194,20 +313,34 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(roots, ["Mathlib.A", "Mathlib.B", "Mathlib.C"])
         self.assertEqual(mathlib_roots(imports, graph, ["Foundation.Unused"]), ["Mathlib"])
 
+        full = mathlib_roots(imports, graph, [LIBRARY, EXAMPLES])
+        self.assertEqual(full, [*roots, "Mathlib.D", "Mathlib.E"])
+        calls = []
+        fetch_mathlib_cache(lambda *cmd: calls.append(cmd), full)
+        self.assertEqual(calls[-1][-len(full) - 1:], ("get", *full))
+        fetch_mathlib_cache(lambda *args: self.fail("unrestricted cache download"), [])
+
     def test_import_boundaries(self):
         for source, dependency, reason in [
             ("Foundation.Bits", "Foundation.Probability.Bits", "outside Foundation.Bits"),
             ("Foundation.Logic.A", "Foundation.Probability.B", "outside Foundation.Logic"),
             ("Foundation.Probability.A", "Foundation.Crypto.B", "outside Foundation.Probability"),
             ("Foundation.Crypto.Proof", "Foundation.Crypto.Model", "syntax imports semantics"),
-            ("Foundation.Crypto.Backend", "Foundation.Constructions.B", "outside Foundation.Crypto"),
+            ("Foundation.Crypto.Backend", "Foundation.Hash.B", "outside Foundation.Crypto"),
             ("Foundation.Crypto.Diagram", "Foundation.Crypto.Bounds", "syntax imports semantics"),
             ("Foundation.Crypto.Core.A", "Foundation.Crypto.Proof", "outside Foundation.Crypto.Core"),
             ("Foundation.Crypto.Semantics.A", "Foundation.Crypto.Model", "outside Foundation.Crypto.Semantics"),
             ("Foundation.Crypto.Backend", "Foundation.Symmetric", "outside Foundation.Crypto"),
-            ("Foundation.Notions.PKE", "Foundation.Constructions.B", "outside Foundation.Notions"),
-            ("Foundation.A", "Foundation.Crypto.Semantics.Machine.B", "Default import"),
-            ("Foundation.A", "Foundation.Crypto.Semantics.Oracle.B", "Default import"),
+            ("Foundation.Notions.PKE", "Foundation.Symmetric.B", "outside Foundation.Notions"),
+            ("Foundation.Crypto.Semantics.A", "Foundation.Machine.B", "outside Foundation.Crypto.Semantics"),
+            ("Foundation.Crypto.Semantics.A", "Foundation.Oracle.B", "outside Foundation.Crypto.Semantics"),
+            ("Foundation.Machine.A", "Foundation.Oracle.B", "outside Foundation.Machine"),
+            ("Foundation.Oracle.A", "Foundation.Symmetric.B", "outside Foundation.Oracle"),
+            ("Foundation.Hash.A", "Foundation.Symmetric.B", "outside Foundation.Hash"),
+            ("Foundation.A", "Foundation.Hash.B", "Default import"),
+            ("Foundation.A", "Foundation.Machine.B", "Default import"),
+            ("Foundation.A", "Foundation.Oracle.B", "Default import"),
+            ("Foundation.Probability", "Foundation.Probability.Measurable", "Default import"),
             ("Foundation.ExamplesExtra", "Foundation.Examples.Test", "imports examples"),
         ]:
             with self.subTest(edge=(source, dependency)):
@@ -215,14 +348,18 @@ class AuditTests(unittest.TestCase):
                          LIBRARY: ["Foundation"], EXAMPLES: []}
                 graph["Foundation" if reason == "Default import" else LIBRARY].append(source)
                 with self.assertRaisesRegex(ValueError, reason) as result:
-                    check(graph, [LIBRARY, EXAMPLES])
+                    check(graph, [LIBRARY, EXAMPLES], graph)
                 self.assertIn(f"{source} -> {dependency}", str(result.exception))
 
     def test_duplicate_import_below_root(self):
-        graph = {"Foundation": [], LIBRARY: ["Foundation", "Foundation.A"],
-                 "Foundation.A": ["Foundation", "Foundation"], EXAMPLES: []}
-        with self.assertRaisesRegex(ValueError, "Duplicate imports in Foundation.A"):
-            check(graph, [LIBRARY, EXAMPLES])
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "Foundation").mkdir()
+            (root / "Foundation.lean").write_text("module\n\npublic import Foundation.A\n")
+            (root / "Foundation/A.lean").write_text(
+                "module\n\nmeta import Lean\npublic meta import Lean\n")
+            with self.assertRaisesRegex(ValueError, "Duplicate imports in Foundation.A"):
+                read_imports(sources(root))
 
     def test_module_results(self):
         valid = info("Foundation.A 5 2 1")
@@ -248,7 +385,7 @@ class AuditTests(unittest.TestCase):
             ):
                 module = f"Foundation.{name}"
                 path = Path("Foundation") / f"{name}.lean"
-                (root / path).write_text(source + "\n", encoding="utf-8")
+                (root / path).write_text("module\n\n" + source + "\n", encoding="utf-8")
                 subprocess.run(["lean", "-o", path.with_suffix(".olean"), path],
                                cwd=root, env=env, check=True)
                 result = subprocess.run(["lean", "--json", "--stdin"], cwd=root, env=env,

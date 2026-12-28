@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.GuardedSimulation
-import Foundation.Examples.VirtualCell
+module
+
+public import Foundation.Examples.VirtualCell
+public import Foundation.Machine.Guarded.Simulation
+
+/-!
+# The guarded machine compiler
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 
@@ -52,14 +60,14 @@ example (cell : Option Bool) (before after : List (Option Bool)) (other : Tape) 
 
 example (input output : Tape) :
     evalConfigWithin (compile guardedSource)
-      ((VirtualCell.start input output).rebasePc 68) 5 =
+      ((Configuration.ofTapes input output).rebasePc 68) 5 =
       sampleBit.map (fun bit =>
         (VirtualCell.finish .output (some bit) input output).resumeAt 136) :=
   compile_randomBit_eval guardedSource 1 .output (by decide) rfl input output
 
 example (bit : Bool) :
     RunsFor (compile guardedSource)
-      ((VirtualCell.start savedCallerTape virtualCellInput).rebasePc 68)
+      ((Configuration.ofTapes savedCallerTape virtualCellInput).rebasePc 68)
       ((VirtualCell.finish .output (some bit) savedCallerTape virtualCellInput).resumeAt 136)
       5 := compile_randomBit_runs guardedSource 1 .output (by decide) rfl
     bit savedCallerTape virtualCellInput
@@ -68,10 +76,10 @@ example (bit : Bool) :
 the resulting data bit is exactly fair after restoring the head. -/
 example (input output : Tape) :
     eventProb (evalConfigWithin (compile guardedSource)
-      ((VirtualCell.start input output).rebasePc 68) 5)
+      ((Configuration.ofTapes input output).rebasePc 68) 5)
       (fun c => c.outputTape.right.head? = some (some true)) = 1 / 2 := by
   have hEval : evalConfigWithin (compile guardedSource)
-      ((VirtualCell.start input output).rebasePc 68) 5 =
+      ((Configuration.ofTapes input output).rebasePc 68) 5 =
       sampleBit.map (fun bit =>
         (VirtualCell.finish .output (some bit) input output).resumeAt 136) :=
     compile_randomBit_eval guardedSource 1 .output (by decide) rfl input output
@@ -82,19 +90,19 @@ example (input output : Tape) :
       ((fun bit => (VirtualCell.finish .output (some bit) input output).resumeAt 136) ⁻¹'
         {c : Configuration | c.outputTape.right.head? = some (some true)}) = {true} := by
     ext bit
-    cases bit <;> simp [VirtualCell.finish, VirtualCell.start, VirtualCell.replacePair,
+    cases bit <;> simp [VirtualCell.finish, Configuration.ofTapes, VirtualCell.replacePair,
       VirtualCell.code, Configuration.updateTape, Configuration.resumeAt]
   rw [hpre]
   simp [sampleBit, uniform]
 
 example : RunsFor (compile guardedSource)
-    ((VirtualCell.start savedCallerTape virtualCellInput).rebasePc 0)
+    ((Configuration.ofTapes savedCallerTape virtualCellInput).rebasePc 0)
     ((VirtualCell.finish .output (some false) savedCallerTape virtualCellInput).resumeAt 68)
     5 := compile_write_runs guardedSource 0 .output (some false) (by decide) rfl
   savedCallerTape virtualCellInput
 
 example : RunsFor (compile guardedSource)
-    ((VirtualCell.start savedCallerTape virtualCellInput).rebasePc 340)
+    ((Configuration.ofTapes savedCallerTape virtualCellInput).rebasePc 340)
     ((VirtualCell.finish .output none savedCallerTape virtualCellInput).resumeAt 408)
     5 := compile_write_runs guardedSource 5 .output none (by decide) rfl
   savedCallerTape virtualCellInput
@@ -102,13 +110,13 @@ example : RunsFor (compile guardedSource)
 /-- Existing cells need four transitions. At the blank right frontier,
 eight transitions create the new `00` pair using actual machine writes. -/
 example : RunsFor (compile guardedSource)
-    ((VirtualCell.start virtualCellInput savedCallerTape).rebasePc 272)
+    ((Configuration.ofTapes virtualCellInput savedCallerTape).rebasePc 272)
     ((VirtualCell.moveRightFinish .input virtualCellInput savedCallerTape).resumeAt 340)
     4 := compile_moveRight_runs guardedSource 4 .input (by decide) rfl
   virtualCellInput savedCallerTape
 
 example : RunsFor (compile guardedSource)
-    ((VirtualCell.start virtualCellFrontier savedCallerTape).rebasePc 272)
+    ((Configuration.ofTapes virtualCellFrontier savedCallerTape).rebasePc 272)
     ((VirtualCell.moveRightFinish .input virtualCellFrontier savedCallerTape).resumeAt 340)
     8 := compile_moveRight_runs guardedSource 4 .input (by decide) rfl
   virtualCellFrontier savedCallerTape

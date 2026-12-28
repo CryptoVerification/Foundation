@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Resource.Measure
-import Foundation.Crypto.Semantics.Security.Asymptotic
-import Foundation.Examples.AdversaryFamily
+module
+
+public import Foundation.Crypto.Semantics.Resource.Measure
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+public import Foundation.Examples.AdversaryFamily
+
+/-!
+# Choosing a resource measure
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ResourceMeasure
 

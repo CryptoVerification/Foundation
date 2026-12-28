@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Oracle.FailureCallback
+module
 
-/-! An arbitrary malformed-length request is rejected and the resumed
+public import Foundation.Oracle.FailureCallback
+
+/-!
+# A failure callback for malformed lengths
+
+An arbitrary malformed-length request is rejected and the resumed
 source executes its actual halt instruction. Key generation and source-call
-capture precede the entry of this handler example and are not included. -/
+capture precede the entry of this handler example and are not included.
+-/
+
+@[expose] public section
+
 namespace Foundation.FailureCallbackExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
@@ -21,10 +30,12 @@ def final (input : Machine.PreparationCheck.FailureInput) : FailureCallback.Cont
   .calling (Machine.PairPreparation.operand [] input.first input.firstTail)
     (Machine.PairPreparation.operand [] input.second input.secondTail)
     (.source ⟨state, .running { (saved sourceInput input) with
-      outputTape := ResponseLoading.loaded [false], halted := true }, (input.second, [false]) :: trace⟩)
+      outputTape := Machine.Tape.ofPacket [false], halted := true },
+        (input.second, [false]) :: trace⟩)
 
 noncomputable def stop (input : Machine.PreparationCheck.FailureInput) :
-    Procedure (FailureCallback.step code oracle (saved sourceInput input) state trace input.second) Unit Unit :=
+    Procedure (FailureCallback.step code oracle (saved sourceInput input) state trace
+      input.second) Unit Unit :=
   Procedure.ofFixed _
     (fun _ => FailureCallback.resumed (saved sourceInput input) state trace input.second input)
     (fun _ _ => final sourceInput state trace input)
@@ -32,7 +43,8 @@ noncomputable def stop (input : Machine.PreparationCheck.FailureInput) :
     (fun _ => by
       simp [TimedExecution.eval, FailureCallback.step, FailureCallback.resumed, NativeCallback.step,
         NativeCallback.resumed, saved, code, Reification.timedStep, Reification.terminal,
-        Reification.perform, Reification.action, transition, Machine.Instruction.next, final, PMF.pure_map])
+        Reification.perform, Reification.action, transition, Machine.Instruction.next,
+          final, PMF.pure_map])
 
 noncomputable def complete (input : Machine.PreparationCheck.FailureInput) :=
   (FailureCallback.whole code oracle (saved sourceInput input) state trace input.second input).seq
@@ -45,11 +57,13 @@ noncomputable def complete (input : Machine.PreparationCheck.FailureInput) :=
 theorem budget (input : Machine.PreparationCheck.FailureInput) :
     (complete oracle sourceInput state trace input).budget () =
       12 * Machine.PreparationCheck.consumed input + 25 := by
-  change (FailureCallback.whole code oracle (saved sourceInput input) state trace input.second input).budget () + 1 = _
+  change (FailureCallback.whole code oracle (saved sourceInput input) state trace input.second
+    input).budget () + 1 = _
   rw [FailureCallback.budget]
 
 theorem run (input : Machine.PreparationCheck.FailureInput) :
-    TimedExecution.eval (FailureCallback.step code oracle (saved sourceInput input) state trace input.second)
+    TimedExecution.eval (FailureCallback.step code oracle (saved sourceInput input)
+      state trace input.second)
       (12 * Machine.PreparationCheck.consumed input + 25)
       (.preparing (.preparing (.reading
         (Machine.PairPreparation.operand [] input.first input.firstTail)
@@ -64,7 +78,8 @@ theorem run (input : Machine.PreparationCheck.FailureInput) :
   simp only [complete, Procedure.seq] at h
   rw [FailureCallback.whole_semantics] at h
   simpa [stop, Procedure.reindex, Procedure.ofFixed, PMF.pure_map,
-    FailureCallback.whole, FailureCallback.preparation, Procedure.seq, Procedure.liftBoundary] using h
+    FailureCallback.whole, FailureCallback.preparation, Procedure.seq,
+      Procedure.liftBoundary] using h
 
 def terminal : FailureCallback.Control State → Bool
   | .calling _ _ (.source frame) => Reification.terminal frame.control

@@ -1,13 +1,22 @@
-import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+module
 
-/-! One explicit categorical critical overlap extends the partial cartesian
+public import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+
+/-!
+# A critical overlap of the categorical unit laws
+
+One explicit categorical critical overlap extends the partial cartesian
 higher presentation. The old basis cannot compare the two unit reductions at
-an atomic identity. This addition resolves that family only, not all overlaps. -/
+an atomic identity. This addition resolves that family only, not all overlaps.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.UnitCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
-inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q → ProofTrack p q → Type where
+inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q →
+    ProofTrack p q → Type where
   | existing {a b} {p q : Wire a b} {first second : ProofTrack p q}
       (old : Cartesian.Higher.Generator first second) : Generator first second
   | unit (a : Shape Atom) :
@@ -22,14 +31,16 @@ def Generator.code : {a b : Shape Atom} → {p q : Wire a b} → {first second :
   | _, _, _, _, _, _, .unit _ => ⟨18, by decide⟩
   | _, _, _, _, _, _, .placed _ child => child.code
 
-theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
+theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b}
+    {first second : ProofTrack p q}
     (generator : Generator first second) : stepCount first ≤ 3 ∧ stepCount second ≤ 3 := by
   induction generator with
   | existing old => exact old.boundaries_bounded
   | unit => change 1 ≤ 3 ∧ 1 ≤ 3; decide
   | placed place child ih => simpa only [Placement.track_count] using ih
 
-abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) := Four Generator first second
+abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) :=
+  Four Generator first second
 
 def unitCell (a : Shape Atom) :
     Cell (.step (.root (Cartesian.Root.leftId (Wire.identity a))))

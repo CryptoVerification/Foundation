@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.MultiplyGuessCompletion
-import Foundation.Examples.GuessCompletion
+module
+
+public import Foundation.Examples.GuessCompletion
+public import Foundation.Machine.MultiplyGuessCompletion
+
+/-!
+# Completing the guess after multiplication
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.MultiplyGuessCompletion
 
@@ -31,25 +39,30 @@ def demoTailBudget : Nat :=
     [] [] [] [] [] [] [] [] [] [] {} {}
 
 def demoBudget : Nat :=
-  storedFramedCallTraceBudget (fun _ => 1) [] [] (canonicalMessageBits [] [] []) [] demoMultiplyRequest +
+  storedFramedCallTraceBudget (fun _ => 1) [] [] (canonicalMessageBits [] [] [])
+    [] demoMultiplyRequest +
     (demoTailBudget + 1)
 
 /-- The empty-result call is a protocol test, not a cryptographic multiplication
 claim. The same native wrapper executes that call, then a genuine randomized
 tagged guess, and returns exactly its comparison with the saved challenge. -/
 example (challenge : Bool) :
-    (evalConfigWithin (multiplyThenGuessCompile [.halt] randomTaggedGuess) (demoStart challenge) demoBudget).map
+    (evalConfigWithin (multiplyThenGuessCompile [.halt] randomTaggedGuess)
+      (demoStart challenge) demoBudget).map
       (fun c => (c.halted, c.outputBits)) =
-      (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4).map
+      (evalConfigWithin randomTaggedGuess (preparedSource
+          (guessFromProductRequest 0 [] [] [] [])) 4).map
         (fun c => (true, [taggedGuessValue c.outputBits == challenge])) := by
   exact multiplyThenGuessCompile_correct [.halt] randomTaggedGuess (fun _ => 1) (fun _ => 4)
     [] [] [] 0 [] [] [] [] [] [] [] [] [] [] challenge {} {} 0
     (haltInstruction_haltsWithin _) (emptyResult_correct _) (randomTaggedGuess_haltsWithin _)
 
 example (challenge : Bool) (c : Configuration)
-    (run : PaddedRunsFor (multiplyThenGuessCompile [.halt] randomTaggedGuess) (demoStart challenge) c demoBudget) :
+    (run : PaddedRunsFor (multiplyThenGuessCompile [.halt] randomTaggedGuess)
+      (demoStart challenge) c demoBudget) :
     c.halted = true := by
-  exact multiplyThenGuessCompile_correct_haltsFrom [.halt] randomTaggedGuess (fun _ => 1) (fun _ => 4)
+  exact multiplyThenGuessCompile_correct_haltsFrom [.halt] randomTaggedGuess
+    (fun _ => 1) (fun _ => 4)
     [] [] [] 0 [] [] [] [] [] [] [] [] [] [] challenge {} {} 0
     (haltInstruction_haltsWithin _) (emptyResult_correct _) (randomTaggedGuess_haltsWithin _) c run
 
@@ -60,9 +73,11 @@ example (challenge : Bool) :
       (prepareMultiplyOperandsStart []
         (some challenge :: savedOutputBlocks (storedGuessBackBlocks [] [] {} {})) [] 0
         [] [] [] [] [] (canonicalMessageBits [] [] []) [])
-      (prepareMultiplyOperandsSteps 0 [] [] [] [] [] (canonicalMessageBits [] [] []) [] + (demoBudget + 1))).map
+      (prepareMultiplyOperandsSteps 0 [] [] [] [] [] (canonicalMessageBits [] [] []) [] +
+        (demoBudget + 1))).map
         (fun c => (c.halted, c.outputBits)) =
-      (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4).map
+      (evalConfigWithin randomTaggedGuess (preparedSource
+          (guessFromProductRequest 0 [] [] [] [])) 4).map
         (fun c => (true, [taggedGuessValue c.outputBits == challenge])) := by
   exact operandsMultiplyGuessCompile_correct [.halt] randomTaggedGuess (fun _ => 1) (fun _ => 4)
     [] [] [] 0 [] [] [] [] [] [] [] [] [] [] challenge {} {} 0
@@ -76,7 +91,8 @@ example (before beforeOutput : List (Option Bool))
     (inputBlanks outputBlanks : Nat) :
     let start := prepareStoredCallStart (originalPrefix.reverse.map some ++ none :: before)
       beforeOutput original reply canonical selected request inputBlanks outputBlanks
-    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess randomTaggedGuess) start finish
+    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess
+      randomTaggedGuess) start finish
       (multiplyGuessRetainedBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true :=
   multiplyThenGuessCompile_haltsFrom_retained_frontiers randomTaggedGuess randomTaggedGuess 4 0 4 0
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
@@ -93,17 +109,21 @@ example (before savedOutput : List (Option Bool)) (n : Nat)
     (instanceBits first second last reply canonical selected : List Bool) (blanks : Nat) :
     let start := (prepareMultiplyOperandsFinish before savedOutput (List.replicate blanks none)
       n instanceBits first second last reply canonical selected).resumeAt 0
-    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess randomTaggedGuess) start finish
+    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess
+      randomTaggedGuess) start finish
       (multiplyGuessRetainedBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true := by
   dsimp only
   rw [prepareMultiplyOperandsFinish_call_layout]
   let storedPublicPrefix := encodeSecurityParameter n ++ frame instanceBits ++
-    encodeSecurityParameter (FiniteBitEncoding.delimit first ++ FiniteBitEncoding.delimit second ++ last).length ++
+    encodeSecurityParameter (FiniteBitEncoding.delimit first ++
+      FiniteBitEncoding.delimit second ++ last).length ++
     FiniteBitEncoding.delimit first ++ FiniteBitEncoding.delimit second
-  have h := multiplyThenGuessCompile_haltsFrom_retained_frontiers randomTaggedGuess randomTaggedGuess 4 0 4 0
+  have h := multiplyThenGuessCompile_haltsFrom_retained_frontiers randomTaggedGuess
+    randomTaggedGuess 4 0 4 0
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
-    before (none :: selected.reverse.map some ++ none :: savedOutput) storedPublicPrefix last reply canonical selected
+    before (none :: selected.reverse.map some ++ none :: savedOutput) storedPublicPrefix last
+      reply canonical selected
     (encodeSecurityParameter n ++ frame instanceBits ++ frame selected ++ frame last)
     blanks (instanceBits.length + 1 - (2 * last.length + 1))
   simpa only [storedPublicPrefix, List.reverse_append, List.map_append, List.append_assoc,
@@ -119,11 +139,14 @@ example :
       left := [some true]
       current := some false
       right := [none, some false, some false, none, some true, none, none] }
-    let start : Configuration := { inputTape := input, outputTape := { left := [some false, some true, none] } }
-    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess randomTaggedGuess) start finish
+    let start : Configuration := { inputTape := input, outputTape :=
+      { left := [some false, some true, none] } }
+    ∀ finish, PaddedRunsFor (multiplyThenGuessCompile randomTaggedGuess
+      randomTaggedGuess) start finish
       (multiplyGuessRetainedSuffixBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true := by
   dsimp only
-  apply multiplyThenGuessCompile_haltsFrom_retained_suffix randomTaggedGuess randomTaggedGuess 4 0 4 0
+  apply multiplyThenGuessCompile_haltsFrom_retained_suffix randomTaggedGuess
+    randomTaggedGuess 4 0 4 0
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
     _ _ 0 [true, false] [false, false] [true] [] 0 1

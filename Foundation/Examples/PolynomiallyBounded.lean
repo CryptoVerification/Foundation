@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+
+/-!
+# Polynomially bounded functions
+-/
+
+public section
 
 open Filter
 

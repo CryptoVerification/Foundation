@@ -1,11 +1,20 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitCartesianUnitCritical
-import Foundation.Logic.Polygraph.StructuralCartesianCategoryPeaks
-import Foundation.Logic.Polygraph.StructuralCartesianCompositionTransport
+module
 
-/-! Retain the previous mixed unit-critical presentation and embed the
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitCartesianUnitCritical
+public import Foundation.Logic.Polygraph.StructuralCartesianCategoryPeaks
+public import Foundation.Logic.Polygraph.StructuralCartesianCompositionTransport
+
+/-!
+# Categorical critical diagrams in mixed circuits
+
+Retain the previous mixed unit-critical presentation and embed the
 explicit categorical critical diagrams and transported composition coherence.
 First-level rules and checked models are unchanged. Full mixed completeness
-and arbitrary cartesian coherence are not inferred. -/
+and arbitrary cartesian coherence are not inferred.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.CartesianCategoryCritical
 open Foundation.Probability
 open Foundation.Logic.Polygraph
@@ -13,12 +22,15 @@ open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {original : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
-inductive Generator (old : HigherBasis original) : {a b : Port signature} → {p q : Circuit signature a b} →
-    RewriteTrack (relators := rules original) p q → RewriteTrack (relators := rules original) p q → Type where
-  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators := rules original) p q}
-      (generator : (CartesianUnitCritical.basis old).Generator first second) : Generator old first second
+inductive Generator (old : HigherBasis original) : {a b : Port signature} →
+    {p q : Circuit signature a b} →
+    RewriteTrack (relators := rules original) p q → RewriteTrack (relators :=
+      rules original) p q → Type where
+  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators :=
+      rules original) p q}
+      (generator : (CartesianUnitCritical.basis old).Generator first second) :
+        Generator old first second
   | pure {a b} {p q : Wiring signature a b} {first second : Cartesian.ProofTrack p q}
       (generator : Cartesian.Higher.CategoryCritical.Generator first second) :
       Generator old (wireTrack first) (wireTrack second)
@@ -36,11 +48,13 @@ def baseBasis (old : HigherBasis original) : HigherBasis (rules original) where
         simp only [wireTrack_support]
         exact ⟨Finset.Subset.refl _, Finset.Subset.refl _⟩
 
-def basis (old : HigherBasis original) : HigherBasis (rules original) := contextualBasis (baseBasis old)
+def basis (old : HigherBasis original) : HigherBasis (rules original) :=
+  contextualBasis (baseBasis old)
 
 def embedOld (old : HigherBasis original) {a b : Port signature} : {p q : Circuit signature a b} →
     {first second : RewriteTrack (relators := rules original) p q} →
-    PresentedCell (CartesianUnitCritical.basis old) first second → PresentedCell (basis old) first second
+    PresentedCell (CartesianUnitCritical.basis old) first second →
+      PresentedCell (basis old) first second
   | _, _, _, _, .refl path => .refl path
   | _, _, _, _, .generator generator => .generator (.root (.existing generator))
   | _, _, _, _, .symm child => (embedOld old child).symm
@@ -61,7 +75,8 @@ theorem embedOld_support (old : HigherBasis original) {a b} {p q : Circuit signa
     ContextualGenerator.support, baseBasis]
 
 def embedPure (old : HigherBasis original) {a b : Port signature} : {p q : Wiring signature a b} →
-    {first second : Cartesian.ProofTrack p q} → Cartesian.Higher.CategoryCritical.Cell first second →
+    {first second : Cartesian.ProofTrack p q} →
+      Cartesian.Higher.CategoryCritical.Cell first second →
     PresentedCell (basis old) (wireTrack first) (wireTrack second)
   | _, _, _, _, .refl path => .refl (wireTrack path)
   | _, _, _, _, .generator generator => .generator (.root (.pure generator))
@@ -76,10 +91,15 @@ def embedPure (old : HigherBasis original) {a b : Port signature} : {p q : Wirin
   | _, _, _, _, .rightInv path => .rightInv (wireTrack path)
 
 theorem embedPure_support (old : HigherBasis original) {a b} {p q : Wiring signature a b}
-    {first second : Cartesian.ProofTrack p q} (cell : Cartesian.Higher.CategoryCritical.Cell first second) :
+    {first second : Cartesian.ProofTrack p q}
+      (cell : Cartesian.Higher.CategoryCritical.Cell first second) :
     PresentedCell.support (embedPure old cell) = ∅ := by
-  induction cell <;> simp_all only [embedPure, PresentedCell.support, basis, contextualBasis,
-    ContextualGenerator.support, baseBasis, wireTrack_support, Finset.union_empty]
+  induction cell with
+  | generator => rfl
+  | symm _ ih | inverse _ ih => exact ih
+  | trans _ _ one two | comp _ _ one two =>
+      exact (congrArg₂ (· ∪ ·) one two).trans (Finset.union_empty _)
+  | _ => simp only [embedPure, PresentedCell.support, wireTrack_support, Finset.union_empty]
 
 def unitCell (old : HigherBasis original) (a : Port signature) :=
   embedPure old (Cartesian.Higher.CategoryCritical.unitCell a)
@@ -88,26 +108,34 @@ theorem unitCell_support (old : HigherBasis original) (a : Port signature) :
     PresentedCell.support (unitCell old a) = ∅ := embedPure_support _ _
 
 theorem pure_context_support (old : HigherBasis original) {a b c d} {p q : Wiring signature a b}
-    {first second : Cartesian.ProofTrack p q} (cell : Cartesian.Higher.CategoryCritical.Cell first second)
+    {first second : Cartesian.ProofTrack p q}
+      (cell : Cartesian.Higher.CategoryCritical.Cell first second)
     (place : Placement (signature := signature) a b c d) :
     PresentedCell.support ((embedPure old cell).whisker place) = place.needs := by
-  rw [PresentedCell.whisker_support, embedPure_support, Finset.empty_union]
+  calc
+    _ = (embedPure old cell).support ∪ place.needs :=
+      PresentedCell.whisker_support place (embedPure old cell)
+    _ = _ := by rw [embedPure_support, Finset.empty_union]
 
 theorem pure_repaired_joint (oldBasis : HigherBasis original)
     {State Context : Type} {old updated : Requirement → Prop} {Value : signature.PortAtom → Type}
     (model : CheckedModel original updated Value State) {a b c d} {p q : Wiring signature a b}
-    {first second : Cartesian.ProofTrack p q} (cell : Cartesian.Higher.CategoryCritical.Cell first second)
+    {first second : Cartesian.ProofTrack p q}
+      (cell : Cartesian.Higher.CategoryCritical.Cell first second)
     (place : Placement (signature := signature) a b c d) (changed : Finset Requirement)
     (cached : Holds old place.needs) (unchanged : ∀ label ∉ changed, old label → updated label)
     (rechecked : Holds updated (fresh place.needs changed))
     (law : PMF (Context × (State × Bundle Value c))) :
     ∃ left : Holds updated (place.apply (.wire p)).needs,
     ∃ right : Holds updated (place.apply (.wire q)).needs,
-      law.bind (fun past => (evaluate model.base (place.apply (.wire p)) left past.2.1 past.2.2).map (fun next => (past, next))) =
-        law.bind (fun past => (evaluate model.base (place.apply (.wire q)) right past.2.1 past.2.2).map (fun next => (past, next))) := by
+      law.bind (fun past => (evaluate model.base (place.apply (.wire p)) left past.2.1 past.2.2).map
+        (fun next => (past, next))) =
+        law.bind (fun past => (evaluate model.base (place.apply (.wire q)) right past.2.1
+            past.2.2).map (fun next => (past, next))) := by
   have cached' : Holds old (PresentedCell.support ((embedPure oldBasis cell).whisker place)) := by
     rw [pure_context_support]; exact cached
-  have rechecked' : Holds updated (fresh (PresentedCell.support ((embedPure oldBasis cell).whisker place)) changed) := by
+  have rechecked' : Holds updated (fresh (PresentedCell.support
+      ((embedPure oldBasis cell).whisker place)) changed) := by
     rw [pure_context_support]; exact rechecked
   exact cell_repaired_joint (checked model) ((embedPure oldBasis cell).whisker place)
     changed cached' unchanged rechecked' law
@@ -123,11 +151,14 @@ theorem resolvedPeak_support (old : HigherBasis original) {a b} {p q r : Wiring 
 def compositionComparison (old : HigherBasis original) {E : Port signature → Port signature → Type}
     (interpret : ∀ {a b}, E a b → Wiring signature a b) {a b : Port signature}
     {p q : Composition.Expr E a b} (first second : Composition.Finite.Three p q) :=
-  embedPure old (Cartesian.Higher.CategoryCritical.CompositionTransport.coherent interpret first second)
+  embedPure old (Cartesian.Higher.CategoryCritical.CompositionTransport.coherent
+    interpret first second)
 
-theorem compositionComparison_support (old : HigherBasis original) {E : Port signature → Port signature → Type}
+theorem compositionComparison_support (old : HigherBasis original) {E : Port signature →
+    Port signature → Type}
     (interpret : ∀ {a b}, E a b → Wiring signature a b) {a b : Port signature}
     {p q : Composition.Expr E a b} (first second : Composition.Finite.Three p q) :
-    PresentedCell.support (compositionComparison old interpret first second) = ∅ := embedPure_support _ _
+    PresentedCell.support (compositionComparison old interpret first second) = ∅ :=
+      embedPure_support _ _
 
 end CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.CartesianCategoryCritical

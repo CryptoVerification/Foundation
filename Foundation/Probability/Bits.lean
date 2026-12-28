@@ -1,7 +1,16 @@
-import Foundation.Bits
-import Foundation.Probability.Events
+module
 
-/-! Uniform bitstrings, invariance under XOR and independent bit sampling. -/
+public import Foundation.Bits
+public import Foundation.Probability.Events
+
+/-!
+# Probability on fixed-width bitstrings
+
+Uniform bitstrings, invariance under XOR and independent bit sampling.
+-/
+
+public section
+
 namespace Foundation.Bits
 open Foundation.Probability
 
@@ -29,7 +38,8 @@ theorem uniform_last (width : Nat) :
     (uniform (Bits (width + 1))).map (fun bits => bits (Fin.last width)) = sampleBit := by
   rw [uniform_snoc, PMF.map_bind]
   simp only [PMF.map_comp, Function.comp_def, Fin.snoc_last]
-  change sampleBit.bind (fun bit => (uniform (Bits width)).map (Function.const (Bits width) bit)) = sampleBit
+  change sampleBit.bind
+    (fun bit => (uniform (Bits width)).map (Function.const (Bits width) bit)) = sampleBit
   simp only [PMF.map_const, PMF.bind_pure]
 
 end Foundation.Bits

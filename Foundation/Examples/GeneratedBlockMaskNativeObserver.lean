@@ -1,15 +1,23 @@
-import Foundation.Examples.GeneratedBlockMask
-import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverPRG
-import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverResources
+module
 
-/-! Instantiate the generated-mask/native-observer pipeline with the fixed
+public import Foundation.Examples.GeneratedBlockMask
+public import Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverPRG
+public import Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverResources
+
+/-!
+# A native observer of a generated block mask
+
+Instantiate the generated-mask/native-observer pipeline with the fixed
 uniform native generator. It recovers the established whole native-observer
-pad execution at every horizon; this instance does not claim seed stretching. -/
+pad execution at every horizon; this instance does not claim seed stretching.
+-/
+
+public section
+
 namespace Foundation.Examples.GeneratedBlockMask.NativeObserver
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
 universe u v
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Output : Type v} (width : Nat → Nat) (n : Nat)
     (oracle : BitOracle State) (state : State) (trace : List (List Bool × List Bool))
     (message : Bits (width n)) (Q : Machine.Procedure Machine.Configuration Output)
@@ -30,7 +38,7 @@ theorem uniform_budget :
       ((implementation width).halt n) ((implementation width).tape n)
       ((implementation width).read n) ((implementation width).read_exit n)
       oracle state trace message () Q hEntry cap hCap).budget () = 55 * width n + 42 + cap := by
-  rw [GeneratedBlockMask.NativeObserver.budget]
+  erw [GeneratedBlockMask.NativeObserver.budget]
   change (5 * width n + 2) + 50 * width n + 40 + cap = _
   omega
 

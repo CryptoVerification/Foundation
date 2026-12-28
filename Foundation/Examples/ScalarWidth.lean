@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryHighZeroTrim
+module
+
+public import Foundation.Machine.Binary.HighZeroTrim
+
+/-!
+# Widths of scalar representations
+-/
+
+public section
 
 namespace Foundation.Examples.ScalarWidth
 
@@ -19,11 +27,13 @@ required by the existing exact sampler, rather than sampling all six bits. -/
 example (input : Machine.Tape) :
     Machine.RunsFor Machine.BinaryHighZeroTrim.program
       ({ inputTape := input,
-         outputTape := { left := (Machine.Binary.encode 6 3).reverse.map some } } : Machine.Configuration)
+         outputTape := { left := (Machine.Binary.encode 6 3).reverse.map some } } :
+           Machine.Configuration)
       ({ pc := 6, halted := true, inputTape := input,
          outputTape := { left := (Nat.bits 3).reverse.map some,
-                         right := List.replicate (6-(Nat.bits 3).length) none } } : Machine.Configuration)
-      (4*(6-(Nat.bits 3).length)+4) :=
+                         right := List.replicate (6 - (Nat.bits 3).length) none } } :
+                           Machine.Configuration)
+      (4 * (6 - (Nat.bits 3).length) + 4) :=
   Machine.BinaryHighZeroTrim.runs_number input 6 3 (by decide) (by decide)
 
 end Foundation.Examples.ScalarWidth

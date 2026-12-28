@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Resource.Uniformity
+module
+
+public import Foundation.Crypto.Semantics.Resource.Uniformity
+
+/-!
+# Finite programs and their resource bounds
+-/
+
+@[expose] public section
 
 universe u v
 

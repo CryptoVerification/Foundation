@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofNormalization
-import Foundation.Examples.GameCoherence
+module
 
-/-! A common terminal suffix cannot generally be cancelled: erasing a
+public import Foundation.Crypto.Logic.Polygraph.GameProofNormalization
+public import Foundation.Examples.GameCoherence
+
+/-!
+# Limits of cancellation in game proof normalization
+
+A common terminal suffix cannot generally be cancelled: erasing a
 private bit hides two different conditional state correspondences. The
-obstruction already occurs at zero statistical loss. -/
+obstruction already occurs at zero statistical loss.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.NormalizationBoundary
 open Foundation.Probability
 open GameCoherence.Examples
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def terminal : Observed := privateGame (PMF.pure ())
@@ -20,11 +28,13 @@ def completed : Cell4 (.seq (.identity fairState) (.step discard))
   apply Cell4.generator
   constructor
   · intro state
-    simp only [Path.kernel, discard, flipBit, Step.ofMap, PMF.pure_bind]
+    exact (PMF.bind_const (PMF.pure state) (PMF.pure ())).trans
+      (PMF.bind_const (PMF.pure (!state)) (PMF.pure ())).symm
   · simp only [Path.loss, discard, flipBit, Step.ofMap, add_zero]
 
 theorem suffix_cancellation_fails :
-    Nonempty (Cell4 (.seq (.identity fairState) (.step discard)) (.seq (.step flipBit) (.step discard))) ∧
+    Nonempty (Cell4 (.seq (.identity fairState) (.step discard))
+      (.seq (.step flipBit) (.step discard))) ∧
       ¬Nonempty (Cell4 (.identity fairState) (.step flipBit)) :=
   ⟨⟨completed⟩, no_identity_flip_comparison⟩
 

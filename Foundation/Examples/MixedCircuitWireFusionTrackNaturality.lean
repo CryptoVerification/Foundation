@@ -1,14 +1,22 @@
-import Foundation.Examples.MixedCircuitWireFusionResidual
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedPathNaturality
+module
 
-/-! Extend the four existing local wire/fusion squares to arbitrary actual
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedPathNaturality
+public import Foundation.Examples.MixedCircuitWireFusionResidual
+
+/-!
+# Extending wire fusion naturality to tracks
+
+Extend the four existing local wire/fusion squares to arbitrary actual
 eighteen-law tracks, including formal inverses. This does not assert pure-wire
-higher coherence or identify different chosen normalization proofs. -/
+higher coherence or identify different chosen normalization proofs.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.StatefulWiring.WireFusionTrackNaturality
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open Stateful.WiringUnion
-set_option backward.isDefEq.respectTransparency false
 
 private theorem mapped_empty {A : Type} {R : A → A → Type}
     {a b : Port signature} (f : A → Circuit signature a b)
@@ -33,7 +41,8 @@ private theorem natural_empty {A : Type} {R : A → A → Type}
     PresentedCell.support (basis := basis)
       (FourNaturality.natural f g mapF mapG component square path) = ∅ := by
   induction path with
-  | refl p => simp only [FourNaturality.natural, PresentedCell.support, components, Finset.union_empty]
+  | refl p => simp only [FourNaturality.natural, PresentedCell.support,
+    components, Finset.union_empty]
   | step e => exact squares e
   | comp one two ih₁ ih₂ =>
       simp only [FourNaturality.natural, PresentedCell.support,
@@ -114,7 +123,8 @@ def seqOuter {a b c} {p p' : Wiring signature a b} {q q' : Wiring signature b c}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :=
   Track.comp
     (one.map (fun w => Circuit.seq (.wire w) (.wire q)) (fun e => Step.seqLeft (edit e) (.wire q)))
-    (two.map (fun w => Circuit.seq (.wire p') (.wire w)) (fun e => Step.seqRight (.wire p') (edit e)))
+    (two.map (fun w => Circuit.seq (.wire p') (.wire w)) (fun e =>
+        Step.seqRight (.wire p') (edit e)))
 
 def seqInner {a b c} {p p' : Wiring signature a b} {q q' : Wiring signature b c}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :=
@@ -134,13 +144,17 @@ def seqPair {a b c} {p p' : Wiring signature a b} {q q' : Wiring signature b c}
 theorem seqPair_support {a b c} {p p' : Wiring signature a b} {q q' : Wiring signature b c}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :
     PresentedCell.support (seqPair one two) = ∅ := by
-  have h0 := mapped_empty (fun (w : Wiring signature a b) => Circuit.seq (.wire w) (.wire q)) (fun e => Step.seqLeft (edit e) (.wire q))
+  have h0 := mapped_empty (fun (w : Wiring signature a b) => Circuit.seq (.wire w) (.wire q))
+    (fun e => Step.seqLeft (edit e) (.wire q))
     (fun _ => rfl) (by intros; rfl) one
-  have h1 := mapped_empty (fun (w : Wiring signature b c) => Circuit.seq (.wire p') (.wire w)) (fun e => Step.seqRight (.wire p') (edit e))
+  have h1 := mapped_empty (fun (w : Wiring signature b c) => Circuit.seq (.wire p') (.wire w))
+    (fun e => Step.seqRight (.wire p') (edit e))
     (fun _ => rfl) (by intros; rfl) two
-  have h2 := mapped_empty (fun (w : Wiring signature a b) => Circuit.wire (Wire.seq w q)) (fun e => edit (.seqLeft e q))
+  have h2 := mapped_empty (fun (w : Wiring signature a b) => Circuit.wire (Wire.seq w q)) (fun e =>
+    edit (.seqLeft e q))
     (fun _ => rfl) (by intros; rfl) one
-  have h3 := mapped_empty (fun (w : Wiring signature b c) => Circuit.wire (Wire.seq p' w)) (fun e => edit (.seqRight p' e))
+  have h3 := mapped_empty (fun (w : Wiring signature b c) => Circuit.wire (Wire.seq p' w)) (fun e =>
+    edit (.seqRight p' e))
     (fun _ => rfl) (by intros; rfl) two
   have fusionSupport : ∀ (r : Wiring signature a b) (t : Wiring signature b c),
       (seqFusion r t).support = ∅ := fun _ _ => rfl
@@ -150,8 +164,10 @@ theorem seqPair_support {a b c} {p p' : Wiring signature a b} {q q' : Wiring sig
 def tensorOuter {a b c d} {p p' : Wiring signature a b} {q q' : Wiring signature c d}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :=
   Track.comp
-    (one.map (fun w => Circuit.tensor (.wire w) (.wire q)) (fun e => Step.tensorLeft (edit e) (.wire q)))
-    (two.map (fun w => Circuit.tensor (.wire p') (.wire w)) (fun e => Step.tensorRight (.wire p') (edit e)))
+    (one.map (fun w => Circuit.tensor (.wire w) (.wire q)) (fun e =>
+        Step.tensorLeft (edit e) (.wire q)))
+    (two.map (fun w => Circuit.tensor (.wire p') (.wire w)) (fun e =>
+        Step.tensorRight (.wire p') (edit e)))
 
 def tensorInner {a b c d} {p p' : Wiring signature a b} {q q' : Wiring signature c d}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :=
@@ -171,13 +187,17 @@ def tensorPair {a b c d} {p p' : Wiring signature a b} {q q' : Wiring signature 
 theorem tensorPair_support {a b c d} {p p' : Wiring signature a b} {q q' : Wiring signature c d}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q') :
     PresentedCell.support (tensorPair one two) = ∅ := by
-  have h0 := mapped_empty (fun (w : Wiring signature a b) => Circuit.tensor (.wire w) (.wire q)) (fun e => Step.tensorLeft (edit e) (.wire q))
+  have h0 := mapped_empty (fun (w : Wiring signature a b) => Circuit.tensor (.wire w) (.wire q))
+    (fun e => Step.tensorLeft (edit e) (.wire q))
     (fun _ => rfl) (by intros; rfl) one
-  have h1 := mapped_empty (fun (w : Wiring signature c d) => Circuit.tensor (.wire p') (.wire w)) (fun e => Step.tensorRight (.wire p') (edit e))
+  have h1 := mapped_empty (fun (w : Wiring signature c d) => Circuit.tensor (.wire p') (.wire w))
+    (fun e => Step.tensorRight (.wire p') (edit e))
     (fun _ => rfl) (by intros; rfl) two
-  have h2 := mapped_empty (fun (w : Wiring signature a b) => Circuit.wire (Wire.tensor w q)) (fun e => edit (.tensorLeft e q))
+  have h2 := mapped_empty (fun (w : Wiring signature a b) => Circuit.wire (Wire.tensor w q))
+    (fun e => edit (.tensorLeft e q))
     (fun _ => rfl) (by intros; rfl) one
-  have h3 := mapped_empty (fun (w : Wiring signature c d) => Circuit.wire (Wire.tensor p' w)) (fun e => edit (.tensorRight p' e))
+  have h3 := mapped_empty (fun (w : Wiring signature c d) => Circuit.wire (Wire.tensor p' w))
+    (fun e => edit (.tensorRight p' e))
     (fun _ => rfl) (by intros; rfl) two
   have fusionSupport : ∀ (r : Wiring signature a b) (t : Wiring signature c d),
       (tensorFusion r t).support = ∅ := fun _ _ => rfl
@@ -187,14 +207,20 @@ theorem tensorPair_support {a b c d} {p p' : Wiring signature a b} {q q' : Wirin
 theorem seqOuter_normalize {a b c} (p : Wiring signature a b) (q : Wiring signature b c) :
     seqOuter (Cartesian.normalizeCell p).toTrack (Cartesian.normalizeCell q).toTrack =
       WirePass.witness (original := Structural.Fusion.rules) (.seq (.wire p) (.wire q)) := by
-  simp only [seqOuter, WirePass.witness, WirePass.output, Stateful.WiringUnion.normalize, Placement.track,
-    wireTrack, FourNaturality.map_map, Placement.apply, Placement.step, edit]
+  simp only [seqOuter, WirePass.witness, WirePass.output,
+    Stateful.WiringUnion.normalize, Placement.track,
+    wireTrack, Placement.apply, Placement.step, edit]
+  erw [Track.map_map, Track.map_map]
+  rfl
 
 theorem tensorOuter_normalize {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) :
     tensorOuter (Cartesian.normalizeCell p).toTrack (Cartesian.normalizeCell q).toTrack =
       WirePass.witness (original := Structural.Fusion.rules) (.tensor (.wire p) (.wire q)) := by
-  simp only [tensorOuter, WirePass.witness, WirePass.output, Stateful.WiringUnion.normalize, Placement.track,
-    wireTrack, FourNaturality.map_map, Placement.apply, Placement.step, edit]
+  simp only [tensorOuter, WirePass.witness, WirePass.output,
+    Stateful.WiringUnion.normalize, Placement.track,
+    wireTrack, Placement.apply, Placement.step, edit]
+  erw [Track.map_map, Track.map_map]
+  rfl
 
 def normalizeSeq {a b c} (p : Wiring signature a b) (q : Wiring signature b c) :
     { cell : Cell
@@ -212,7 +238,8 @@ def normalizeSeq {a b c} (p : Wiring signature a b) (q : Wiring signature b c) :
     ⟨seqPair _ _, seqPair_support _ _⟩)
   let family (outer : RewriteTrack (relators := UnionRules)
       (Circuit.seq (.wire p) (.wire q)) (WirePass.output (Circuit.seq (.wire p) (.wire q)))) :=
-    { cell : Cell (.comp outer (.step (seqFusion (WireFusionResidual.canonical p) (WireFusionResidual.canonical q))))
+    { cell : Cell (.comp outer (.step (seqFusion (WireFusionResidual.canonical p)
+          (WireFusionResidual.canonical q))))
       (.comp (.step (seqFusion p q))
         (seqInner (Cartesian.normalizeCell p).toTrack (Cartesian.normalizeCell q).toTrack)) //
       PresentedCell.support cell = ∅ }
@@ -233,23 +260,27 @@ def normalizeTensor {a b c d} (p : Wiring signature a b) (q : Wiring signature c
       PresentedCell.support cell = ∅ } from
     ⟨tensorPair _ _, tensorPair_support _ _⟩)
   let family (outer : RewriteTrack (relators := UnionRules)
-      (Circuit.tensor (.wire p) (.wire q)) (WirePass.output (Circuit.tensor (.wire p) (.wire q)))) :=
-    { cell : Cell (.comp outer (.step (tensorFusion (WireFusionResidual.canonical p) (WireFusionResidual.canonical q))))
+      (Circuit.tensor (.wire p) (.wire q)) (WirePass.output
+          (Circuit.tensor (.wire p) (.wire q)))) :=
+    { cell : Cell (.comp outer (.step (tensorFusion (WireFusionResidual.canonical p)
+          (WireFusionResidual.canonical q))))
       (.comp (.step (tensorFusion p q))
         (tensorInner (Cartesian.normalizeCell p).toTrack (Cartesian.normalizeCell q).toTrack)) //
       PresentedCell.support cell = ∅ }
   exact cast (congrArg family (tensorOuter_normalize p q)) result
 
-theorem seqPair_context_support {a b c x y} {p p' : Wiring signature a b} {q q' : Wiring signature b c}
+theorem seqPair_context_support {a b c x y} {p p' : Wiring signature a b}
+    {q q' : Wiring signature b c}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q')
     (place : Placement (signature := signature) a c x y) :
     PresentedCell.support ((seqPair one two).whisker place) = place.needs := by
-  rw [PresentedCell.whisker_support, seqPair_support, Finset.empty_union]
+  erw [PresentedCell.whisker_support, seqPair_support, Finset.empty_union]
 
-theorem tensorPair_context_support {a b c d x y} {p p' : Wiring signature a b} {q q' : Wiring signature c d}
+theorem tensorPair_context_support {a b c d x y} {p p' : Wiring signature a b}
+    {q q' : Wiring signature c d}
     (one : Cartesian.ProofTrack p p') (two : Cartesian.ProofTrack q q')
     (place : Placement (signature := signature) (.pair a c) (.pair b d) x y) :
     PresentedCell.support ((tensorPair one two).whisker place) = place.needs := by
-  rw [PresentedCell.whisker_support, tensorPair_support, Finset.empty_union]
+  erw [PresentedCell.whisker_support, tensorPair_support, Finset.empty_union]
 
 end CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.StatefulWiring.WireFusionTrackNaturality

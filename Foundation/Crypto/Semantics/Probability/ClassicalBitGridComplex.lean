@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitGridLocator
+module
 
-/-! The finite ordered grid complex, its all-point cover, and affine
-independence of every face. Global common-face gluing remains separate. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitGridLocator
+
+/-!
+# The ordered grid complex
+
+The finite ordered grid complex, its all-point cover, and affine
+independence of every face. Global common-face gluing remains separate.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -23,7 +32,7 @@ def orderedGridComplex (n : ℕ) : PreAbstractSimplicialComplex (OrderedGridVert
     exact ⟨hne, base, o, v, hv, hsub.trans hs⟩
 
 def cumulativeLinear : (Fin 4 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) where
-  toFun x j := if j.val = 0 then x 0 else if j.val = 1 then x 0+x 1 else x 0+x 1+x 2
+  toFun x j := if j.val = 0 then x 0 else if j.val = 1 then x 0 + x 1 else x 0 + x 1 + x 2
   map_add' x y := by funext j; fin_cases j <;> dsimp <;> ring
   map_smul' a x := by funext j; fin_cases j <;> dsimp <;> ring
 
@@ -43,7 +52,7 @@ theorem gridChain_affineIndependent (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin
     (n : ℝ) • cumulativeLinear.toAffineMap - AffineMap.const ℝ (Fin 4 → ℝ) b
   have heq : f ∘ (fun t => (gridVertexPosition n hn (v t)).val) = cubeVertex o := by
     funext t j
-    change (n : ℝ) * cumulativeLinear (gridVertexPosition n hn (v t)).val j-b j = _
+    change (n : ℝ) * cumulativeLinear (gridVertexPosition n hn (v t)).val j - b j = _
     rw [cumulativeLinear_gridVertex, hv t j]
     dsimp [gridCubeVertex, b]
     field_simp [ne_of_gt hN]
@@ -107,7 +116,8 @@ condition are now consequences of the concrete grid construction. -/
 theorem orderedGridComplex_geometry (n : ℕ) (hn : 0 < n)
     (hcommon : ∀ s ∈ orderedGridComplex n, ∀ t ∈ orderedGridComplex n,
       convexHull ℝ ((fun i => (gridVertexPosition n hn i).val) '' (s : Set (OrderedGridVertex n))) ∩
-        convexHull ℝ ((fun i => (gridVertexPosition n hn i).val) '' (t : Set (OrderedGridVertex n))) ⊆
+        convexHull ℝ ((fun i => (gridVertexPosition n hn i).val) ''
+          (t : Set (OrderedGridVertex n))) ⊆
         convexHull ℝ ((fun i => (gridVertexPosition n hn i).val) ''
           ((s : Set (OrderedGridVertex n)) ∩ (t : Set (OrderedGridVertex n))))) :
     MeshGeometry (orderedGridComplex n) (gridVertexPosition n hn) where

@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ResponseHandoff
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.ResponseHandoff
+
+meta import Foundation.Symmetric.EncryptThenMAC.ResponseHandoff
+
+/-!
+# Passing an Encrypt-then-MAC response to the caller
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.HandoffExamples
 open Machine ResponseHandoff
@@ -46,13 +56,15 @@ def observed (rows : List Bool) (ciphertext : Option Bool) (fuel : Nat) :=
 -- Even when the copy buffer already contains the entire key, no packet is
 -- public during copying or rewinding. Authentication owns a separate output.
 #guard
-  let completed := .copying (Machine.RetainedCopy.finish [true, false, false, true] [some true, some true])
+  let completed := .copying (Machine.RetainedCopy.finish [true, false, false,
+      true] [some true, some true])
   publicPacket completed == none && publicPacket (simulateStep completed) == none
 
 -- Use the retained physical key tape again, without replacing it by ofBits.
 #guard
   let (first, _) := simulate 75 (rawStart [true, false, false, true] (some false))
-  let secondStart := Control.copying ({ inputTape := keyStore first, outputTape := { left := [some true, some true] } } : Configuration)
+  let secondStart := Control.copying ({ inputTape := keyStore first, outputTape :=
+      { left := [some true, some true] } } : Configuration)
   let (second, used) := simulate 75 secondStart
   publicPacket second == some [true, true, false, true] && used == 75 &&
     (keyStore second).bits == [true, false, false, true] && (keyStore second).current == some true

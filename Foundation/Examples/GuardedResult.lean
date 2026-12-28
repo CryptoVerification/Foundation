@@ -1,7 +1,15 @@
-import Foundation.Crypto.Semantics.Machine.Compiler
-import Foundation.Crypto.Semantics.Machine.Adversary
-import Foundation.Examples.BitMachineExecution
-import Foundation.Examples.MachinePolynomialTime
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.Adversary
+public import Foundation.Machine.Compiler
+
+/-!
+# Returning a guarded result
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -47,8 +55,10 @@ example (source : Program) (input : List Bool) (q : Nat → Nat)
 
 example (source : Program) (input : List Bool) (q : Nat → Nat)
     (halts : HaltsWithin source input (q input.length)) :
-    evalConfigWithin (rawCompile source) (Configuration.initial input) (rawTraceBudget q input.length) =
-      (evalConfigWithin source (preparedSource input) (q input.length)).map (rawResult source input) :=
+    evalConfigWithin (rawCompile source) (Configuration.initial input)
+      (rawTraceBudget q input.length) =
+      (evalConfigWithin source (preparedSource input) (q input.length)).map
+        (rawResult source input) :=
   rawCompile_configuration_eval source input q halts
 
 example (q : Nat → Nat) (m : Nat) :

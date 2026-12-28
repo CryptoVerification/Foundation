@@ -1,5 +1,13 @@
-import Foundation.Notions.PKE.Basic
-import Foundation.Probability.Discrete
+module
+
+public import Foundation.Notions.PKE.Basic
+public import Foundation.Probability.Discrete
+
+/-!
+# Correctness of public-key encryption
+-/
+
+@[expose] public section
 
 open Foundation.Probability
 

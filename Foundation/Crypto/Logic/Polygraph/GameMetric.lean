@@ -1,16 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameCategory
-import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameCoherence
-import Foundation.Crypto.Semantics.Probability.ObserverDuality
+module
 
-/-! Input-weighted total variation is an extended pseudometric on the
+public import Foundation.Crypto.Logic.Polygraph.GameCategory
+public import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameCoherence
+public import Foundation.Crypto.Semantics.Probability.ObserverDuality
+
+/-!
+# A total variation pseudometric on game morphisms
+
+Input-weighted total variation is an extended pseudometric on the
 game hom-sets. Agreement almost surely need not mean equality of paths
-modulo exact cells. The allocated game loss is a separate coordinate. -/
+modulo exact cells. The allocated game loss is a separate coordinate.
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 
 open Foundation.Probability CategoryTheory
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 

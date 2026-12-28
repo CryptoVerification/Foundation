@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.ProcedurePublicComposition
+module
 
-/-! A retained key may be used after a public prefix independent of it.
+public import Foundation.Crypto.Semantics.ProcedurePublicComposition
+
+/-!
+# Resuming with a retained key after a public procedure
+
+A retained key may be used after a public prefix independent of it.
 Only the key-averaged suffix must be secure: individual keys need not have
 identical ciphertext distributions. Public prefix states and total costs
-remain in the conclusion. -/
+remain in the conclusion.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.KeyedContinuation
 universe u v w
 variable {Key : Type u} {Public : Type v} {Observed : Type w}
@@ -44,7 +53,8 @@ theorem compose_eq (keys : PMF Key) (leftPrefix rightPrefix : Key → PMF (Publi
   rw [compose_independent keys leftPrefix leftSuffix commonPrefix
     (fun state => keys.bind (fun key => leftSuffix key state)) hLeft (fun _ => rfl)]
   rw [compose_independent keys rightPrefix rightSuffix commonPrefix
-    (fun state => keys.bind (fun key => leftSuffix key state)) hRight (fun state => (hSuffix state).symm)]
+    (fun state => keys.bind (fun key => leftSuffix key state)) hRight (fun state =>
+      (hSuffix state).symm)]
 
 end Foundation.Probability.KeyedContinuation
 
@@ -75,7 +85,9 @@ theorem keyed_seq_public_cost (keys : PMF Key)
         (fun second => ((first.1, second.1), first.2 + second.2))) := by
   have h := KeyedContinuation.compose_independent keys (fun key => (first key).costed input)
     (fun key middle => ((second key).costed middle).map
-      (fun result => (view key middle result.1, result.2))) commonPrefix commonSuffix hPrefix hSuffix
-  simpa only [KeyedContinuation.compose, Procedure.seq, PMF.map_bind, PMF.map_comp, Function.comp_def] using h
+      (fun result => (view key middle result.1, result.2))) commonPrefix
+        commonSuffix hPrefix hSuffix
+  simpa only [KeyedContinuation.compose, Procedure.seq, PMF.map_bind, PMF.map_comp,
+    Function.comp_def] using h
 
 end Foundation.Probability.TimedExecution.Procedure

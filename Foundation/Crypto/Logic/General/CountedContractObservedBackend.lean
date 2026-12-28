@@ -1,20 +1,29 @@
-import Foundation.Crypto.Logic.General.ContractObservedBackend
-import Foundation.Crypto.Semantics.OneUseCounter
+module
 
-/-! Register query/event bounds alongside completed operational contracts.
+public import Foundation.Crypto.Logic.General.ContractObservedBackend
+public import Foundation.Crypto.Semantics.OneUseCounter
+
+/-!
+# Query and event bounds for observed contracts
+
+Register query/event bounds alongside completed operational contracts.
 The counter is proof instrumentation: it preserves the original execution
-marginal and adds no runtime transition. Applicable to arbitrary runtimes. -/
+marginal and adds no runtime transition. Applicable to arbitrary runtimes.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General.ContractObservedBackend.Counted
 open Foundation.Probability TimedExecution
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (R : Runtime.{v,w} K m)
+    (R : Runtime.{v, w} K m)
     (event : K.Code m → R.Context → R.State → Bool)
 
-def WithinEvents (r : Profile P R) (cap : Nat → Nat) (F : InstanceFamily P) (code : K.Code m) : Prop :=
+def WithinEvents (r : Profile P R) (cap : Nat → Nat) (F : InstanceFamily P)
+    (code : K.Code m) : Prop :=
   PolynomiallyBounded cap ∧ ∀ n side elapsed, elapsed ≤ r.horizon n →
     ∀ target ∈ (TimedExecution.eval
       (OneUseCounter.countedStep (R.step code (r.context n (F n) side))
@@ -28,7 +37,8 @@ variable (modelGame : ∀ F : InstanceFamily P, AdversaryFamily P F → Nat → 
 
 noncomputable def registration : ObservedExecution K m P where
   Resources := Profile P R × (Nat → Nat)
-  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧ WithinEvents R event r.1 r.2 F code
+  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧
+    WithinEvents R event r.1 r.2 F code
   game := fun F code r => r.1.nativeGame R F code
   modelGame := modelGame
   advantage_eq := hAdvantage
@@ -49,7 +59,8 @@ def forgetCounts (F A) (W : (registration R event modelGame hAdvantage).object.W
   ⟨W.code, W.resources.1, W.executes.1, W.realizes,
     ⟨W.code, W.resources.1, W.executes.1, W.realizes⟩⟩
 
-theorem forgetCounts_code (F A) (W : (registration R event modelGame hAdvantage).object.Witness F A) :
+theorem forgetCounts_code (F A)
+    (W : (registration R event modelGame hAdvantage).object.Witness F A) :
     (forgetCounts R event modelGame hAdvantage F A W).code = W.code := rfl
 
 end CryptoLogic.General.ContractObservedBackend.Counted

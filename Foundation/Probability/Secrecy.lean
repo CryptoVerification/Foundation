@@ -1,8 +1,16 @@
-import Foundation.Probability.Markov
+module
 
-/-! Exact secrecy as a factorization through discard. The structural
-rules hold in every Markov category. Instantiation at PMFs recovers
-equality of output laws even after probabilistic postprocessing. -/
+public import Foundation.Probability.Markov
+
+/-!
+# Secrecy as factorization through discard
+
+Exact secrecy as a factorization through discard. The structural rules hold in every Markov
+category. Instantiation at PMFs recovers equality of output laws even after probabilistic
+postprocessing.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 
@@ -53,7 +61,7 @@ theorem stoch_iff {X Y : Stoch.{u}} (f : X ⟶ Y) :
     exact ⟨σ PUnit.unit, fun _ => PMF.pure_bind _ _⟩
   · rintro ⟨p, h⟩
     refine ⟨fun _ => p, funext fun x => (h x).trans ?_⟩
-    exact (PMF.pure_bind PUnit.unit (fun _ : PUnit.{u+1} => p)).symm
+    exact (PMF.pure_bind PUnit.unit (fun _ : PUnit.{u + 1} => p)).symm
 
 theorem equal_laws {X Y : Stoch.{u}} {f : X ⟶ Y} (hf : InputIndependent f)
     (x x' : Stoch.carrier X) : f x = f x' := by

@@ -1,16 +1,28 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.Translation
-import Foundation.Examples.MachineProgramTransformation
-import Foundation.Crypto.Logic.General.Backends
+module
 
-/-! Executable tests of the EtM rule's code interpretation. These check
-finite compiler branching, not a realization of an encryption or MAC scheme. -/
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Examples.MachineProgramTransformation
+public import Foundation.Symmetric.EncryptThenMAC.Translation
+
+meta import Foundation.Crypto.Logic.General.Backends
+meta import Foundation.Examples.MachineProgramTransformation
+meta import Foundation.Symmetric.EncryptThenMAC.Translation
+
+/-!
+# Checking the code action of the encrypt-then-MAC rule
+
+Executable tests of the EtM rule's code interpretation. These check
+finite compiler branching, not a realization of an encryption or MAC scheme.
+-/
+
+@[expose] public section
+
 open Crypto (Compiler)
 
 namespace Foundation.Symmetric.EncryptThenMAC.TranslationExamples
 
 open CryptoLogic.General CryptoLogic.General.Backends Machine Machine.Examples
 open Operational
-set_option backward.isDefEq.respectTransparency false
 
 -- Distinct nonidentity native compilers make exchanged outputs observable.
 def encryptionCompiler : Compiler system .native .native :=

@@ -1,6 +1,42 @@
-import Foundation.Crypto.Semantics.Machine.Basic
+module
+
+public import Foundation.Machine.Basic
+
+meta import Foundation.Machine.Basic
+
+/-!
+# Programs for a bit machine
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
+
+example (i : Instruction) : Encodable.decode (Encodable.encode i) = some i :=
+  Encodable.encodek i
+
+-- The public codec must also execute from another module.
+#guard ([.halt, .moveLeft .input, .moveRight .output, .write .input true, .erase .output,
+    .branch .input 5 1 3, .jump 3, .randomBit .output] : Program).all fun i =>
+  Encodable.decode (α := Instruction) (Encodable.encode i) == some i
+
+example (input output : Tape) :
+    Configuration.ofTapes input output = ⟨0, input, output, false⟩ := rfl
+
+example (bits : List Bool) :
+    Configuration.atInput [] bits {} = Configuration.initial bits := by
+  cases bits <;> rfl
+
+-- A blank under the head does not erase the saved cells on either side.
+example (left right : List (Option Bool)) :
+    Tape.ofCells (none :: right) left = ⟨left, none, right⟩ := rfl
+
+example (left : List (Option Bool)) :
+    Tape.ofCells [] left = ⟨left, none, []⟩ := rfl
+
+example (c : Configuration) : { c with halted := false }.output? = none := rfl
+
+example (c : Configuration) : { c with halted := true }.output? = some c.outputBits := rfl
 
 /-- One operational step executes the halt instruction. -/
 def haltImmediately : Program := [.halt]

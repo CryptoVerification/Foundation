@@ -1,18 +1,26 @@
-import Foundation.Crypto.Logic.General.ResourceImprovement
-import Foundation.Crypto.Meta.General.CompilerCategory
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
 
-/-! Finite prefixes of certified compiler chains retain their actual emitted
+public import Foundation.Crypto.Logic.General.ResourceImprovement
+public import Foundation.Crypto.Meta.General.CompilerCategory
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Composing certified compiler stages
+
+Finite prefixes of certified compiler chains retain their actual emitted
 code and all execution evidence. Additive resource envelopes allow variable
 depth without a constant-depth assumption. Observations are supplied for
 each backend's original resource type; the theorem does not identify units
 between machines. Selecting a prefix by the security parameter may select
-different code, so uniform compilation is a separate obligation. -/
+different code, so uniform compilation is a separate obligation.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem Compiler)
 
 namespace CryptoLogic.General.CertifiedPipeline
 universe u v
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 variable {K : CodeSystem} {m : K.Machine}
 
@@ -34,7 +42,6 @@ end CryptoLogic.General.CertifiedPipeline
 
 namespace CryptoLogic.General.CertifiedPipeline
 universe u v
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 variable {K : CodeSystem} {machine : Nat → K.Machine}
   {X : ∀ i, SecurityObject.{u, v} K (machine i)}
@@ -122,11 +129,13 @@ theorem accumulated
   | zero => simp [run]
   | succ depth ih =>
       have one := localBound depth (run stage input depth) size
-      change observe (depth + 1) (advance stage depth (run stage input depth)).witness.resources size ≤ _
+      change observe (depth + 1) (advance stage depth
+        (run stage input depth)).witness.resources size ≤ _
       calc
         _ ≤ observe depth (run stage input depth).witness.resources size + charge depth size := one
         _ ≤ (observe 0 input.witness.resources size +
-            ∑ i ∈ Finset.range depth, charge i size) + charge depth size := Nat.add_le_add_right ih _
+            ∑ i ∈ Finset.range depth, charge i size) + charge depth size :=
+              Nat.add_le_add_right ih _
         _ = _ := by rw [Finset.sum_range_succ, Nat.add_assoc]
 
 /-- Uniform additive charges, rather than a fixed bound on proof depth,
@@ -145,7 +154,8 @@ theorem polynomial_envelope
       (run stage input (depth size)).witness.resources size) := by
   apply PolynomiallyBounded.mono _ (hInput.add (hDepth.mul hOverhead))
   intro size
-  have sumBound : (∑ i ∈ Finset.range (depth size), charge i size) ≤ depth size * overhead size := by
+  have sumBound : (∑ i ∈ Finset.range (depth size), charge i size) ≤
+    depth size * overhead size := by
     calc
       _ ≤ ∑ _i ∈ Finset.range (depth size), overhead size := by
         apply Finset.sum_le_sum

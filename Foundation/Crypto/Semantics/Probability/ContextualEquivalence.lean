@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.RelationalComposition
+module
 
-/-! Exact replacement through a specified observation. A continuation receives
+public import Foundation.Probability.Relation
+
+/-!
+# Contextual equivalence under an observation
+
+Exact replacement through a specified observation. A continuation receives
 the entire view in one draw. Keeping an extra correlated component changes
-the view and therefore requires a joint-law proof. -/
+the view and therefore requires a joint-law proof.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 

@@ -1,12 +1,21 @@
-import Mathlib.Order.GaloisConnection.Basic
-import Mathlib.Order.Hom.Basic
+module
 
-/-! The predicate doctrine of types. Ordering is pointwise entailment.
-We use the posetal form of adjunctions so substitution can also change
-universes. The bundled indexed category is in `Logic.PredicateFunctor`. -/
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Order.Hom.Basic
+
+/-!
+# Substitution and quantification of predicates
+
+The predicate doctrine of types. Ordering is pointwise entailment. We use the posetal form of
+adjunctions so substitution can also change universes. The bundled indexed category is in
+`Logic.PredicateFunctor`.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic
 
+/-- A predicate on `X`, ordered by pointwise implication. -/
 abbrev Pred (X : Type*) := X → Prop
 
 namespace Pred
@@ -33,6 +42,7 @@ theorem meet_implies (P Q R : Pred X) :
 def existsAlong (f : X → Y) (P : Pred X) : Pred Y :=
   fun y => ∃ x, f x = y ∧ P x
 
+/-- Require `P` of every preimage under `f`. This holds vacuously on an empty fiber. -/
 def forallAlong (f : X → Y) (P : Pred X) : Pred Y :=
   fun y => ∀ x, f x = y → P x
 
@@ -98,6 +108,7 @@ form avoids a cast along an equality of public instance families. -/
 abbrev fiberAll (B : X → Type*) (P : ∀ x, Pred (B x)) : Pred X :=
   fun x => ∀ b, P x b
 
+/-- Assert that the dependent fiber contains an element satisfying its predicate. -/
 abbrev fiberExists (B : X → Type*) (P : ∀ x, Pred (B x)) : Pred X :=
   fun x => ∃ b, P x b
 

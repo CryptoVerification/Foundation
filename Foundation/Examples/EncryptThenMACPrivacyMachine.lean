@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacyMachine
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.Machine
+
+meta import Foundation.Symmetric.EncryptThenMAC.Privacy.Machine
+
+/-!
+# The machine in the Encrypt-then-MAC privacy experiment
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.PrivacyMachineExamples
 open Machine PrivacyMachine
@@ -27,11 +37,13 @@ def observed (coin : Bool) (fuel : Nat) :=
 #guard observed false 225 ==
   (some [false], 225, 2,
     [([false, true], [true, true, false, false]), ([true, true, false, false], [false])],
-    [([false, true], [true, true]), ([true, true, false, false], [false])], some [false, false, false, false])
+    [([false, true], [true, true]), ([true, true, false, false], [false])],
+      some [false, false, false, false])
 #guard observed true 225 ==
   (some [false], 225, 2,
     [([false, true], [true, true, true, true]), ([true, true, true, true], [false])],
-    [([false, true], [true, true]), ([true, true, true, true], [false])], some [true, true, true, true])
+    [([false, true], [true, true]), ([true, true, true, true], [false])],
+      some [true, true, true, true])
 #guard (observed false 224).1 == none
 #guard [false, true].all fun coin => observed coin 1000 == observed coin 225
 
@@ -41,7 +53,8 @@ def observed (coin : Bool) (fuel : Nat) :=
   let start : Frame Nat := ⟨0, .source (Tape.ofBits [true, false, false, true])
     (.running (Configuration.initial [])), [], []⟩
   let (final, _) := simulate code oracle false 1000 start
-  final.sourceTrace.reverse == [([false, true], [true, true, false, true]), ([true, true, false, true], [false])] &&
+  final.sourceTrace.reverse == [([false, true], [true, true, false, true]),
+    ([true, true, false, true], [false])] &&
     keyBits final.control == some [true, false, false, true]
 
 -- Attempt to read a secret through the source input tape: the source sees

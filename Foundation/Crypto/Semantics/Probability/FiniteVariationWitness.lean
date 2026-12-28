@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+module
 
-/-! A Boolean observation attains finite total variation. The test is semantic;
-this file does not assert an efficient native implementation of the test. -/
+public import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+
+/-!
+# A Boolean witness for finite total variation
+
+A Boolean observation attains finite total variation. The test is semantic;
+this file does not assert an efficient native implementation of the test.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability
 open scoped BigOperators ENNReal
 
@@ -47,7 +56,8 @@ theorem positiveTest_real_difference {α : Type} [Fintype α] (p q : PMF α) :
       if 0 ≤ (p a).toReal - (q a).toReal then (p a).toReal - (q a).toReal else 0 := by
     by_cases h : (q a).toReal ≤ (p a).toReal <;> simp [positiveTest, h, sub_nonneg]
   simp_rw [ht]
-  exact positive_sum_eq_half_abs _ (by rw [Finset.sum_sub_distrib, sum_real_mass, sum_real_mass, sub_self])
+  exact positive_sum_eq_half_abs _ (by rw [Finset.sum_sub_distrib, sum_real_mass,
+      sum_real_mass, sub_self])
 
 theorem positiveTest_attains {α : Type} [Fintype α] (p q : PMF α) :
     probabilityGap (eventProb (p.map (positiveTest p q)) (· = true))

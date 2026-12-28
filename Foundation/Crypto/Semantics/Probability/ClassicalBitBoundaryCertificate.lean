@@ -1,8 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitConvexCertificate
+module
 
-/-! Nonnull boundary certificates force a zero of an interior interpolation,
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitConvexCertificate
+public import Mathlib.Topology.Homotopy.Contractible
+
+/-!
+# Certificates of a zero from nonvanishing boundary data
+
+Nonnull boundary certificates force a zero of an interior interpolation,
 and hence a large edge in a covered cell. Boundary nonnullity and the
-interpolation's cell-cover property are explicit premises, not new axioms. -/
+interpolation's cell-cover property are explicit premises, not new axioms.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators

@@ -1,9 +1,11 @@
-import Foundation.Crypto.Composite
-import Foundation.Crypto.Diagram.Normalize
-import Foundation.Crypto.Diagram.Translation
-import Foundation.Crypto.Representation
-import Foundation.Crypto.Meta.General.RegisteredPaths
-import Foundation.Crypto.Meta.General.TerminalExtraction
+module
+
+public import Foundation.Crypto.Composite
+public import Foundation.Crypto.Diagram.Normalize
+public import Foundation.Crypto.Diagram.Translation
+public import Foundation.Crypto.Meta.General.RegisteredPaths
+public import Foundation.Crypto.Meta.General.TerminalExtraction
+public import Foundation.Crypto.Representation
 
 /-!
 # Cryptographic proofs

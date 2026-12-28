@@ -1,9 +1,18 @@
-import Foundation.Probability.Events
-import Foundation.Crypto.Semantics.Probability.ObserverBound
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
 
-/-! Finite total variation bounds every probabilistic observer. This is a
-semantic contraction theorem, with no computational or novelty assertion. -/
+public import Foundation.Crypto.Semantics.Probability.ObserverBound
+public import Foundation.Probability.Events
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Bounding probabilistic observations by finite variation
+
+Finite total variation bounds every probabilistic observer. This is a
+semantic contraction theorem, with no computational or novelty assertion.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability
 open scoped BigOperators ENNReal
 

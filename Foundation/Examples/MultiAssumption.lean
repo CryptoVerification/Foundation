@@ -1,18 +1,31 @@
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Category
-import Foundation.Crypto.Semantics.Security.ThreeGames
-import Foundation.Examples.MachinePPT
+module
 
-/-! A proof of the three-game inequality with two independently indexed
+public import Foundation.Crypto.Category
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Examples.MachinePPT
+public import Foundation.Machine.ThreeGames
+
+meta import Foundation.Crypto.Category
+meta import Foundation.Crypto.Logic.General.Backends
+meta import Foundation.Examples.MachinePPT
+meta import Foundation.Machine.ThreeGames
+
+/-!
+# The three-game inequality with multiple assumptions
+
+A proof of the three-game inequality with two independently indexed
 premises. Compilation is the contravariant list-valued functor on contexts.
-The same finite proof works for every choice of the three experiments. -/
+The same finite proof works for every choice of the three experiments.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.MultiExamples
 
 open Machine Machine.Examples Foundation.Probability CategoryTheory
 open General.Backends
 open Foundation.Logic.Polygraph (Cell)
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 180000
 
 inductive Object where
@@ -74,7 +87,7 @@ theorem emit_comp (f : Γ ⟶ Δ) (g : Δ ⟶ Θ) (i : Fin Θ.length) (p : Progr
   unfold emit
   rw [op_comp, Functor.map_comp]
   change List.map _ (List.flatMap _ _) = _
-  rw [List.map_flatMap, List.flatMap_map]
+  erw [List.map_flatMap, List.flatMap_map]
   rfl
 
 theorem emit_proof {X : Object} (d : Crypto.Proof Γ X ()) (p : Program) :
@@ -94,7 +107,8 @@ theorem replaced_run (p : Program) :
   change ((Crypto.Proof.plan (Cell.forest replaceRight 0)).emit p).map _ ++
     ((Crypto.Proof.plan (Cell.forest replaceRight 1)).emit (p ++ [.halt])).map _ = _
   rw [replaceRight, Cell.forest_ofForest]
-  exact congrArg (fun q : Program => [((0 : Fin 2), p), (1, q)]) (List.append_assoc p [.halt] [.halt])
+  exact congrArg (fun q : Program => [((0 : Fin 2), p), (1, q)])
+    (List.append_assoc p [.halt] [.halt])
 
 theorem repeated_run (p : Program) :
     emit (share ≫ repeated.arrow) 0 p = [(0, p ++ [.halt, .halt]), (0, [.halt, .halt])] := by
@@ -125,6 +139,7 @@ def inputSize (g h : ThreeGames.Game) (F : InstanceFamily (ThreeGames.goal g h))
     intro n request
     rw [MachineAdversaryInterface.machineInput_length]
     simp [ThreeGames.interface, FiniteBitEncoding.unit, FiniteBitEncoding.bool]
+    exact Nat.le_refl _
 
 noncomputable def programWitness (g h : ThreeGames.Game) (F : InstanceFamily (ThreeGames.goal g h))
     (p : BoundedProgram) :
@@ -142,7 +157,7 @@ noncomputable def appendCertificate (g h : ThreeGames.Game) :
     realizes := by
       intro F A p hr
       change (ThreeGames.interface g h).realizeFamily F (p.program ++ [.halt]) p.budget = A
-      rw [MachineAdversaryInterface.realizeFamily_append_halt]
+      erw [MachineAdversaryInterface.realizeFamily_append_halt]
       exact hr }
 
 def haltProgram : BoundedProgram :=
@@ -253,7 +268,8 @@ theorem leaf_halts (p : BoundedProgram) (input : List Bool)
     (leaf : General.BranchLeaf ((interpretation g₀ g₁ g₂).context context)
       Object.endpoint (fun _ => ())) :
     HaltsWithin (leaf.transform.compiler.run p.program) input
-      ((leaf.transform.mapWitness _ _ (programWitness g₀ g₂ (fun _ => ()) p)).resources input.length) :=
+      ((leaf.transform.mapWitness _ _ (programWitness g₀ g₂ (fun _ =>
+            ()) p)).resources input.length) :=
   (leaf.compiler_executes _ (programWitness g₀ g₂ (fun _ => ()) p)).2 input
 
 theorem leaf_realizes (p : BoundedProgram)

@@ -1,15 +1,22 @@
-import Foundation
-import Foundation.Assumptions
-import Foundation.Backends
-import Foundation.ElGamal
-import Foundation.Games
-import Foundation.Hash
-import Foundation.Machine
-import Foundation.Notions
-import Foundation.Oracle
-import Foundation.Polygraph
-import Foundation.Probability.Measurable
-import Foundation.Resources
-import Foundation.Symmetric
+module
 
-/-! The complete library, including all optional backends and constructions. -/
+public import Foundation
+public import Foundation.Assumptions
+public import Foundation.Backends
+public import Foundation.CHK
+public import Foundation.ElGamal
+public import Foundation.Games
+public import Foundation.Hash
+public import Foundation.Machine
+public import Foundation.Notions
+public import Foundation.Oracle
+public import Foundation.Polygraph
+public import Foundation.Probability.Measurable
+public import Foundation.Resources
+public import Foundation.Symmetric
+
+/-!
+# Complete Foundation library
+
+The complete library, including all optional backends and constructions.
+-/

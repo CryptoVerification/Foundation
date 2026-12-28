@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Resource.Uniformity
-import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+public import Foundation.Crypto.Semantics.Resource.Uniformity
+
+/-!
+# Resource measures on programs
+-/
+
+@[expose] public section
 
 universe u v
 

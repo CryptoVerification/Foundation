@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.CryptoInterfaces
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.CryptoInterfaces
+
+/-!
+# Representing an adversary by a machine
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

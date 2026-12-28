@@ -1,13 +1,25 @@
-import Foundation.Constructions.Symmetric.PRGOptimizedPolygraph
-import Foundation.Constructions.Symmetric.PRGOptimizedPipeline
-import Foundation.Examples.PRGEncryption
+module
 
-/-! Execute the two codes emitted by the actual local PRG proof. The fixture
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Symmetric.PRG.OptimizedPipeline
+public import Foundation.Symmetric.PRG.OptimizedPolygraph
+
+meta import Foundation.Examples.PRGEncryption
+meta import Foundation.Symmetric.PRG.OptimizedPipeline
+meta import Foundation.Symmetric.PRG.OptimizedPolygraph
+
+/-!
+# Executing two optimized PRG reductions
+
+Execute the two codes emitted by the actual local PRG proof. The fixture
 is intentionally insecure and supplies no security premise. General theorems
-hold for arbitrary generators, programs, messages and native random branches. -/
+hold for arbitrary generators, programs, messages and native random branches.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.Generator.Optimized.Examples
 open Machine
-set_option backward.isDefEq.respectTransparency false
 
 abbrev testGenerator := Foundation.Symmetric.Examples.testGenerator
 abbrev testProgram := Foundation.Symmetric.Examples.testProgram

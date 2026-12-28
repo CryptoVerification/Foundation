@@ -1,22 +1,33 @@
-import Foundation.Crypto.Quote
-import Foundation.Crypto.Meta.General.ResourceSecurity
+module
 
-/-! Code extraction and quantitative security from a single proof.
-At each occurrence the interpreted tree retains the backend's resource
-type, stopping proof, and distribution realization. -/
+public import Foundation.Crypto.Meta.General.ResourceSecurity
+public import Foundation.Crypto.Quote
+
+/-!
+# Bounds and execution witnesses from proofs
+
+Code extraction and quantitative security from a single proof. At each occurrence the
+interpreted tree retains the backend's resource type, stopping proof, and distribution
+realization.
+-/
+
+@[expose] public section
+
 namespace Crypto
 open CryptoLogic
 
 open General
 open scoped ENNReal
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
 
 namespace Model
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L} {S : Signature.{u, v} L}
 
+/--
+The loss expression obtained by interpreting a proof in `M`, with one variable per hypothesis.
+-/
 def loss (M : Model P S) {Γ : Crypto.Context P} {X F}
     (d : Crypto.Proof Γ X F) : CryptoLogic.LossTree Γ.length := (M.tree d).loss
 
@@ -39,13 +50,14 @@ theorem loss_substitute (M : Model P S) {Γ Δ : Crypto.Context P}
     (replacement : ∀ i, Foundation.Logic.Derivation (presentation P) Δ (Γ.claim i)) :
     M.loss (d.substitute replacement) =
       (M.loss d).substitute (fun i => M.loss (replacement i)) := by
-  rw [loss, M.tree_substitute, General.Tree.loss_substitute]
+  erw [loss, M.tree_substitute, General.Tree.loss_substitute]
   rfl
 
 theorem loss_negligible (M : Model P S) {Γ : Crypto.Context P} {X F}
     (d : Crypto.Proof Γ X F) (ε) (hε : ∀ i, Negligible (ε i)) :
     Negligible (fun n => (M.loss d).eval ε n) := (M.tree d).loss_negligible ε hε
 
+/-- Transport a witness at the conclusion to an execution witness for each emitted branch. -/
 def runWitnesses (M : Model P S) {Γ : Crypto.Context P} {X F}
     (d : Crypto.Proof Γ X F) (A)
     (W : (S.interpret X).Witness (M.family F) A) : List (General.CertifiedOutput (M.context Γ)) :=
@@ -55,7 +67,7 @@ theorem extract_emitted (M : Model P S) {Γ : Crypto.Context P} {X F}
     (d : Crypto.Proof Γ X F) (code : K.Code (L.machine X)) :
     (M.tree d).extract.map (fun leaf => (leaf.index.val, (leaf.emitted code).2)) =
       Crypto.Proof.run d code := by
-  rw [Crypto.Proof.run, ← M.tree_plan d, ← General.Tree.extract_run, List.map_map]
+  erw [Crypto.Proof.run, ← M.tree_plan d, ← General.Tree.extract_run, List.map_map]
   rfl
 
 /-- Every actual emitted code is the code in the full resource certificate. -/
@@ -82,8 +94,8 @@ end Model
 
 theorem quote_loss {K : CodeSystem} {L : Language.{a, b} K}
     {S : Signature.{u, v} L} {Γ : General.Context S} {X F}
-    (t : General.Tree S Γ X F) : (Model.ofSignature S).loss (quote t) = t.loss := by
-  rw [Model.loss, tree_quote]
+    (t : General.Tree S Γ X F) : (Model.ofSignature S).loss (quote t) = t.loss :=
+  congrArg General.Tree.loss (tree_quote t)
 
 /-- Reconstruction preserves the full dependent certificate list: resource
 values, stopping proofs and probability-distribution realizations included. -/
@@ -91,7 +103,7 @@ theorem quote_runWitnesses {K : CodeSystem} {L : Language.{a, b} K}
     {S : Signature.{u, v} L} {Γ : General.Context S} {X F}
     (t : General.Tree S Γ X F) (A) (W : (S.interpret X).Witness F A) :
     (Model.ofSignature S).runWitnesses (quote t) A W =
-      t.runWitnesses A W := by
-  rw [Model.runWitnesses, tree_quote]
+      t.runWitnesses A W :=
+  congrArg (fun d => General.Tree.runWitnesses d A W) (tree_quote t)
 
 end Crypto

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! Composable contracts for existing probabilistic transition systems.
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Composable contracts for probabilistic procedures
+
+Composable contracts for existing probabilistic transition systems.
 The contract retains the complete physical exit configuration and actual
-cost distribution. Returning a value is distinct from transferring control. -/
+cost distribution. Returning a value is distinct from transferring control.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v w x
 
@@ -23,7 +32,8 @@ namespace Procedure
 variable {State : Type u} {Input : Type v} {Middle : Type w} {Output : Type x}
   {step : State → PMF State}
 
-noncomputable def toBlock (P : Procedure step Input Output) (input : Input) : Block step (P.entry input) where
+noncomputable def toBlock (P : Procedure step Input Output) (input : Input) :
+    Block step (P.entry input) where
   budget := P.budget input
   outcome := (P.costed input).map (fun result => (P.exit input result.1, result.2))
   bounded := by
@@ -57,7 +67,8 @@ noncomputable def reindex {NewInput : Type w} (P : Procedure step Input Output)
 
 /-- Retain the logical input in the output certificate. This changes only
 observations; the complete physical exit and cost distribution are preserved. -/
-noncomputable def remember (P : Procedure step Input Output) : Procedure step Input (Input × Output) where
+noncomputable def remember (P : Procedure step Input Output) :
+    Procedure step Input (Input × Output) where
   entry := P.entry
   exit := fun _ result => P.exit result.1 result.2
   semantics := fun input => (P.semantics input).map (fun output => (input, output))
@@ -101,7 +112,8 @@ noncomputable def ofFixed (step : State → PMF State) (entry : Input → State)
     exact PMF.map_id _
   law := by
     intro input horizon hBudget
-    conv_lhs => rw [show horizon = duration input + (horizon - duration input) by omega, eval_add, run input]
+    conv_lhs => rw [show horizon = duration input + (horizon - duration input) by omega,
+      eval_add, run input]
     simp [PMF.bind_map, Function.comp_def]
 
 /-- Composition charges both procedures. Equal physical handoff states are
@@ -110,7 +122,8 @@ noncomputable def seq (first : Procedure step Input Middle) (second : Procedure 
     (handoff : ∀ input middle, middle ∈ (first.semantics input).support →
       second.entry middle = first.exit input middle)
     (cap : Input → Nat)
-    (hCap : ∀ input middle, middle ∈ (first.semantics input).support → second.budget middle ≤ cap input) :
+    (hCap : ∀ input middle, middle ∈ (first.semantics input).support →
+      second.budget middle ≤ cap input) :
     Procedure step Input (Middle × Output) where
   entry := first.entry
   exit := fun _ result => second.exit result.1 result.2
@@ -142,9 +155,8 @@ noncomputable def seq (first : Procedure step Input Middle) (second : Procedure 
     intro input horizon hHorizon
     rw [first.law input horizon (by omega)]
     simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def]
-    rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-    congr 1
-    funext middle hMiddle
+    apply Foundation.Probability.bind_congr_of_support
+    intro middle hMiddle
     rw [← handoff input middle.1 (first.result_support input middle hMiddle)]
     have hFirst := first.bounded input middle hMiddle
     have hBudget := hCap input middle.1 (first.result_support input middle hMiddle)
@@ -159,7 +171,8 @@ theorem final_run (P : Procedure step Input Output) (input : Input)
     eval step horizon (P.entry input) = (P.semantics input).map (P.exit input) := by
   have h := (P.toBlock input).final_law
     (fun result hResult => by
-      change result ∈ ((P.costed input).map (fun result => (P.exit input result.1, result.2))).support at hResult
+      change result ∈ ((P.costed input).map (fun result =>
+          (P.exit input result.1, result.2))).support at hResult
       rw [PMF.mem_support_map_iff] at hResult
       obtain ⟨source, hSource, he⟩ := hResult
       subst result

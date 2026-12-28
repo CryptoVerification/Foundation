@@ -1,18 +1,27 @@
-import Foundation.Examples.InputRejectionThenEncrypt
-import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
-import Foundation.Crypto.Semantics.Oracle.InitializationContinuation
+module
 
-/-! Native key generation, transfer of the physical private tape, rejection,
+public import Foundation.Examples.InputRejectionThenEncrypt
+public import Foundation.Oracle.InitializationContinuation
+public import Foundation.Oracle.OneUse.BitInitialization
+
+/-!
+# Rejection experiments driven by input
+
+Native key generation, transfer of the physical private tape, rejection,
 fixed-code plaintext reading, normal encryption, response and actual halt.
-All code is independent of both the width and plaintext value. -/
+All code is independent of both the width and plaintext value.
+-/
+
+@[expose] public section
+
 namespace Foundation.InputRejectionExperimentExamples
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {width : Nat} (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (message : Bits width) (hWidth : width ≠ 0)
 
-def caller : Configuration State := ⟨state, .running (InputRejectionThenEncryptExamples.initial message), trace⟩
+def caller : Configuration State :=
+  ⟨state, .running (InputRejectionThenEncryptExamples.initial message), trace⟩
 
 noncomputable def suffix :=
   Procedure.dispatch (fun key : Bits width =>
@@ -21,21 +30,27 @@ noncomputable def suffix :=
       (fun _ => InputRejectionThenEncryptExamples.ready)
       (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
       (fun key => InputRejectionThenEncryptExamples.before oracle state trace message key hWidth)
-      (fun key => InputRejectionThenEncryptExamples.handoff oracle state trace message key hWidth) key)
+      (fun key => InputRejectionThenEncryptExamples.handoff oracle state trace
+        message key hWidth) key)
 
-theorem suffix_budget (key : Bits width) : (suffix oracle state trace message hWidth).budget key = 44 * width + 68 := by
-  change (InputRejectionThenEncryptExamples.before oracle state trace message key hWidth).budget () +
+theorem suffix_budget (key : Bits width) : (suffix oracle state trace message hWidth).budget key =
+    44 * width + 68 := by
+  change (InputRejectionThenEncryptExamples.before oracle state trace message
+    key hWidth).budget () +
     (33 * width + 34) = _
   rw [InputRejectionThenEncryptExamples.before_budget]
   omega
 
 theorem before_semantics (key : Bits width) :
-    (InputRejectionThenEncryptExamples.before oracle state trace message key hWidth).semantics () = PMF.pure () := by
-  have h := (InputRejectionThenEncryptExamples.before oracle state trace message key hWidth).correct ()
+    (InputRejectionThenEncryptExamples.before oracle state trace message key hWidth).semantics () =
+      PMF.pure () := by
+  have h := (InputRejectionThenEncryptExamples.before oracle state trace message
+    key hWidth).correct ()
   rw [InputRejectionThenEncryptExamples.before_cost] at h
   unfold InputRejectionThenEncryptExamples.publicPrefix at h
   rw [PMF.map_comp] at h
-  change (RejectionTiming.costs 10 (RejectionTiming.initial (InputRejectionThenEncryptExamples.reference hWidth))).map
+  change (RejectionTiming.costs 10 (RejectionTiming.initial
+      (InputRejectionThenEncryptExamples.reference hWidth))).map
     (Function.const _ ()) = _ at h
   rw [PMF.map_const] at h
   exact h.symm
@@ -47,7 +62,8 @@ theorem suffix_semantics (key : Bits width) :
     Procedure.ofFixed, PMF.pure_map]
 
 noncomputable def whole :=
-  OneUseInitialization.follow Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
+  OneUseInitialization.follow Machine.OneTimePad.keygen
+    Machine.OneTimePad.Prepared.listProcedure.code
     BalancedCopy.code oracle (caller state trace message)
     (OneUseBitInitialization.initialization Machine.OneTimePad.Prepared.listProcedure.code
       BalancedCopy.code oracle (caller state trace message) width)
@@ -58,17 +74,15 @@ noncomputable def whole :=
 
 theorem budget : (whole oracle state trace message hWidth).budget () = 50 * width + 73 := by
   unfold whole
-  rw [OneUseInitialization.follow_budget, OneUseBitInitialization.budget]
+  erw [OneUseInitialization.follow_budget, OneUseBitInitialization.budget]
   omega
 
 theorem semantics : (whole oracle state trace message hWidth).semantics () =
     (uniform (Bits width)).map (fun key => ((key, ()), ((), ()))) := by
   unfold whole
-  rw [OneUseInitialization.follow_semantics]
-  simp only [OneUseBitInitialization.initialization, OneUseInitialization.semantics,
-    Machine.PrivateBitGeneration.native, Machine.Procedure.ofFixed, Procedure.ofFixed,
-    PMF.bind_map, Function.comp_def]
-  simp only [suffix_semantics, PMF.pure_map]
+  erw [OneUseInitialization.follow_semantics]
+  erw [OneUseBitInitialization.semantics, PMF.bind_map]
+  simp only [Function.comp_def, suffix_semantics, PMF.pure_map]
   rfl
 
 noncomputable def final (key : Bits width) : OneUseInitialization.Control State :=
@@ -77,7 +91,8 @@ noncomputable def final (key : Bits width) : OneUseInitialization.Control State 
 theorem distribution : ((whole oracle state trace message hWidth).costed ()).map
     (fun result => (whole oracle state trace message hWidth).exit () result.1) =
       (uniform (Bits width)).map (final oracle state trace message hWidth) := by
-  have h := congrArg (fun distribution => distribution.map ((whole oracle state trace message hWidth).exit ()))
+  have h := congrArg (fun distribution =>
+    distribution.map ((whole oracle state trace message hWidth).exit ()))
     ((whole oracle state trace message hWidth).correct ())
   rw [semantics, PMF.map_comp] at h
   have he : ∀ key, (whole oracle state trace message hWidth).exit () ((key, ()), ((), ())) =
@@ -87,14 +102,18 @@ theorem distribution : ((whole oracle state trace message hWidth).costed ()).map
 include hWidth in
 theorem run :
     TimedExecution.eval
-      (OneUseInitialization.step Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
+      (OneUseInitialization.step Machine.OneTimePad.keygen
+        Machine.OneTimePad.Prepared.listProcedure.code
         BalancedCopy.code oracle (caller state trace message))
-      (50 * width + 73) (.initializing (.generating (Machine.Configuration.initial (List.replicate width true)))) =
+      (50 * width + 73) (.initializing (.generating (Machine.Configuration.initial
+            (List.replicate width true)))) =
       (uniform (Bits width)).map (final oracle state trace message hWidth) := by
   have h := (whole oracle state trace message hWidth).final_run ()
     (fun _ _ => by
-      simp [whole, OneUseInitialization.follow, Procedure.seq, Procedure.reindex, Procedure.transport,
-        suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete, OneUseAdaptiveSecrecyExamples.normal,
+      simp [whole, OneUseInitialization.follow, Procedure.seq, Procedure.reindex,
+        Procedure.transport,
+        suffix, Procedure.dispatch, OneUseAdaptiveSecrecyExamples.complete,
+          OneUseAdaptiveSecrecyExamples.normal,
         Procedure.ofFixed, OneUseXorInvocation.final, OneUseInitialization.step, OneUseSource.step,
         Reification.timedStep, Reification.terminal, PMF.pure_map])
     (50 * width + 73) (by rw [budget])
@@ -107,9 +126,11 @@ def response : OneUseInitialization.Control State → List Bool
 
 noncomputable def ciphertext :=
   (TimedExecution.eval
-    (OneUseInitialization.step Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
+    (OneUseInitialization.step Machine.OneTimePad.keygen
+      Machine.OneTimePad.Prepared.listProcedure.code
       BalancedCopy.code oracle (caller state trace message))
-    (50 * width + 73) (.initializing (.generating (Machine.Configuration.initial (List.replicate width true))))).map response
+    (50 * width + 73) (.initializing (.generating (Machine.Configuration.initial
+          (List.replicate width true))))).map response
 
 include hWidth in
 theorem ciphertext_uniform : ciphertext oracle state trace message =
@@ -123,18 +144,21 @@ theorem ciphertext_uniform : ciphertext oracle state trace message =
       OneUseAdaptiveSecrecyExamples.normal, Procedure.seq, Procedure.ofFixed,
       OneUseXorInvocation.final, OneUseAdaptiveSecrecyExamples.packet,
       OneUseAdaptiveSecrecyExamples.operands, Machine.Configuration.outputBits,
-      ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.bits,
+      Machine.Tape.ofPacket, Machine.Tape.ofCells, Machine.Tape.bits,
       Foundation.Symmetric.OneTimePad.encrypt, Bits.toList_xor]
     exact (Bits.toList_xor key message).symm.trans
       ((congrArg Bits.toList (Bits.xor_comm key message)).trans (Bits.toList_xor message key))
   simp only [Function.comp_def, he]
-  have h := congrArg (fun distribution => distribution.map (fun bits : Bits width => true :: bits.toList))
+  have h := congrArg (fun distribution => distribution.map (fun bits : Bits width =>
+      true :: bits.toList))
     (Foundation.Symmetric.OneTimePad.ciphertext_uniform message)
   simpa only [Foundation.Symmetric.OneTimePad.ciphertext, PMF.map_comp, Function.comp_def] using h
 
 include hWidth in
 theorem perfect_secrecy (left right : Bits width) (observer : List Bool → PMF Bool) :
-    (ciphertext oracle state trace left).bind observer = (ciphertext oracle state trace right).bind observer := by
-  rw [ciphertext_uniform oracle state trace left hWidth, ciphertext_uniform oracle state trace right hWidth]
+    (ciphertext oracle state trace left).bind observer =
+      (ciphertext oracle state trace right).bind observer := by
+  rw [ciphertext_uniform oracle state trace left hWidth,
+    ciphertext_uniform oracle state trace right hWidth]
 
 end Foundation.InputRejectionExperimentExamples

@@ -1,5 +1,16 @@
-import Foundation.Crypto.Logic.General.Tree
-import Foundation.Crypto.Meta.LossTree
+module
+
+public import Foundation.Crypto.Logic.General.Tree
+public import Foundation.Crypto.Meta.LossTree
+
+/-!
+# Extracting executable branches from rule trees
+
+Each leaf records its hypothesis position and the transformation that reaches it. Extraction
+relates the resulting compilers, execution witnesses and bounds to the original tree.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem Compiler Language Plan Signature)
 
@@ -7,30 +18,35 @@ namespace CryptoLogic.General
 
 universe u v a b
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
 
 /-- A typed certificate for each hypothesis occurrence. The target code type
 is the exact machine attached to that context position. -/
 structure BranchLeaf (Γ : Context S) (X : L.Object)
     (F : InstanceFamily (S.interpret X).goal) where
+  /-- The position at which the branch reaches a hypothesis. -/
   index : Fin Γ.length
+  /-- The certified transformation accumulated along this branch. -/
   transform : CertifiedTransform (S.interpret X) (S.interpret (Γ.claim index).object)
+  /-- The accumulated map reaches the instance family at the selected position. -/
   family_eq : transform.transform.mapFamily F = (Γ.claim index).family
 
 namespace BranchLeaf
 
 variable {Γ : Context S}
 
+/-- Extend a leaf's transformation at its source by one certified transformation. -/
 def prepend {X Y F} (T : CertifiedTransform (S.interpret X) (S.interpret Y))
     (leaf : BranchLeaf Γ Y (T.transform.mapFamily F)) : BranchLeaf Γ X F :=
   ⟨leaf.index, T.comp leaf.transform, leaf.family_eq⟩
 
+/-- The hypothesis position and typed compiler stored at a certified leaf. -/
 def packedCompiler {X F} (leaf : BranchLeaf Γ X F) : Plan.Path K Γ.length (L.machine X) :=
   (leaf.index, ⟨L.machine (Γ.claim leaf.index).object, leaf.transform.compiler⟩)
 
-def emitted {X F} (leaf : BranchLeaf Γ X F) (code : K.Code (L.machine X)) : Plan.Output K Γ.length :=
+/-- Run the leaf's compiler and tag the result with its target machine and hypothesis position. -/
+def emitted {X F} (leaf : BranchLeaf Γ X F) (code : K.Code (L.machine X)) :
+    Plan.Output K Γ.length :=
   (leaf.index, ⟨L.machine (Γ.claim leaf.index).object, leaf.transform.compiler.run code⟩)
 
 /-- Full execution guarantees are retained in the backend's original units. -/
@@ -53,6 +69,7 @@ namespace Tree
 
 variable {Γ Δ : Context S}
 
+/-- List the certified leaves of the interpreted tree in branch order. -/
 def extract {X F} : Tree S Γ X F → List (BranchLeaf Γ X F)
   | .hypothesis i => [⟨i, CertifiedTransform.id _, rfl⟩]
   | .transport r _ child => child.extract.map (BranchLeaf.prepend (r.eval S).toTransform)
@@ -65,10 +82,11 @@ theorem extract_compilers {X F} (tree : Tree S Γ X F) :
   induction tree with
   | hypothesis i => rfl
   | transport r F child ih =>
-      simp only [extract, plan, Plan.paths_unary, List.map_map]
-      rw [← ih, List.map_map]
-      congr 1
-      funext leaf
+      simp only [extract, plan, Plan.paths_unary]
+      rw [← ih]
+      erw [List.map_map, List.map_map]
+      apply List.map_congr_left
+      intro leaf _
       change (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
         Compiler.comp (r.eval S).compiler leaf.transform.compiler⟩ : Sigma (Compiler K _))) =
         (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
@@ -81,22 +99,26 @@ theorem extract_compilers {X F} (tree : Tree S Γ X F) :
       · apply List.map_congr_left
         intro leaf _
         change (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
-          Compiler.comp (S.binary e).left.compiler leaf.transform.compiler⟩ : Sigma (Compiler K _))) =
+          Compiler.comp (S.binary e).left.compiler leaf.transform.compiler⟩ :
+            Sigma (Compiler K _))) =
           (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
             Compiler.comp (L.binaryCompilers e).1 leaf.transform.compiler⟩ : Sigma (Compiler K _)))
         rw [S.left_compiler e]
       · apply List.map_congr_left
         intro leaf _
         change (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
-          Compiler.comp (S.binary e).right.compiler leaf.transform.compiler⟩ : Sigma (Compiler K _))) =
+          Compiler.comp (S.binary e).right.compiler leaf.transform.compiler⟩ :
+            Sigma (Compiler K _))) =
           (leaf.index, (⟨L.machine (Γ.claim leaf.index).object,
             Compiler.comp (L.binaryCompilers e).2 leaf.transform.compiler⟩ : Sigma (Compiler K _)))
         rw [S.right_compiler e]
 
+/-- Record how the tree combines the quantitative bounds at its hypotheses. -/
 def loss {X F} : Tree S Γ X F → CryptoLogic.LossTree Γ.length
   | .hypothesis i => .hypothesis i
   | .transport r _ child => .unary (r.eval S).reduction.loss child.loss
-  | .binary e _ left right => .binary (S.binary e).leftLoss (S.binary e).rightLoss left.loss right.loss
+  | .binary e _ left right =>
+      .binary (S.binary e).leftLoss (S.binary e).rightLoss left.loss right.loss
 
 theorem loss_negligible {X F} (tree : Tree S Γ X F) (ε) (hε : ∀ i, Negligible (ε i)) :
     Negligible (fun n => tree.loss.eval ε n) := by
@@ -123,7 +145,8 @@ theorem loss_substitute {X F} (tree : Tree S Γ X F)
   induction tree with
   | hypothesis i => rfl
   | transport r F child ih => simp only [substitute, loss, CryptoLogic.LossTree.substitute, ih]
-  | binary e F left right hl hr => simp only [substitute, loss, CryptoLogic.LossTree.substitute, hl, hr]
+  | binary e F left right hl hr =>
+      simp only [substitute, loss, CryptoLogic.LossTree.substitute, hl, hr]
 
 /-- The occurrence order, machine tags and programs are those of the plan. -/
 theorem extract_run {X F} (t : Tree S Γ X F) (code : K.Code (L.machine X)) :

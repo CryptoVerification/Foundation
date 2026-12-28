@@ -1,46 +1,53 @@
-import Foundation.Crypto.Contextual
-import Foundation.Crypto.Diagram.Translation
-import Foundation.Crypto.Logic.Polygraph.AffineTransportCertificate
-import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
-import Foundation.Crypto.Logic.Polygraph.CorrelatedRecovery
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceScope
-import Foundation.Crypto.Logic.Polygraph.GameFrames
-import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
-import Foundation.Crypto.Logic.Polygraph.GameProofOrdinaryErasure
-import Foundation.Crypto.Logic.Polygraph.GameProofQuantitative
-import Foundation.Crypto.Logic.Polygraph.GameProofTransport
-import Foundation.Crypto.Logic.Polygraph.GeneralInfiniteCorrelatedRecovery
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitCartesianExpansionCritical
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitClockedFusion
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitComputationalHigher
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigherBasisSumCounts
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigherNormalization
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathRepair
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedWireContracts
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitRepresentation
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulSimulation
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePassContracts
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathContracts
-import Foundation.Crypto.Logic.Polygraph.NativeCanonicalCoupling
-import Foundation.Crypto.Logic.Polygraph.NativeCleanCoupling
-import Foundation.Crypto.Logic.Polygraph.NativePreparedInterpretation
-import Foundation.Crypto.Logic.Polygraph.NativeRetainedCoherence
-import Foundation.Crypto.Logic.Polygraph.OracleLocalCells
-import Foundation.Crypto.Logic.Polygraph.OraclePosteriorCells
-import Foundation.Crypto.Logic.Polygraph.OracleRefreshGames
-import Foundation.Crypto.Logic.Polygraph.RandomOracle
-import Foundation.Crypto.Logic.Polygraph.RecoverySamplingObstruction
-import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
-import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
-import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
-import Foundation.Crypto.Meta.Polygraph.InformationScheduleCertificate
-import Foundation.Crypto.Meta.Polygraph.OracleInteractionCertificate
-import Foundation.Crypto.Meta.Polygraph.OracleRefreshCertificate
-import Foundation.Crypto.Meta.Polygraph.UniformHybrid
-import Foundation.Crypto.Semantics.Probability.ClassicalBitFourKeyExperiment
-import Foundation.Crypto.Semantics.Probability.Copyability
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingContext
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingOrdinaryProgram
+module
 
-/-! Game comparisons, probabilistic couplings, contextual rules and proof diagrams. -/
+public import Foundation.Crypto.Contextual
+public import Foundation.Crypto.Diagram.Translation
+public import Foundation.Crypto.Logic.Polygraph.AffineTransportCertificate
+public import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
+public import Foundation.Crypto.Logic.Polygraph.CorrelatedRecovery
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceScope
+public import Foundation.Crypto.Logic.Polygraph.GameFrames
+public import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
+public import Foundation.Crypto.Logic.Polygraph.GameProofOrdinaryErasure
+public import Foundation.Crypto.Logic.Polygraph.GameProofQuantitative
+public import Foundation.Crypto.Logic.Polygraph.GameProofTransport
+public import Foundation.Crypto.Logic.Polygraph.GeneralInfiniteCorrelatedRecovery
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitCartesianExpansionCritical
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitClockedFusion
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitComputationalHigher
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigherBasisSumCounts
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigherNormalization
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathRepair
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedWireContracts
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitRepresentation
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulSimulation
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePassContracts
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathContracts
+public import Foundation.Crypto.Logic.Polygraph.NativeCanonicalCoupling
+public import Foundation.Crypto.Logic.Polygraph.NativeCleanCoupling
+public import Foundation.Crypto.Logic.Polygraph.NativePreparedInterpretation
+public import Foundation.Crypto.Logic.Polygraph.NativeRetainedCoherence
+public import Foundation.Crypto.Logic.Polygraph.OracleLocalCells
+public import Foundation.Crypto.Logic.Polygraph.OraclePosteriorCells
+public import Foundation.Crypto.Logic.Polygraph.OracleRefreshGames
+public import Foundation.Crypto.Logic.Polygraph.RandomOracle
+public import Foundation.Crypto.Logic.Polygraph.RecoverySamplingObstruction
+public import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
+public import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
+public import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
+public import Foundation.Crypto.Meta.Polygraph.InformationScheduleCertificate
+public import Foundation.Crypto.Meta.Polygraph.OracleInteractionCertificate
+public import Foundation.Crypto.Meta.Polygraph.OracleRefreshCertificate
+public import Foundation.Crypto.Meta.Polygraph.UniformHybrid
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitFourKeyExperiment
+public import Foundation.Crypto.Semantics.Probability.Copyability
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingContext
+public import Foundation.Crypto.Semantics.Security.INDCCA2
+public import Foundation.Oracle.SelectedCoupling
+
+/-!
+# Game comparisons and proof diagrams
+
+Game comparisons, probabilistic couplings, contextual rules and proof diagrams.
+-/

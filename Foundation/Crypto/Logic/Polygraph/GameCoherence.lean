@@ -1,18 +1,26 @@
-import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
-import Foundation.Crypto.Semantics.Probability.Relational
+module
 
-/-! Proof-relevant, directed probabilistic game transformations. A step
+public import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+public import Foundation.Probability.Relation
+
+/-!
+# Coherence for directed probabilistic game paths
+
+Proof-relevant, directed probabilistic game transformations. A step
 retains its conditional state kernel, not just its endpoint laws. Four-cells
 compare these kernels and losses. Sampling and erasure are directed: symmetry
 of a comparison never introduces an inverse stochastic state transformation.
 All state/certificate data that must be preserved belong in the outcome type.
-No coherence of arbitrary couplings is assumed from marginal equalities. -/
+No coherence of arbitrary couplings is assumed from marginal equalities.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 
 open Foundation.Probability
 open scoped ENNReal
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 theorem eval_map {A B : Type u} (program : Program A) (f : A → B) :
     (program.map f).eval = program.eval.map f := rfl
@@ -30,7 +38,7 @@ namespace Step
 variable {left right : Observed.{u}} (step : Step left right)
 
 noncomputable def joint : PMF (left.Outcome × right.Outcome) :=
-  left.program.eval.bind fun x => (step.kernel x).map fun y => (x, y)
+  Kernel.joint left.program.eval step.kernel
 
 theorem joint_left : step.joint.map Prod.fst = left.program.eval :=
   (Coupling.transport left.program.eval step.kernel).left
@@ -100,7 +108,8 @@ theorem preserve {left right : Observed.{u}} (path : Path left right) :
       rw [← ihq, ← ihp, PMF.bind_bind]
       rfl
 
-noncomputable def hop : {left right : Observed.{u}} → (path : Path left right) → Hop left right path.loss
+noncomputable def hop : {left right : Observed.{u}} → (path : Path left right) →
+    Hop left right path.loss
   | _, _, .identity game => .exact (.refl _) game.event
   | _, _, .step transition => transition.hop
   | _, _, .seq p q => .comp p.hop q.hop
@@ -111,7 +120,7 @@ theorem sound {left right : Observed.{u}} (path : Path left right) :
 /-- Retain the original input together with the final complete state. -/
 noncomputable def joint {left right : Observed.{u}} (path : Path left right) :
     PMF (left.Outcome × right.Outcome) :=
-  left.program.eval.bind fun x => (path.kernel x).map fun y => (x, y)
+  Kernel.joint left.program.eval path.kernel
 
 theorem joint_left {left right : Observed.{u}} (path : Path left right) :
     path.joint.map Prod.fst = left.program.eval :=
@@ -132,7 +141,8 @@ structure Comparison {left right : Observed.{u}} (p q : Path left right) : Prop 
 /-- Four-cells are data, closed under higher pasting and sequential contexts.
 Only certified local comparisons are generators. Directed game paths have
 no inverse constructor, including when a comparison itself is reversed. -/
-inductive Cell4 : {left right : Observed.{u}} → Path left right → Path left right → Type (u + 1) where
+inductive Cell4 : {left right : Observed.{u}} → Path left right →
+    Path left right → Type (u + 1) where
   | generator {left right} {p q : Path left right} : Comparison p q → Cell4 p q
   | refl {left right} (p : Path left right) : Cell4 p p
   | symm {left right} {p q : Path left right} : Cell4 p q → Cell4 q p
@@ -146,12 +156,14 @@ inductive Cell4 : {left right : Observed.{u}} → Path left right → Path left 
 
 namespace Cell4
 
-theorem sound {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 p q) : Comparison p q := by
+theorem sound {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 p q) :
+    Comparison p q := by
   induction cell with
   | generator h => exact h
   | refl => exact ⟨fun _ => rfl, rfl⟩
   | symm h ih => exact ⟨fun x => (ih.kernel_eq x).symm, ih.loss_eq.symm⟩
-  | trans h k ih ik => exact ⟨fun x => (ih.kernel_eq x).trans (ik.kernel_eq x), ih.loss_eq.trans ik.loss_eq⟩
+  | trans h k ih ik => exact ⟨fun x => (ih.kernel_eq x).trans (ik.kernel_eq x),
+    ih.loss_eq.trans ik.loss_eq⟩
   | seq h k ih ik =>
       constructor
       · intro x
@@ -164,9 +176,9 @@ theorem sound {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 
   | rightUnit p => exact ⟨congrFun (Kernel.seq_id p.kernel), add_zero _⟩
 
 theorem joint_eq {left right : Observed.{u}} {p q : Path left right} (cell : Cell4 p q) :
-    p.joint = q.joint := by
-  unfold Path.joint
-  simp_rw [cell.sound.kernel_eq]
+    p.joint = q.joint :=
+  (Kernel.joint_eq_iff left.program.eval p.kernel q.kernel).mpr fun x _ =>
+    cell.sound.kernel_eq x
 
 /-- Every retained observation, including code, resources, cache and random
 reserve, has the same conditional law along related transformation paths. -/
@@ -182,7 +194,8 @@ theorem deterministic_output {left right : Observed.{u}} {p q : Path left right}
     (first second : A)
     (hp : (p.kernel initial).map observe = PMF.pure first)
     (hq : (q.kernel initial).map observe = PMF.pure second) : first = second := by
-  have same : PMF.pure first = PMF.pure second := hp.symm.trans ((cell.retained_law observe initial).trans hq)
+  have same : PMF.pure first = PMF.pure second :=
+    hp.symm.trans ((cell.retained_law observe initial).trans hq)
   apply (PMF.mem_support_pure_iff second first).mp
   rw [← same]
   exact (PMF.mem_support_pure_iff first first).mpr rfl

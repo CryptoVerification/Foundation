@@ -1,13 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProductCritical
-import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+module
 
-/-! A different output annotation detects product critical diagrams still
+public import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+public import Foundation.Logic.Polygraph.StructuralCartesianProductCritical
+
+/-!
+# An output invariant for product overlaps
+
+A different output annotation detects product critical diagrams still
 missing AFTER adding categorical critical diagrams. Eta contributes one to
-all output atoms. These annotations are not resources or probabilities. -/
+all output atoms. These annotations are not resources or probabilities.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical.Invariant
 open CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 attribute [local instance] CoherenceInvariant.weightGroup
 
 def rootWeight {a b : Shape Atom} {p q : Wire a b} : Cartesian.Root p q → Weight b
@@ -58,7 +66,8 @@ theorem push_sound {a b : Shape Atom} {p q : Wire a b} (change : Step p q) (x : 
   | tensorLeft change fixed ih => exact congrArg (fun v => (v, push fixed x.2)) (ih x.1)
   | tensorRight fixed change ih => exact congrArg (fun v => (push fixed x.1, v)) (ih x.2)
 
-private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) = (0 : Weight (.pair a b)) := rfl
+private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) =
+    (0 : Weight (.pair a b)) := rfl
 
 private theorem zero_fst {a b : Shape Atom} : (0 : Weight (.pair a b)).1 = (0 : Weight a) := rfl
 private theorem zero_snd {a b : Shape Atom} : (0 : Weight (.pair a b)).2 = (0 : Weight b) := rfl
@@ -91,7 +100,8 @@ theorem placed_weight {a b c d : Shape Atom} (place : Placement a b c d)
   | tensorRight fixed => exact tensorRight_weight fixed path
 
 theorem generator_weight {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (generator : Cartesian.Higher.Generator first second) : trackWeight first = trackWeight second := by
+    (generator : Cartesian.Higher.Generator first second) : trackWeight first =
+      trackWeight second := by
   induction generator with
   | argument variation change => exact argument_weight variation change
   | seqExchange first second =>
@@ -109,7 +119,8 @@ theorem unitGenerator_weight {a b : Shape Atom} {p q : Wire a b} {first second :
   | placed place child ih => rw [placed_weight, placed_weight, ih]
 
 theorem categoryGenerator_weight {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (generator : CategoryCritical.Generator first second) : trackWeight first = trackWeight second := by
+    (generator : CategoryCritical.Generator first second) : trackWeight first =
+      trackWeight second := by
   induction generator with
   | existing old => exact unitGenerator_weight old
   | pentagon | leftUnit | middleUnit | rightUnit =>
@@ -133,17 +144,20 @@ theorem homotopy_weight {a b : Shape Atom} {p q : Wire a b} {first second : Proo
   | leftInv => exact neg_add_cancel _
   | rightInv => exact add_neg_cancel _
 
-def atomicPairIdentity (name : Atom) : Wire (.pair (.atom name) (.atom name)) (.pair (.atom name) (.atom name)) := .identity _
+def atomicPairIdentity (name : Atom) : Wire (.pair (.atom name) (.atom name))
+    (.pair (.atom name) (.atom name)) := .identity _
 def atomicIdentity (name : Atom) : Wire (.atom name) (.atom name) := .identity _
 
 theorem fst_not_comparable (name : Atom) :
-    ¬ Nonempty (CategoryCritical.Cell (etaFst (atomicPairIdentity name)) (betaEtaFst (atomicPairIdentity name))) := by
+    ¬ Nonempty (CategoryCritical.Cell (etaFst (atomicPairIdentity name))
+      (betaEtaFst (atomicPairIdentity name))) := by
   rintro ⟨cell⟩
   have impossible : (1 : Int) = 0 := homotopy_weight cell
   omega
 
 theorem snd_not_comparable (name : Atom) :
-    ¬ Nonempty (CategoryCritical.Cell (etaSnd (atomicPairIdentity name)) (betaEtaSnd (atomicPairIdentity name))) := by
+    ¬ Nonempty (CategoryCritical.Cell (etaSnd (atomicPairIdentity name))
+      (betaEtaSnd (atomicPairIdentity name))) := by
   rintro ⟨cell⟩
   have impossible : (1 : Int) = 0 := homotopy_weight cell
   omega
@@ -156,8 +170,10 @@ theorem fork_not_comparable (name : Atom) :
   omega
 
 theorem strict_extension (name : Atom) :
-    Nonempty (ProductCritical.Cell (etaFst (atomicPairIdentity name)) (betaEtaFst (atomicPairIdentity name))) ∧
-    ¬ Nonempty (CategoryCritical.Cell (etaFst (atomicPairIdentity name)) (betaEtaFst (atomicPairIdentity name))) :=
+    Nonempty (ProductCritical.Cell (etaFst (atomicPairIdentity name))
+      (betaEtaFst (atomicPairIdentity name))) ∧
+    ¬ Nonempty (CategoryCritical.Cell (etaFst (atomicPairIdentity name))
+      (betaEtaFst (atomicPairIdentity name))) :=
   ⟨⟨fstCell _⟩, fst_not_comparable name⟩
 
 end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical.Invariant

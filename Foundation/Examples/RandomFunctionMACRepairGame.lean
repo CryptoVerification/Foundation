@@ -1,15 +1,23 @@
-import Foundation.Examples.RandomFunctionMACCouplingRepair
-import Foundation.Examples.SelectedCouplingRepairCertificate
+module
 
-/-! Push selected correspondence repairs through the final verification of the
+public import Foundation.Examples.RandomFunctionMACCouplingRepair
+public import Foundation.Examples.SelectedCouplingRepairCertificate
+
+/-!
+# Transporting a coupling repair through a MAC game
+
+Push selected correspondence repairs through the final verification of the
 same adaptive MAC. Every vertex retains the full final cache, verification bit,
 and ordered transcript. The original sampled function is retained separately
-in the common joint, as in RandomFunctionMACCouplingRepair. -/
+in the common joint, as in RandomFunctionMACCouplingRepair.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACRepairGame
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.RandomOracle
 open RandomFunctionMACPosterior RandomFunctionMACCouplingRepair
-set_option backward.isDefEq.respectTransparency false
 
 abbrev GameOutcome := Outcome (Fin 8) (Fin 256) Bool (Table (Fin 8) (Fin 256))
 
@@ -34,7 +42,8 @@ theorem reference_game_law :
   simp only [PMF.bind_map, Program.run, PMF.pure_map, Function.comp_def]
   have coded := congrArg (fun p => p.map (finishTag past))
     RandomFunctionMACNativeCaller.Backend.uniform_decoded
-  simpa only [finish, finishTag, PMF.map, PMF.bind_bind, PMF.pure_bind, Function.comp_def] using coded
+  simpa only [finish, finishTag, PMF.map, PMF.bind_bind, PMF.pure_bind,
+    Function.comp_def] using coded
 
 variable {Vertex Edge : Type} (G : Graph Vertex Edge)
 
@@ -45,7 +54,8 @@ noncomputable def games (potential : SigningOutcome → Vertex → Bool) :
 
 /-- This marginal includes the actual initial function, not a resampled copy. -/
 theorem games_original (potential : SigningOutcome → Vertex → Bool) :
-    (games potential).map Prod.fst = CryptoOracle.RandomOracle.Posterior.retained signingHistory Outcome.state := by
+    (games potential).map Prod.fst = CryptoOracle.RandomOracle.Posterior.retained
+      signingHistory Outcome.state := by
   simpa only [games, PMF.map_comp, Function.comp_def] using actual_joint_original potential
 
 include G in
@@ -64,7 +74,8 @@ theorem vertex_game_law (potential : SigningOutcome → Vertex → Bool) (vertex
 joint as the vertex game laws; it is not chosen independently afterwards. -/
 theorem edge_game_law (potential : SigningOutcome → Vertex → Bool)
     (labels : SigningOutcome → Edge → Bool)
-    (valid : ∀ past ∈ signingHistory.support, labels past = G.boundary (potential past)) (edge : Edge) :
+    (valid : ∀ past ∈ signingHistory.support, labels past =
+      G.boundary (potential past)) (edge : Edge) :
     (games potential).map (fun pair =>
       (pair.1.1, (pair.2 (G.source edge), pair.2 (G.target edge)))) =
     (contextEdge 8 signingHistory labels edge).map
@@ -91,7 +102,8 @@ theorem checked_repair [Fintype Edge] (original : SigningOutcome → Vertex → 
     (budget : SigningOutcome → Nat) (certificate : SigningOutcome → Certificate.Repair Vertex)
     (accepted : ∀ past ∈ signingHistory.support,
       Certificate.validates G (weight past) (locked past) (budget past) (certificate past) = true) :
-    ContextRealizes G 8 signingHistory (fun past => Certificate.repaired G (original past) (certificate past))
+    ContextRealizes G 8 signingHistory (fun past =>
+      Certificate.repaired G (original past) (certificate past))
       ((actualJoint (fun past => Graph.shifted (original past) (certificate past).cut)).map
         (fun pair => (pair.1.1, pair.2))) ∧
     (∀ past ∈ signingHistory.support,
@@ -115,7 +127,8 @@ theorem fan_generated (n : Nat) :
         (Fan.Checked.certificate n).cut)).map (fun pair => pair.2 vertex) =
       RandomFunctionMACNativeCaller.target.run oracle []) ∧
     Graph.repairCost Fan.weight Fan.initial
-      (Certificate.repaired (Fan.graph n) Fan.Checked.original (Fan.Checked.certificate n)) = n := by
+      (Certificate.repaired (Fan.graph n) Fan.Checked.original
+        (Fan.Checked.certificate n)) = n := by
   exact ⟨fun _ _ => Fan.Checked.accepts n,
     vertex_game_law (Fan.graph n) _, (Fan.Checked.minimum n).1⟩
 

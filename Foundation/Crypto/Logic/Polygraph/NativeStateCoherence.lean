@@ -1,14 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.NativeStateTransition
+module
 
-/-! Full cell-state/native and finite-result routes have the same conditional
-kernel on every input state, including states outside the execution support. -/
+public import Foundation.Crypto.Logic.Polygraph.NativeStateTransition
+
+/-!
+# Comparing full native states with finite results
+
+Full cell-state/native and finite-result routes have the same conditional
+kernel on every input state, including states outside the execution support.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativeState
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open Machine.NativePreparedState (State Result encode decode decode_encode)
 open GameCoherence
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def referenceGame (v : Vertex) (message : Bool) (event : State → Prop) : Observed :=
@@ -46,13 +54,16 @@ def factored (u v : Vertex) (message : Bool) (event : State → Prop) :
 theorem factorization_kernel (u v : Vertex) (message : Bool) (event : State → Prop) (s : State) :
     (direct u v message event).kernel s = (factored u v message event).kernel s := by
   simp only [direct, factored, Path.kernel, transition, toFinite, fromFinite, Step.ofMap,
-    PMF.pure_bind, FiniteMaximal.step, EncodedMaximal.kernel]
-  rfl
+    FiniteMaximal.step, EncodedMaximal.kernel]
+  symm
+  exact PMF.pure_bind (decode s) _
 
 theorem factorization_loss (u v : Vertex) (message : Bool) (event : State → Prop) :
     (direct u v message event).loss = (factored u v message event).loss := by
-  change ENNReal.ofReal (finiteVariation (tableEightBitLaw u message) (tableEightBitLaw v message)) =
-    0 + (ENNReal.ofReal (finiteVariation (tableEightBitLaw u message) (tableEightBitLaw v message)) + 0)
+  change ENNReal.ofReal (finiteVariation (tableEightBitLaw u message)
+    (tableEightBitLaw v message)) =
+    0 + (ENNReal.ofReal (finiteVariation (tableEightBitLaw u message)
+        (tableEightBitLaw v message)) + 0)
   simp
 
 def factorizationCell (u v : Vertex) (message : Bool) (event : State → Prop) :
@@ -75,9 +86,12 @@ def contextualFactorization {before after : Observed} (u v : Vertex) (message : 
 
 theorem supported_exit (v : Vertex) (message : Bool) (c : Machine.Configuration)
     (supported : c ∈ (Machine.evalConfigWithin Machine.NativePreparedKeyDecision.code
-      (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput v message)) 930).support) :
+      (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput v
+            message)) 930).support) :
     ∃ result ∈ (tableEightBitLaw v message).support,
-      c.Equivalent (Machine.NativePreparedState.finish (Machine.NativePreparedKeyDecision.preparation.length + Machine.NativePreparedKeyDecision.source.length + 2) result) := by
+      c.Equivalent (Machine.NativePreparedState.finish
+        (Machine.NativePreparedKeyDecision.preparation.length +
+          Machine.NativePreparedKeyDecision.source.length + 2) result) := by
   have hs : Machine.NativePreparedState.state c ∈ (nativeLaw v message).support :=
     (PMF.mem_support_map_iff _ _ _).mpr ⟨c, supported, rfl⟩
   rw [nativeLaw_eq, PMF.mem_support_map_iff] at hs
@@ -93,9 +107,11 @@ theorem full_state_event_bound (u v : Vertex) (edge : faceEdge (orderedGridCompl
     (invariant : ∀ c d, c.Equivalent d → (event c ↔ event d)) :
     probabilityGap
       (eventProb (Machine.evalConfigWithin Machine.NativePreparedKeyDecision.code
-        (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput u message)) 930) event)
+        (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput
+              u message)) 930) event)
       (eventProb (Machine.evalConfigWithin Machine.NativePreparedKeyDecision.code
-        (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput v message)) 930) event) ≤
+        (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput
+              v message)) 930) event) ≤
       (37 / 128 : ℝ≥0∞) := by
   have h := edge_sound u v edge message (liftEvent event invariant)
   unfold nativeLaw at h

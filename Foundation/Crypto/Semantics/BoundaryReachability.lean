@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! A boundary result is reachable in exactly its reported actual cost.
-Fuel exhaustion and successful boundary arrival remain distinct. -/
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Reachability at the reported boundary time
+
+A boundary result is reachable in exactly its reported actual cost.
+Fuel exhaustion and successful boundary arrival remain distinct.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -64,7 +73,8 @@ theorem runToBoundary_last_step (step : State → PMF State) (boundary : State �
       subst result
       simp [hStart] at hFinal
   | succ fuel ih =>
-      simp only [runToBoundary, hStart, Bool.false_eq_true, ↓reduceIte, PMF.mem_support_bind_iff] at h
+      simp only [runToBoundary, hStart, Bool.false_eq_true, ↓reduceIte,
+        PMF.mem_support_bind_iff] at h
       obtain ⟨next, hNext, hRest⟩ := h
       rw [PMF.mem_support_map_iff] at hRest
       obtain ⟨final, hResult, he⟩ := hRest

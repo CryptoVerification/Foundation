@@ -1,10 +1,23 @@
-import Foundation.Crypto.Core.Goal
+module
+
+public import Foundation.Crypto.Core.Goal
+
+/-!
+# Quantitative loss bounds
+
+An `AdvantageBound` transforms an advantage at a fixed security parameter. Identity and
+composition track how successive reductions affect the bound.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
 /-- A monotone upper bound on an advantage, parameterized by the security parameter. -/
 structure AdvantageBound where
+  /-- Transform an advantage bound at a fixed security parameter. -/
   eval : Nat → ℝ≥0∞ → ℝ≥0∞
+  /-- Increasing the input bound cannot decrease the output bound. -/
   monotone : ∀ n, Monotone (eval n)
 
 namespace AdvantageBound

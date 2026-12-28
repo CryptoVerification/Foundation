@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.BitstringCopy
-import Foundation.Crypto.Semantics.Machine.SubroutineRuntime
+module
+
+public import Foundation.Machine.BitstringCopy
+public import Foundation.Machine.SubroutineRuntime
+
+/-!
+# Copying a bitstring between tapes
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedHigher
+module
 
-/-! Scope boundary for higher repair claims. Endpoint kernel repair already
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedHigher
+
+/-!
+# Repair of endpoint kernels along a rewrite track
+
+Scope boundary for higher repair claims. Endpoint kernel repair already
 follows from one rewrite track, without a higher basis or a comparison cell.
 The support of that track can be smaller than the comparison's support.
-These results do not compare proof-derived reductions or execution resources. -/
+These results do not compare proof-derived reductions or execution resources.
+-/
+
+public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit
 open Foundation.Probability
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 namespace RewriteTrack
 
@@ -21,7 +29,8 @@ theorem repaired {old updated : Requirement → Prop} {Value : signature.PortAto
     (rechecked : Holds updated (fresh (support path) changed)) :
     ∃ left : Holds updated a.needs, ∃ right : Holds updated b.needs,
       ∀ input, evaluate model.base a left input = evaluate model.base b right input := by
-  let valid := CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.repair cached unchanged rechecked
+  let valid := CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.repair
+    cached unchanged rechecked
   exact ⟨valid.restrict path.boundaries.1, valid.restrict path.boundaries.2,
     fun input => path.sound model valid _ _ input⟩
 
@@ -34,7 +43,8 @@ theorem repaired_joint {old updated : Requirement → Prop} {Value : signature.P
     (law : PMF (Context × Bundle Value n)) :
     ∃ left : Holds updated a.needs, ∃ right : Holds updated b.needs,
       law.bind (fun past => (evaluate model.base a left past.2).map (fun next => (past, next))) =
-        law.bind (fun past => (evaluate model.base b right past.2).map (fun next => (past, next))) := by
+        law.bind (fun past => (evaluate model.base b right past.2).map (fun next =>
+            (past, next))) := by
   obtain ⟨left, right, equal⟩ := path.repaired model changed cached unchanged rechecked
   refine ⟨left, right, ?_⟩
   apply congrArg (fun continuation => law.bind continuation)

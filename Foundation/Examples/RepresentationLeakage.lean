@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Machine.NativeFixedComponent
-import Foundation.Crypto.Semantics.Machine.NativeRepresentationObservation
+module
 
-/-! Redundant blank padding can expose a secret to a faithful encoding
+public import Foundation.Machine.Native.FixedComponent
+public import Foundation.Machine.Native.RepresentationObservation
+
+/-!
+# Observing a secret through redundant blank padding
+
+Redundant blank padding can expose a secret to a faithful encoding
 observer, despite identical cells and identical actual stopping time.
 This is a one-step native counterexample to dropping representation metadata,
-not a counterexample to the concrete generated encryption scheme. -/
+not a counterexample to the concrete generated encryption scheme.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RepresentationLeakage
 open Machine Foundation.Probability TimedExecution
-set_option backward.isDefEq.respectTransparency false
 
 def initial (secret : Bool) : Configuration :=
   {inputTape := {right := if secret then [none] else []}}
@@ -26,10 +34,11 @@ theorem actual_joint (secret : Bool) :
     component.firstArrival.procedure.execution.costed secret = PMF.pure (finish secret, 1) := by
   rw [component.firstArrival_costed]
   change runToBoundary (stepPMF [.halt]) Configuration.halted 1 (initial secret) = _
-  simp [runToBoundary, stepPMF, next, initial, finish, Instruction.next, PMF.pure_bind, PMF.pure_map]
+  simp [runToBoundary, stepPMF, next, initial, finish, Instruction.next,
+    PMF.pure_bind, PMF.pure_map]
 
 theorem same_cells : (finish false).Equivalent (finish true) := by
-  exact ⟨rfl, rfl, (Tape.blank_padding_equivalent [] 1).symm, Tape.Equivalent.refl _⟩
+  exact ⟨rfl, rfl, (Tape.pad_right {} 1).symm, Tape.Equivalent.refl _⟩
 
 theorem same_bits_and_time (secret : Bool) :
     (component.firstArrival.procedure.execution.costed secret).map

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.KeyedContinuation
+module
 
-/-! Security composition with actual initialization time. The conditional
+public import Foundation.Crypto.Semantics.KeyedContinuation
+
+/-!
+# Security composition after initialization
+
+Security composition with actual initialization time. The conditional
 key distributions are supplied with an exact joint-distribution certificate;
-no independence of the generated key and generation time is assumed. -/
+no independence of the generated key and generation time is assumed.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.InitializedContinuation
 universe u v
 variable {Key : Type u} {Observed : Type v}
@@ -96,8 +105,10 @@ theorem initialized_seq_public_cost_eq
     (rightHandoff : ∀ input key, key ∈ (rightInit.semantics input).support →
       right.entry key = rightInit.exit input key)
     (leftCap rightCap : Input → Nat)
-    (hLeftCap : ∀ input key, key ∈ (leftInit.semantics input).support → left.budget key ≤ leftCap input)
-    (hRightCap : ∀ input key, key ∈ (rightInit.semantics input).support → right.budget key ≤ rightCap input)
+    (hLeftCap : ∀ input key, key ∈ (leftInit.semantics input).support →
+      left.budget key ≤ leftCap input)
+    (hRightCap : ∀ input key, key ∈ (rightInit.semantics input).support →
+      right.budget key ≤ rightCap input)
     (input : Input) (times : PMF Nat) (keysAt : Nat → PMF Key)
     (hLeftGenerated : leftInit.costed input =
       times.bind (fun time => (keysAt time).map (fun key => (key, time))))
@@ -105,19 +116,23 @@ theorem initialized_seq_public_cost_eq
       times.bind (fun time => (keysAt time).map (fun key => (key, time))))
     (leftView : Key → Output → Observed) (rightView : Key → RightOutput → Observed)
     (hSuffix : ∀ time,
-      (keysAt time).bind (fun key => (left.costed key).map (fun result => (leftView key result.1, result.2))) =
-      (keysAt time).bind (fun key => (right.costed key).map (fun result => (rightView key result.1, result.2)))) :
+      (keysAt time).bind (fun key => (left.costed key).map (fun result =>
+          (leftView key result.1, result.2))) =
+      (keysAt time).bind (fun key => (right.costed key).map (fun result =>
+            (rightView key result.1, result.2)))) :
     ((leftInit.seq left leftHandoff leftCap hLeftCap).costed input).map
       (fun result => (leftView result.1.1 result.1.2, result.2)) =
     ((rightInit.seq right rightHandoff rightCap hRightCap).costed input).map
       (fun result => (rightView result.1.1 result.1.2, result.2)) := by
   rw [initialized_seq_public_cost leftInit left leftHandoff leftCap hLeftCap input times keysAt
     hLeftGenerated leftView
-    (fun time => (keysAt time).bind (fun key => (left.costed key).map (fun result => (leftView key result.1, result.2))))
+    (fun time => (keysAt time).bind (fun key => (left.costed key).map (fun result =>
+          (leftView key result.1, result.2))))
     (fun _ => rfl)]
   rw [initialized_seq_public_cost rightInit right rightHandoff rightCap hRightCap input times keysAt
     hRightGenerated rightView
-    (fun time => (keysAt time).bind (fun key => (left.costed key).map (fun result => (leftView key result.1, result.2))))
+    (fun time => (keysAt time).bind (fun key => (left.costed key).map (fun result =>
+          (leftView key result.1, result.2))))
     (fun time => (hSuffix time).symm)]
 
 end Foundation.Probability.TimedExecution.Procedure

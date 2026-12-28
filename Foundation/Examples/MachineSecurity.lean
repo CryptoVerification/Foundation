@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.Security
-import Foundation.Examples.MachineProgramTransformation
+module
+
+public import Foundation.Examples.MachineProgramTransformation
+public import Foundation.Machine.Security
+
+/-!
+# Security against machine adversaries
+-/
+
+public section
 
 namespace Machine.Examples
 

@@ -1,16 +1,25 @@
-import Foundation.Crypto.Semantics.Machine.ResponseExport
-import Foundation.Crypto.Semantics.VectorEncoding
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrimitiveContracts
+module
 
-/-! Random sampling and arbitrary-width pad encryption use the same physical
+public import Foundation.Crypto.Semantics.VectorEncoding
+public import Foundation.Machine.ResponseExport
+public import Foundation.Symmetric.EncryptThenMAC.PrimitiveContracts
+
+/-!
+# Exporting sampled bits and pad responses
+
+Random sampling and arbitrary-width pad encryption use the same physical
 response exporter. The caller and private store can be retained jointly.
-Encryption input layout is still an explicit entry precondition. -/
+Encryption input layout is still an explicit entry precondition.
+-/
+
+@[expose] public section
+
 namespace Foundation.ResponseExportExamples
 open Foundation.Probability TimedExecution
 open Foundation.Symmetric Foundation.Symmetric.EncryptThenMAC
 open PrimitiveContracts Machine
 
-def readVector (width : Nat) (_ : Input) (machine : Configuration) : Bits width :=
+def readVector {Input : Type*} (width : Nat) (_ : Input) (machine : Configuration) : Bits width :=
   (Encoding.vector Bool width).observe (fun _ => false) machine.outputBits
 
 noncomputable def sampler (width : Nat) : Machine.Procedure (List Bool) (Bits width) :=
@@ -54,13 +63,15 @@ theorem encryptor_read (width : Nat) (input : PadInput width) (ciphertext : Bits
 theorem encryptor_run (width : Nat) (input : PadInput width) :
     eval (ResponseExport.step (encryptor width).code) (11 * width + 6)
       (.running ((encryptor width).execution.entry input)) =
-      PMF.pure (ResponseExport.Control.returned (OneTimePad.encrypt input.key input.message).toList) := by
+      PMF.pure (ResponseExport.Control.returned
+        (OneTimePad.encrypt input.key input.message).toList) := by
   have h := ResponseExport.whole_run (encryptor width) Bits.toList
     (fun _ _ => rfl) (fun _ _ => rfl) (readVector width) (encryptor_read width)
     (fun _ => width) (fun _ _ _ => by simp) input (11 * width + 6)
     (by change 8 * width + 2 + (3 * width + 4) ≤ 11 * width + 6; omega)
   simpa only [encryptor, padEncrypt, Machine.Procedure.ofFixed,
-    TimedExecution.Procedure.ofFixed, TimedExecution.Procedure.reindex, Function.comp_def, PMF.pure_map] using h
+    TimedExecution.Procedure.ofFixed, TimedExecution.Procedure.reindex, Function.comp_def,
+      PMF.pure_map] using h
 
 /-- The component and exporter cannot inspect the saved caller or key store. -/
 theorem encryptor_saved_run (width : Nat) (input : PadInput width)

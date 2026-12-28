@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.General.Execution
+module
 
-/-! Add proved resource conditions to existing represented attack classes.
+public import Foundation.Crypto.Logic.General.Execution
+
+/-!
+# Refining executions with resource conditions
+
+Add proved resource conditions to existing represented attack classes.
 Code, resources, realization and cryptographic losses are retained. Original
-admissibility is preserved, even for objects whose realization is broader. -/
+admissibility is preserved, even for objects whose realization is broader.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 namespace SecurityObject
 variable {K : CodeSystem} {m : K.Machine} (X : SecurityObject.{u, v} K m)
@@ -151,9 +159,11 @@ original two-assumption advantage inequality and losses are preserved. -/
 def refine (T : CertifiedBinaryReduction X Y Z)
     (Q : X.Certificate) (R : Y.Certificate) (S : Z.Certificate)
     (hLeft : ∀ F A (W : X.Witness F A), Q F W.code W.resources →
-      R (T.left.transform.mapFamily F) (T.left.mapWitness F A W).code (T.left.mapWitness F A W).resources)
+      R (T.left.transform.mapFamily F) (T.left.mapWitness F A W).code
+        (T.left.mapWitness F A W).resources)
     (hRight : ∀ F A (W : X.Witness F A), Q F W.code W.resources →
-      S (T.right.transform.mapFamily F) (T.right.mapWitness F A W).code (T.right.mapWitness F A W).resources) :
+      S (T.right.transform.mapFamily F) (T.right.mapWitness F A W).code
+        (T.right.mapWitness F A W).resources) :
     CertifiedBinaryReduction (X.refine Q) (Y.refine R) (Z.refine S) where
   left := T.left.refine Q R hLeft
   right := T.right.refine Q S hRight

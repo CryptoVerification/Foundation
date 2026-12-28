@@ -1,4 +1,12 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.NativePrivacyGame
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.NativePrivacyGame
+
+/-!
+# The native Encrypt-then-MAC game
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.NativeGameExamples
 open Machine CryptoOracle PrivacyGameCodec NativePrivacyGame
@@ -12,7 +20,8 @@ example : PrivacyMachine.decodeCiphertext (ciphertext none) = none := rfl
 -- The output convention observes the current cell, even when another bit
 -- was written earlier on the output tape.
 example : guess (.running { Configuration.initial [] with
-    halted := true, outputTape := { left := [some true], current := none, right := [] } }) = false := rfl
+    halted := true, outputTape := { left := [some true], current := none, right :=
+          [] } }) = false := rfl
 example : guess (.running { Configuration.initial [] with
     halted := true, outputTape := { left := [], current := some true, right := [] } }) = true := rfl
 

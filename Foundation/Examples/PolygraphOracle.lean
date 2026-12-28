@@ -1,9 +1,21 @@
-import Foundation.Constructions.Hash.PolygraphOracle
-import Foundation.Examples.PolygraphRandomOracle
+module
 
-/-! A fresh sample is physically inserted and then queried again from the
+public import Foundation.Examples.PolygraphRandomOracle
+public import Foundation.Hash.PolygraphOracle
+
+meta import Foundation.Examples.PolygraphRandomOracle
+meta import Foundation.Hash.PolygraphOracle
+
+/-!
+# Inserting a fresh oracle response into a cache
+
+A fresh sample is physically inserted and then queried again from the
 same retained tape, using the opposite supplied random bit on the second call.
-The generic packet theorem additionally certifies admission and export costs. -/
+The generic packet theorem additionally certifies admission and export costs.
+-/
+
+@[expose] public section
+
 namespace Foundation.Hash.Native.PolygraphOracle.Examples
 
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability

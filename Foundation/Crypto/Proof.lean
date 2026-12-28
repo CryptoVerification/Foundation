@@ -1,37 +1,56 @@
-import Foundation.Logic.Category
-import Foundation.Crypto.Language
-import Foundation.Crypto.Plan
+module
 
-/-! The cryptographic rule language as a finite-arity presentation. Public
-parameter types and their pullbacks are opaque data here: this module does not
-take a security signature, evaluate a reduction, or assert security. -/
+public import Foundation.Crypto.Language
+public import Foundation.Crypto.Plan
+public import Foundation.Logic.Category
+
+/-!
+# Proofs with public parameters
+
+The cryptographic rule language as a finite-arity presentation. Public parameter types and their
+pullbacks are opaque data here: this module does not take a security signature, evaluate a
+reduction, or assert security.
+-/
+
+@[expose] public section
+
 namespace Crypto
 
 universe a b p
-set_option backward.isDefEq.respectTransparency false
 
 /-- Public data attached to a goal, with one pullback for each rule input. -/
 structure Params {K : CodeSystem} (L : Language.{a, b} K) where
+  /-- Public parameters available at each object of the language. -/
   Family : L.Object → Type p
+  /-- Transport the conclusion parameters along a unary route. -/
   unary : ∀ {X Y}, Route L X Y → Family X → Family Y
+  /-- Compute parameters for the first premise of a binary rule. -/
   left : ∀ {X Y Z}, L.Binary X Y Z → Family X → Family Y
+  /-- Compute parameters for the second premise of a binary rule. -/
   right : ∀ {X Y Z}, L.Binary X Y Z → Family X → Family Z
 
 /-- Use when the proof has no varying public parameters. -/
-abbrev Params.unit {K : CodeSystem} (L : Language.{a,b} K) : Params L where
+abbrev Params.unit {K : CodeSystem} (L : Language.{a, b} K) : Params L where
   Family := fun _ => Unit
   unary := fun _ _ => ()
   left := fun _ _ => ()
   right := fun _ _ => ()
 
+/-- A goal in the language paired with its public parameter. -/
 structure Claim {K : CodeSystem} {L : Language.{a, b} K} (P : Params.{a, b, p} L) where
+  /-- The goal to be proved. -/
   object : L.Object
+  /-- The parameter value at which the goal is asserted. -/
   family : P.Family object
 
+/-- A unary route or binary inference instantiated at the conclusion's public parameter. -/
 inductive Rule {K : CodeSystem} {L : Language.{a, b} K} (P : Params.{a, b, p} L) where
+  /-- Instantiate a route with the parameters at its starting object. -/
   | transport {X Y} (r : Route L X Y) (F : P.Family X)
+  /-- Instantiate both branches of a binary rule with the same conclusion parameters. -/
   | binary {X Y Z} (e : L.Binary X Y Z) (F : P.Family X)
 
+/-- Present cryptographic rules as finite-arity inferences on claims. -/
 abbrev presentation {K : CodeSystem} {L : Language.{a, b} K} (P : Params.{a, b, p} L) :
     Foundation.Logic.Presentation where
   Judgment := Claim P
@@ -46,12 +65,13 @@ abbrev presentation {K : CodeSystem} {L : Language.{a, b} K} (P : Params.{a, b, 
     | .transport (X := X) _ F => ⟨X, F⟩
     | .binary (X := X) _ F => ⟨X, F⟩
 
+/-- An ordered list of hypotheses indexed by position, allowing repeated claims. -/
 abbrev Context {K : CodeSystem} {L : Language.{a, b} K} (P : Params.{a, b, p} L) :=
   Foundation.Logic.Context (presentation P)
 
 namespace Context
 
-variable {K : CodeSystem} {L : Language.{a,b} K} {P : Params.{a,b,p} L}
+variable {K : CodeSystem} {L : Language.{a, b} K} {P : Params.{a, b, p} L}
 
 /-- A single assumption. -/
 abbrev one (A : Claim P) : Context P := Foundation.Logic.Context.singleton A
@@ -118,6 +138,7 @@ theorem contract_arrow {A : Claim P} {n X F} (d : Proof (Context.copies n A) X F
     Foundation.Logic.Polygraph.Cell.forest_ofForest]
   rfl
 
+/-- The machine index attached to each hypothesis position. -/
 def machines (Γ : Context P) : Fin Γ.length → K.Machine :=
   fun i => L.machine (Γ.claim i).object
 
@@ -131,6 +152,10 @@ def plan {A : Claim P} : Foundation.Logic.Derivation (presentation P) Γ A →
       .binary (L.binaryCompilers e).1 (L.binaryCompilers e).2
         (plan (children 0)) (plan (children 1))
 
+/--
+Run the proof's plan and return the emitted code paired with its hypothesis index, in branch
+order.
+-/
 def run {X F} (d : Proof Γ X F) (code : K.Code (L.machine X)) :
     List (Nat × Sigma K.Code) :=
   (plan d).run code |>.map (fun (i, packed) => (i.val, packed))
@@ -160,6 +185,7 @@ theorem run_contract {A : Claim P} {n X F} (d : Proof (Context.copies n A) X F)
   rw [show ((plan d).substitute (targets := machines (Context.one A))
       (fun _ => plan (P := P) (Γ := Context.one A) (.hypothesis 0))).run code = _ from h]
   simp only [List.map_map, Function.comp_def, Fin.val_zero]
+  rfl
 
 theorem run_length {X F} (d : Crypto.Proof Γ X F) (code : K.Code (L.machine X)) :
     (run d code).length = (plan d).paths.length := by
@@ -176,11 +202,16 @@ end Proof
 are constructors; interpretation is supplied in a different module. -/
 inductive FamilyExpr {K : CodeSystem} {L : Language.{a, b} K}
     (Seed : L.Object → Type p) : L.Object → Type (max a b p) where
+  /-- Introduce a seed parameter for the chosen object. -/
   | atom {X} : Seed X → FamilyExpr Seed X
+  /-- Record transport of a parameter expression along a route. -/
   | unary {X Y} : Route L X Y → FamilyExpr Seed X → FamilyExpr Seed Y
+  /-- Form the expression for the first premise of a binary rule. -/
   | left {X Y Z} : L.Binary X Y Z → FamilyExpr Seed X → FamilyExpr Seed Y
+  /-- Form the expression for the second premise of a binary rule. -/
   | right {X Y Z} : L.Binary X Y Z → FamilyExpr Seed X → FamilyExpr Seed Z
 
+/-- Build public parameters freely from seeds and formal applications of rule pullbacks. -/
 def Params.symbolic {K : CodeSystem} {L : Language.{a, b} K}
     (Seed : L.Object → Type p) : Params L where
   Family := FamilyExpr Seed

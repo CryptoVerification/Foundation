@@ -1,11 +1,20 @@
-import Foundation.Logic.Polygraph.Normalization
-import Foundation.Logic.Polygraph.Higher
+module
 
-/-! A finite schematic homotopy basis for typed association and unit rewriting.
+public import Foundation.Logic.Polygraph.Higher
+public import Foundation.Logic.Polygraph.Normalization
+
+/-!
+# A finite schematic homotopy basis
+
+A finite schematic homotopy basis for typed association and unit rewriting.
 The basis contains five critical diagrams, five variable-overlap naturality
 diagrams, and disjoint exchange. It contains no normalization-square schema.
 Contexts and groupoid pasting are structural operations, not extra critical
-diagrams. Finiteness refers to rule forms, not their typed instances. -/
+diagrams. Finiteness refers to rule forms, not their typed instances.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Composition.Finite
 
 universe u v
@@ -137,11 +146,13 @@ def swap (j : Join s t) : Join t s := ⟨j.target, j.second, j.first, j.square.s
 
 def left {c : O} (j : Join s t) (i : Expr E b c) : Join (.left s i) (.left t i) :=
   ⟨.seq j.target i, j.first.left i, j.second.left i, by
-    simpa only [route, ofPath_left, Finite.left, Track.map] using Cell4.left j.square i, .nestedLeft⟩
+    simpa only [route, ofPath_left, Finite.left, Track.map] using
+      Cell4.left j.square i, .nestedLeft⟩
 
 def right {c : O} (i : Expr E c a) (j : Join s t) : Join (.right i s) (.right i t) :=
   ⟨.seq i j.target, Expr.Path.right i j.first, Expr.Path.right i j.second, by
-    simpa only [route, ofPath_right, Finite.right, Track.map] using Cell4.right i j.square, .nestedRight⟩
+    simpa only [route, ofPath_right, Finite.right, Track.map] using
+      Cell4.right i j.square, .nestedRight⟩
 
 end Join
 

@@ -1,10 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.NativePreparedExperiment
-import Foundation.Crypto.Semantics.Machine.NativePreparedJointResult
+module
 
-/-! A retained-state interpretation with both the public packet and labelled
+public import Foundation.Crypto.Logic.Polygraph.NativePreparedExperiment
+public import Foundation.Machine.Native.PreparedJointResult
+
+/-!
+# Native experiments with retained labels
+
+A retained-state interpretation with both the public packet and labelled
 internal result from one native execution. Forgetting the private projection
 is directed. The square relating native realization and forgetting has a
-pointwise kernel/loss certificate in the existing four-cell language. -/
+pointwise kernel/loss certificate in the existing four-cell language.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativePrepared.Labelled
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
@@ -29,12 +38,14 @@ theorem executable (input : List Bool) : Machine.HaltsWithin bounded.program inp
   Machine.NativePreparedKeyDecision.haltsWithin input
 
 theorem native_law (v : OrderedGridVertex 32) (message : Bool) :
-    (native v message).eval = (reference v message).eval := Machine.NativePreparedJointResult.initial_law v message
+    (native v message).eval = (reference v message).eval :=
+      Machine.NativePreparedJointResult.initial_law v message
 
 theorem labelled_marginal (v : OrderedGridVertex 32) (message : Bool) :
     (native v message).eval.map Prod.snd = (tableEightBitLaw v message).map some := by
   rw [native_law]
-  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map Prod.snd) = _
+  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map
+    Prod.snd) = _
   rw [PMF.map_comp]
   rfl
 
@@ -56,21 +67,25 @@ noncomputable def contextPath {A : Type} (v : OrderedGridVertex 32) (message : B
 theorem public_native (v : OrderedGridVertex 32) (message : Bool) :
     (native v message).eval.map publicView = (NativePrepared.native v message).eval := by
   rw [native_law, NativePrepared.native_law]
-  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map publicView) = _
+  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map
+    publicView) = _
   rw [PMF.map_comp]
   rfl
 
 theorem public_reference (v : OrderedGridVertex 32) (message : Bool) :
     (reference v message).eval.map publicView = (NativePrepared.reference v message).eval := by
-  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map publicView) = _
+  change (((tableEightBitLaw v message).map Machine.NativePreparedJointResult.encode).map
+    publicView) = _
   rw [PMF.map_comp]
   rfl
 
 noncomputable def nativeGame (v : OrderedGridVertex 32) (message : Bool) : Observed :=
-  ⟨Output, native v message, fun output => Machine.NativePreparedKeyDecision.acceptedPacket (publicView output)⟩
+  ⟨Output, native v message, fun output =>
+    Machine.NativePreparedKeyDecision.acceptedPacket (publicView output)⟩
 
 noncomputable def referenceGame (v : OrderedGridVertex 32) (message : Bool) : Observed :=
-  ⟨Output, reference v message, fun output => Machine.NativePreparedKeyDecision.acceptedPacket (publicView output)⟩
+  ⟨Output, reference v message, fun output =>
+    Machine.NativePreparedKeyDecision.acceptedPacket (publicView output)⟩
 
 noncomputable def direct (v : OrderedGridVertex 32) (message : Bool) :
     GameCoherence.Path (nativeGame v message) (referenceGame v message) :=
@@ -93,7 +108,8 @@ noncomputable def forgetThenRealize (v : OrderedGridVertex 32) (message : Bool) 
   .seq (.step (forgetNative v message)) (NativePrepared.direct v message)
 
 noncomputable def forgetSquare (v : OrderedGridVertex 32) (message : Bool) :
-    GameCoherence.Cell4 (realizeThenForget v message) (forgetThenRealize v message) := .generator (by
+    GameCoherence.Cell4 (realizeThenForget v message) (forgetThenRealize v message) :=
+      .generator (by
   constructor
   · intro output
     change ((PMF.pure output).bind (fun value => PMF.pure (publicView value))) =
@@ -113,9 +129,11 @@ theorem forgetting_kernel (v : OrderedGridVertex 32) (message : Bool) (output : 
   (forgetSquare v message).sound.kernel_eq output
 
 theorem forgetting_loss (v : OrderedGridVertex 32) (message : Bool) :
-    (realizeThenForget v message).loss = (forgetThenRealize v message).loss := (forgetSquare v message).sound.loss_eq
+    (realizeThenForget v message).loss = (forgetThenRealize v message).loss :=
+      (forgetSquare v message).sound.loss_eq
 
-noncomputable def labelledStep (v : OrderedGridVertex 32) (message : Bool) (event : Option (Fin 5 × Bool) → Prop) :
+noncomputable def labelledStep (v : OrderedGridVertex 32) (message : Bool)
+    (event : Option (Fin 5 × Bool) → Prop) :
     GameCoherence.Step
       ⟨Output, native v message, fun output => event output.2⟩
       ⟨Option (Fin 5 × Bool), .sample ((tableEightBitLaw v message).map some), event⟩ :=

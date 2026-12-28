@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Foundation.Crypto.Semantics.Security.Reduction
-import Foundation.Examples.AsymptoticReduction
+module
+
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Foundation.Crypto.Semantics.Security.Reduction
+public import Foundation.Examples.AsymptoticReduction
+
+/-!
+# A reduction with a resource bound
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ResourceReduction
 

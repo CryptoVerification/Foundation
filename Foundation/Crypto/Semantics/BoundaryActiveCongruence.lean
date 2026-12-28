@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.BoundaryExactTime
+module
 
-/-! Congruence of a finite execution known to remain outside an absorbing
-boundary. Only steps that stay active need to agree. -/
+public import Foundation.Crypto.Semantics.BoundaryExactTime
+
+/-!
+# Congruence of executions before a boundary
+
+Congruence of a finite execution known to remain outside an absorbing
+boundary. Only steps that stay active need to agree.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -41,9 +50,9 @@ theorem eval_congr_of_active_final (source target : State → PMF State) (bounda
             rw [hb] at impossible
             contradiction
       simp only [eval]
-      rw [same start startActive nextActive, ← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-      congr 1
-      funext next support
+      rw [same start startActive nextActive]
+      apply Foundation.Probability.bind_congr_of_support
+      intro next support
       exact ih next (childActive next support)
 
 /-- An absorbing boundary not reached at the final horizon has not been
@@ -52,7 +61,8 @@ theorem runToBoundary_joint_of_active_final (step : State → PMF State) (bounda
     (absorbing : ∀ state, boundary state = true → step state = PMF.pure state)
     (fuel : Nat) (start : State)
     (active : ∀ result ∈ (eval step fuel start).support, boundary result = false) :
-    runToBoundary step boundary fuel start = (eval step fuel start).map (fun state => (state, fuel)) := by
+    runToBoundary step boundary fuel start = (eval step fuel start).map (fun state =>
+      (state, fuel)) := by
   induction fuel generalizing start with
   | zero => simp [runToBoundary, eval, PMF.pure_map]
   | succ fuel ih =>
@@ -73,9 +83,8 @@ theorem runToBoundary_joint_of_active_final (step : State → PMF State) (bounda
         rw [eval, PMF.mem_support_bind_iff]
         exact ⟨next, support, reachable⟩
       simp only [runToBoundary, startActive, Bool.false_eq_true, ↓reduceIte, eval, PMF.map_bind]
-      rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-      congr 1
-      funext next support
+      apply Foundation.Probability.bind_congr_of_support
+      intro next support
       rw [ih next (childActive next support), PMF.map_comp]
       rfl
 

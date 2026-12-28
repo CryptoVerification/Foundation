@@ -1,9 +1,18 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitComputational
+module
 
-/-! Directed mixed-path comparison. Comparisons may be reversed, but the
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitComputational
+
+/-!
+# Directed computational comparisons of mixed paths
+
+Directed mixed-path comparison. Comparisons may be reversed, but the
 underlying reductions are never reversed. A basis is supplied explicitly;
 finiteness, completeness and contextual computational contracts are not
-inferred from the stochastic mixed model. -/
+inferred from the stochastic mixed model.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.Polygraph.MixedCircuit.Computational
@@ -11,7 +20,6 @@ open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.General
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 structure Basis (relators : Rule → Relator signature) where
   Generator : {n m : Port signature} → {a b : Circuit signature n m} →
@@ -19,11 +27,13 @@ structure Basis (relators : Rule → Relator signature) where
   support : ∀ {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b},
     Generator p q → Finset Requirement
   covered : ∀ {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b}
-    (generator : Generator p q), Path.support p ⊆ support generator ∧ Path.support q ⊆ support generator
+    (generator : Generator p q), Path.support p ⊆ support generator ∧
+      Path.support q ⊆ support generator
 
 inductive Cell (basis : Basis relators) : {n m : Port signature} → {a b : Circuit signature n m} →
     Path (relators := relators) a b → Path (relators := relators) a b → Type where
-  | refl {n m} {a b : Circuit signature n m} (path : Path (relators := relators) a b) : Cell basis path path
+  | refl {n m} {a b : Circuit signature n m} (path : Path (relators := relators) a b) :
+    Cell basis path path
   | generator {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b}
       (generator : basis.Generator p q) : Cell basis p q
   | symm {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b} :
@@ -42,7 +52,8 @@ def support : {n m : Port signature} → {a b : Circuit signature n m} →
   | _, _, _, _, _, _, .refl path => Path.support path
   | _, _, _, _, _, _, .generator witness => basis.support witness
   | _, _, _, _, _, _, .symm child => support child
-  | _, _, _, _, _, _, .trans first second | _, _, _, _, _, _, .comp first second => support first ∪ support second
+  | _, _, _, _, _, _, .trans first second | _, _, _, _, _, _, .comp first second =>
+    support first ∪ support second
 
 theorem boundaries {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b}
     (cell : Cell basis p q) : Path.support p ⊆ support cell ∧ Path.support q ⊆ support cell := by
@@ -52,14 +63,16 @@ theorem boundaries {n m} {a b : Circuit signature n m} {p q : Path (relators := 
   | symm child ih => simp only [support]; exact ⟨ih.2, ih.1⟩
   | trans first second one two =>
       simp only [support]
-      exact ⟨fun _ h => Finset.mem_union_left _ (one.1 h), fun _ h => Finset.mem_union_right _ (two.2 h)⟩
+      exact ⟨fun _ h => Finset.mem_union_left _ (one.1 h), fun _ h =>
+        Finset.mem_union_right _ (two.2 h)⟩
   | comp first second one two =>
       simp only [support, Path.comp_support]
       exact ⟨Finset.union_subset_union one.1 two.1, Finset.union_subset_union one.2 two.2⟩
 
 end Cell
 
-structure HigherModel (K : CodeSystem) (basis : Basis relators) (condition : Requirement → Prop) where
+structure HigherModel (K : CodeSystem) (basis : Basis relators)
+    (condition : Requirement → Prop) where
   base : Model K relators condition
   comparison : ∀ {n m} {a b : Circuit signature n m} {p q : Path (relators := relators) a b}
     (generator : basis.Generator p q), Holds condition (basis.support generator) →
@@ -98,7 +111,8 @@ theorem compare {K : CodeSystem} {condition : Requirement → Prop} {basis : Bas
         (((one firstValid pValid p'Valid).comp (two secondValid qValid q'Valid)).trans
           (extract_comp model.base p' q' p'Valid q'Valid right))
 
-theorem repaired_comparison {K : CodeSystem} {old updated : Requirement → Prop} {basis : Basis relators}
+theorem repaired_comparison {K : CodeSystem} {old updated : Requirement → Prop}
+    {basis : Basis relators}
     (model : HigherModel K basis updated) {n m} {a b : Circuit signature n m}
     {p q : Path (relators := relators) a b} (cell : Cell basis p q)
     (changed : Finset Requirement) (cached : Holds old cell.support)

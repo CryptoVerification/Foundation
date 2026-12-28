@@ -1,13 +1,22 @@
-import Foundation.Logic.Polygraph.Rewriting
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Finset.Insert
+module
 
-/-! Local squares for retained states, rather than equality of output laws.
+public import Foundation.Logic.Polygraph.Rewriting
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Finset.Insert
+
+/-!
+# Commuting squares for retained states
+
+Local squares for retained states, rather than equality of output laws.
 `State` is a total space with a vertex map: a dependent family `R S` can be
 represented by `Σ S, R S`. Thus different vertices need not have the same
 payload type. Reapplying an already present change is an administrative no-op.
-Only squares involving two fresh, distinct changes are proof obligations. -/
+Only squares involving two fresh, distinct changes are proof obligations.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 
 universe u v

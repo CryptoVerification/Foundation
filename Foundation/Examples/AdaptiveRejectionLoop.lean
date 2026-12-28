@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Oracle.RejectionPlan
-import Foundation.Constructions.Symmetric.OneTimePad
+module
 
-/-! A fixed caller reads the previous failure response before choosing its
+public import Foundation.Oracle.RejectionPlan
+public import Foundation.Symmetric.OneTimePad.Basic
+
+/-!
+# A caller that reads the previous rejection
+
+A fixed caller reads the previous failure response before choosing its
 next random request. Every rejected round restores the same private key.
-Finite iteration is a runtime prefix, not an artificial machine halt. -/
+Finite iteration is a runtime prefix, not an artificial machine halt.
+-/
+
+@[expose] public section
+
 namespace Foundation.AdaptiveRejectionLoopExamples
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 
 def code : Code := [.native (.branch .output 4 1 4), .native (.randomBit .output),
@@ -19,13 +27,13 @@ structure Public (State : Type u) where
   trace : List (List Bool × List Bool)
 
 def machine {State : Type u} (publicState : Public State) : Machine.Configuration :=
-  { pc := 3, inputTape := publicState.input, outputTape := ResponseLoading.loaded [false] }
+  { pc := 3, inputTape := publicState.input, outputTape := Machine.Tape.ofPacket [false] }
 
 def frame {State : Type u} (publicState : Public State) : Configuration State :=
   ⟨publicState.state, .running (machine publicState), publicState.trace⟩
 
 def chosen {State : Type u} (publicState : Public State) (bit : Bool) : Machine.Configuration :=
-  { pc := 2, inputTape := publicState.input, outputTape := RequestExport.packetTape [] [] [bit] }
+  { pc := 2, inputTape := publicState.input, outputTape := Machine.Tape.ofPacket [bit] }
 
 variable {State : Type u} {width : Nat} (native : Machine.Program) (oracle : BitOracle State)
     (key : Bits width) (hMismatch : width ≠ 1)
@@ -44,24 +52,29 @@ def call (publicState : Public State) (bit : Bool) : SelectedRejection.Call Stat
 noncomputable def selection : Procedure (OneUseSource.step native code oracle)
     (Public State) (SelectedRejection.Call State code width) :=
   Procedure.ofFixed _
-    (fun publicState => .source false (Machine.PairPreparation.operand [] key.toList []) (frame publicState))
+    (fun publicState => .source false (Machine.PairPreparation.operand [] key.toList [])
+      (frame publicState))
     (fun publicState bit => .source false (Machine.PairPreparation.operand [] key.toList [])
       ⟨bit.state, .running bit.machine, bit.trace⟩)
     (fun publicState => sampleBit.map (call hMismatch publicState)) (fun _ => 3)
     (fun publicState => by
       simp [TimedExecution.eval, OneUseSource.step, Reification.timedStep, Reification.terminal,
-        Reification.perform, Reification.action, transition, code, frame, machine, chosen, call,
-        Machine.Instruction.next, Machine.Configuration.updateTape, Machine.Configuration.advance, Machine.Configuration.tape,
-        ResponseLoading.loaded, ResponseLoading.fromCells, RequestExport.packetTape, Machine.Tape.write,
+        Reification.perform, Reification.action, transition, code, frame, machine,
+        Machine.Instruction.next, Machine.Configuration.updateTape, Machine.Configuration.advance,
+          Machine.Configuration.tape,
+        Machine.Tape.ofPacket, Machine.Tape.ofCells, Machine.Tape.write,
         PMF.map_comp, Function.comp_def]
+      erw [PMF.map_comp]
       congr 1
       funext bit
       cases bit <;> rfl)
 
 def next (descriptor : SelectedRejection.Call State code width) : Public State :=
-  ⟨descriptor.machine.inputTape, descriptor.state, (descriptor.request, [false]) :: descriptor.trace⟩
+  ⟨descriptor.machine.inputTape, descriptor.state, (descriptor.request,
+      [false]) :: descriptor.trace⟩
 
-theorem call_pc (descriptor : SelectedRejection.Call State code width) : descriptor.machine.pc = 2 := by
+theorem call_pc (descriptor : SelectedRejection.Call State code width) :
+    descriptor.machine.pc = 2 := by
   have h := descriptor.instruction
   have hb : descriptor.machine.pc < 5 := by
     by_contra hn
@@ -83,7 +96,8 @@ theorem next_frame (descriptor : SelectedRejection.Call State code width) :
       subst halted
       rfl
 
-noncomputable def plan : SelectedRejection.Plan State (Public State) width code oracle [] frame where
+noncomputable def plan : SelectedRejection.Plan State
+    (Public State) width code oracle [] frame where
   native := native
   key := key.toList
   key_width := by simp
@@ -97,7 +111,7 @@ noncomputable def plan : SelectedRejection.Plan State (Public State) width code 
     obtain ⟨bit, _, he⟩ := h
     subst descriptor
     unfold SelectedRejection.reject
-    rw [OneUseSource.rejectedInvocation_budget]
+    erw [OneUseSource.rejectedInvocation_budget]
     simp [SelectedRejection.input, call, Machine.PreparationCheck.consumed]
     omega
   entry := fun _ => rfl
@@ -107,7 +121,8 @@ noncomputable def execution (stop : Public State → Bool) (rounds : Nat) :=
     (fun _ => by change 3 + (12 * min width 1 + 31) ≤ _; omega) stop rounds
 
 theorem budget (stop : Public State → Bool) (rounds : Nat) (start : Public State) :
-    (execution native oracle key hMismatch stop rounds).budget start = rounds * (12 * min width 1 + 34) :=
+    (execution native oracle key hMismatch stop rounds).budget start =
+      rounds * (12 * min width 1 + 34) :=
   SelectedRejection.Plan.execute_budget _ _ _ _ _ stop rounds start
 
 noncomputable def publicSelection (start : Public State) :=
@@ -121,7 +136,8 @@ theorem public_cost (stop : Public State → Bool) (rounds : Nat) (start : Publi
   intro publicState
   simp only [plan, selection, Procedure.ofFixed, publicSelection, PMF.map_comp, Function.comp_def]
 
-theorem key_independence (firstNative secondNative : Machine.Program) (firstKey secondKey : Bits width)
+theorem key_independence (firstNative secondNative : Machine.Program)
+    (firstKey secondKey : Bits width)
     (stop : Public State → Bool) (rounds : Nat) (start : Public State) :
     (execution firstNative oracle firstKey hMismatch stop rounds).costed start =
       (execution secondNative oracle secondKey hMismatch stop rounds).costed start := by
@@ -160,11 +176,12 @@ theorem resume_law (stop : Public State → Bool) (rounds : Nat) (start : Public
 independent of the private key, for any key prior and native-code family. -/
 theorem joint_independence (prior : PMF (Bits width)) (natives : Bits width → Machine.Program)
     (stop : Public State → Bool) (rounds : Nat) (start : Public State) :
-    KeyedIteration.joint prior (fun key =>
+    Kernel.joint prior (fun key =>
       (execution (natives key) oracle key hMismatch stop rounds).costed start) =
       prior.bind (fun key =>
         (CostedIteration.eval (CostedIteration.guarded
-          (SelectedRejection.roundKernel [] next (publicSelection hMismatch)) stop) rounds start).map
+          (SelectedRejection.roundKernel [] next (publicSelection hMismatch))
+            stop) rounds start).map
           (fun result => (key, result))) := by
   apply KeyedIteration.joint_independent
   intro key

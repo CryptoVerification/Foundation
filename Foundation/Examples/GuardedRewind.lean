@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.GuardedRewind
+module
+
+public import Foundation.Machine.Guarded.Rewind
+
+/-!
+# Rewinding a guarded tape
+-/
+
+public section
 
 namespace Machine.Examples
 

@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryPowerIsOne
+module
+
+public import Foundation.Machine.Binary.PowerIsOne
+
+/-!
+# Testing whether a computed power equals one
+-/
+
+public section
 
 namespace Foundation.Examples.BinaryPowerIsOne
 

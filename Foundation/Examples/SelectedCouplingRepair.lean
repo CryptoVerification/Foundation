@@ -1,14 +1,22 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingRepair
-import Mathlib.Algebra.BigOperators.Fin
+module
 
-/-! An unbounded family of proof graphs. Editing one selected coupling
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingRepair
+public import Mathlib.Algebra.BigOperators.Fin
+
+/-!
+# Repairing a family of selected coupling graphs
+
+An unbounded family of proof graphs. Editing one selected coupling
 forces exactly n additional witness edits, although every edge remains a
 valid coupling of the unchanged uniform games. Ordinary shared lemmas prove
-the same optimum: this is a maintenance lower bound, not a polygraph advantage. -/
+the same optimum: this is a maintenance lower bound, not a polygraph advantage.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.Fan
 open Graph
 open scoped BigOperators
-set_option backward.isDefEq.respectTransparency false
 
 abbrev Vertex (n : Nat) := Fin n ⊕ Bool
 abbrev Edge (n : Nat) := Option (Fin n × Bool)
@@ -52,7 +60,8 @@ theorem repaired_boundary (n : Nat) : repair (n := n) = (graph n).boundary poten
 /-- The n triangles form a complete finite set of compatibility tests for
 this family. No list of proof paths is an input. -/
 theorem coherent_iff_faces (n : Nat) (labels : Edge n → Bool) :
-    (graph n).Coherent labels ↔ ∀ index, labels none = Bool.xor (labels (some (index, false))) (labels (some (index, true))) := by
+    (graph n).Coherent labels ↔ ∀ index, labels none = Bool.xor (labels (some (index, false)))
+      (labels (some (index, true))) := by
   constructor
   · rintro ⟨values, rfl⟩ index
     simp only [boundary, graph]
@@ -73,7 +82,8 @@ theorem coherent_iff_faces (n : Nat) (labels : Edge n → Bool) :
         | true =>
             have face := faces index
             simp only [boundary, graph, values]
-            cases left : labels (some (index, false)) <;> cases right : labels (some (index, true)) <;>
+            cases left : labels (some (index, false)) <;> cases right :
+              labels (some (index, true)) <;>
               cases direct : labels none <;> simp_all
 
 theorem cost_formula (n : Nat) (labels : Edge n → Bool) :
@@ -119,7 +129,8 @@ theorem minimum_selected_joint_repair (n : Nat) :
     ∀ labels : Edge n → Bool, labels none = true →
       (∃ candidate : PMF (Vertex n → Bool), (graph n).Realizes labels candidate) →
       n ≤ repairCost weight initial labels := by
-  refine ⟨(graph n).selected_joint_iff repair |>.mpr ⟨potential, repaired_boundary n⟩, repair_cost n, ?_⟩
+  refine ⟨(graph n).selected_joint_iff repair |>.mpr ⟨potential, repaired_boundary n⟩,
+    repair_cost n, ?_⟩
   intro labels locked joint
   exact repair_lower_bound n labels ((graph n).selected_joint_iff labels |>.mp joint) locked
 
@@ -132,7 +143,8 @@ def editedOnly {n : Nat} : Edge n → Bool
 theorem editedOnly_no_joint (n : Nat) (positive : 0 < n) :
     ¬∃ candidate : PMF (Vertex n → Bool), (graph n).Realizes editedOnly candidate := by
   intro candidate
-  have faces := (coherent_iff_faces n editedOnly).mp ((graph n).selected_joint_iff editedOnly |>.mp candidate)
+  have faces := (coherent_iff_faces n editedOnly).mp
+    ((graph n).selected_joint_iff editedOnly |>.mp candidate)
   have impossible := faces ⟨0, positive⟩
   contradiction
 

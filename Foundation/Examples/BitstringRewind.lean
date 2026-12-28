@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.BitstringCopy
-import Foundation.Crypto.Semantics.Machine.BitstringRewind
+module
+
+public import Foundation.Machine.BitstringCopy
+public import Foundation.Machine.BitstringRewind
+
+/-!
+# Rewinding a bitstring on a tape
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitContextualHigher
+module
 
-/-! Combine two explicitly supplied higher presentations of the same actual
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitContextualHigher
+
+/-!
+# Combining higher bases for mixed circuits
+
+Combine two explicitly supplied higher presentations of the same actual
 rewrite language. Every old derivation and its full support is retained. No
-completeness or finiteness of either input is inferred. -/
+completeness or finiteness of either input is inferred.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit
 open Foundation.Logic.Polygraph
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 def HigherBasis.sum (left right : HigherBasis relators) : HigherBasis relators where
   Generator := fun first second => Sum (left.Generator first second) (right.Generator first second)
@@ -23,7 +31,8 @@ def HigherBasis.sum (left right : HigherBasis relators) : HigherBasis relators w
 namespace PresentedCell
 variable {left right : HigherBasis relators}
 
-def injectLeft (right : HigherBasis relators) {a b : Port signature} : {p q : Circuit signature a b} →
+def injectLeft (right : HigherBasis relators) {a b : Port signature} :
+    {p q : Circuit signature a b} →
     {first second : RewriteTrack (relators := relators) p q} → PresentedCell left first second →
     PresentedCell (left.sum right) first second
   | _, _, _, _, .refl path => .refl path
@@ -38,7 +47,8 @@ def injectLeft (right : HigherBasis relators) {a b : Port signature} : {p q : Ci
   | _, _, _, _, .leftInv path => .leftInv path
   | _, _, _, _, .rightInv path => .rightInv path
 
-def injectRight (left : HigherBasis relators) {a b : Port signature} : {p q : Circuit signature a b} →
+def injectRight (left : HigherBasis relators) {a b : Port signature} :
+    {p q : Circuit signature a b} →
     {first second : RewriteTrack (relators := relators) p q} → PresentedCell right first second →
     PresentedCell (left.sum right) first second
   | _, _, _, _, .refl path => .refl path
@@ -54,12 +64,14 @@ def injectRight (left : HigherBasis relators) {a b : Port signature} : {p q : Ci
   | _, _, _, _, .rightInv path => .rightInv path
 
 theorem injectLeft_support (right : HigherBasis relators) {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := relators) p q} (cell : PresentedCell left first second) :
+    {first second : RewriteTrack (relators := relators) p q}
+      (cell : PresentedCell left first second) :
     PresentedCell.support (cell.injectLeft right) = PresentedCell.support cell := by
   induction cell <;> simp_all only [injectLeft, PresentedCell.support, HigherBasis.sum]
 
 theorem injectRight_support (left : HigherBasis relators) {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := relators) p q} (cell : PresentedCell right first second) :
+    {first second : RewriteTrack (relators := relators) p q}
+      (cell : PresentedCell right first second) :
     PresentedCell.support (cell.injectRight left) = PresentedCell.support cell := by
   induction cell <;> simp_all only [injectRight, PresentedCell.support, HigherBasis.sum]
 

@@ -1,16 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameTensor
-import Foundation.Crypto.Logic.Polygraph.GameMetric
-import Foundation.Crypto.Logic.Polygraph.GeneralCorrelatedGameFrames
+module
 
-/-! Independent products and retained correlated registers have different
+public import Foundation.Crypto.Logic.Polygraph.GameMetric
+public import Foundation.Crypto.Logic.Polygraph.GameTensor
+public import Foundation.Crypto.Logic.Polygraph.GeneralCorrelatedGameFrames
+
+/-!
+# Independent products and retained contexts for games
+
+Independent products and retained correlated registers have different
 domains. In the correlated case the joint law must be preserved by every
-map. This obligation is stable under identity and composition. -/
+map. This obligation is stable under identity and composition.
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.Polygraph.Experiment
 
 open Foundation.Probability CategoryTheory MonoidalCategory
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace GameCoherence
@@ -29,7 +36,8 @@ theorem edist_tensor (f f' : W ⟶ X) (g g' : Y ⟶ Z) :
   obtain ⟨p', rfl⟩ := represented f'
   obtain ⟨q, rfl⟩ := represented g
   obtain ⟨q', rfl⟩ := represented g'
-  rw [← parallel_arrow, ← parallel_arrow, Path.parallel, Path.parallel, Path.arrow_seq, Path.arrow_seq]
+  rw [← parallel_arrow, ← parallel_arrow, Path.parallel, Path.parallel,
+    Path.arrow_seq, Path.arrow_seq]
   exact (edist_comp _ _ _ _).trans_eq
     (congrArg₂ (· + ·) (general_left_discrepancy p p' Y) (general_right_discrepancy q q' X))
 

@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Security.Reduction
-import Foundation.Examples.Relations
+module
+
+public import Foundation.Crypto.Semantics.Security.Reduction
+public import Foundation.Examples.Relations
+
+/-!
+# Polynomial bounds on advantage
+-/
+
+public section
 
 open scoped ENNReal
 

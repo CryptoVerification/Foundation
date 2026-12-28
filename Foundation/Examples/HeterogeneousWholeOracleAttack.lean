@@ -1,14 +1,22 @@
-import Foundation.Examples.WholeOracleAttack
-import Foundation.Crypto.Logic.General.Backends
+module
 
-/-! A genuinely inhabited native whole-execution class with different opaque
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Examples.WholeOracleAttack
+
+/-!
+# A complete native oracle experiment with distinct interfaces
+
+A genuinely inhabited native whole-execution class with different opaque
 state types. The original four-instruction adaptive code executes two queries
-in both worlds; the right state is Unit and the left state is Nat. -/
+in both worlds; the right state is Unit and the left state is Nat.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.Examples.Heterogeneous
 
 open Foundation.Probability Machine
 set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def rightOracle : Oracle Bool Bool Unit := fun state _ => PMF.pure (state, false)
 
@@ -49,7 +57,8 @@ noncomputable def witness : (interface.runtime (fun _ => 25) (fun _ => 2)).Witne
     cases right with
     | false =>
         intro finish reachable
-        change finish ∈ (Interactive.eval adaptiveCode (wholeInterface.bitOracle (countingOracle true))
+        change finish ∈ (Interactive.eval adaptiveCode (wholeInterface.bitOracle
+            (countingOracle true))
           (Interactive.Configuration.initial 0 (interface.input n ())) 25).support at reachable
         rw [adaptiveCode_run, PMF.mem_support_pure_iff] at reachable
         subst finish
@@ -73,7 +82,8 @@ noncomputable def witness : (interface.runtime (fun _ => 25) (fun _ => 2)).Witne
           WholeInterface.encodeOutcome, interface, FiniteBitEncoding.bool]
     | true =>
         change (Interactive.eval adaptiveCode (interface.bitOracle rightOracle)
-          (Interactive.Configuration.initial () (interface.input n ())) 25).map Interactive.observe =
+          (Interactive.Configuration.initial () (interface.input n ())) 25).map
+            Interactive.observe =
             (adaptive.run rightOracle ()).map interface.encodeOutcome
         rw [right_code_run, right_typed_run]
         simp [PMF.pure_map, Interactive.observe, Interactive.Configuration.result,

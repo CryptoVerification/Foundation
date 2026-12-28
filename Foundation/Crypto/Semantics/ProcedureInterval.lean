@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.ProcedureStoppedIteration
-import Foundation.Crypto.Semantics.Simulation
+module
 
-/-! Transfer a finite interval of an existing transition system into a
+public import Foundation.Crypto.Semantics.ProcedureStoppedIteration
+public import Foundation.Crypto.Semantics.Simulation
+
+/-!
+# Transferring an interval of transitions
+
+Transfer a finite interval of an existing transition system into a
 continuing machine. Simulation is required only before the boundary. Neither
 absorption of source boundary states nor arrival by the supplied fuel is
-assumed: a separate completion certificate is needed to claim arrival. -/
+assumed: a separate completion certificate is needed to claim arrival.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v
 variable {Source : Type u} {Target : Type v}
@@ -25,7 +34,8 @@ noncomputable def interval (sourceStep : Source → PMF Source) (targetStep : Ta
   law := by
     intro source horizon hBudget
     have h := runToBoundary_law targetStep targetBoundary fuel horizon (embed source) hBudget
-    rw [runToBoundary_map sourceStep targetStep sourceBoundary targetBoundary embed hBoundary hStep] at h
+    rw [runToBoundary_map sourceStep targetStep sourceBoundary targetBoundary
+      embed hBoundary hStep] at h
     simpa only [PMF.bind_map, Function.comp_def] using h
 
 /-- Supported outputs reach the source boundary only when a separate
@@ -40,7 +50,8 @@ theorem interval_complete (sourceStep : Source → PMF Source) (targetStep : Tar
     (final : Source)
     (hFinal : final ∈ ((interval sourceStep targetStep sourceBoundary targetBoundary embed
       hBoundary hStep fuel).semantics source).support) : sourceBoundary final = true := by
-  change final ∈ ((runToBoundary sourceStep sourceBoundary fuel source).map Prod.fst).support at hFinal
+  change final ∈ ((runToBoundary sourceStep sourceBoundary fuel source).map
+    Prod.fst).support at hFinal
   rw [PMF.mem_support_map_iff] at hFinal
   obtain ⟨result, hResult, he⟩ := hFinal
   subst final

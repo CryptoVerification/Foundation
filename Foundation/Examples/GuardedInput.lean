@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.GuardedInput
+module
+
+public import Foundation.Machine.Guarded.Input
+
+/-!
+# Reading guarded input
+-/
+
+public section
 
 namespace Machine.Examples
 

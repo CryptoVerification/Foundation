@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! Give different component contracts one common physical output type.
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# A common physical state for procedure contracts
+
+Give different component contracts one common physical output type.
 The complete exit state and its joint cost distribution are preserved;
-private data is not erased merely to simplify the contract's result type. -/
+private data is not erased merely to simplify the contract's result type.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w
 variable {State : Type u} {Input : Type v} {Output : Type w} {step : State → PMF State}
@@ -32,7 +41,8 @@ theorem physical_budget (P : Procedure step Input Output) (input : Input) :
     P.physical.budget input = P.budget input := rfl
 
 theorem physical_costed (P : Procedure step Input Output) (input : Input) :
-    P.physical.costed input = (P.costed input).map (fun result => (P.exit input result.1, result.2)) := rfl
+    P.physical.costed input = (P.costed input).map (fun result =>
+      (P.exit input result.1, result.2)) := rfl
 
 /-- The new result is exactly the physical exit marginal of the original
 joint cost law, not an observation that drops retained private state. -/

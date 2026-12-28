@@ -1,21 +1,36 @@
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramCanonical
-import Foundation.Examples.StatefulDiagramNormalizationBoundary
+module
 
-/-! Canonical words and executable certificates for partial independence,
-including the former nonconfluent peak and repeated operation identifiers. -/
+public import Foundation.Examples.StatefulDiagramNormalizationBoundary
+public import Foundation.Oracle.Stateful.DiagramCanonical
+
+meta import Foundation.Examples.StatefulDiagramNormalizationBoundary
+meta import Foundation.Oracle.Stateful.DiagramCanonical
+
+/-!
+# Canonical words and certificates for stateful diagrams
+
+Canonical words and executable certificates for partial independence,
+including the former nonconfluent peak and repeated operation identifiers.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.StatefulDiagramCanonical
 open CryptoOracle.StatefulDiagram
 open Foundation.Examples.StatefulDiagramNormalizationBoundary (signature)
 
 theorem peak_canonical : canonicalWord signature [2, 1, 0] = [1, 2, 0] := by decide_cbv
 
-theorem both_terminals_canonical : canonicalWord signature [1, 2, 0] = canonicalWord signature [2, 0, 1] := by
+theorem both_terminals_canonical : canonicalWord signature [1, 2, 0] =
+    canonicalWord signature [2, 0, 1] := by
   decide_cbv
 
-theorem dependent_order_distinguished : canonicalWord signature [2, 0] ≠ canonicalWord signature [0, 2] := by
+theorem dependent_order_distinguished : canonicalWord signature [2, 0] ≠
+    canonicalWord signature [0, 2] := by
   decide_cbv
 
-theorem multiplicity_preserved : canonicalWord signature [1, 2, 1, 0] = [1, 1, 2, 0] := by decide_cbv
+theorem multiplicity_preserved : canonicalWord signature [1, 2, 1, 0] =
+    [1, 1, 2, 0] := by decide_cbv
 
 def peakCertificate : Exchange signature [2, 1, 0] (canonicalWord signature [2, 1, 0]) :=
   canonicalCertificate signature [2, 1, 0]
@@ -40,6 +55,7 @@ theorem readOnly_certificate_count :
 #guard_msgs in
 #eval (canonicalWord signature [2, 1, 0], canonicalWord signature [2, 0, 1],
   canonicalWord signature [1, 2, 1, 0], peakCertificate.swapCount signature,
-  terminalCertificate.swapCount signature, (canonicalCertificate readOnly [(), (), ()]).swapCount readOnly)
+  terminalCertificate.swapCount signature, (canonicalCertificate readOnly [(), (),
+      ()]).swapCount readOnly)
 
 end Foundation.Examples.StatefulDiagramCanonical

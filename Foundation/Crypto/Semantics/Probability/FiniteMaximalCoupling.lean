@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
-import Foundation.Crypto.Semantics.Probability.Coupling
+module
 
-/-! A finite maximal coupling with an explicit joint mass. Common mass stays
+public import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+public import Foundation.Probability.Coupling
+
+/-!
+# Maximal couplings of finite distributions
+
+A finite maximal coupling with an explicit joint mass. Common mass stays
 on the diagonal; the two disjoint residuals are coupled independently. This
-is a semantic construction and assigns no runtime to sampling the coupling. -/
+is a semantic construction and assigns no runtime to sampling the coupling.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.FiniteMaximalCoupling
 open scoped BigOperators ENNReal
 noncomputable section
@@ -16,7 +25,8 @@ def right (x : α) : ℝ := (q x).toReal - common p q x
 def residual : ℝ := 1 - ∑ x, common p q x
 
 omit [Fintype α] in
-theorem common_nonneg (x : α) : 0 ≤ common p q x := le_min ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+theorem common_nonneg (x : α) : 0 ≤ common p q x :=
+  le_min ENNReal.toReal_nonneg ENNReal.toReal_nonneg
 omit [Fintype α] in
 theorem left_nonneg (x : α) : 0 ≤ left p q x := sub_nonneg.mpr (min_le_left _ _)
 omit [Fintype α] in
@@ -31,11 +41,13 @@ theorem residual_nonneg : 0 ≤ residual p q := by
 theorem left_zero (h : residual p q = 0) (x : α) : left p q x = 0 := by
   have hs := sum_left p q
   rw [h] at hs
-  exact (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => left_nonneg p q x)).mp hs x (Finset.mem_univ _)
+  exact (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => left_nonneg p q x)).mp hs x
+    (Finset.mem_univ _)
 theorem right_zero (h : residual p q = 0) (x : α) : right p q x = 0 := by
   have hs := sum_right p q
   rw [h] at hs
-  exact (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => right_nonneg p q x)).mp hs x (Finset.mem_univ _)
+  exact (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => right_nonneg p q x)).mp hs x
+    (Finset.mem_univ _)
 omit [Fintype α] in
 theorem disjoint (x : α) : left p q x * right p q x = 0 := by
   unfold left right common
@@ -89,15 +101,15 @@ def joint : PMF (α × α) := PMF.ofFintype
     rw [← ENNReal.ofReal_sum_of_nonneg (fun pair _ => mass_nonneg p q pair.1 pair.2), total_mass]
     simp)
 
-theorem joint_real (x y : α) : (joint p q (x,y)).toReal = mass p q x y := by
+theorem joint_real (x y : α) : (joint p q (x, y)).toReal = mass p q x y := by
   exact ENNReal.toReal_ofReal (mass_nonneg p q x y)
 
 theorem joint_left : (joint p q).map Prod.fst = p := by
   classical
   ext x
   rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
-  have hs (a : α) : (∑ b, if x = a then joint p q (a,b) else 0) =
-      if x = a then ∑ b, joint p q (a,b) else 0 := by
+  have hs (a : α) : (∑ b, if x = a then joint p q (a, b) else 0) =
+      if x = a then ∑ b, joint p q (a, b) else 0 := by
     by_cases h : x = a <;> simp [h]
   simp_rw [hs]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
@@ -109,8 +121,8 @@ theorem joint_right : (joint p q).map Prod.snd = q := by
   classical
   ext y
   rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Finset.sum_comm]
-  have hs (b : α) : (∑ a, if y = b then joint p q (a,b) else 0) =
-      if y = b then ∑ a, joint p q (a,b) else 0 := by
+  have hs (b : α) : (∑ a, if y = b then joint p q (a, b) else 0) =
+      if y = b then ∑ a, joint p q (a, b) else 0 := by
     by_cases h : y = b <;> simp [h]
   simp_rw [hs]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
@@ -132,7 +144,8 @@ theorem residual_eq_variation : residual p q = finiteVariation p q := by
 theorem mismatch_probability : eventProb (joint p q) (fun pair => pair.1 ≠ pair.2) =
     ENNReal.ofReal (finiteVariation p q) := by
   classical
-  have he : ∑ pair : α × α, (if pair.1 ≠ pair.2 then mass p q pair.1 pair.2 else 0) = residual p q := by
+  have he : ∑ pair : α × α, (if pair.1 ≠ pair.2 then mass p q pair.1 pair.2 else 0) =
+    residual p q := by
     have hh (pair : α × α) : (if pair.1 ≠ pair.2 then mass p q pair.1 pair.2 else 0) =
         mass p q pair.1 pair.2 - (if pair.1 = pair.2 then common p q pair.1 else 0) := by
       by_cases h : pair.1 = pair.2
@@ -144,7 +157,8 @@ theorem mismatch_probability : eventProb (joint p q) (fun pair => pair.1 ≠ pai
   unfold eventProb
   rw [PMF.toOuterMeasure_apply, tsum_fintype]
   simp only [Set.indicator_apply, Set.mem_ofPred_eq]
-  change (∑ pair : α × α, if pair.1 ≠ pair.2 then ENNReal.ofReal (mass p q pair.1 pair.2) else 0) = _
+  change (∑ pair : α × α, if pair.1 ≠ pair.2 then ENNReal.ofReal
+    (mass p q pair.1 pair.2) else 0) = _
   simp_rw [← ENNReal.ofReal_zero, ← apply_ite ENNReal.ofReal]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun pair _ => by split_ifs; exact mass_nonneg p q _ _; rfl),
     he, residual_eq_variation]

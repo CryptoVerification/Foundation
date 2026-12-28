@@ -1,9 +1,18 @@
-import Foundation.Logic.Polygraph.FiniteWiringCoherence
+module
 
-/-! The eleven forms are schematic, not uniformly bounded elementary
+public import Foundation.Logic.Polygraph.FiniteWiringCoherence
+
+/-!
+# Unbounded boundaries of schematic wiring diagrams
+
+The eleven forms are schematic, not uniformly bounded elementary
 four-diagrams. Even with one input/output, a single root-square instance can
 have an arbitrarily long normalized boundary. This does NOT rule out some
-other bounded or critical-overlap presentation. -/
+other bounded or critical-overlap presentation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.FiniteWiring.Higher.Boundary
 
 def tower : Nat → Circuit 1 1
@@ -18,11 +27,13 @@ theorem tower_steps (depth : Nat) : (normalize (tower depth)).steps = 4 * depth 
     rw [ih]
     omega
 
-def boundaryLeft (depth : Nat) : Cell (.seq (tower depth) (.identity 1)) (normal (tower depth).routing) :=
+def boundaryLeft (depth : Nat) : Cell (.seq (tower depth) (.identity 1))
+    (normal (tower depth).routing) :=
   .trans (.seqRightUnit (tower depth)) (normalize (tower depth))
 
 /-- One root-square schema, instantiated with a larger term parameter. -/
-def rootSquare (depth : Nat) : Generator (boundaryLeft depth) (normalize (.seq (tower depth) (.identity 1))) :=
+def rootSquare (depth : Nat) : Generator (boundaryLeft depth)
+    (normalize (.seq (tower depth) (.identity 1))) :=
   .root (.seqRightUnit (tower depth)) (tower depth).routing rfl
 
 theorem boundary_steps (depth : Nat) : (boundaryLeft depth).steps = 4 * depth + 3 := by

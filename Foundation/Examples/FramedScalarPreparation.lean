@@ -1,8 +1,22 @@
-import Foundation.Crypto.Semantics.Machine.FramedScalarPreparation
+module
+
+public import Foundation.Machine.Framed.ScalarPreparation
+
+/-!
+# Preparing a framed scalar request
+-/
+
+public section
 
 namespace Foundation.Examples.FramedScalarPreparation
 
 open Machine
+
+/-- The security parameter fixes the order field width to `3 + 3` bits. -/
+example :
+    scalarRequest 3 (Binary.encode 6 7) (Binary.encode 6 2) 3 =
+      encodeSecurityParameter 3 ++
+        frame (Binary.encode 6 7 ++ Binary.encode 6 3 ++ Binary.encode 6 2) := rfl
 
 /-- The q=3 example has a six-cell public field, but the native sampler
 preparation retains only the two canonical q bits. Six counter cells survive
@@ -10,8 +24,8 @@ below the blank separator, and the other tape is physically cleared. -/
 example : ∃ (target : Configuration) (used : Nat),
     used ≤ FramedScalarPreparation.validBudget 3 (Binary.encode 6 7) (Binary.encode 6 2) ∧
     RunsFor FramedScalarPreparation.program
-      (Configuration.initial (encodeSecurityParameter 3 ++
-        frame (Binary.encode 6 7 ++ Binary.encode 6 3 ++ Binary.encode 6 2))) target used ∧
+      (Configuration.initial (scalarRequest 3 (Binary.encode 6 7) (Binary.encode 6 2) 3))
+      target used ∧
     target.halted = true ∧
     target.inputTape.Equivalent
       { left := [some true, some true, none] ++ List.replicate 6 (some true)
@@ -24,7 +38,7 @@ example : ∃ (target : Configuration) (used : Nat),
 values vary independently; their representations here all have width n+3. -/
 example (modulus generator : Nat → Nat) :
     PolynomiallyBounded (fun n => Machine.FramedScalarPreparation.validBudget n
-      (Binary.encode (n+3) (modulus n)) (Binary.encode (n+3) (generator n))) :=
+      (Binary.encode (n + 3) (modulus n)) (Binary.encode (n + 3) (generator n))) :=
   Machine.FramedScalarPreparation.validBudget_fixedWidth_polynomiallyBounded modulus generator
 
 end Foundation.Examples.FramedScalarPreparation

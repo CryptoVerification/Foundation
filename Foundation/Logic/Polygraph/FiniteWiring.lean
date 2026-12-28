@@ -1,12 +1,21 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Pi
+module
 
-/-! Primitive finite-product wiring, with an explicit finite equational basis.
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Pi
+
+/-!
+# Wiring primitives for finite products
+
+Primitive finite-product wiring, with an explicit finite equational basis.
 Only routing is represented: no opaque operation boxes or stochastic kernels.
 The eight root schemata are ordinary local product/monoidal equations. A
 recursive normalizer constructs their pasting; reconstruction of a whole
 circuit is NOT a primitive rule. Completeness below concerns paths of equations,
-not higher coherence between those paths. -/
+not higher coherence between those paths.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.FiniteWiring
 
 inductive Circuit : Nat → Nat → Type where
@@ -22,13 +31,16 @@ def Circuit.routing : {n m : Nat} → Circuit n m → Fin m → Fin n
   | _, _, .tuple children, index => (children index).routing 0
   | _, _, .seq first second, index => first.routing (second.routing index)
   | _, _, .tensor (n := n) (n' := n') first second, index =>
-      Fin.addCases (fun i => Fin.castAdd n' (first.routing i)) (fun i => Fin.natAdd n (second.routing i)) index
+      Fin.addCases (fun i => Fin.castAdd n' (first.routing i)) (fun i =>
+        Fin.natAdd n (second.routing i)) index
 
-def normal {n m : Nat} (routing : Fin m → Fin n) : Circuit n m := .tuple (fun index => .select (routing index))
+def normal {n m : Nat} (routing : Fin m → Fin n) : Circuit n m :=
+  .tuple (fun index => .select (routing index))
 def left (n n' : Nat) : Circuit (n + n') n := normal (Fin.castAdd n')
 def right (n n' : Nat) : Circuit (n + n') n' := normal (Fin.natAdd n)
 
-def expanded {n m n' m' : Nat} (first : Circuit n m) (second : Circuit n' m') : Circuit (n + n') (m + m') :=
+def expanded {n m n' m' : Nat} (first : Circuit n m) (second : Circuit n' m') :
+    Circuit (n + n') (m + m') :=
   .tuple (Fin.addCases
     (fun index => .seq (.seq (left n n') first) (.select index))
     (fun index => .seq (.seq (right n n') second) (.select index)))
@@ -36,7 +48,8 @@ def expanded {n m n' m' : Nat} (first : Circuit n m) (second : Circuit n' m') : 
 inductive Cell : {n m : Nat} → Circuit n m → Circuit n m → Type where
   | refl {n m} (circuit : Circuit n m) : Cell circuit circuit
   | symm {n m} {first second : Circuit n m} : Cell first second → Cell second first
-  | trans {n m} {first second third : Circuit n m} : Cell first second → Cell second third → Cell first third
+  | trans {n m} {first second third : Circuit n m} : Cell first second →
+    Cell second third → Cell first third
   | seq {n m k} {first first' : Circuit n m} {second second' : Circuit m k} :
       Cell first first' → Cell second second' → Cell (.seq first second) (.seq first' second')
   | tuple {n m} {first second : Fin m → Circuit n 1} :
@@ -74,7 +87,8 @@ theorem Cell.routing_eq {n m : Nat} {first second : Circuit n m} (cell : Cell fi
   | refl => rfl
   | symm cell ih => exact ih.symm
   | trans first second ihFirst ihSecond => exact ihFirst.trans ihSecond
-  | seq first second ihFirst ihSecond => funext index; simp only [Circuit.routing, ihFirst, ihSecond]
+  | seq first second ihFirst ihSecond =>
+    funext index; simp only [Circuit.routing, ihFirst, ihSecond]
   | tuple cells ih => funext index; exact congrFun (ih index) 0
   | tensor first second ihFirst ihSecond =>
     funext index
@@ -134,14 +148,16 @@ def normalize : {n m : Nat} → (circuit : Circuit n m) → Cell circuit (normal
   | _, _, .identity n => identityNormal n
   | _, _, .select index => (Cell.singleton (fun _ => .select index)).symm
   | _, _, .tuple children => .tuple (fun index =>
-      (normalize (children index)).trans (.singleton (fun i => .select ((children index).routing i))))
+      (normalize (children index)).trans (.singleton (fun i =>
+          .select ((children index).routing i))))
   | _, _, .seq first second =>
       (Cell.seq (normalize first) (normalize second)).trans (seqNormal first.routing second.routing)
   | _, _, .tensor first second => tensorNormal first second (normalize first) (normalize second)
 
 /-- Equality of normal routing functions chooses endpoint casts only; it is
 not a primitive cell. All substantive proof steps come from normalize. -/
-def connect {n m : Nat} (first second : Circuit n m) (same : first.routing = second.routing) : Cell first second := by
+def connect {n m : Nat} (first second : Circuit n m) (same : first.routing = second.routing) :
+    Cell first second := by
   have converted : Cell first (normal second.routing) := by
     rw [← same]
     exact normalize first
@@ -173,7 +189,8 @@ def Circuit.eval {A : Type} : {n m : Nat} → Circuit n m → (Fin n → A) → 
       Fin.addCases (first.eval (fun i => environment (Fin.castAdd n' i)))
         (second.eval (fun i => environment (Fin.natAdd n i))) index
 
-theorem Circuit.eval_routing {A : Type} {n m : Nat} (circuit : Circuit n m) (environment : Fin n → A) (index : Fin m) :
+theorem Circuit.eval_routing {A : Type} {n m : Nat} (circuit : Circuit n m)
+    (environment : Fin n → A) (index : Fin m) :
     circuit.eval environment index = environment (circuit.routing index) := by
   induction circuit with
   | identity => rfl

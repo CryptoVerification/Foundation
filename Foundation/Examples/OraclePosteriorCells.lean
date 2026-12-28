@@ -1,16 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.OraclePosteriorCells
-import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
-import Foundation.Examples.ScheduleCertificate
+module
 
-/-! The mixed state-changing square on the same adaptive MAC, including its
+public import Foundation.Crypto.Logic.Polygraph.OraclePosteriorCells
+public import Foundation.Examples.ScheduleCertificate
+public import Foundation.Symmetric.RandomFunctionMAC.ProofEdits
+
+/-!
+# A state-changing square for posterior updates
+
+The mixed state-changing square on the same adaptive MAC, including its
 last verification call. The distinct-coupling example in
 RandomFunctionMACPosterior concerns the preceding three signing calls.
 -/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACPosteriorCells
 open Foundation.Probability CryptoOracle CryptoOracle.ProofEdits
 open CryptoOracle.RandomOracle CryptoOracle.RandomOracle.Posterior
 open CryptoOracle.ProofEdits.PosteriorCells RandomFunctionMACProofEdits
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def macSquare :=
   joint (localCachedRoutes RandomFunctionMACSchedules.ThreeQueries.attack) []
@@ -18,7 +25,8 @@ noncomputable def macSquare :=
 theorem before_eager :
     macSquare.map Corners.eagerBefore =
       (uniform (Fin 8 → Fin 256)).bind (fun function =>
-        ((before RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run functionOracle function) :=
+        ((before RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run
+          functionOracle function) :=
   eager_before _ _
 
 theorem before_lazy :
@@ -28,7 +36,8 @@ theorem before_lazy :
 theorem after_eager :
     macSquare.map Corners.eagerAfter =
       (uniform (Fin 8 → Fin 256)).bind (fun function =>
-        ((cached RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run functionOracle function) :=
+        ((cached RandomFunctionMACSchedules.ThreeQueries.attack).compile []).run
+          functionOracle function) :=
   eager_after _ _
 
 theorem after_lazy :

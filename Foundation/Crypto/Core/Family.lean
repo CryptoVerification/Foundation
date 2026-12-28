@@ -1,4 +1,15 @@
-import Foundation.Crypto.Core.Goal
+module
+
+public import Foundation.Crypto.Core.Goal
+
+/-!
+# Instances and adversaries across security parameters
+
+Bundle a choice of instance or adversary at each parameter and form its advantage profile. An
+`AdversaryClass` restricts the families under consideration.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -22,6 +33,7 @@ def advantageProfile (P : CryptoGoal.{u}) (F : InstanceFamily P)
 /-- An abstract admissibility condition on entire adversary families.
 The computational model and resource condition are left unspecified. -/
 structure AdversaryClass (P : CryptoGoal.{u}) where
+  /-- Which adversary families are allowed against a given instance family. -/
   admissible : ∀ (F : InstanceFamily P), AdversaryFamily P F → Prop
 
 namespace AdversaryClass
@@ -36,4 +48,3 @@ def inter {P : CryptoGoal.{u}} (C D : AdversaryClass P) : AdversaryClass P where
   admissible := fun F A => C.admissible F A ∧ D.admissible F A
 
 end AdversaryClass
-

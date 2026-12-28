@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Machine.SubroutineRuntime
-import Foundation.Crypto.Semantics.Machine.SubroutineProbability
-import Foundation.Crypto.Semantics.Machine.Execution
-import Foundation.Crypto.Semantics.Machine.Compiler
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.Compiler
+public import Foundation.Machine.Execution
+public import Foundation.Machine.SubroutineProbability
+public import Foundation.Machine.SubroutineRuntime
+
+/-!
+# Calling a bit machine subroutine
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

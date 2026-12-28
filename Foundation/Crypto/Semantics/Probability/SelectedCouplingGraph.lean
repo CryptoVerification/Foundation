@@ -1,12 +1,20 @@
-import Foundation.Probability.Events
+module
 
-/-! Simultaneous realization of selected binary couplings. Each edge by
+public import Foundation.Probability.Events
+
+/-!
+# Simultaneous realization of binary couplings on a graph
+
+Simultaneous realization of selected binary couplings. Each edge by
 itself is an exact coupling of uniform games. Global realization is a separate
 condition: its labels must be differences of vertex masks. No polygraph or
-path-enumeration machinery is imported by this semantic baseline. -/
+path-enumeration machinery is imported by this semantic baseline.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 
 structure Graph (Vertex Edge : Type) where
   source : Edge → Vertex
@@ -31,7 +39,8 @@ theorem edge_second (mask : Bool) : (edgeLaw mask).map Prod.snd = uniform Bool :
   simp only [edgeLaw, PMF.map_comp, Function.comp_def]
   exact uniform_map_equiv (xorEquiv mask)
 
-theorem edge_supported (mask : Bool) (pair : Bool × Bool) (supported : pair ∈ (edgeLaw mask).support) :
+theorem edge_supported (mask : Bool) (pair : Bool × Bool)
+    (supported : pair ∈ (edgeLaw mask).support) :
     pair.2 = Bool.xor mask pair.1 := by
   rw [edgeLaw, PMF.mem_support_map_iff] at supported
   obtain ⟨bit, _, same⟩ := supported
@@ -51,9 +60,11 @@ def Compatible (labels : Edge → Bool) (assignment : Vertex → Bool) : Prop :=
 
 def Realizes (labels : Edge → Bool) (joint : PMF (Vertex → Bool)) : Prop :=
   (∀ vertex, joint.map (fun assignment => assignment vertex) = uniform Bool) ∧
-  ∀ edge, joint.map (fun assignment => (assignment (G.source edge), assignment (G.target edge))) = edgeLaw (labels edge)
+  ∀ edge, joint.map (fun assignment => (assignment (G.source edge), assignment (G.target edge))) =
+    edgeLaw (labels edge)
 
-noncomputable def joint (_graph : Graph Vertex Edge) (potential : Vertex → Bool) : PMF (Vertex → Bool) :=
+noncomputable def joint (_graph : Graph Vertex Edge) (potential : Vertex → Bool) :
+    PMF (Vertex → Bool) :=
   (uniform Bool).map (fun bit vertex => Bool.xor (potential vertex) bit)
 
 theorem joint_vertex (potential : Vertex → Bool) (vertex : Vertex) :
@@ -62,7 +73,8 @@ theorem joint_vertex (potential : Vertex → Bool) (vertex : Vertex) :
   exact uniform_map_equiv (xorEquiv (potential vertex))
 
 theorem joint_edge (potential : Vertex → Bool) (edge : Edge) :
-    (G.joint potential).map (fun assignment => (assignment (G.source edge), assignment (G.target edge))) =
+    (G.joint potential).map (fun assignment => (assignment (G.source edge),
+        assignment (G.target edge))) =
       edgeLaw (G.boundary potential edge) := by
   unfold joint edgeLaw
   rw [PMF.map_comp]
@@ -70,14 +82,17 @@ theorem joint_edge (potential : Vertex → Bool) (edge : Edge) :
   conv_rhs => rw [← parameter, PMF.map_comp]
   congr 1
   funext bit
-  cases left : potential (G.source edge) <;> cases right : potential (G.target edge) <;> cases bit <;>
+  cases left : potential (G.source edge) <;> cases right :
+    potential (G.target edge) <;> cases bit <;>
     simp [boundary, xorEquiv, left, right]
 
 theorem realizes_compatible (labels : Edge → Bool) (candidate : PMF (Vertex → Bool))
-    (realizes : G.Realizes labels candidate) (assignment : Vertex → Bool) (supported : assignment ∈ candidate.support) :
+    (realizes : G.Realizes labels candidate) (assignment : Vertex →
+      Bool) (supported : assignment ∈ candidate.support) :
     G.Compatible labels assignment := by
   intro edge
-  have pair : (assignment (G.source edge), assignment (G.target edge)) ∈ (edgeLaw (labels edge)).support := by
+  have pair : (assignment (G.source edge), assignment (G.target edge)) ∈ (edgeLaw
+    (labels edge)).support := by
     rw [← realizes.2 edge, PMF.mem_support_map_iff]
     exact ⟨assignment, supported, rfl⟩
   exact edge_supported (labels edge) _ pair

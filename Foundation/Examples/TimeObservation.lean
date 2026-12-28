@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ObserverBound
+module
 
-/-! A regression for the boundary between output secrecy and time secrecy.
-These distributions are mathematical examples, not compiled programs. -/
+public import Foundation.Crypto.Semantics.Probability.ObserverBound
+
+/-!
+# Outputs and elapsed time as distinct observations
+
+A regression for the boundary between output secrecy and time secrecy.
+These distributions are mathematical examples, not compiled programs.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.TimeObservation
 open Foundation.Probability
 open scoped ENNReal

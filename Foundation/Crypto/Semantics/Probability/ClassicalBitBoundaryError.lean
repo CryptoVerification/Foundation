@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitRobustBoundary
+module
 
-/-! Signed normalization estimates used by the dyadic boundary construction.
-Finite vertex rounding and the geometric mesh locator are separate inputs. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitRobustBoundary
+
+/-!
+# Error bounds for signed boundary normalization
+
+Signed normalization estimates used by the dyadic boundary construction.
+Finite vertex rounding and the geometric mesh locator are separate inputs.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -9,8 +18,8 @@ noncomputable section
 variable {Key : Type*} [Fintype Key]
 
 theorem mass_difference_le (w z : Key → ℝ) : |mass w - mass z| ≤ l1Distance w z := by
-  have hpoint (a b : ℝ) : |a| ≤ |a-b| + |b| := by
-    have h := abs_add_le (a-b) b
+  have hpoint (a b : ℝ) : |a| ≤ |a - b| + |b| := by
+    have h := abs_add_le (a - b) b
     simpa only [sub_add_cancel] using h
   have hw := Finset.sum_le_sum (s := Finset.univ) fun i _ => hpoint (w i) (z i)
   have hz := Finset.sum_le_sum (s := Finset.univ) fun i _ => hpoint (z i) (w i)
@@ -34,7 +43,7 @@ theorem normalized_signed_distance_mul (w z : Key → ℝ) (hw : w ≠ 0) (hz : 
     calc
       _ = |mass z * (normalizeSigned w i - normalizeSigned z i)| := by
         rw [abs_mul, abs_of_pos hq]
-      _ ≤ |w i-z i| + |(w i / mass w) * (mass z-mass w)| := by
+      _ ≤ |w i - z i| + |(w i / mass w) * (mass z - mass w)| := by
         rw [heq]
         exact abs_add_le _ _
       _ = _ := by rw [abs_mul, abs_div, abs_of_pos hp]
@@ -51,10 +60,10 @@ theorem normalized_signed_distance_mul (w z : Key → ℝ) (hw : w ≠ 0) (hz : 
   linarith
 
 theorem coordinate_half_distance (w z : Key → ℝ) (hb : bias w = bias z) (i : Key) :
-    |w i-z i| ≤ l1Distance w z / 2 := by
-  let delta := fun j => w j-z j
+    |w i - z i| ≤ l1Distance w z / 2 := by
+  let delta := fun j => w j - z j
   have hd : bias delta = 0 := by
-    change (∑ j, (w j-z j)) = 0
+    change (∑ j, (w j - z j)) = 0
     rw [Finset.sum_sub_distrib]
     exact sub_eq_zero.mpr hb
   have hsum := mass_parts delta
@@ -74,7 +83,7 @@ theorem coordinate_half_distance (w z : Key → ℝ) (hb : bias w = bias z) (i :
 
 theorem normalized_coordinate_error_mul (w z : Key → ℝ)
     (hw : w ≠ 0) (hz : z ≠ 0) (hbw : bias w = 0) (hbz : bias z = 0) (i : Key) :
-    mass z * |normalizeSigned w i-normalizeSigned z i| ≤ l1Distance w z := by
+    mass z * |normalizeSigned w i - normalizeSigned z i| ≤ l1Distance w z := by
   have hm := mass_pos_of_ne_zero z hz
   have hcoord := coordinate_half_distance (normalizeSigned w) (normalizeSigned z)
     ((normalizeSigned_bias w hbw).trans (normalizeSigned_bias z hbz).symm) i
@@ -84,7 +93,7 @@ theorem normalized_coordinate_error_mul (w z : Key → ℝ)
 theorem eight_bit_coordinate_error (w z : Key → ℝ)
     (hbw : bias w = 0) (hbz : bias z = 0)
     (hm : 1 / 3 ≤ mass z) (he : l1Distance w z ≤ 1 / 64) (i : Key) :
-    |normalizeSigned w i-normalizeSigned z i| ≤ 3 / 64 := by
+    |normalizeSigned w i - normalizeSigned z i| ≤ 3 / 64 := by
   have hz : z ≠ 0 := by
     intro h
     simp [h, mass] at hm
@@ -94,7 +103,7 @@ theorem eight_bit_coordinate_error (w z : Key → ℝ)
     have he' : mass z ≤ 1 / 64 := by simpa [h, l1Distance, mass] using he
     linarith
   have hcoord := normalized_coordinate_error_mul w z hw hz hbw hbz i
-  have hnonneg := abs_nonneg (normalizeSigned w i-normalizeSigned z i)
+  have hnonneg := abs_nonneg (normalizeSigned w i - normalizeSigned z i)
   nlinarith [mul_le_mul_of_nonneg_right hm hnonneg]
 
 theorem weighted_error_l1_le {Point : Type*} [Fintype Point]
@@ -103,12 +112,12 @@ theorem weighted_error_l1_le {Point : Type*} [Fintype Point]
     (he : ∀ i, l1Distance (q i) (d i) ≤ epsilon) :
     l1Distance (∑ i, a i • q i) (∑ i, a i • d i) ≤ epsilon := by
   have hpoint (k : Key) : |(∑ i, a i • q i) k - (∑ i, a i • d i) k| ≤
-      ∑ i, a i * |q i k-d i k| := by
+      ∑ i, a i * |q i k - d i k| := by
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     rw [← Finset.sum_sub_distrib]
     simp_rw [← mul_sub]
     calc
-      _ ≤ ∑ i, |a i * (q i k-d i k)| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i, |a i * (q i k - d i k)| := Finset.abs_sum_le_sum_abs _ _
       _ = _ := by simp_rw [abs_mul, abs_of_nonneg (ha _)]
   have hh := Finset.sum_le_sum (s := Finset.univ) fun k _ => hpoint k
   rw [Finset.sum_comm] at hh
@@ -254,13 +263,14 @@ structure BoundaryRoundingWitness (x : TetrahedralSimplex) (w : Fin 4 → ℝ) w
   parameter_boundary : ∀ i, ∃ k, (parameter i).val k = 0
   reconstruct : ∀ k, ∑ i, coefficient i * (parameter i).val k = x.val k
   rounded_bias : ∀ i, bias (rounded i) = 0
-  rounding_error : ∀ i, l1Distance (rounded i) (normalizeSigned (sharpAffine (parameter i))) ≤ 1 / 64
+  rounding_error : ∀ i, l1Distance (rounded i) (normalizeSigned
+    (sharpAffine (parameter i))) ≤ 1 / 64
   mixture : w = ∑ i, boundaryCoefficient coefficient parameter i • rounded i
 
 omit [Fintype Key] in
 theorem local_rounding_coordinate_error {x : TetrahedralSimplex} {w : Fin 4 → ℝ}
     (certificate : BoundaryRoundingWitness x w) (hx : ∃ i, x.val i = 0) (k : Fin 4) :
-    |normalizeSigned w k-normalizeSigned (sharpAffine x) k| ≤ 3 / 64 := by
+    |normalizeSigned w k - normalizeSigned (sharpAffine x) k| ≤ 3 / 64 := by
   rw [certificate.mixture]
   exact projective_eight_bit_boundary_error certificate.coefficient certificate.parameter
     certificate.rounded x certificate.coefficient_nonneg certificate.coefficient_sum

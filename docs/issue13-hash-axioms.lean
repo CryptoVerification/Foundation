@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.Hash.NativeIdealWholeExecution
 
 -- NativeSimulatorUniform

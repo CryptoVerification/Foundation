@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegrityResponse
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.Response
+
+meta import Foundation.Symmetric.EncryptThenMAC.Integrity.Response
+
+/-!
+# Integrity responses in Encrypt-then-MAC
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityResponseExamples
 open Machine IntegrityMachine
@@ -29,6 +39,7 @@ def oracle (state : Nat) (_ : Bool) : Nat × List Bool := (state + 1, [])
   let start : Frame Nat := ⟨7, .failure true source [true], [], [(false, [true])]⟩
   let (final, used) := simulate code oracle false 100 start
   terminal final.control && publicPacket final.control == some [false] && final.state == 7 &&
-    final.signingTrace == start.signingTrace && final.sourceTrace == [([true], [false])] && used == 12
+    final.signingTrace == start.signingTrace && final.sourceTrace ==
+      [([true], [false])] && used == 12
 
 end Foundation.Symmetric.EncryptThenMAC.IntegrityResponseExamples

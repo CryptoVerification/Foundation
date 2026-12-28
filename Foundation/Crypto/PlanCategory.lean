@@ -1,11 +1,19 @@
-import Mathlib.CategoryTheory.Opposites
-import Mathlib.Data.List.Monad
-import Foundation.Crypto.Plan
-import Mathlib.CategoryTheory.Category.KleisliCat
+module
 
-/-! Simultaneous substitution of machine-typed compilation plans.
-The evaluator goes contravariantly to the list Kleisli category. In
-particular, repeated calls to the same position are still repeated outputs. -/
+public import Foundation.Crypto.Plan
+public import Mathlib.CategoryTheory.Category.KleisliCat
+public import Mathlib.CategoryTheory.Opposites
+public import Mathlib.Data.List.Monad
+
+/-!
+# Plans as morphisms
+
+Simultaneous substitution of machine-typed compilation plans. The evaluator goes contravariantly
+to the list Kleisli category. In particular, repeated calls to the same position are still
+repeated outputs.
+-/
+
+@[expose] public section
 
 namespace Crypto
 
@@ -56,8 +64,11 @@ theorem emit_substitute (t : Plan K M m) (f : ∀ i, Plan K N (M i)) (code : K.C
 
 end Plan
 
+/-- A finite sequence of machine indices used as the boundary of a family of plans. -/
 structure PlanContext (K : CodeSystem) where
+  /-- The number of positions in this machine context. -/
   length : Nat
+  /-- The machine expected at each position. -/
   machines : Fin length → K.Machine
 
 namespace PlanContext

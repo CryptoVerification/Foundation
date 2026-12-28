@@ -1,5 +1,13 @@
-import Foundation.Crypto.Core.Goal
-import Foundation.Assumptions.DDH.Basic
+module
+
+public import Foundation.Assumptions.DDH.Basic
+public import Foundation.Crypto.Core.Goal
+
+/-!
+# DDH distinguishers and their advantage
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

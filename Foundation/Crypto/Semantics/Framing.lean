@@ -1,14 +1,24 @@
-import Foundation.Crypto.Semantics.Procedure
-import Foundation.Crypto.Semantics.Simulation
+module
 
-/-! Isolate a component from a retained caller frame. The component step
+public import Foundation.Crypto.Semantics.Procedure
+public import Foundation.Crypto.Semantics.Simulation
+
+/-!
+# Components with a retained caller frame
+
+Isolate a component from a retained caller frame. The component step
 receives only its own state; the caller frame is carried unchanged. Framing
-is an entry precondition, not a claim that copying or preparing tapes is free. -/
+is an entry precondition, not a claim that copying or preparing tapes is free.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v w x
 variable {State : Type u} {Saved : Type v} {Input : Type w} {Output : Type x}
 
-noncomputable def framedStep (step : State → PMF State) (frame : State × Saved) : PMF (State × Saved) :=
+noncomputable def framedStep (step : State → PMF State) (frame : State × Saved) :
+    PMF (State × Saved) :=
   (step frame.1).map (fun next => (next, frame.2))
 
 theorem framed_eval (step : State → PMF State) (fuel : Nat) (state : State) (saved : Saved) :

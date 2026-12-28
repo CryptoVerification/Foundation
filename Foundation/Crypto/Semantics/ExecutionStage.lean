@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! Resource-bounded execution refinements with proof-level source states.
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Execution stages with resource bounds
+
+Resource-bounded execution refinements with proof-level source states.
 The source coordinate can retain an invariant or private store layout. The
-runtime machine executes only its original target transition function. -/
+runtime machine executes only its original target transition function.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v
 variable {Source : Type u} {Target : Type v}
@@ -35,7 +44,8 @@ noncomputable def identity (step : Target → PMF Target) (embed : Source → Ta
     Stage step embed start where
   budget := 0
   outcome := PMF.pure (start, 0)
-  bounded := by intro result h; simp only [PMF.mem_support_pure_iff] at h; subst result; exact Nat.le_refl _
+  bounded := by
+    intro result h; simp only [PMF.mem_support_pure_iff] at h; subst result; exact Nat.le_refl _
   law := by intro horizon h; simp [PMF.pure_bind]
 
 /-- Increase only the certified upper bound, never the actual duration. -/
@@ -48,7 +58,8 @@ noncomputable def resize (stage : Stage step embed start) (cap : Nat) (hCap : st
 
 noncomputable def compose (first : Stage step embed start)
     (next : (source : Source) → Stage step embed source) (cap : Nat)
-    (hCap : ∀ middle ∈ first.outcome.support, (next middle.1).budget ≤ cap) : Stage step embed start where
+    (hCap : ∀ middle ∈ first.outcome.support, (next middle.1).budget ≤ cap) :
+      Stage step embed start where
   budget := first.budget + cap
   outcome := first.outcome.bind fun middle => (next middle.1).outcome.map
     (fun final => (final.1, middle.2 + final.2))
@@ -67,9 +78,8 @@ noncomputable def compose (first : Stage step embed start)
     intro horizon hHorizon
     rw [first.law horizon (by omega), PMF.bind_bind]
     simp only [PMF.bind_map, Function.comp_def]
-    rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-    congr 1
-    funext middle hMiddle
+    apply Foundation.Probability.bind_congr_of_support
+    intro middle hMiddle
     have hFirst := first.bounded middle hMiddle
     have hBudget := hCap middle hMiddle
     simpa only [Nat.sub_sub] using (next middle.1).law (horizon - middle.2) (by omega)
@@ -78,7 +88,8 @@ noncomputable def compose (first : Stage step embed start)
 cost. The multiplication is a bound, not a padding schedule. -/
 noncomputable def iterateAux (next : (source : Source) → Stage step embed source)
     (cap : Nat) (hCap : ∀ source, (next source).budget ≤ cap) :
-    (count : Nat) → (start : Source) → { stage : Stage step embed start // stage.budget = count * cap }
+    (count : Nat) → (start : Source) →
+      { stage : Stage step embed start // stage.budget = count * cap }
   | 0, start => ⟨identity step embed start, by simp [identity]⟩
   | count + 1, start =>
       let first := (next start).resize cap (hCap start)
@@ -122,7 +133,8 @@ theorem iterate_distribution (next : (source : Source) → Stage step embed sour
       rfl
 
 theorem final_law (stage : Stage step embed start)
-    (hAbsorbing : ∀ result ∈ stage.outcome.support, step (embed result.1) = PMF.pure (embed result.1))
+    (hAbsorbing : ∀ result ∈ stage.outcome.support, step (embed result.1) =
+      PMF.pure (embed result.1))
     (horizon : Nat) (hBudget : stage.budget ≤ horizon) :
     eval step horizon (embed start) = stage.outcome.map (fun result => embed result.1) := by
   rw [stage.law horizon hBudget, ← PMF.bindOnSupport_eq_bind, PMF.map,
@@ -138,7 +150,8 @@ theorem iterate_final_law (next : (source : Source) → Stage step embed source)
     (sourceStep : Source → PMF Source)
     (hStep : ∀ source, (next source).outcome.map Prod.fst = sourceStep source)
     (count : Nat) (start : Source)
-    (hFinal : ∀ final ∈ (eval sourceStep count start).support, step (embed final) = PMF.pure (embed final))
+    (hFinal : ∀ final ∈ (eval sourceStep count start).support, step (embed final) =
+      PMF.pure (embed final))
     (horizon : Nat) (hBudget : count * cap ≤ horizon) :
     eval step horizon (embed start) = (eval sourceStep count start).map embed := by
   have hDistribution := iterate_distribution next cap hCap sourceStep hStep count start

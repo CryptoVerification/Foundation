@@ -1,4 +1,12 @@
-import Foundation.Probability.Discrete
+module
+
+public import Foundation.Probability.Discrete
+
+/-!
+# Probability calculations
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.Probability
 
@@ -25,7 +33,8 @@ noncomputable def twoBits : ProbComp (Bool × Bool) :=
   sampleBit.bind fun a => sampleBit.bind fun b => PMF.pure (a, b)
 
 example : eventProb twoBits (fun x => x.1 = true ∧ x.2 = true) = 1 / 4 := by
-  have hset : ({x : Bool × Bool | x.1 = true ∧ x.2 = true} : Set (Bool × Bool)) = {(true, true)} := by
+  have hset : ({x : Bool × Bool | x.1 = true ∧ x.2 = true} : Set (Bool × Bool)) =
+    {(true, true)} := by
     ext x
     cases x with
     | mk a b => cases a <;> cases b <;> simp

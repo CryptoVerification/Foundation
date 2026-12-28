@@ -1,13 +1,26 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitData
+module
 
-/-! Exhaustive kernel checks of all ordered triples in the N=32 vertex table.
-Every row proof uses decide +kernel; no native reduction axiom is admitted. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitData
+public import Mathlib.Tactic.FinCases
+
+/-!
+# Exhaustive vertex checks for the eight-bit table
+
+Exhaustive kernel checks of all ordered triples in the N=32 vertex table.
+Every row proof uses decide +kernel; no native reduction axiom is admitted.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.EightBitTable
 local instance (a b c : ℕ) : Decidable (boundary a b c) := by unfold boundary; infer_instance
 local instance (a b c : ℕ) : Decidable (vertexCheck a b c) := by unfold vertexCheck; infer_instance
 local instance (a : ℕ) : Decidable (vertexRowCheck a) := by unfold vertexRowCheck; infer_instance
+
+section
+-- Only the exhaustive row computations need the larger reduction budget.
 set_option maxRecDepth 65536
-set_option maxHeartbeats 0
+set_option maxHeartbeats 400000
 
 theorem vertexRow_0_checked : vertexRowCheck 0 := by decide +kernel
 
@@ -74,6 +87,8 @@ theorem vertexRow_30_checked : vertexRowCheck 30 := by decide +kernel
 theorem vertexRow_31_checked : vertexRowCheck 31 := by decide +kernel
 
 theorem vertexRow_32_checked : vertexRowCheck 32 := by decide +kernel
+
+end
 
 theorem vertices_checked (a b c : Fin 33) (hab : a.val ≤ b.val) (hbc : b.val ≤ c.val) :
     vertexCheck a.val b.val c.val := by

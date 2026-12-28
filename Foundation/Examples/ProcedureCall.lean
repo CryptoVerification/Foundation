@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Machine.ProcedureCall
-import Foundation.Crypto.Semantics.VectorEncoding
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrimitiveContracts
+module
 
-/-! Two existing finite native programs instantiate the same charged caller.
+public import Foundation.Crypto.Semantics.VectorEncoding
+public import Foundation.Machine.ProcedureCall
+public import Foundation.Symmetric.EncryptThenMAC.PrimitiveContracts
+
+/-!
+# Invoking two finite native programs
+
+Two existing finite native programs instantiate the same charged caller.
 Readers are observations of the full machine frame, never runtime operations.
-Arbitrary retained prefixes and the zero-width case are covered. -/
+Arbitrary retained prefixes and the zero-width case are covered.
+-/
+
+@[expose] public section
+
 namespace Foundation.ProcedureCallExamples
 open Foundation.Probability TimedExecution
 open Foundation.Symmetric Foundation.Symmetric.EncryptThenMAC
@@ -34,7 +43,8 @@ theorem vectorRead_finish (width : Nat) (retained : Prefixes) (key : Bits width)
     vectorRead width retained
       ((bitstringKeygen width).execution.exit retained key) = key := by
   change (Encoding.vector Bool width).observe (fun _ => false)
-    ((Machine.OneTimePad.finish 5 _ (retained.output ++ key.toList)).outputBits.drop retained.output.length) = key
+    ((Machine.OneTimePad.finish 5 _ (retained.output ++ key.toList)).outputBits.drop
+      retained.output.length) = key
   rw [Machine.OneTimePad.finish_output, List.drop_left]
   exact (Encoding.vector Bool width).observe_encode _ key
 

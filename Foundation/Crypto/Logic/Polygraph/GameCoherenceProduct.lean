@@ -1,32 +1,39 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherence
+module
 
-/-! Independent probabilistic contexts and higher interchange. Product games
+public import Foundation.Crypto.Logic.Polygraph.GameCoherence
+
+/-!
+# Independent contexts for probabilistic paths
+
+Independent probabilistic contexts and higher interchange. Product games
 run both computations independently; copying an already sampled state is a
-different transformation and is not interpreted by this product operation. -/
+different transformation and is not interpreted by this product operation.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 open Foundation.Probability
 open scoped ENNReal
 universe u
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
-def product (first second : Observed.{u}) : Observed.{u} where
+/-- Independent observations with the conjunction of their events. The outcome type reduces to
+the product type so projections and product kernels compose directly. -/
+abbrev product (first second : Observed.{u}) : Observed.{u} where
   Outcome := first.Outcome × second.Outcome
   program := .bind first.program (fun x => second.program.map (fun y => (x, y)))
   event pair := first.event pair.1 ∧ second.event pair.2
 
 theorem product_left (first second : Observed.{u}) :
     (product first second).program.eval.map Prod.fst = first.program.eval := by
-  simp only [product, Program.eval, eval_map, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (first.program.eval.bind fun x => second.program.eval.map
-    (Function.const second.Outcome x)) = _
-  simp only [PMF.map_const, PMF.bind_pure]
+  simp only [product, Program.eval, eval_map]
+  exact (Coupling.independent first.program.eval second.program.eval).left
 
 theorem product_right (first second : Observed.{u}) :
     (product first second).program.eval.map Prod.snd = second.program.eval := by
-  simp only [product, Program.eval, eval_map, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (first.program.eval.bind fun _ => second.program.eval.map id) = _
-  rw [PMF.map_id, PMF.bind_const]
+  simp only [product, Program.eval, eval_map]
+  exact (Coupling.independent first.program.eval second.program.eval).right
 
 theorem product_swap (first second : Observed.{u}) :
     (product first second).program.eval.map Prod.swap = (product second first).program.eval := by
@@ -66,7 +73,8 @@ theorem left_joint_project (step : Step a b) (context : Observed.{u}) :
   simp only [PMF.bind_const]
   rfl
 
-def left (step : Step a b) (context : Observed.{u}) : Step (product a context) (product b context) where
+def left (step : Step a b) (context : Observed.{u}) : Step (product a context)
+    (product b context) where
   kernel := step.leftKernel context
   preserve := step.left_preserve context
   bad pair := step.bad (pair.1.1, pair.2.1)
@@ -142,6 +150,20 @@ theorem parallel_kernel {a b c d : Observed.{u}} (p : Path a b) (q : Path c d)
     (p.parallel q).kernel state = (p.kernel state.1).bind
       (fun x => (q.kernel state.2).map (fun y => (x, y))) := by
   simp only [parallel, kernel, left_kernel, right_kernel, PMF.bind_map, Function.comp_def]
+
+/-- Ignoring the second output leaves the first path's transition law. -/
+theorem parallel_fst {a b c d : Observed.{u}} (p : Path a b) (q : Path c d)
+    (state : (product a c).Outcome) :
+    ((p.parallel q).kernel state).map Prod.fst = p.kernel state.1 := by
+  rw [parallel_kernel]
+  exact (Coupling.independent (p.kernel state.1) (q.kernel state.2)).left
+
+/-- Ignoring the first output leaves the second path's transition law. -/
+theorem parallel_snd {a b c d : Observed.{u}} (p : Path a b) (q : Path c d)
+    (state : (product a c).Outcome) :
+    ((p.parallel q).kernel state).map Prod.snd = q.kernel state.2 := by
+  rw [parallel_kernel]
+  exact (Coupling.independent (p.kernel state.1) (q.kernel state.2)).right
 
 theorem parallel_loss {a b c d : Observed.{u}} (p : Path a b) (q : Path c d) :
     (p.parallel q).loss = p.loss + q.loss := by

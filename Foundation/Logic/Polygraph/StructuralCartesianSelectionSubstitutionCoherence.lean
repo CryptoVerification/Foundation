@@ -1,12 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianSubstitutionRightUnitCoherence
+module
 
-/-! Selecting after actual routing substitution agrees with selecting first
+public import Foundation.Logic.Polygraph.StructuralCartesianSubstitutionRightUnitCoherence
+
+/-!
+# Coherence of selection after routing substitution
+
+Selecting after actual routing substitution agrees with selecting first
 and then substituting. The endpoint adjustment is a transported identity;
-no new higher generator or arbitrary normalization comparison is introduced. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SelectionSubstitution
+no new higher generator or arbitrary normalization comparison is introduced.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.SelectionSubstitution
 open TypedRouting AssociatorPaths
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 local infixr:70 " ⊙ " => Track.comp
@@ -26,10 +35,13 @@ theorem correction_count {x a b : Shape Atom} (first : Layout x a) (second : Lay
   rw [LiftSelection.targetCast_count]
   rfl
 
-def first {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom} (slot : Slot b name) :=
-  seqLeftTrack (reifyRef slot) (seqNormal f g).toTrack ⊙ (selectNormal (substitute f g) slot).toTrack
+def first {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom}
+    (slot : Slot b name) :=
+  seqLeftTrack (reifyRef slot) (seqNormal f g).toTrack ⊙
+    (selectNormal (substitute f g) slot).toTrack
 
-def second {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom} (slot : Slot b name) :=
+def second {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom}
+    (slot : Slot b name) :=
   alpha (reify f) (reify g) (reifyRef slot) ⊙
     (seqRightTrack (reify f) (selectNormal g slot).toTrack ⊙
       ((selectNormal f (read slot g)).toTrack ⊙ correction f g slot))
@@ -50,19 +62,23 @@ def rightNatural {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
 /-- Projection faces for the actual seqNormal pair definition, including its
 zero-step bookkeeping paths. -/
 def fstSquare {x a b c : Shape Atom} (f : Layout x a) (left : Layout a b) (right : Layout a c) :
-    Cell (seqLeftTrack (fst b c) (seqNormal (a := x) (b := a) f (c := .pair b c) (left,right)).toTrack ⊙
+    Cell (seqLeftTrack (fst b c) (seqNormal (a := x) (b := a) f (c :=
+          .pair b c) (left, right)).toTrack ⊙
       .step (.root (.betaFst (reify (substitute f left)) (reify (substitute f right)))))
       (alpha (reify f) (fork (reify left) (reify right)) (fst b c) ⊙
-        (seqRightTrack (reify f) (.step (.root (.betaFst (reify left) (reify right)))) ⊙ (seqNormal f left).toTrack)) := by
+        (seqRightTrack (reify f) (.step (.root (.betaFst (reify left) (reify right)))) ⊙
+            (seqNormal f left).toTrack)) := by
   refine Four.trans ?_ (SelectionPasting.fstSquare (reify f) (reify left) (reify right)
     (seqNormal f left).toTrack (seqNormal f right).toTrack)
   four_assoc_ctx
 
 def sndSquare {x a b c : Shape Atom} (f : Layout x a) (left : Layout a b) (right : Layout a c) :
-    Cell (seqLeftTrack (snd b c) (seqNormal (a := x) (b := a) f (c := .pair b c) (left,right)).toTrack ⊙
+    Cell (seqLeftTrack (snd b c) (seqNormal (a := x) (b := a) f (c :=
+          .pair b c) (left, right)).toTrack ⊙
       .step (.root (.betaSnd (reify (substitute f left)) (reify (substitute f right)))))
       (alpha (reify f) (fork (reify left) (reify right)) (snd b c) ⊙
-        (seqRightTrack (reify f) (.step (.root (.betaSnd (reify left) (reify right)))) ⊙ (seqNormal f right).toTrack)) := by
+        (seqRightTrack (reify f) (.step (.root (.betaSnd (reify left) (reify right)))) ⊙
+            (seqNormal f right).toTrack)) := by
   refine Four.trans ?_ (SelectionPasting.sndSquare (reify f) (reify left) (reify right)
     (seqNormal f left).toTrack (seqNormal f right).toTrack)
   four_assoc_ctx
@@ -97,4 +113,5 @@ def compare {x a : Shape Atom} (f : Layout x a) : {b : Shape Atom} → (g : Layo
       · four_assoc_ctx
       · four_assoc_ctx
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SelectionSubstitution
+end ExpansionCritical.SelectionSubstitution
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

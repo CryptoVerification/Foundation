@@ -1,5 +1,16 @@
-import Foundation.Crypto.Core.Family
-import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+module
+
+public import Foundation.Crypto.Core.Family
+public import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+
+/-!
+# Resource measures for adversaries
+
+Turn a cost for an adversary family into the class of families whose costs grow at most
+polynomially.
+-/
+
+@[expose] public section
 
 universe u
 
@@ -8,6 +19,7 @@ family. `profile F A n` is the resource usage at security parameter `n`.
 The measure does not specify whether this is time, queries, memory, size, or
 another resource, and imposes no correctness or growth condition. -/
 structure ResourceMeasure (P : CryptoGoal.{u}) where
+  /-- Resource usage of an adversary family as a function of the security parameter. -/
   profile : ∀ (F : InstanceFamily P), AdversaryFamily P F → Nat → Nat
 
 namespace ResourceMeasure

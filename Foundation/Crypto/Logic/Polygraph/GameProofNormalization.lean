@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+module
 
-/-! Directed, terminating game-proof normalization. Local branching diagrams
+public import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+
+/-!
+# Normalization of directed game proofs
+
+Directed, terminating game-proof normalization. Local branching diagrams
 are supplied only for pairs of outgoing atomic steps. Global comparisons are
 constructed by rank recursion and pasting, with no inverse game execution.
 This is a coherence construction for a specified terminating presentation,
-not a finite presentation or a novelty claim. -/
+not a finite presentation or a novelty claim.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Vertex Atom Requirement Budget RelatorId : Type} [DecidableEq Requirement]
-set_option backward.isDefEq.respectTransparency false
 
 structure Transition (layout : Layout Vertex Atom Requirement Budget) (a b : Vertex) where
   label : Atom
@@ -22,7 +30,8 @@ def Transition.plan {layout : Layout Vertex Atom Requirement Budget} {a b : Vert
   rcases step with ⟨label, rfl, rfl⟩
   exact .atom label
 
-inductive Next (layout : Layout Vertex Atom Requirement Budget) (sink : Vertex) : Vertex → Type where
+inductive Next (layout : Layout Vertex Atom Requirement Budget) (sink : Vertex) :
+    Vertex → Type where
   | done : Next layout sink sink
   | step (label : Atom) : Next layout sink (layout.source label)
 
@@ -46,7 +55,8 @@ omit [DecidableEq Requirement] in
 theorem Strategy.normal_step {layout : Layout Vertex Atom Requirement Budget} {sink : Vertex}
     (strategy : Strategy layout sink) (label : Atom)
     (selected : strategy.next (layout.source label) = .step label) :
-    strategy.normal (layout.source label) = .seq (.atom label) (strategy.normal (layout.target label)) := by
+    strategy.normal (layout.source label) =
+      .seq (.atom label) (strategy.normal (layout.target label)) := by
   rw [Strategy.normal, selected]
 
 omit [DecidableEq Requirement] in
@@ -75,7 +85,8 @@ theorem Transition.rank_lt {layout : Layout Vertex Atom Requirement Budget} {sin
 /-- A local branching is joined by directed residual paths and an actual
 diagram in the existing catalog. There is no arbitrary-parallel-path root.
 No bound or finiteness of the supplied residuals is implicit. -/
-structure LocalDiamond (layout : Layout Vertex Atom Requirement Budget) (relators : RelatorId → Relator layout)
+structure LocalDiamond (layout : Layout Vertex Atom Requirement Budget)
+    (relators : RelatorId → Relator layout)
     {a b c : Vertex} (first : Transition layout a b) (second : Transition layout a c) where
   join : Vertex
   left : Plan layout b join
@@ -84,7 +95,8 @@ structure LocalDiamond (layout : Layout Vertex Atom Requirement Budget) (relator
 
 /-- Extend atomic normalization comparisons to a whole plan below a strict
 rank bound. The recursion follows the supplied plan, not all possible paths. -/
-def foldNormalization {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def foldNormalization {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink) (bound : Nat)
     (atomic : ∀ {a b} (step : Transition layout a b), strategy.rank a < bound →
       Cell layout relators (.seq step.plan (strategy.normal b)) (strategy.normal a)) :
@@ -95,12 +107,14 @@ def foldNormalization {layout : Layout Vertex Atom Requirement Budget} {relators
   | _, _, .seq first second, below =>
       .trans (.assoc first second _)
         (.trans (.seq (.refl first)
-          (foldNormalization strategy bound atomic second (lt_of_le_of_lt (first.rank_le strategy) below)))
+          (foldNormalization strategy bound atomic second
+            (lt_of_le_of_lt (first.rank_le strategy) below)))
           (foldNormalization strategy bound atomic first below))
 
 /-- Normalize an atomic step by resolving it against the strategy's selected
 step. Recursive comparisons start strictly below the original source rank. -/
-def normalizeTransition {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def normalizeTransition {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) :
@@ -132,7 +146,8 @@ decreasing_by
 
 /-- Generate the comparison between a completed arbitrary plan and the
 computed strategy route. It uses the local diamonds via rank recursion. -/
-def normalizePlan {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def normalizePlan {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) {a b : Vertex} (plan : Plan layout a b) :
@@ -142,14 +157,16 @@ def normalizePlan {layout : Layout Vertex Atom Requirement Budget} {relators : R
 
 /-- Complete two parallel plans by the same computed terminal route before
 comparing them. The common suffix is deliberately NOT cancelled. -/
-def completedCoherence {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def completedCoherence {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) {a b : Vertex} (first second : Plan layout a b) :
     Cell layout relators (.seq first (strategy.normal b)) (.seq second (strategy.normal b)) :=
   .trans (normalizePlan strategy diamonds first) (.symm (normalizePlan strategy diamonds second))
 
-def normalizeTerminal {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def normalizeTerminal {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) {a : Vertex} (plan : Plan layout a sink) :
@@ -159,15 +176,18 @@ def normalizeTerminal {layout : Layout Vertex Atom Requirement Budget} {relators
 
 /-- Construct the comparison for any two plans ending at the specified
 terminal game. Input plans may have arbitrary identity/association syntax. -/
-def terminalCoherence {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+def terminalCoherence {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) {a : Vertex} (first second : Plan layout a sink) :
     Cell layout relators first second :=
-  .trans (normalizeTerminal strategy diamonds first) (.symm (normalizeTerminal strategy diamonds second))
+  .trans (normalizeTerminal strategy diamonds first)
+    (.symm (normalizeTerminal strategy diamonds second))
 
 omit [DecidableEq Requirement] in
-theorem terminal_coherence_complete {layout : Layout Vertex Atom Requirement Budget} {relators : RelatorId → Relator layout}
+theorem terminal_coherence_complete {layout : Layout Vertex Atom Requirement Budget}
+    {relators : RelatorId → Relator layout}
     {sink : Vertex} (strategy : Strategy layout sink)
     (diamonds : ∀ {a b c} (first : Transition layout a b) (second : Transition layout a c),
       LocalDiamond layout relators first second) {a : Vertex} (first second : Plan layout a sink) :

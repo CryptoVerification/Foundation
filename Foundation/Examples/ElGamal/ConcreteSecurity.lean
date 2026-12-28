@@ -1,5 +1,13 @@
-import Foundation.Constructions.ElGamal.ConcreteSecurity
-import Foundation.Examples.ElGamal.ConcreteReduction
+module
+
+public import Foundation.ElGamal.ConcreteSecurity
+public import Foundation.Examples.ElGamal.ConcreteReduction
+
+/-!
+# Security of the concrete ElGamal construction
+-/
+
+public section
 
 namespace ElGamal.ConcreteSecurityExamples
 

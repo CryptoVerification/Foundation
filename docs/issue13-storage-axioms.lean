@@ -1,5 +1,7 @@
-import Foundation.Constructions.Symmetric.SecretPrefixMACStorage
-import Foundation.Crypto.Semantics.Oracle.ServicePacketBounds
+module
+
+import Foundation.Oracle.ServicePacketBounds
+import Foundation.Symmetric.SecretPrefixMAC.Storage
 
 #print axioms CryptoOracle.Interactive.ServiceCompiler.awaiting
 #print axioms CryptoOracle.Interactive.ServiceCompiler.packet_length

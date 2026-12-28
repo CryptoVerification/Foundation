@@ -1,8 +1,16 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
 
-/-! Discrete stochastic maps. The operations are universe-polymorphic so that
-a large state space can feed a small Boolean observer. The fixed-universe
-category and its Markov structure are bundled separately. -/
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+
+/-!
+# Discrete probability kernels
+
+Discrete stochastic maps. The operations are universe-polymorphic so that a large state space
+can feed a small Boolean observer. The fixed-universe category and its Markov structure are
+bundled separately.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 
@@ -22,6 +30,16 @@ def det (f : X → Y) : Kernel X Y := fun x => PMF.pure (f x)
 
 /-- Kleisli composition, in diagrammatic order. -/
 def seq (f : Kernel X Y) (g : Kernel Y Z) : Kernel X Z := fun x => (f x).bind g
+
+/-- Composition only observes the second kernel on states reachable from the first. -/
+theorem seq_congr_of_support (p : Kernel X Y) (f g : Kernel Y Z)
+    (h : ∀ x y, y ∈ (p x).support → f y = g y) : seq p f = seq p g := by
+  funext x
+  unfold seq
+  rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
+  congr 1
+  funext y hy
+  exact h x y hy
 
 theorem id_seq (f : Kernel X Y) : seq (det id) f = f :=
   funext fun x => PMF.pure_bind x f
@@ -44,6 +62,44 @@ def state (p : PMF X) : Kernel Unit X := fun _ => p
 
 theorem state_seq (p : PMF X) (f : Kernel X Y) :
     seq (state p) f = state (p.bind f) := rfl
+
+/-- Retain the sampled input together with the output of its conditional kernel. -/
+def joint (p : PMF X) (f : Kernel X Y) : PMF (X × Y) :=
+  p.bind fun x => (f x).map (Prod.mk x)
+
+theorem joint_apply (p : PMF X) (f : Kernel X Y) (x : X) (y : Y) :
+    joint p f (x, y) = p x * f x y := by
+  classical
+  unfold joint
+  rw [PMF.bind_apply, tsum_eq_single x]
+  · rw [PMF.map_apply, tsum_eq_single y]
+    · simp
+    · intro other different
+      simp [Ne.symm different]
+  · intro other different
+    have zero : ((f other).map (Prod.mk other)) (x, y) = 0 := by
+      rw [PMF.map_apply]
+      apply ENNReal.tsum_eq_zero.mpr
+      intro b
+      simp [Ne.symm different]
+    rw [zero, mul_zero]
+
+/-- The joint law determines the conditional law exactly on the support of the input. -/
+theorem joint_eq_iff (p : PMF X) (f g : Kernel X Y) :
+    joint p f = joint p g ↔ ∀ x ∈ p.support, f x = g x := by
+  constructor
+  · intro same x hx
+    apply PMF.ext
+    intro y
+    apply (ENNReal.mul_right_inj ((PMF.mem_support_iff p x).mp hx) (p.apply_ne_top x)).mp
+    rw [← joint_apply, ← joint_apply, same]
+  · intro same
+    apply PMF.ext
+    rintro ⟨x, y⟩
+    rw [joint_apply, joint_apply]
+    by_cases hx : p x = 0
+    · simp [hx]
+    · rw [same x ((PMF.mem_support_iff p x).mpr hx)]
 
 /-- Independent random choices, conditional on the two inputs. -/
 def tensor (f : Kernel W X) (g : Kernel Y Z) : Kernel (W × Y) (X × Z) :=

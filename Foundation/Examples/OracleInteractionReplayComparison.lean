@@ -1,9 +1,18 @@
-import Foundation.Examples.OracleInteractionReplayBaseline
-import Foundation.Crypto.Meta.Polygraph.OracleInteractionCertificate
+module
 
-/-! A controlled scope result: erasing cells gives the ordinary replay
+public import Foundation.Crypto.Meta.Polygraph.OracleInteractionCertificate
+public import Foundation.Examples.OracleInteractionReplayBaseline
+
+/-!
+# The effect of erasing interaction cells before replay
+
+A controlled scope result: erasing cells gives the ordinary replay
 checker exactly, so the same scripts have the same acceptance conditions.
-This is not a statement about kernel time, proof bytes, or all polygraphs. -/
+This is not a statement about kernel time, proof bytes, or all polygraphs.
+-/
+
+public section
+
 namespace CryptoOracle.ProofEdits.Interaction.ReplayComparison
 variable {Input : Type} [DecidableEq Input]
 
@@ -55,8 +64,10 @@ theorem replay_erasure (positions : List Nat) (word : List (Action Input)) :
 
 /-- Every script, not just the MAC example: identical acceptance with
 ordinary shared lemmas, including source freshness rejection. -/
-theorem validates_eq (seen : Finset Input) (word target : List (Action Input)) (positions : List Nat) :
-    Certificate.validates seen word target positions = ReplayBaseline.validates seen word target positions := by
+theorem validates_eq (seen : Finset Input) (word target : List (Action Input))
+    (positions : List Nat) :
+    Certificate.validates seen word target positions =
+      ReplayBaseline.validates seen word target positions := by
   have plain := replay_erasure positions word
   cases checked : Certificate.replay word positions with
   | none =>
@@ -66,6 +77,7 @@ theorem validates_eq (seen : Finset Input) (word target : List (Action Input)) (
       obtain ⟨endpoint, cell⟩ := result
       rw [checked] at plain
       by_cases same : endpoint = target <;>
-        simp [Certificate.validates, Certificate.certify, ReplayBaseline.validates, checked, ← plain, same]
+        simp [Certificate.validates, Certificate.certify, ReplayBaseline.validates,
+          checked, ← plain, same]
 
 end CryptoOracle.ProofEdits.Interaction.ReplayComparison

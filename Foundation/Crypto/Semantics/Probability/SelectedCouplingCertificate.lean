@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingTags
+module
 
-/-! Executable supplied-cut repair certificates for selected couplings.
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingTags
+
+/-!
+# Checking repair certificates for selected couplings
+
+Executable supplied-cut repair certificates for selected couplings.
 The checker validates a requested edge change and a weighted budget. The
 repair is computed from the supplied cut, not selected by classical choice.
-No optimal-cut search or proof-size advantage is asserted. -/
+No optimal-cut search or proof-size advantage is asserted.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.Certificate
 open Graph
-set_option backward.isDefEq.respectTransparency false
 variable {Vertex Edge : Type} (G : Graph Vertex Edge)
 
 structure Repair (Vertex : Type) where
@@ -17,11 +25,13 @@ def repaired (original : Vertex → Bool) (certificate : Repair Vertex) : Edge �
 
 variable [Fintype Edge]
 
-def validates (weight : Edge → Nat) (locked : Edge) (budget : Nat) (certificate : Repair Vertex) : Bool :=
+def validates (weight : Edge → Nat) (locked : Edge) (budget : Nat)
+    (certificate : Repair Vertex) : Bool :=
   decide (certificate.cut (G.source locked) ≠ certificate.cut (G.target locked) ∧
     G.cutCost weight certificate.cut ≤ budget)
 
-theorem validates_iff (weight : Edge → Nat) (locked : Edge) (budget : Nat) (certificate : Repair Vertex) :
+theorem validates_iff (weight : Edge → Nat) (locked : Edge) (budget : Nat)
+    (certificate : Repair Vertex) :
     validates G weight locked budget certificate = true ↔
       certificate.cut (G.source locked) ≠ certificate.cut (G.target locked) ∧
       G.cutCost weight certificate.cut ≤ budget := by
@@ -56,11 +66,14 @@ theorem complete (width : Nat) (original : Vertex → Bool) (weight : Edge → N
       repairCost weight (G.boundary original) updated ≤ budget) := by
   constructor
   · rintro ⟨certificate, accepted⟩
-    obtain ⟨⟨candidate, realizes⟩, changed, bounded⟩ := sound G width original weight locked budget certificate accepted
+    obtain ⟨⟨candidate, realizes⟩, changed, bounded⟩ :=
+      sound G width original weight locked budget certificate accepted
     exact ⟨repaired G original certificate, candidate, realizes, changed, bounded⟩
   · rintro ⟨updated, candidate, realizes, changed, bounded⟩
     obtain ⟨cut, separated, price⟩ := (tag_repair_cost_iff G width weight original locked
-      (repairCost weight (G.boundary original) updated)).mp ⟨updated, candidate, realizes, changed, rfl⟩
-    exact ⟨⟨cut⟩, (validates_iff G weight locked budget ⟨cut⟩).mpr ⟨separated, price.trans_le bounded⟩⟩
+      (repairCost weight (G.boundary original) updated)).mp ⟨updated, candidate,
+        realizes, changed, rfl⟩
+    exact ⟨⟨cut⟩, (validates_iff G weight locked budget ⟨cut⟩).mpr ⟨separated,
+        price.trans_le bounded⟩⟩
 
 end Foundation.Probability.SelectedCouplingGraph.Certificate

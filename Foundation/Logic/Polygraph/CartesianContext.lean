@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.Structural
+module
 
-/-! The five one-hole contexts of the full inference-diagram syntax. In
+public import Foundation.Logic.Polygraph.Structural
+
+/-!
+# One-hole contexts for cartesian diagrams
+
+The five one-hole contexts of the full inference-diagram syntax. In
 particular a tuple context retains the position of a changed shared output,
-rather than reconstructing and forgetting its original transformation path. -/
+rather than reconstructing and forgetting its original transformation path.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Cartesian
 
 universe j r
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 
 inductive Place : Logic.Context T → Logic.Context T →

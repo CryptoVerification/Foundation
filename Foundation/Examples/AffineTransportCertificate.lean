@@ -1,8 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.AffineTransportCertificate
+module
 
-/-! Executable diagnosis for private-mask correspondence diagrams. These
+public import Foundation.Crypto.Logic.Polygraph.AffineTransportCertificate
+
+meta import Foundation.Crypto.Logic.Polygraph.AffineTransportCertificate
+
+/-!
+# Checking affine transport of a private mask
+
+Executable diagnosis for private-mask correspondence diagrams. These
 examples concern the validity of chosen proof witnesses; they do not infer
-an attack advantage from an internal inconsistency. -/
+an attack advantage from an internal inconsistency.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.AffineTransportCertificate.Examples
 
 set_option maxRecDepth 4096
@@ -54,7 +65,8 @@ theorem nonlinear_count : nonlinear.satisfyingCount = 1 := by decide
 /-- This value is both achieved and unavoidable by the general optimum
 theorem. Small graph size alone does not make its payload an affine one. -/
 theorem nonlinear_obstruction_probability :
-    eventProb (model nonlinear.eval).joint (fun a => ¬(model nonlinear.eval).Compatible a) = 1 / 4 := by
+    eventProb (model nonlinear.eval).joint (fun a =>
+      ¬(model nonlinear.eval).Compatible a) = 1 / 4 := by
   rw [Formula.obstruction_count, nonlinear_count]
   norm_num
 

@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.GuardedOutput
+module
+
+public import Foundation.Machine.Guarded.Output
+
+/-!
+# Writing guarded output
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -27,7 +35,8 @@ example : RunsFor extractOutput (extractToScratchStart [] [] {} {})
 
 example (beforeInput beforeOutput : List (Option Bool)) (input output : Tape) :
     evalConfigWithin extractOutput (extractToScratchStart beforeInput beforeOutput input output)
-      (extractOutputSteps input output) = PMF.pure (extractOutputFinish beforeInput beforeOutput input output) :=
+      (extractOutputSteps input output) =
+        PMF.pure (extractOutputFinish beforeInput beforeOutput input output) :=
   extractOutput_eval beforeInput beforeOutput input output
 
 example : (extractOutputFinish [] [] {} outputWithHoles).outputBits = [false, true, true] :=
@@ -35,15 +44,16 @@ example : (extractOutputFinish [] [] {} outputWithHoles).outputBits = [false, tr
 
 /-- The common bound charges the represented logical blanks too.
 Every random branch is covered, although this subroutine uses no randomness. -/
-example (beforeInput beforeOutput : List (Option Bool)) (input output : Tape) (final : Configuration)
+example (beforeInput beforeOutput : List (Option Bool)) (input output : Tape)
+    (final : Configuration)
     (run : PaddedRunsFor extractOutput (extractToScratchStart beforeInput beforeOutput input output)
       final (28 * (input.cells + output.cells) + 26)) : final.halted = true :=
   extractOutput_all_branches_halted beforeInput beforeOutput input output final run
 
 example (beforeInput : List (Option Bool)) (input output : Tape) :
     (evalConfigWithin extractOutput (extractToScratchStart beforeInput [] input output)
-      (28 * (input.cells + output.cells) + 26)).map
-        (fun c => if c.halted then some c.outputBits else none) = PMF.pure (some output.bits) :=
+      (28 * (input.cells + output.cells) + 26)).map Machine.Configuration.output? =
+        PMF.pure (some output.bits) :=
   extractOutput_rawOutput_eval beforeInput input output
 
 /-- Full tape-state correctness is retained inside a caller with random

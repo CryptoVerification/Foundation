@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.NormalizationInvocation
-import Foundation.Constructions.ElGamal.MachineNormalization
-import Foundation.Examples.MachinePolynomialTime
+module
+
+public import Foundation.ElGamal.MachineNormalization
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.NormalizationInvocation
+
+/-!
+# Preparing a normalization request
+-/
+
+public section
 
 namespace Foundation.Examples.NormalizationPreparation
 
@@ -15,7 +23,8 @@ example (before : List (Option Bool)) (n : Nat) (rest : List (Option Bool)) (out
 
 example (before saved : List (Option Bool)) (bits : List Bool) :
     (skipFrameCellsFinish before saved bits.length
-      (bits.map some ++ [none, some true, some false])).inputTape.right = [some true, some false] := by
+      (bits.map some ++ [none, some true, some false])).inputTape.right =
+        [some true, some false] := by
   rw [skipFrameCellsFinish_input before saved bits none [some true, some false]]
 
 -- Counter scanning is safe on all finite input tapes once a real blank
@@ -25,25 +34,30 @@ example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used afterOutput remaining,
       used ≤ 10 * input.cells + 5 ∧
       RunsFor skipFrame
-        ({ inputTape := input, outputTape := { left := none :: saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := none :: saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := afterOutput, right := List.replicate remaining none } :=
   skipFrameCells_terminates_with_layout input saved blanks
 
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used afterOutput remaining,
-      used ≤ 100 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 100 ∧
+      used ≤ 100 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 100 ∧
       RunsFor writeFrame
-        ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧ finish.inputTape.current = none ∧
       finish.outputTape = { left := afterOutput, right := List.replicate remaining none } :=
   writeFrame_terminates_with_layout input saved blanks
 
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used savedInput afterOutput remaining,
-      used ≤ 1000 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 1000 ∧
+      used ≤ 1000 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 1000 ∧
       RunsFor preparePublicPrefixContext
-        ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧ finish.inputTape.current = some true ∧
       finish.inputTape.left = savedInput ∧
       finish.outputTape = { left := afterOutput, right := List.replicate remaining none } :=
@@ -54,9 +68,11 @@ example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
 -- required before the compiled normalizer may be invoked on arbitrary data.
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used request beforeRequest,
-      used ≤ 5000000 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 5000000 ∧
+      used ≤ 5000000 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 5000000 ∧
       RunsFor prepareNormalizationInput
-        ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape.Equivalent { Tape.ofBits request with left := none :: beforeRequest } ∧
       request.length ≤ finish.outputTape.cells :=
@@ -64,9 +80,11 @@ example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
 
 example (input : Tape) (saved : List (Option Bool)) (blanks : Nat) :
     ∃ finish used request beforeRequest,
-      used ≤ 200000000 * (input.cells + ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 200000000 ∧
+      used ≤ 200000000 * (input.cells +
+        ({ left := saved, right := List.replicate blanks none } : Tape).cells) + 200000000 ∧
       RunsFor prepareChooseNormalization
-        ({ inputTape := input, outputTape := { left := saved, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := saved, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape.Equivalent { Tape.ofBits request with left := none :: beforeRequest } ∧
       request.length ≤ finish.outputTape.cells :=
@@ -78,15 +96,19 @@ example (beforeInput saved : List (Option Bool)) (reply : List Bool)
     (inputBlanks outputBlanks : Nat) :
     ∃ finish used sourceSaved targetSaved request,
       used ≤ 200000000 *
-        (({ left := reply.reverse.map some ++ none :: beforeInput, right := List.replicate inputBlanks none } : Tape).cells +
+        (({ left := reply.reverse.map some ++ none :: beforeInput, right :=
+              List.replicate inputBlanks none } : Tape).cells +
          ({ left := saved, right := List.replicate outputBlanks none } : Tape).cells) + 200000000 ∧
       RunsFor prepareChooseNormalization
-        ({ inputTape := { left := reply.reverse.map some ++ none :: beforeInput, right := List.replicate inputBlanks none },
-           outputTape := { left := saved, right := List.replicate outputBlanks none } } : Configuration)
+        ({ inputTape := { left := reply.reverse.map some ++ none :: beforeInput, right :=
+              List.replicate inputBlanks none },
+           outputTape := { left := saved, right := List.replicate outputBlanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧
       (finish.resumeAt 0).Equivalent (packInputStart sourceSaved targetSaved request).swapTapes ∧
       request.length ≤ finish.outputTape.cells :=
-  prepareChooseNormalization_terminates_with_guarded_layout beforeInput saved reply inputBlanks outputBlanks
+  prepareChooseNormalization_terminates_with_guarded_layout beforeInput saved reply
+    inputBlanks outputBlanks
 
 example (coefficient degree : Nat) :
     PolynomiallyBounded (normalizationRetainedBudget coefficient degree) :=
@@ -97,7 +119,8 @@ example (coefficient degree : Nat) :
 example (beforeInput saved : List (Option Bool)) (reply : List Bool)
     (inputBlanks outputBlanks : Nat) :
     let initial : Configuration :=
-      { inputTape := { left := reply.reverse.map some ++ none :: beforeInput, right := List.replicate inputBlanks none },
+      { inputTape := { left := reply.reverse.map some ++ none :: beforeInput, right :=
+          List.replicate inputBlanks none },
         outputTape := { left := saved, right := List.replicate outputBlanks none } }
     ∀ finish, PaddedRunsFor (normalizeChooseCompile Machine.Examples.randomOutputBit) initial finish
       (normalizationRetainedBudget 2 0 (sourceStorage initial)) → finish.halted = true :=
@@ -109,7 +132,8 @@ example (beforeInput saved : List (Option Bool)) (reply : List Bool)
 -- the old caller data and the following input data retained physically.
 example : evalConfigWithin writeFrame
     (writeFrameContextStart [some true] [some false] [some true, none, some false] []) 11 =
-      PMF.pure (writeFrameContextFinish [some true] [some false] [some true, none, some false] []) :=
+      PMF.pure (writeFrameContextFinish [some true] [some false] [some true,
+          none, some false] []) :=
   writeFrameContext_eval _ _ _ _
 
 example : (writeFrameContextFinish [some true] [some false] [some true] []).outputTape.left =
@@ -144,10 +168,12 @@ example : (prepareChooseNormalizationFinish [some true, some false] 0 [] false [
 -- explicit blank padding. No input/reply loading instruction is assumed.
 example (source : Program) (sourceInput : List Bool) (n : Nat) (instanceBits : List Bool)
     (bit : Bool) (tupleTail : List Bool) (c : Configuration) :
-    let saved := none :: (encodeSecurityParameter n ++ frame instanceBits ++ frame (bit :: tupleTail)).reverse.map some ++ [none]
+    let saved := none :: (encodeSecurityParameter n ++ frame instanceBits ++
+      frame (bit :: tupleTail)).reverse.map some ++ [none]
     let returned := (rawResultFrom source sourceInput [none] saved c).swapTapes
     returned.resumeAt 0 = prepareChooseNormalizationStart returned.outputTape.left
-      n instanceBits bit tupleTail c.outputBits (2 * c.outputTape.cells + 2 - c.outputBits.length) :=
+      n instanceBits bit tupleTail c.outputBits (2 * c.outputTape.cells + 2 -
+        c.outputBits.length) :=
   rawResultFrom_normalizationStart _ _ _ _ _ _ _
 
 -- Plumbing sanity checks use an immediate halt, not a purported ElGamal
@@ -180,12 +206,15 @@ example
     (N : ElGamal.RepresentedChooseNormalizer M) (saved : List (Option Bool))
     (n : Nat) (x : X n) (bit : Bool) (tupleTail rawReply : List Bool) (blanks : Nat) :
     (evalConfigWithin (normalizeChooseCompile N.program)
-      (prepareChooseNormalizationStart saved n ((M.instanceCode n).encode x) bit tupleTail rawReply blanks)
-      (normalizationTraceBudget N.budget n ((M.instanceCode n).encode x) (bit :: tupleTail) rawReply)).map
+      (prepareChooseNormalizationStart saved n ((M.instanceCode n).encode x) bit
+        tupleTail rawReply blanks)
+      (normalizationTraceBudget N.budget n ((M.instanceCode n).encode x)
+        (bit :: tupleTail) rawReply)).map
         (fun c => (c.halted, c.inputTape.bits)) =
       PMF.pure (true, encodeSecurityParameter n ++ frame ((M.instanceCode n).encode x) ++
         frame (bit :: tupleTail) ++ rawReply ++
-        ElGamal.normalizeChooseResponse (M.elementCode n x) (embed n x).params.generator rawReply) :=
+        ElGamal.normalizeChooseResponse (M.elementCode n x)
+          (embed n x).params.generator rawReply) :=
   N.nativeContinuation_correct _ _ _ _ _ _ _
 
 end Foundation.Examples.NormalizationPreparation

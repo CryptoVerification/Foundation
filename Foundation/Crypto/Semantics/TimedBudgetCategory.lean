@@ -1,9 +1,17 @@
-import Foundation.Crypto.Semantics.TimedCategory
-import Mathlib.CategoryTheory.SingleObj
+module
 
-/-! A compositional upper bound and the joint law of output and elapsed
+public import Foundation.Crypto.Semantics.TimedCategory
+public import Mathlib.CategoryTheory.SingleObj
+
+/-!
+# The category of timed kernels with budgets
+
+A compositional upper bound and the joint law of output and elapsed
 time give two functorial observations of the same arrow. The supplied
-bound may include slack, even if the bounds on both factors are optimal. -/
+bound may include slack, even if the bounds on both factors are optimal.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 
@@ -110,12 +118,13 @@ def observations : Type u ⥤ TimedBudget.{u} where
     simp only [observe, PMF.pure_map]
     rfl
 
-/-- Minimize only over uniform bounds proved for the actual joint law. -/
-private theorem cap_exists (f : X ⟶ Y) :
+/-- The declared budget bounds the running time for every input. -/
+theorem cap_exists (f : X ⟶ Y) :
     ∃ n : Nat, TimedKernel.Within (Hom.kernel f) (fun _ => n) :=
   ⟨Hom.cap f, Hom.bounded f⟩
 
 open Classical in
+/-- The least uniform bound for the actual joint law. -/
 def tight (f : X ⟶ Y) : X ⟶ Y :=
   (⟨Hom.kernel f, Nat.find (cap_exists f), Nat.find_spec (cap_exists f)⟩ : Hom X Y)
 

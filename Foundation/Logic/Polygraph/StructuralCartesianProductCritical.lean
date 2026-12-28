@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.StructuralCartesianOneHole
+module
 
-/-! Two explicit local product critical diagrams extend the categorical
+public import Foundation.Logic.Polygraph.StructuralCartesianOneHole
+
+/-!
+# Critical diagrams for product projections
+
+Two explicit local product critical diagrams extend the categorical
 basis: projecting eta, in either component. The fork/eta triangle is derived
 in StructuralCartesianProductTriangleCoherence. Each new boundary is one step. This is
-not a whole-normalization generator or a complete Cartesian coherence basis. -/
+not a whole-normalization generator or a complete Cartesian coherence basis.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 def etaFst {a b c : Shape Atom} (p : Wire a (.pair b c)) :
     ProofTrack (.seq (fork (.seq p (fst b c)) (.seq p (snd b c))) (fst b c)) (.seq p (fst b c)) :=
@@ -40,10 +48,12 @@ def forkEta {a b c : Shape Atom} (p : Wire a b) (q : Wire a c) :=
 
 def forkLastFirst {a b c : Shape Atom} (p : Wire a b) (q : Wire a c) :=
   Track.comp
-    (.step (Step.seqRight (.copy a) (.tensorRight (.seq (fork p q) (fst b c)) (.root (.betaSnd p q)))))
+    (.step (Step.seqRight (.copy a) (.tensorRight (.seq (fork p q) (fst b c))
+          (.root (.betaSnd p q)))))
     (.step (Step.seqRight (.copy a) (.tensorLeft (.root (.betaFst p q)) q)))
 
-inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q → ProofTrack p q → Type where
+inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q →
+    ProofTrack p q → Type where
   | existing {a b} {p q : Wire a b} {first second : ProofTrack p q}
       (old : CategoryCritical.Generator first second) : Generator first second
   | fst {a b c} (p : Wire a (.pair b c)) : Generator (etaFst p) (betaEtaFst p)
@@ -58,15 +68,18 @@ def Generator.code : {a b : Shape Atom} → {p q : Wire a b} → {first second :
   | _, _, _, _, _, _, .snd _ => ⟨24, by decide⟩
   | _, _, _, _, _, _, .placed _ child => child.code
 
-theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
+theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b}
+    {first second : ProofTrack p q}
     (generator : Generator first second) : stepCount first ≤ 3 ∧ stepCount second ≤ 3 := by
   induction generator with
   | existing old => exact old.boundaries_bounded
   | fst | snd => change 1 ≤ 3 ∧ 1 ≤ 3; decide
   | placed place child ih => simpa only [Placement.track_count] using ih
 
-theorem Generator.new_boundaries_single {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (generator : Generator first second) : 23 ≤ generator.code.val → stepCount first = 1 ∧ stepCount second = 1 := by
+theorem Generator.new_boundaries_single {a b : Shape Atom} {p q : Wire a b}
+    {first second : ProofTrack p q}
+    (generator : Generator first second) : 23 ≤ generator.code.val → stepCount first = 1 ∧
+      stepCount second = 1 := by
   induction generator with
   | existing old =>
       intro member
@@ -78,7 +91,8 @@ theorem Generator.new_boundaries_single {a b : Shape Atom} {p q : Wire a b} {fir
       intro member
       simpa only [Placement.track_count] using ih member
 
-abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) := Four Generator first second
+abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) :=
+  Four Generator first second
 
 def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p q} →
     CategoryCritical.Cell first second → Cell first second
@@ -95,7 +109,8 @@ def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p
   | _, _, _, _, .rightInv path => .rightInv path
 
 def whisker {a b c d : Shape Atom} (place : Placement a b c d) : {p q : Wire a b} →
-    {first second : ProofTrack p q} → Cell first second → Cell (place.track first) (place.track second)
+    {first second : ProofTrack p q} → Cell first second →
+      Cell (place.track first) (place.track second)
   | _, _, _, _, .refl path => .refl _
   | _, _, _, _, .generator g => .generator (.placed place g)
   | _, _, _, _, .symm child => (whisker place child).symm
@@ -108,7 +123,9 @@ def whisker {a b c d : Shape Atom} (place : Placement a b c d) : {p q : Wire a b
   | _, _, _, _, .leftInv path => .leftInv _
   | _, _, _, _, .rightInv path => .rightInv _
 
-def fstCell {a b c : Shape Atom} (p : Wire a (.pair b c)) : Cell (etaFst p) (betaEtaFst p) := .generator (.fst p)
-def sndCell {a b c : Shape Atom} (p : Wire a (.pair b c)) : Cell (etaSnd p) (betaEtaSnd p) := .generator (.snd p)
+def fstCell {a b c : Shape Atom} (p : Wire a (.pair b c)) : Cell (etaFst p) (betaEtaFst p) :=
+  .generator (.fst p)
+def sndCell {a b c : Shape Atom} (p : Wire a (.pair b c)) : Cell (etaSnd p) (betaEtaSnd p) :=
+  .generator (.snd p)
 
 end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical

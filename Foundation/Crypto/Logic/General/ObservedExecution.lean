@@ -1,17 +1,25 @@
-import Foundation.Probability.Discrete
-import Foundation.Crypto.Logic.General.Execution
+module
 
-/-! Register an observed native experiment against a cryptographic goal.
+public import Foundation.Crypto.Logic.General.Execution
+public import Foundation.Probability.Discrete
+
+/-!
+# Observing a native experiment
+
+Register an observed native experiment against a cryptographic goal.
 Concrete adapters supply execution/resource predicates and exact game laws;
 this interface does not assign a cost to arbitrary host computations. Finite
-code remains in the code system, while runtime evidence remains in resources. -/
+code remains in the code system, while runtime evidence remains in resources.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General
 open Foundation.Probability
 open scoped ENNReal
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure ObservedExecution (K : CodeSystem) (m : K.Machine) (P : CryptoGoal.{u}) where
   Resources : Type v
@@ -26,7 +34,8 @@ namespace ObservedExecution
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
     (B : ObservedExecution.{u, v} K m P)
 
-def Realizes (F : InstanceFamily P) (A : AdversaryFamily P F) (code : K.Code m) (r : B.Resources) : Prop :=
+def Realizes (F : InstanceFamily P) (A : AdversaryFamily P F) (code : K.Code m)
+    (r : B.Resources) : Prop :=
   ∀ n side, B.game F code r n side = B.modelGame F A n side
 
 def interface : ExecutionInterface K m P where
@@ -41,7 +50,8 @@ def object : SecurityObject K m where
     ∃ code r, B.ExecutesWithin F code r ∧ B.Realizes F A code r }
   represented := by intro F A h; exact h
 
-noncomputable def nativeAdvantage (F : InstanceFamily P) (code : K.Code m) (r : B.Resources) (n : Nat) :=
+noncomputable def nativeAdvantage (F : InstanceFamily P) (code : K.Code m)
+    (r : B.Resources) (n : Nat) :=
   probabilityGap (eventProb (B.game F code r n false) (· = true))
     (eventProb (B.game F code r n true) (· = true))
 

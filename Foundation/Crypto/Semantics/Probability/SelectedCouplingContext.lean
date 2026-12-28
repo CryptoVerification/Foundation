@@ -1,10 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingTags
+module
 
-/-! Exact simultaneous realization after an observed, possibly adaptive history.
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingTags
+
+/-!
+# Realizing selected couplings in context
+
+Exact simultaneous realization after an observed, possibly adaptive history.
 The context is retained in each edge law. No independence of the selected masks
-from that context is assumed. This module imports no proof-diagram syntax. -/
+from that context is assumed. This module imports no proof-diagram syntax.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph
-set_option backward.isDefEq.respectTransparency false
 
 variable {Vertex Edge Context : Type} (G : Graph Vertex Edge)
 
@@ -14,7 +22,8 @@ noncomputable def contextEdge (width : Nat) (history : PMF Context)
 
 noncomputable def contextJoint (width : Nat) (history : PMF Context)
     (potential : Context → Vertex → Bool) : PMF (Context × (Vertex → Bits width)) :=
-  history.bind fun past => (tagJoint G width (potential past)).map fun assignment => (past, assignment)
+  history.bind fun past => (tagJoint G width (potential past)).map fun assignment =>
+    (past, assignment)
 
 def ContextRealizes (width : Nat) (history : PMF Context) (labels : Context → Edge → Bool)
     (candidate : PMF (Context × (Vertex → Bits width))) : Prop :=
@@ -24,10 +33,12 @@ def ContextRealizes (width : Nat) (history : PMF Context) (labels : Context → 
   ∀ edge, candidate.map (fun pair => (pair.1, (pair.2 (G.source edge), pair.2 (G.target edge)))) =
     contextEdge width history labels edge
 
-theorem context_joint_history (width : Nat) (history : PMF Context) (potential : Context → Vertex → Bool) :
+theorem context_joint_history (width : Nat) (history : PMF Context)
+    (potential : Context → Vertex → Bool) :
     (contextJoint G width history potential).map Prod.fst = history := by
   simp only [contextJoint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (history.bind fun past => (tagJoint G width (potential past)).map (Function.const _ past)) = history
+  change (history.bind fun past => (tagJoint G width (potential past)).map
+    (Function.const _ past)) = history
   simp only [PMF.map_const, PMF.bind_pure]
 
 theorem context_joint_vertex (width : Nat) (history : PMF Context)
@@ -82,12 +93,14 @@ theorem context_selected_joint_iff (width : Nat) (history : PMF Context)
     obtain ⟨tags, tagsSupported, tagsSame⟩ := edgeSupported
     have historySame : other = past := congrArg Prod.fst tagsSame
     subst other
-    have pairSame : tags = (assignment (G.source edge), assignment (G.target edge)) := congrArg Prod.snd tagsSame
+    have pairSame : tags = (assignment (G.source edge), assignment (G.target edge)) :=
+      congrArg Prod.snd tagsSame
     subst tags
     rw [tagEdge, PMF.mem_support_map_iff] at tagsSupported
     obtain ⟨tag, _, tagSame⟩ := tagsSupported
     have first : tag = assignment (G.source edge) := congrArg Prod.fst tagSame
-    have second : twist (labels past edge) tag = assignment (G.target edge) := congrArg Prod.snd tagSame
+    have second : twist (labels past edge) tag = assignment (G.target edge) :=
+      congrArg Prod.snd tagSame
     change assignment (G.target edge) 0 = Bool.xor (labels past edge) (assignment (G.source edge) 0)
     rw [← second, ← first]
     rfl

@@ -1,20 +1,72 @@
-import Foundation.Logic.Polygraph.FiniteConfluence
-import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionExactTime
-import Foundation.Constructions.Symmetric.PRGLogic
-import Foundation.Crypto.Semantics.Machine.ChooseRangeStatusGate
-import Foundation.Crypto.Semantics.Machine.RetainedCopy
-import Foundation.Crypto.Semantics.Oracle.OneUseXorInvocation
-import Foundation.Crypto.Semantics.Oracle.OneUseBitInitialization
+module
+
+import Foundation.CHK
 import Foundation.Crypto.Diagram.Normalize
 import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 import Foundation.Crypto.Meta.Polygraph.UniformHybrid
-import Foundation.Constructions.Symmetric.PRGPolygraph
-import Foundation.Constructions.Symmetric.EncryptThenMAC.Polygraph
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteSecurity
-import Foundation.Constructions.ElGamal.PrimeOrderLogic
+import Foundation.Crypto.Semantics.ProcedureInvariant
+import Foundation.ElGamal.PrimeOrderLogic
+import Foundation.Logic.Polygraph.FiniteConfluence
+import Foundation.Machine.AdvanceInputByOutput
+import Foundation.Machine.BlankPadding
+import Foundation.Machine.Choose.RangeStatusGate
+import Foundation.Machine.Execution
+import Foundation.Machine.Generated.EncryptionExactTime
+import Foundation.Machine.Packet
+import Foundation.Machine.Rejection.ContinuationSemantics
+import Foundation.Machine.RetainedCopy
+import Foundation.Machine.StructuredCodeEncoding
+import Foundation.Machine.Subroutine
+import Foundation.Machine.SubroutineSimulation
+import Foundation.Machine.TapeMotion
+import Foundation.Machine.TapeSwap
+import Foundation.Oracle.OneUse.BitInitialization
+import Foundation.Oracle.OneUse.XorInvocation
+import Foundation.Oracle.Query.Stateless
+import Foundation.Symmetric.EncryptThenMAC.ConcreteSecurity
+import Foundation.Symmetric.EncryptThenMAC.Polygraph
+import Foundation.Symmetric.PRG.Logic
+import Foundation.Symmetric.PRG.Polygraph
+import Foundation.Symmetric.PRG.Resource
 
 -- Representative end-to-end consequences and the proof transformations
 -- that justify preserving or weakening their guarantees.
+#print axioms Foundation.Probability.Stoch.two_mul_guessingAdvantage
+#print axioms Foundation.Probability.Stoch.guessingAdvantage_eq_zero_iff
+#print axioms Foundation.Probability.Query.run_handle
+#print axioms Foundation.Probability.Query.Bounded.handle
+#print axioms Foundation.Probability.Query.gap_le_monitor
+#print axioms CryptoOracle.Program.run_toQuery
+#print axioms CryptoOracle.Program.bounded_toQuery_iff
+#print axioms INDCCA2.reject
+#print axioms INDCCA2.answer
+#print axioms INDCCA2.guess_congr
+#print axioms INDCCA2.advantage_eq_zero_iff
+#print axioms INDCCA2.two_mul_advantage
+#print axioms INDCCA2.advantage_le_half
+#print axioms INDCCA2.advantage_eq_zero_of_same_message
+#print axioms INDCPAAdversary.experiment_toCCA2
+#print axioms INDCCA2Adversary.experiment_toCPA
+#print axioms INDCCA2.zero_queries_iff
+#print axioms INDCCA2.cpa_of_cca2
+#print axioms INDCCA2.cpa_bounded
+#print axioms INDCCA2.cpa_secure
+#print axioms OneTime.reject_replay
+#print axioms CHK.correct
+#print axioms CHK.run_simulation
+#print axioms CHK.toIBE_bounded
+#print axioms CHK.before_agree
+#print axioms CHK.after_agree
+#print axioms CHK.experiment_real
+#print axioms CHK.experiment_ideal
+#print axioms CHK.experiment_monitored
+#print axioms CHK.trial_gap
+#print axioms CHK.success_gap
+#print axioms CHK.advantage_le
+#print axioms CHK.bounded
+#print axioms CHK.Preserves.withQueries
+#print axioms CHK.boundedOn
+#print axioms CHK.secure
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.terminating
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin
@@ -44,6 +96,7 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms CryptoLogic.Polygraph.UniformHybrid.executed_bounded
 #print axioms CryptoLogic.Polygraph.UniformHybrid.executed_negligible
 #print axioms CryptoLogic.Polygraph.UniformHybrid.executed_resources
+#print axioms Foundation.Symmetric.Generator.reduction_eval
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_halts
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_output
 #print axioms Foundation.Symmetric.Generator.Logic.emitted_realizes
@@ -99,6 +152,43 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms ElGamal.PrimeOrderRepresentation.logicDerivation_programs
 #print axioms ElGamal.PrimeOrderRepresentation.logicDerivation_witnesses
 #print axioms ElGamal.PrimeOrderRepresentation.logicDerivation_halts
+#print axioms Machine.evalConfigWithin_of_halted
+#print axioms Machine.evalConfigWithin_output_of_halted
+#print axioms Machine.evalConfigWithin_add_of_halted
+#print axioms Machine.Tape.ofPacket_injective
+#print axioms Machine.Tape.iterate_moveLeft_ofBits
+#print axioms Machine.Program.randomBit_mem_asSubroutine
+#print axioms Machine.Program.randomBit_mem_followedBy
+#print axioms Machine.Program.randomBit_mem_swapTapes
+#print axioms Machine.Tape.ofBits_empty_left
+#print axioms Machine.Tape.ofCells_eq_moveRight
+#print axioms Machine.Tape.ofPacket_eq_moveRight
+#print axioms Machine.Tape.ofPacket_equivalent
+#print axioms Machine.Tape.getD_append_none
+#print axioms Machine.Tape.getD_append_replicate_none
+#print axioms Machine.Tape.getD_drop
+#print axioms Machine.Tape.pad_left
+#print axioms Machine.Tape.pad_right
+#print axioms Machine.Tape.moveRight_ofCells
+#print axioms Machine.Tape.moveLeft_ofCells
+#print axioms Machine.Tape.iterate_moveRight_ofCells
+#print axioms Machine.Tape.iterate_moveLeft_ofCells
+#print axioms Machine.Tape.iterate_moveRight_bits
+#print axioms Machine.Tape.iterate_moveLeft_bits
+#print axioms Machine.AdvanceInputByOutput.runs_cells
+#print axioms Machine.AdvanceInputByOutput.runs_bits
+#print axioms Machine.StructuredCodeEncoding.instruction_length
+#print axioms Machine.StructuredCodeEncoding.program_length
+#print axioms Machine.RejectionContinuation.eval_tail
+#print axioms Machine.Program.followedBy_first_layout
+#print axioms Machine.Program.followedBy_second_layout
+#print axioms Machine.Program.followedBy_getElem?_halt
+#print axioms Machine.Program.followedBy_length
+#print axioms Machine.Program.followedBy_no_randomBit
+#print axioms Machine.Step.halt_withSubroutine
+#print axioms Machine.Step.halt_followedBy
+#print axioms Machine.Step.resumeAt_followedBy
+#print axioms Foundation.Probability.TimedExecution.CertifiedDistribution.read_val
 #print axioms Machine.ChooseRangeStatusGate.runs_from_compared_layout
 #print axioms Machine.TypedNativeComposition.Link.appendEquivalent_firstArrival_fixed_time_of_sources
 #print axioms Machine.GeneratedBlockEncryption.arrival_fixed_time
@@ -113,3 +203,4 @@ import Foundation.Constructions.ElGamal.PrimeOrderLogic
 #print axioms CryptoOracle.Interactive.OneUseXorInvocation.adaptive_resume
 #print axioms CryptoOracle.Interactive.OneUseXorInvocation.run
 #print axioms CryptoOracle.Interactive.OneUseBitInitialization.key_distribution
+#print axioms CryptoOracle.Interactive.OneUseBitInitialization.semantics

@@ -1,11 +1,20 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
-import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
+module
 
-/-! Simultaneous views of ONE complete adaptive random-function MAC run.
+public import Foundation.Crypto.Logic.Polygraph.GameProofJointEventBudget
+public import Foundation.Symmetric.RandomFunctionMAC.ProofEdits
+
+/-!
+# A shared event budget for views of one MAC execution
+
+Simultaneous views of ONE complete adaptive random-function MAC run.
 The comparison keeps the table, signing history and public trace; only the
 acceptance bit is cleared in the ideal view. All views share that one bit.
 The improvement is over occurrence-additive union accounting, not over all
-ordinary proofs, and it is not a bound for independent forgery attempts. -/
+ordinary proofs, and it is not a bound for independent forgery attempts.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RandomFunctionMACSharedEventBudget
 open Foundation.Probability CryptoOracle
 open Foundation.Symmetric.RandomFunctionMACProofEdits
@@ -13,9 +22,9 @@ open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open JointEventBudget
 open scoped ENNReal BigOperators
 variable {Input Tag : Type}
-set_option backward.isDefEq.respectTransparency false
 
-abbrev Transcript (Input Tag : Type) := Outcome Input Tag (Bool × List Input) (RandomOracle.Table Input Tag)
+abbrev Transcript (Input Tag : Type) := Outcome Input Tag (Bool × List Input)
+  (RandomOracle.Table Input Tag)
 
 def erase (out : Transcript Input Tag) : Transcript Input Tag :=
   { out with result := (false, out.result.2) }
@@ -34,7 +43,8 @@ def layout (n : Nat) : Layout (Fin n × Bool) (Fin n) Unit Unit where
   needs := fun _ => ∅
   charges := fun _ => {()}
 
-def model (n : Nat) : Realization (layout n) (Transcript Input Tag) (Fin n × Transcript Input Tag) where
+def model (n : Nat) : Realization (layout n) (Transcript Input Tag)
+    (Fin n × Transcript Input Tag) where
   value := fun vertex out => (vertex.1, if vertex.2 then erase out else out)
   bad := fun _ out => out.result.1 = true
   root := by
@@ -51,7 +61,8 @@ theorem support_singleton (n : Nat) (positive : 0 < n) : support (requests n) = 
   constructor
   · intro _; exact Finset.mem_singleton.mpr (Subsingleton.elim _ _)
   · intro _
-    exact Finset.mem_biUnion.mpr ⟨⟨0, positive⟩, Finset.mem_univ _, by simp [requests, Plan.charges, layout]⟩
+    exact Finset.mem_biUnion.mpr ⟨⟨0, positive⟩, Finset.mem_univ _, by simp [requests,
+        Plan.charges, layout]⟩
 
 theorem failure_iff (n : Nat) (positive : 0 < n) (out : Transcript Input Tag) :
     failure (model (Input := Input) (Tag := Tag) n) (requests n) out ↔ out.result.1 = true := by
@@ -79,7 +90,8 @@ theorem simultaneous_bound [Fintype Tag] [Nonempty Tag] (n : Nat) (positive : 0 
         (Fintype.card Tag : ℝ≥0∞)⁻¹ := by
     intro _ _
     exact before_bound attack [] [] (by intro entry member; cases member)
-  have bound := family_bound (model n) (requests n) (law attack) (fun _ => (Fintype.card Tag : ℝ≥0∞)⁻¹) localBound
+  have bound := family_bound (model n) (requests n) (law attack) (fun _ =>
+    (Fintype.card Tag : ℝ≥0∞)⁻¹) localBound
   rw [support_singleton n positive] at bound
   simpa only [SharedEventBudget.budget, Finset.sum_singleton] using bound
 
@@ -89,14 +101,19 @@ theorem occurrence_bound [Fintype Tag] [Nonempty Tag] (n : Nat)
     (attack : Program Input Tag (Input × Tag)) :
     eventProb (law attack) (failure (model n) (requests n)) ≤ n * (Fintype.card Tag : ℝ≥0∞)⁻¹ := by
   classical
-  let perView := fun index out => (model (Input := Input) (Tag := Tag) n).value (requests n index).source out ≠
+  let perView := fun index out => (model (Input := Input) (Tag := Tag) n).value
+    (requests n index).source out ≠
     (model n).value (requests n index).target out
-  have localBound (index : Fin n) : eventProb (law attack) (perView index) ≤ (Fintype.card Tag : ℝ≥0∞)⁻¹ := by
+  have localBound (index : Fin n) : eventProb (law attack) (perView index) ≤
+    (Fintype.card Tag : ℝ≥0∞)⁻¹ := by
     apply (eventProb_mono (law attack) (fun out different => (different_iff out).mp (by
       intro equal; exact different (congrArg (fun value => (index, value)) equal)))).trans
     exact before_bound attack [] [] (by intro entry member; cases member)
-  have bound := SharedEventBudget.covers (law attack) perView Finset.univ (failure (model n) (requests n))
-    (fun _ failed => by obtain ⟨index, different⟩ := failed; exact ⟨index, Finset.mem_univ _, different⟩)
+  have bound := SharedEventBudget.covers (law attack) perView Finset.univ
+    (failure (model n) (requests n))
+    (fun _ failed => by
+      obtain ⟨index, different⟩ := failed
+      exact ⟨index, Finset.mem_univ _, different⟩)
     (fun _ => (Fintype.card Tag : ℝ≥0∞)⁻¹) (fun index _ => localBound index)
   simpa [SharedEventBudget.budget, nsmul_eq_mul] using bound
 
@@ -111,7 +128,8 @@ theorem strict_budget_improvement (n : Nat) (many : 1 < n) :
   simpa [SharedEventBudget.budget, nsmul_eq_mul] using SharedEventBudget.byte_strict n many
 
 theorem displayed_256_views :
-    SharedEventBudget.budget (fun _ : Unit => (256 : ℝ≥0∞)⁻¹) ({()} : Finset Unit) = (256 : ℝ≥0∞)⁻¹ ∧
+    SharedEventBudget.budget (fun _ : Unit => (256 : ℝ≥0∞)⁻¹) ({()} : Finset Unit) =
+      (256 : ℝ≥0∞)⁻¹ ∧
     (∑ _index : Fin 256, (256 : ℝ≥0∞)⁻¹) = 1 := by
   constructor
   · simp [SharedEventBudget.budget]

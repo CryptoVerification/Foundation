@@ -1,10 +1,19 @@
-import Foundation.Probability.Discrete
+module
 
-/-! Composition of actual probabilistic execution stages with variable costs.
+public import Foundation.Probability.Discrete
+
+/-!
+# Composition of timed probabilistic executions
+
+Composition of actual probabilistic execution stages with variable costs.
 A stage retains its final state and the number of transitions it used. Its
 law relates that distribution to the original machine at every later horizon.
 Unspent budget continues execution; it is not an artificial stage stutter.
-Reaching a designated boundary is a separate completion obligation. -/
+Reaching a designated boundary is a separate completion obligation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -61,7 +70,8 @@ the stage. This law is valid even when the boundary was not reached. -/
 theorem runToBoundary_law (step : State → PMF State) (boundary : State → Bool)
     (fuel horizon : Nat) (start : State) (horizon_ge : fuel ≤ horizon) :
     eval step horizon start =
-      (runToBoundary step boundary fuel start).bind (fun result => eval step (horizon - result.2) result.1) := by
+      (runToBoundary step boundary fuel start).bind (fun result =>
+        eval step (horizon - result.2) result.1) := by
   induction fuel generalizing horizon start with
   | zero => simp [runToBoundary, PMF.pure_bind]
   | succ fuel ih =>
@@ -70,7 +80,8 @@ theorem runToBoundary_law (step : State → PMF State) (boundary : State → Boo
       · cases horizon with
         | zero => omega
         | succ horizon =>
-            simp only [eval, runToBoundary, hb, Bool.false_eq_true, ↓reduceIte, PMF.bind_bind, PMF.bind_map,
+            simp only [eval, runToBoundary, hb, Bool.false_eq_true, ↓reduceIte,
+              PMF.bind_bind, PMF.bind_map,
               Function.comp_def, Nat.add_sub_add_right]
             congr 1
             funext next
@@ -202,9 +213,8 @@ noncomputable def compose {step : State → PMF State} {start : State} (first : 
     intro horizon hHorizon
     rw [first.law horizon (by omega), PMF.bind_bind]
     simp only [PMF.bind_map, Function.comp_def]
-    rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-    congr 1
-    funext middle hMiddle
+    apply Foundation.Probability.bind_congr_of_support
+    intro middle hMiddle
     have hFirst := first.bounded middle hMiddle
     have hBudget := hCap middle hMiddle
     simpa only [Nat.sub_sub] using (next middle.1).law (horizon - middle.2) (by omega)

@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.Interpretation
-import Foundation.Crypto.Compile
+module
 
-/-! Pure logical diagrams over the existing cryptographic rule presentation.
-Code extraction does not require a security signature or interpretation. -/
+public import Foundation.Crypto.Compile
+public import Foundation.Logic.Polygraph.Interpretation
+
+/-!
+# Cryptographic proofs as diagrams
+
+Pure logical diagrams over the existing cryptographic rule presentation. Code extraction does
+not require a security signature or interpretation.
+-/
+
+@[expose] public section
+
 namespace Crypto
 
 universe a b p
-set_option backward.isDefEq.respectTransparency false
 
 /-- A single-output proof diagram with explicit wiring and composition. -/
 abbrev Diagram {K : CodeSystem} {L : Crypto.Language.{a, b} K}
@@ -20,6 +28,7 @@ namespace Diagram
 variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}
 
+/-- Recover the derivation of the diagram's single output. -/
 def toProof {X F} (d : Diagram Γ X F) : Crypto.Proof Γ X F :=
   d.toDerivation
 
@@ -35,6 +44,7 @@ theorem cell_eq_arrow {X F} (d : Diagram Γ X F) :
   rw [Fin.eq_zero i]
   rfl
 
+/-- Draw a proof as a diagram with one output and the same ordered inputs. -/
 def ofProof {X F} (d : Crypto.Proof Γ X F) : Diagram Γ X F :=
   Foundation.Logic.Polygraph.Diagram.ofDerivation d
 
@@ -48,14 +58,17 @@ def ofProof {X F} (d : Crypto.Proof Γ X F) : Diagram Γ X F :=
     (claim : Γ.claim ⟨i, bound⟩ = ⟨X, F⟩ := by rfl) : Diagram Γ X F :=
   ofProof (.hyp i bound claim)
 
+/-- Attach a unary route to the output of a diagram. -/
 def unary {X Y} {F : P.Family X} (r : Crypto.Route L X Y)
     (child : Diagram Γ Y (P.unary r F)) : Diagram Γ X F :=
   .seq child (.generator (T := Crypto.presentation P) (Crypto.Rule.transport r F))
 
+/-- Attach a single registered unary rule to the output of a diagram. -/
 def step {X Y} {F : P.Family X} (e : L.Unary X Y)
     (child : Diagram Γ Y (P.unary (.primitive e) F)) : Diagram Γ X F :=
   unary (.primitive e) child
 
+/-- Use the two diagrams as ordered premises of a binary rule over a common context. -/
 def binary {X Y Z} {F : P.Family X} (e : L.Binary X Y Z)
     (left : Diagram Γ Y (P.left e F)) (right : Diagram Γ Z (P.right e F)) :
     Diagram Γ X F :=
@@ -85,15 +98,18 @@ def binary {X Y Z} {F : P.Family X} (e : L.Binary X Y Z)
   funext i
   refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
 
+/-- Compile the diagram's sole output to a branching plan. -/
 def plan {X F} (d : Diagram Γ X F) :=
   (Crypto.compile P).map (cell d) (0 : Fin 1)
 
 theorem plan_eq {X F} (d : Diagram Γ X F) :
     plan d = Crypto.Proof.plan (toProof d) := rfl
 
+/-- Run the recovered proof on the supplied code, retaining hypothesis indices. -/
 def run {X F} (d : Diagram Γ X F) (code : K.Code (L.machine X)) :=
   Crypto.Proof.run (toProof d) code
 
+/-- Replace each input by a diagram proving its claim in the new context. -/
 def substitute {Δ : Crypto.Context P} {X F} (d : Diagram Γ X F)
     (replacement : ∀ i, Diagram Δ (Γ.claim i).object (Γ.claim i).family) :
     Diagram Δ X F :=

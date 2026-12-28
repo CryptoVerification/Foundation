@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryPowerProgramSemantics
+module
+
+public import Foundation.Machine.Binary.PowerProgramSemantics
+
+/-!
+# Binary exponentiation
+-/
+
+public section
 
 namespace Machine.Examples.BinaryPower
 

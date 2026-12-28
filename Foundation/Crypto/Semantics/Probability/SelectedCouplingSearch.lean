@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingCertificate
-import Mathlib.Data.List.MinMax
+module
 
-/-! Executable exhaustive optimal repair search for a supplied finite vertex
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingCertificate
+public import Mathlib.Data.List.MinMax
+
+/-!
+# Finite search for an optimal coupling repair
+
+Executable exhaustive optimal repair search for a supplied finite vertex
 list. Search enumerates subsets, not proof paths. It is exponential in the
-list length; no polynomial-time minimum-cut algorithm is claimed. -/
+list length; no polynomial-time minimum-cut algorithm is claimed.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.Search
 open Graph
-set_option backward.isDefEq.respectTransparency false
 variable {Vertex Edge : Type} [DecidableEq Vertex]
 
 def cuts : List Vertex → List (Vertex → Bool)
@@ -50,13 +58,16 @@ variable (G : Graph Vertex Edge) [Fintype Edge]
 def candidates (vertices : List Vertex) (locked : Edge) : List (Vertex → Bool) :=
   (cuts vertices).filter fun cut => cut (G.source locked) ≠ cut (G.target locked)
 
-def solve (vertices : List Vertex) (weight : Edge → Nat) (locked : Edge) : Option (Certificate.Repair Vertex) :=
+def solve (vertices : List Vertex) (weight : Edge → Nat) (locked : Edge) :
+    Option (Certificate.Repair Vertex) :=
   ((candidates G vertices locked).argmin (G.cutCost weight)).map Certificate.Repair.mk
 
 theorem solve_spec (vertices : List Vertex) (weight : Edge → Nat) (locked : Edge)
-    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked = some certificate) :
+    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked =
+      some certificate) :
     certificate.cut ∈ candidates G vertices locked ∧
-    ∀ cut ∈ candidates G vertices locked, G.cutCost weight certificate.cut ≤ G.cutCost weight cut := by
+    ∀ cut ∈ candidates G vertices locked, G.cutCost weight certificate.cut ≤
+      G.cutCost weight cut := by
   rw [solve, Option.map_eq_some_iff] at solved
   obtain ⟨cut, selected, same⟩ := solved
   subst certificate
@@ -65,8 +76,10 @@ theorem solve_spec (vertices : List Vertex) (weight : Edge → Nat) (locked : Ed
   exact ⟨List.argmin_mem member, fun other included => List.le_of_mem_argmin included member⟩
 
 theorem solve_accepted (vertices : List Vertex) (weight : Edge → Nat) (locked : Edge)
-    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked = some certificate) :
-    Certificate.validates G weight locked (G.cutCost weight certificate.cut) certificate = true := by
+    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked =
+      some certificate) :
+    Certificate.validates G weight locked (G.cutCost weight certificate.cut)
+      certificate = true := by
   apply (Certificate.validates_iff G _ _ _ _).mpr
   have member := (solve_spec G vertices weight locked certificate solved).1
   exact ⟨by simpa only [decide_eq_true_eq] using (List.mem_filter.mp member).2, le_rfl⟩
@@ -74,14 +87,16 @@ theorem solve_accepted (vertices : List Vertex) (weight : Edge → Nat) (locked 
 /-- Minimum among all feasible repaired joint laws, not only generated cuts. -/
 theorem solve_optimal (vertices : List Vertex) (covers : ∀ vertex, vertex ∈ vertices)
     (weight : Edge → Nat) (locked : Edge) (original : Vertex → Bool)
-    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked = some certificate)
+    (certificate : Certificate.Repair Vertex) (solved : solve G vertices weight locked =
+      some certificate)
     (updated : Edge → Bool) (feasible : G.Feasible (G.boundary original) locked updated) :
     repairCost weight (G.boundary original) (Certificate.repaired G original certificate) ≤
       repairCost weight (G.boundary original) updated := by
   obtain ⟨cut, separated, price⟩ := (G.feasible_cost_iff weight original locked
     (repairCost weight (G.boundary original) updated)).mp ⟨updated, feasible, rfl⟩
   have included : cut ∈ candidates G vertices locked :=
-    List.mem_filter.mpr ⟨cuts_complete vertices covers cut, by simpa only [decide_eq_true_eq] using separated⟩
+    List.mem_filter.mpr ⟨cuts_complete vertices covers cut, by simpa only [decide_eq_true_eq]
+      using separated⟩
   have bound := (solve_spec G vertices weight locked certificate solved).2 cut included
   exact (G.shifted_cost weight original certificate.cut).trans_le (bound.trans_eq price)
 
@@ -101,7 +116,8 @@ theorem solve_budget_complete (width : Nat) (vertices : List Vertex)
       Certificate.sound G width original weight locked budget certificate accepted
     exact ⟨Certificate.repaired G original certificate, candidate, realizes, changed, bounded⟩
   · rintro ⟨updated, candidate, realizes, changed, bounded⟩
-    have optimal := solve_optimal G vertices covers weight locked original certificate solved updated
+    have optimal := solve_optimal G vertices covers weight locked original
+      certificate solved updated
       ⟨(tag_selected_joint_iff G width updated).mp ⟨candidate, realizes⟩, changed⟩
     rw [Certificate.repaired, G.shifted_cost] at optimal
     have separated := (Certificate.validates_iff G _ _ _ _).mp
@@ -119,7 +135,8 @@ theorem solve_none_iff (vertices : List Vertex) (covers : ∀ vertex, vertex ∈
     have separated : cut (G.source locked) ≠ cut (G.target locked) := by
       simp [cut, Ne.symm distinct]
     have included : cut ∈ candidates G vertices locked :=
-      List.mem_filter.mpr ⟨cuts_complete vertices covers cut, by simpa only [decide_eq_true_eq] using separated⟩
+      List.mem_filter.mpr ⟨cuts_complete vertices covers cut, by simpa only [decide_eq_true_eq]
+        using separated⟩
     rw [empty] at included
     contradiction
   · intro same

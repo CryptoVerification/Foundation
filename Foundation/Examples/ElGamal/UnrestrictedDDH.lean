@@ -1,5 +1,13 @@
-import Foundation.Constructions.ElGamal.UnrestrictedDDH
-import Foundation.Examples.ElGamal.ConcreteReduction
+module
+
+public import Foundation.ElGamal.UnrestrictedDDH
+public import Foundation.Examples.ElGamal.ConcreteReduction
+
+/-!
+# ElGamal and unrestricted DDH distinguishers
+-/
+
+public section
 
 namespace ElGamal.UnrestrictedDDHExamples
 

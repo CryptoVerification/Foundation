@@ -1,16 +1,24 @@
-import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
-import Foundation.Logic.Category
+module
 
-/-! Statistical experiment transformations interpret as genuine finite-arity
+public import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+public import Foundation.Logic.Category
+
+/-!
+# Interpreting statistical experiment transformations
+
+Statistical experiment transformations interpret as genuine finite-arity
 inference diagrams. The only closed rules are certified exact transformations
 and supplied couplings. Triangle and weakening retain their premises; an
-arbitrary final advantage bound is not a primitive rule. -/
+arbitrary final advantage bound is not a primitive rule.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.Statistical
 
 open Foundation.Probability Foundation.Logic Foundation.Logic.Polygraph
 open scoped ENNReal
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -44,23 +52,28 @@ abbrev theory : Foundation.Logic.Presentation where
     | .weaken l r _ δ _ => ⟨l, r, δ⟩
 
 def model : Foundation.Logic.Model theory where
-  Carrier := fun claim => probabilityGap claim.left.probability claim.right.probability ≤ claim.error
+  Carrier := fun claim => probabilityGap claim.left.probability
+    claim.right.probability ≤ claim.error
   operation := fun rule children => match rule with
     | .exact path event => (Hop.exact path event).sound
     | .coupling _ _ joint pl pr hl hr bad agree =>
         (Hop.coupling joint pl pr hl hr bad agree).sound
     | .triangle _ _ _ _ _ =>
-        (ThreeGames.probabilityGap_triangle _ _ _).trans (add_le_add (children 0) (children 1))
+        (probabilityGap.triangle _ _ _).trans (add_le_add (children 0) (children 1))
     | .weaken _ _ _ _ h => (children 0).trans h
 
 def derivation : {l r : Observed.{u}} → {ε : ℝ≥0∞} → Hop l r ε →
     Foundation.Logic.Derivation theory (Foundation.Logic.Context.empty theory) ⟨l, r, ε⟩
-  | _, _, _, .exact path event => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.exact path event) (fun i => Fin.elim0 i)
+  | _, _, _, .exact path event => Foundation.Logic.Derivation.cutRule (T :=
+    theory) (Rule.exact path event) (fun i => Fin.elim0 i)
   | _, _, _, .coupling joint pl pr hl hr bad agree =>
-      Foundation.Logic.Derivation.cutRule (T := theory) (Rule.coupling _ _ joint pl pr hl hr bad agree) (fun i => Fin.elim0 i)
-  | _, _, _, .comp p q => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.triangle _ _ _ _ _)
+      Foundation.Logic.Derivation.cutRule (T :=
+        theory) (Rule.coupling _ _ joint pl pr hl hr bad agree) (fun i => Fin.elim0 i)
+  | _, _, _, .comp p q => Foundation.Logic.Derivation.cutRule (T :=
+    theory) (Rule.triangle _ _ _ _ _)
       (Fin.cases (derivation p) (fun _ => derivation q))
-  | _, _, _, .weaken p h => Foundation.Logic.Derivation.cutRule (T := theory) (Rule.weaken _ _ _ _ h) (fun _ => derivation p)
+  | _, _, _, .weaken p h => Foundation.Logic.Derivation.cutRule (T :=
+    theory) (Rule.weaken _ _ _ _ h) (fun _ => derivation p)
 
 def diagram {l r : Observed.{u}} {ε : ℝ≥0∞} (hop : Hop l r ε) :
     Diagram theory (Foundation.Logic.Context.empty theory)

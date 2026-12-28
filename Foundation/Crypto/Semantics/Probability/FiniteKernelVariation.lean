@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+module
 
-/-! Source-weighted total variation of finite conditional kernels. Common
+public import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+
+/-!
+# Source-weighted variation of finite kernels
+
+Source-weighted total variation of finite conditional kernels. Common
 postprocessing contracts distance; a preserving prefix transports the source
-weight. These bounds support approximate comparisons in sequential contexts. -/
+weight. These bounds support approximate comparisons in sequential contexts.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.FiniteKernelVariation
 open scoped BigOperators ENNReal
 noncomputable section
@@ -57,7 +66,8 @@ theorem variation_pure (p : PMF A) (a : A) : finiteVariation p (PMF.pure a) = 1 
       (p x).toReal + if x = a then 1 - 2 * (p a).toReal else 0 := by
     by_cases same : x = a
     · subst x
-      simp only [PMF.pure_apply_self, ENNReal.toReal_one, if_true, abs_of_nonpos (by linarith : (p a).toReal - 1 ≤ 0)]
+      simp only [PMF.pure_apply_self, ENNReal.toReal_one, if_true,
+        abs_of_nonpos (by linarith : (p a).toReal - 1 ≤ 0)]
       ring
     · simp [PMF.pure_apply, same, abs_of_nonneg ENNReal.toReal_nonneg]
   unfold finiteVariation
@@ -86,7 +96,8 @@ theorem symm (p : PMF A) (f g : A → PMF B) : distance p f g = distance p g f :
   exact Finset.sum_congr rfl (fun a _ => congrArg ((p a).toReal * ·) (variation_symm _ _))
 
 omit [Fintype C] in
-theorem triangle (p : PMF A) (f g h : A → PMF B) : distance p f h ≤ distance p f g + distance p g h := by
+theorem triangle (p : PMF A) (f g h : A → PMF B) : distance p f h ≤
+    distance p f g + distance p g h := by
   unfold distance
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum (fun a _ => by
@@ -130,7 +141,8 @@ theorem postprocess (p q : PMF B) (kernel : B → PMF C) :
     apply Finset.sum_le_sum
     intro c _
     calc
-      _ ≤ ∑ b, |((p b).toReal - (q b).toReal) * (kernel b c).toReal| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ b, |((p b).toReal - (q b).toReal) * (kernel b c).toReal| :=
+        Finset.abs_sum_le_sum_abs _ _
       _ = _ := by simp only [abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
   rw [Finset.sum_comm] at bound
   simp only [← Finset.mul_sum, sum_real_mass, mul_one] at bound

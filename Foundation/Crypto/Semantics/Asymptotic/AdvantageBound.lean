@@ -1,5 +1,15 @@
-import Foundation.Crypto.Semantics.Asymptotic.Negligible
-import Foundation.Crypto.Core.Bound
+module
+
+public import Foundation.Crypto.Core.Bound
+public import Foundation.Crypto.Semantics.Asymptotic.Negligible
+
+/-!
+# Losses that preserve negligibility
+
+These closure results justify chaining advantage bounds when the input advantage is negligible.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

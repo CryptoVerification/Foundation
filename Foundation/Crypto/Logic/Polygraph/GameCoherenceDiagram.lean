@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
-import Foundation.Logic.Polygraph.CartesianCoherence
+module
 
-/-! Connect the directed probabilistic interpretation to the existing raw
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceCoupling
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceProduct
+public import Foundation.Logic.Polygraph.CartesianCoherence
+
+/-!
+# From directed coherence cells to diagrams
+
+Connect the directed probabilistic interpretation to the existing raw
 inference diagrams, including structural copying/erasure of proof certificates.
 Probabilistic sampling is performed by game paths, not by copying a raw proof
-node. Closed proof edits may mix old structural cells with new game four-cells. -/
+node. Closed proof edits may mix old structural cells with new game four-cells.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.DiagramBridge
 open Foundation.Logic Foundation.Logic.Polygraph
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 structure Boundary where
@@ -47,9 +55,11 @@ def interpretation : Foundation.Logic.Model theory where
 def derivation : {a b : Observed} → Path a b →
     Foundation.Logic.Derivation theory (Context.empty theory) ⟨a, b⟩
   | _, _, .identity game => .apply (T := theory) (Rule.identity game) (fun i => Fin.elim0 i)
-  | _, _, .step transition => .apply (T := theory) (Rule.transition transition) (fun i => Fin.elim0 i)
+  | _, _, .step transition => .apply (T := theory) (Rule.transition transition)
+    (fun i => Fin.elim0 i)
   | a, b, .seq (middle := middle) p q =>
-      .apply (T := theory) (Rule.sequence a middle b) (Fin.cases (derivation p) (fun _ => derivation q))
+      .apply (T := theory) (Rule.sequence a middle b) (Fin.cases (derivation p)
+        (fun _ => derivation q))
 
 theorem derivation_eval {a b : Observed} (path : Path a b) :
     (derivation path).eval interpretation (fun i => Fin.elim0 i) = path := by
@@ -57,13 +67,15 @@ theorem derivation_eval {a b : Observed} (path : Path a b) :
   | identity => rfl
   | step => rfl
   | seq p q ihp ihq =>
-      change Path.seq ((derivation p).eval interpretation _) ((derivation q).eval interpretation _) = _
+      change Path.seq ((derivation p).eval interpretation _)
+        ((derivation q).eval interpretation _) = _
       exact congrArg₂ Path.seq ihp ihq
 
 abbrev Closed (a b : Observed) :=
   Diagram theory (Context.empty theory) (Context.singleton (⟨a, b⟩ : Boundary))
 
-def diagram {a b : Observed} (path : Path a b) : Closed a b := Diagram.ofDerivation (derivation path)
+def diagram {a b : Observed} (path : Path a b) : Closed a b :=
+  Diagram.ofDerivation (derivation path)
 
 def evaluate {a b : Observed} (proof : Closed a b) : Path a b :=
   proof.eval interpretation (fun i => Fin.elim0 i) 0
@@ -94,7 +106,8 @@ def edit_comparison {a b : Observed} {d e : Closed a b} :
   | .inv p => .symm (edit_comparison p)
 
 theorem edited_kernel {a b : Observed} {d e : Closed a b} (edits : Edits d e) (state : a.Outcome) :
-    (evaluate d).kernel state = (evaluate e).kernel state := (edit_comparison edits).sound.kernel_eq state
+    (evaluate d).kernel state = (evaluate e).kernel state :=
+      (edit_comparison edits).sound.kernel_eq state
 
 theorem edited_loss {a b : Observed} {d e : Closed a b} (edits : Edits d e) :
     (evaluate d).loss = (evaluate e).loss := (edit_comparison edits).sound.loss_eq

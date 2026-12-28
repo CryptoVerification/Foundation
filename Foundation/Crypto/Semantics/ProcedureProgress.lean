@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.ProcedurePhysical
-import Foundation.Crypto.Semantics.ProcedureIteration
+module
 
-/-! Positive actual cost is independent of budget positivity. These rules
+public import Foundation.Crypto.Semantics.ProcedureIteration
+public import Foundation.Crypto.Semantics.ProcedurePhysical
+
+/-!
+# Progress from positive execution costs
+
+Positive actual cost is independent of budget positivity. These rules
 are for contracts that progress on every input; terminal-sensitive clients
-apply them only on their proved nonterminal branches. -/
+apply them only on their proved nonterminal branches.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w x
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u} {Input : Type v} {Middle : Type w} {Output : Type x}
     {step : State → PMF State}
 
@@ -27,16 +35,19 @@ theorem positive_ofFixed (entry : Input → State) (exit : Input → Output → 
 
 theorem positive_observe {Observed : Type*} (P : Procedure step Input Output) (hP : Positive P)
     (view : Output → Observed) (exit : Input → Observed → State)
-    (hExit : ∀ input output, output ∈ (P.semantics input).support → exit input (view output) = P.exit input output) :
+    (hExit : ∀ input output, output ∈ (P.semantics input).support → exit input (view output) =
+      P.exit input output) :
     Positive (P.observe view exit hExit) := by
   intro input result hs
-  change result ∈ ((P.costed input).map (fun original => (view original.1, original.2))).support at hs
+  change result ∈ ((P.costed input).map (fun original =>
+      (view original.1, original.2))).support at hs
   rw [PMF.mem_support_map_iff] at hs
   obtain ⟨original, ho, he⟩ := hs
   subst result
   exact hP input original ho
 
-theorem positive_physical (P : Procedure step Input Output) (hP : Positive P) : Positive P.physical := by
+theorem positive_physical (P : Procedure step Input Output) (hP : Positive P) :
+    Positive P.physical := by
   intro input result hs
   rw [physical_costed, PMF.mem_support_map_iff] at hs
   obtain ⟨original, ho, he⟩ := hs
@@ -48,9 +59,11 @@ set_option maxHeartbeats 1000000 in
 the second component's duration. The actual costs, rather than caps, add. -/
 theorem positive_seq (first : Procedure step Input Middle) (second : Procedure step Middle Output)
     (hFirst : Positive first)
-    (handoff : ∀ input middle, middle ∈ (first.semantics input).support → second.entry middle = first.exit input middle)
+    (handoff : ∀ input middle, middle ∈ (first.semantics input).support → second.entry middle =
+      first.exit input middle)
     (cap : Input → Nat)
-    (hCap : ∀ input middle, middle ∈ (first.semantics input).support → second.budget middle ≤ cap input) :
+    (hCap : ∀ input middle, middle ∈ (first.semantics input).support →
+      second.budget middle ≤ cap input) :
     Positive (first.seq second handoff cap hCap) := by
   intro input result hs
   change result ∈ ((first.costed input).bind (fun middle => (second.costed middle.1).map

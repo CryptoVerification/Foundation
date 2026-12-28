@@ -1,31 +1,43 @@
-import Foundation.Logic.Polygraph.StructuralCartesianUnitCritical
+module
 
-/-! Four explicit categorical root-overlap diagrams extend the unit-critical
+public import Foundation.Logic.Polygraph.StructuralCartesianUnitCritical
+
+/-!
+# Categorical critical overlaps in cartesian wiring
+
+Four explicit categorical root-overlap diagrams extend the unit-critical
 presentation: pentagon and the three association/unit overlaps. Boundaries
 contain at most three actual rewrites. Completeness for the full eighteen-law
-cartesian language is not asserted. -/
+cartesian language is not asserted.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.CategoryCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 def associate {a b c d : Shape Atom} (p : Wire a b) (q : Wire b c) (r : Wire c d) :
     Step (.seq (.seq p q) r) (.seq p (.seq q r)) := .root (.assoc p q r)
 
 def leftUnit {a b : Shape Atom} (p : Wire a b) : Step (.seq (.identity a) p) p := .root (.leftId p)
-def rightUnit {a b : Shape Atom} (p : Wire a b) : Step (.seq p (.identity b)) p := .root (.rightId p)
+def rightUnit {a b : Shape Atom} (p : Wire a b) : Step (.seq p (.identity b)) p :=
+  .root (.rightId p)
 
 def two {a b : Shape Atom} {p q r : Wire a b} (one : Step p q) (two : Step q r) : ProofTrack p r :=
   .comp (.step one) (.step two)
 
-def three {a b : Shape Atom} {p q r s : Wire a b} (one : Step p q) (two : Step q r) (three : Step r s) :
+def three {a b : Shape Atom} {p q r s : Wire a b} (one : Step p q)
+    (two : Step q r) (three : Step r s) :
     ProofTrack p s := .comp (.step one) (CategoryCritical.two two three)
 
-inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q → ProofTrack p q → Type where
+inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q →
+    ProofTrack p q → Type where
   | existing {a b} {p q : Wire a b} {first second : ProofTrack p q}
       (old : UnitCritical.Generator first second) : Generator first second
   | pentagon {a b c d e} (p : Wire a b) (q : Wire b c) (r : Wire c d) (s : Wire d e) :
       Generator (two (associate (.seq p q) r s) (associate p q (.seq r s)))
-        (three (.seqLeft (associate p q r) s) (associate p (.seq q r) s) (.seqRight p (associate q r s)))
+        (three (.seqLeft (associate p q r) s) (associate p (.seq q r) s)
+          (.seqRight p (associate q r s)))
   | leftUnit {a b c} (p : Wire a b) (q : Wire b c) :
       Generator (two (associate (.identity a) p q) (CategoryCritical.leftUnit (.seq p q)))
         (.step (.seqLeft (CategoryCritical.leftUnit p) q))
@@ -47,14 +59,16 @@ def Generator.code : {a b : Shape Atom} → {p q : Wire a b} → {first second :
   | _, _, _, _, _, _, .rightUnit _ _ => ⟨22, by decide⟩
   | _, _, _, _, _, _, .placed _ child => child.code
 
-theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
+theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b}
+    {first second : ProofTrack p q}
     (generator : Generator first second) : stepCount first ≤ 3 ∧ stepCount second ≤ 3 := by
   induction generator with
   | existing old => exact old.boundaries_bounded
   | pentagon | leftUnit | middleUnit | rightUnit => simp only [two, three, stepCount]; omega
   | placed place child ih => simpa only [Placement.track_count] using ih
 
-abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) := Four Generator first second
+abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) :=
+  Four Generator first second
 
 def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p q} →
     UnitCritical.Cell first second → Cell first second
@@ -72,25 +86,31 @@ def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p
 
 def unitCell (a : Shape Atom) := embed (UnitCritical.unitCell a)
 
-def pentagonCell {a b c d e : Shape Atom} (p : Wire a b) (q : Wire b c) (r : Wire c d) (s : Wire d e) :
+def pentagonCell {a b c d e : Shape Atom} (p : Wire a b) (q : Wire b c)
+    (r : Wire c d) (s : Wire d e) :
     Cell (two (associate (.seq p q) r s) (associate p q (.seq r s)))
-      (three (.seqLeft (associate p q r) s) (associate p (.seq q r) s) (.seqRight p (associate q r s))) :=
+      (three (.seqLeft (associate p q r) s) (associate p (.seq q r) s)
+        (.seqRight p (associate q r s))) :=
   .generator (.pentagon p q r s)
 
 def leftUnitCell {a b c : Shape Atom} (p : Wire a b) (q : Wire b c) :
-    Cell (two (associate (.identity a) p q) (leftUnit (.seq p q))) (.step (.seqLeft (leftUnit p) q)) :=
+    Cell (two (associate (.identity a) p q) (leftUnit (.seq p q)))
+      (.step (.seqLeft (leftUnit p) q)) :=
   .generator (.leftUnit p q)
 
 def middleUnitCell {a b c : Shape Atom} (p : Wire a b) (q : Wire b c) :
-    Cell (two (associate p (.identity b) q) (.seqRight p (leftUnit q))) (.step (.seqLeft (rightUnit p) q)) :=
+    Cell (two (associate p (.identity b) q) (.seqRight p (leftUnit q)))
+      (.step (.seqLeft (rightUnit p) q)) :=
   .generator (.middleUnit p q)
 
 def rightUnitCell {a b c : Shape Atom} (p : Wire a b) (q : Wire b c) :
-    Cell (two (associate p q (.identity c)) (.seqRight p (rightUnit q))) (.step (rightUnit (.seq p q))) :=
+    Cell (two (associate p q (.identity c)) (.seqRight p (rightUnit q)))
+      (.step (rightUnit (.seq p q))) :=
   .generator (.rightUnit p q)
 
 def whisker {a b c d : Shape Atom} (place : Placement a b c d) : {p q : Wire a b} →
-    {first second : ProofTrack p q} → Cell first second → Cell (place.track first) (place.track second)
+    {first second : ProofTrack p q} → Cell first second →
+      Cell (place.track first) (place.track second)
   | _, _, _, _, .refl path => .refl _
   | _, _, _, _, .generator generator => .generator (.placed place generator)
   | _, _, _, _, .symm child => (whisker place child).symm

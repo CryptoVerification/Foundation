@@ -1,11 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
+module
 
-/-! A finite structural encoding of directed plans. Decoding checks every
+public import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
+
+/-!
+# Finite structural encodings of game proofs
+
+A finite structural encoding of directed plans. Decoding checks every
 intermediate vertex, so syntactic equality is executable even for indexed
-plans. No proof term, PMF, or semantic equivalence test is encoded. -/
+plans. No proof term, PMF, or semantic equivalence test is encoded.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Vertex Atom Requirement Budget : Type}
-set_option backward.isDefEq.respectTransparency false
 
 inductive PlanShape (Vertex Atom : Type) where
   | identity (vertex : Vertex)
@@ -13,7 +21,8 @@ inductive PlanShape (Vertex Atom : Type) where
   | seq (first second : PlanShape Vertex Atom)
   deriving DecidableEq, Repr
 
-def Plan.shape {layout : Layout Vertex Atom Requirement Budget} : {a b : Vertex} → Plan layout a b → PlanShape Vertex Atom
+def Plan.shape {layout : Layout Vertex Atom Requirement Budget} : {a b : Vertex} →
+    Plan layout a b → PlanShape Vertex Atom
   | _, _, .identity vertex => .identity vertex
   | _, _, .atom label => .atom label
   | _, _, .seq first second => .seq first.shape second.shape
@@ -40,12 +49,14 @@ theorem Plan.decode_shape [DecidableEq Vertex] {layout : Layout Vertex Atom Requ
   | seq first second ihFirst ihSecond => simp [Plan.shape, PlanShape.decode, ihFirst, ihSecond]
 
 theorem Plan.shape_injective [DecidableEq Vertex] {layout : Layout Vertex Atom Requirement Budget}
-    {a b : Vertex} {first second : Plan layout a b} (same : first.shape = second.shape) : first = second := by
+    {a b : Vertex} {first second : Plan layout a b} (same : first.shape = second.shape) :
+      first = second := by
   have decoded := congrArg (PlanShape.decode layout) same
   rw [first.decode_shape, second.decode_shape, Option.some.injEq] at decoded
   simpa only [Sigma.mk.inj_iff, heq_eq_eq, true_and] using decoded
 
-instance [DecidableEq Vertex] [DecidableEq Atom] {layout : Layout Vertex Atom Requirement Budget} {a b : Vertex} :
+instance [DecidableEq Vertex] [DecidableEq Atom] {layout : Layout Vertex Atom Requirement Budget}
+    {a b : Vertex} :
     DecidableEq (Plan layout a b) := fun first second =>
   if same : first.shape = second.shape then isTrue (Plan.shape_injective same)
   else isFalse (fun equal => same (congrArg Plan.shape equal))

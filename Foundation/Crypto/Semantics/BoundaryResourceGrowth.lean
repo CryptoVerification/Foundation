@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.ResourceGrowth
+module
 
-/-! Resource growth up to an execution boundary. Local bounds are needed
-only before that boundary, where transitions are actually executed. -/
+public import Foundation.Crypto.Semantics.ResourceGrowth
+
+/-!
+# Resource growth up to an execution boundary
+
+Resource growth up to an execution boundary. Local bounds are needed
+only before that boundary, where transitions are actually executed.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth
 universe u
 variable {State : Type u} (step : State → PMF State) (boundary : State → Bool) (size : State → Nat)
@@ -26,7 +35,8 @@ theorem boundary_before (fuel : Nat) (start : State) (result : State × Nat)
           subst result
           simp
       | false =>
-          simp only [runToBoundary, hb, Bool.false_eq_true, ↓reduceIte, PMF.mem_support_bind_iff] at h
+          simp only [runToBoundary, hb, Bool.false_eq_true, ↓reduceIte,
+            PMF.mem_support_bind_iff] at h
           obtain ⟨next, hNext, hRest⟩ := h
           rw [PMF.mem_support_map_iff] at hRest
           obtain ⟨final, hFinal, he⟩ := hRest

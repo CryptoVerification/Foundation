@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitSimplicialInterpolation
+module
 
-/-! Normalized boundary conditions and canonical subcomplex inclusions.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitSimplicialInterpolation
+
+/-!
+# Normalizing the boundary data
+
+Normalized boundary conditions and canonical subcomplex inclusions.
 Boundary mixtures may have l1 mass below one; only avoiding zero is required.
-Non-nullity of the computed normalized boundary remains an explicit premise. -/
+Non-nullity of the computed normalized boundary remains an explicit premise.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -117,7 +126,8 @@ theorem normalized_subcomplex_approximate_edge (L K : PreAbstractSimplicialCompl
     (hm : ∀ i, ε i + 2 * δ i ≤ 1 - μ)
     (havoid : ∀ cell ∈ L, (0 : Fin 4 → ℝ) ∉ convexHull ℝ
       ((fun i => (repairedFamily c ε δ μ hμ h0 h1 hp hm i).signed) '' (cell : Set Vertex)))
-    (hnonnull : ¬(normalizedBoundary L (repairedFamily c ε δ μ hμ h0 h1 hp hm) havoid).Nullhomotopic) :
+    (hnonnull : ¬(normalizedBoundary L (repairedFamily c ε δ μ hμ h0 h1 hp hm)
+        havoid).Nullhomotopic) :
     ∃ u v, faceEdge K u v ∧ μ / 3 ≤ implementationDistance (c u) (c v) := by
   obtain ⟨x, hx⟩ := normalized_subcomplex_forces_zero L K hLK
     (repairedFamily c ε δ μ hμ h0 h1 hp hm) havoid hnonnull
@@ -151,7 +161,8 @@ theorem normalized_cone_approximate_edge [DecidableEq Vertex]
     (hm : ∀ i, ε i + 2 * δ i ≤ 1 - μ)
     (havoid : ∀ cell ∈ L, (0 : Fin 4 → ℝ) ∉ convexHull ℝ
       ((fun i => (repairedFamily c ε δ μ hμ h0 h1 hp hm i).signed) '' (cell : Set Vertex)))
-    (hnonnull : ¬(normalizedBoundary L (repairedFamily c ε δ μ hμ h0 h1 hp hm) havoid).Nullhomotopic) :
+    (hnonnull : ¬(normalizedBoundary L (repairedFamily c ε δ μ hμ h0 h1 hp hm)
+        havoid).Nullhomotopic) :
     ∃ u v, faceEdge K u v ∧ μ / 3 ≤ implementationDistance (c u) (c v) := by
   have := cone_realization_contractible K apex hapex hcone
   exact normalized_subcomplex_approximate_edge L K hLK c ε δ μ hμ h0 h1 hp hm havoid hnonnull

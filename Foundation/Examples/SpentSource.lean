@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Oracle.SpentSource
+module
 
-/-! A real source branches on its response bit, then calls from one of two
+public import Foundation.Oracle.SpentSource
+
+/-!
+# Branching on a reply after a key is spent
+
+A real source branches on its response bit, then calls from one of two
 instruction positions. Key-independent execution includes both branches and
-any subsequent requests, randomness or source computation. -/
+any subsequent requests, randomness or source computation.
+-/
+
+@[expose] public section
+
 namespace Foundation.SpentSourceExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 def code : Code :=
   [.native (.branch .output 5 1 3), .native (.write .output false), .call,
@@ -26,7 +34,8 @@ theorem branch_run :
       PMF.pure (.source ⟨state, .running (selected bit), trace⟩) := by
   cases bit <;>
     simp [TimedExecution.eval, SpentSource.step, initial, selected, code, Reification.timedStep,
-      Reification.terminal, Reification.perform, Reification.action, transition, Machine.Instruction.next,
+      Reification.terminal, Reification.perform, Reification.action, transition,
+        Machine.Instruction.next,
       Machine.Configuration.tape, Machine.Configuration.updateTape, Machine.Configuration.advance,
       Machine.Tape.ofBits, Machine.Tape.write, PMF.pure_map, PMF.pure_bind]
 
@@ -38,5 +47,6 @@ theorem adaptive_key_independence (fuel : Nat)
       (SpentSource.embed firstKey (initial state trace bit))).map SpentSource.erase =
     (TimedExecution.eval (OneUseSource.step secondNative code oracle) fuel
       (SpentSource.embed secondKey (initial state trace bit))).map SpentSource.erase :=
-  SpentSource.public_independence code oracle fuel (initial state trace bit) firstNative secondNative firstKey secondKey
+  SpentSource.public_independence code oracle fuel (initial state trace bit) firstNative
+    secondNative firstKey secondKey
 end Foundation.SpentSourceExamples

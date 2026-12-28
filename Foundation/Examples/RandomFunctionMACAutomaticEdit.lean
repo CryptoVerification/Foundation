@@ -1,10 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.AutomaticRepresentationEdit
-import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
-import Foundation.Examples.RandomFunctionMACIncrementalEdit
+module
 
-/-! Exact changes and a concrete replacement path are computed from the two
+public import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
+public import Foundation.Examples.RandomFunctionMACIncrementalEdit
+public import Foundation.Oracle.AutomaticRepresentationEdit
+
+meta import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
+meta import Foundation.Examples.RandomFunctionMACIncrementalEdit
+meta import Foundation.Oracle.AutomaticRepresentationEdit
+
+/-!
+# Detecting changes in a MAC representation
+
+Exact changes and a concrete replacement path are computed from the two
 MAC declarations. An elementary exchange diagram compares the two update
-orders, and both orders generate the same actual dynamically switched game. -/
+orders, and both orders generate the same actual dynamically switched game.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACAutomaticEdit
 open Foundation.Probability Foundation.Logic
 open CryptoOracle CryptoOracle.RandomOracle
@@ -51,7 +64,8 @@ theorem exact_changes : computed = changed := by
 
 theorem changed_count : computed.card = 2 := by rw [exact_changes]; decide_cbv
 
-def compiled := FiniteCodecDifference.compile finiteScope ignoredDeclaration localDeclaration scoped_accepts
+def compiled := FiniteCodecDifference.compile finiteScope ignoredDeclaration
+  localDeclaration scoped_accepts
 
 theorem compiled_eq_previous : compiled = some repairedFamily := by
   rw [compiled, FiniteCodecDifference.compile_eq_full]
@@ -59,7 +73,8 @@ theorem compiled_eq_previous : compiled = some repairedFamily := by
 
 theorem generated_game :
     Representation.AutomaticEdit.generate ignoredDeclaration localDeclaration oldCodec
-      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] RandomFunctionMACIncrementalEdit.accepted_scope =
+      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target
+        [] RandomFunctionMACIncrementalEdit.accepted_scope =
       some (repairedFamily, repairedGame) := by
   rw [Representation.AutomaticEdit.generate_eq_full]
   exact local_repair_generated
@@ -68,10 +83,12 @@ theorem joint_sound :
     repairedGame = Representation.GeneratedEdit.rawJoint localDeclaration oldCodec
       RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] ∧
     repairedGame.map (Representation.Switch.decode oldCodec
-      (Representation.GeneratedEdit.codecs repairedFamily RandomFunctionMACNativeCaller.Backend.tagEquiv)) =
+      (Representation.GeneratedEdit.codecs repairedFamily
+          RandomFunctionMACNativeCaller.Backend.tagEquiv)) =
       RandomFunctionMACRepresentationSwitch.original :=
   Representation.AutomaticEdit.generate_sound ignoredDeclaration localDeclaration oldCodec
-    RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] RandomFunctionMACIncrementalEdit.accepted_scope
+    RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target
+      [] RandomFunctionMACIncrementalEdit.accepted_scope
     repairedFamily repairedGame generated_game
 
 /-- Ordered enumeration of the already certified exact scope; no order on
@@ -98,27 +115,32 @@ def exchangeDiagram : Patches.Cell path reversedPath := by
   exact Patches.exchangeCell (false, 7) (true, 7) [] localDeclaration
 
 theorem path_compiled :
-    FiniteCodecRestriction.compile finiteScope (Patches.run path ignoredDeclaration) = some repairedFamily := by
+    FiniteCodecRestriction.compile finiteScope (Patches.run path ignoredDeclaration) =
+      some repairedFamily := by
   rw [← rows_cover, path, Patches.generated_compile_eq, rows_cover]
   exact (Option.some_get local_repair_accepts).symm
 
 theorem path_game :
     Representation.ScopedEdit.generate (Patches.run path ignoredDeclaration) oldCodec
-      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] = some (repairedFamily, repairedGame) := by
+      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] =
+        some (repairedFamily, repairedGame) := by
   simp only [Representation.ScopedEdit.generate, exact_scope, path_compiled, Option.map_some]
   rfl
 
 theorem reversed_path_game :
     Representation.ScopedEdit.generate (Patches.run reversedPath ignoredDeclaration) oldCodec
-      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] = some (repairedFamily, repairedGame) := by
+      RandomFunctionMACNativeCaller.Backend.tagEquiv choose 1 target [] =
+        some (repairedFamily, repairedGame) := by
   rw [← exchangeDiagram.sound ignoredDeclaration]
   exact path_game
 
 /-- info: (2, true, 2, false, 0, true) -/
 #guard_msgs in
 #eval (computed.card, compiled.isSome, path.length,
-  (FiniteCodecDifference.compile finiteScope ignoredDeclaration RandomFunctionMACIncrementalEdit.badLocal scoped_accepts).isSome,
+  (FiniteCodecDifference.compile finiteScope ignoredDeclaration
+    RandomFunctionMACIncrementalEdit.badLocal scoped_accepts).isSome,
   (FiniteCodecDifference.changed finiteScope ignoredDeclaration ignoredDeclaration).card,
-  (FiniteCodecDifference.compile finiteScope ignoredDeclaration ignoredDeclaration scoped_accepts).isSome)
+  (FiniteCodecDifference.compile finiteScope ignoredDeclaration ignoredDeclaration
+    scoped_accepts).isSome)
 
 end Foundation.Symmetric.RandomFunctionMACAutomaticEdit

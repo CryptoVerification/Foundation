@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.ProgramTransformation
-import Foundation.Crypto.Semantics.Machine.Security
-import Foundation.Examples.MachinePPT
+module
+
+public import Foundation.Examples.MachinePPT
+public import Foundation.Machine.ProgramTransformation
+public import Foundation.Machine.Security
+
+/-!
+# Transforming a machine program
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 
@@ -117,7 +125,8 @@ example : (Reduction.MachineProgramTransformation.guarded bitInterface).coeffici
 example : (Reduction.MachineProgramTransformation.guarded bitInterface).securityDegree = 1 := rfl
 example : (Reduction.MachineProgramTransformation.guarded bitInterface).sourceDegree = 2 := rfl
 
-example : (Reduction.id bitGoal).PreservesAdmissibility bitInterface.pptClass bitInterface.pptClass :=
+example : (Reduction.id bitGoal).PreservesAdmissibility bitInterface.pptClass
+    bitInterface.pptClass :=
   (Reduction.MachineProgramTransformation.guarded bitInterface).preservesAdmissibility
 
 example : PolynomialTime (GuardedCompiler.rawCompile randomOutputBit) :=
@@ -131,7 +140,8 @@ example : ((Reduction.MachineProgramTransformation.guarded bitInterface).comp
       GuardedCompiler.rawCompile (GuardedCompiler.rawCompile randomOutputBit) := rfl
 
 example : ((Reduction.MachineProgramTransformation.guarded bitInterface).comp
-    (Reduction.MachineProgramTransformation.guarded bitInterface)).coefficient = 125 * (125 + 1)^2 := rfl
+    (Reduction.MachineProgramTransformation.guarded bitInterface)).coefficient =
+      125 * (125 + 1) ^ 2 := rfl
 
 example : ((Reduction.MachineProgramTransformation.guarded bitInterface).comp
     (Reduction.MachineProgramTransformation.guarded bitInterface)).securityDegree = 3 := rfl
@@ -154,8 +164,8 @@ from `PolynomiallyBounded`. This is a scalar sanity check, not a claim that a
 particular machine or ElGamal compiler is impossible. -/
 example (c k d : Nat) :
     ∃ q : Nat → Nat, PolynomiallyBounded q ∧
-      ¬ q 2 ≤ c * (1 + 1)^k * (q 1 + 1)^d := by
-  let spike := c * 2^k + 1
+      ¬ q 2 ≤ c * (1 + 1) ^ k * (q 1 + 1) ^ d := by
+  let spike := c * 2 ^ k + 1
   let q : Nat → Nat := fun m => if m = 2 then spike else 0
   refine ⟨q, ?_, ?_⟩
   · apply PolynomiallyBounded.mono (s := fun _ => spike)

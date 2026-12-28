@@ -2,59 +2,26 @@
 
 This semantic result does not assert a Foundation machine runtime bound.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSampler'
 NAMESPACE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.'
-THEOREMS = ['sampleCounts_fiber_card', 'sampleCounts_event_probability',
-            'sampleCounts_bits_event_probability', 'tableNaturalCounts_sum',
-            'tableSampleEightBits_probability', 'tableSampleEightBits_cipher_weight']
-
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
+DECLARATIONS = [
+    'sampleCounts_fiber_card', 'sampleCounts_event_probability',
+    'sampleCounts_bits_event_probability', 'tableNaturalCounts_sum',
+    'tableSampleEightBits_probability', 'tableSampleEightBits_cipher_weight',
+]
 
 
 def main():
-    prior = ROOT / 'docs/experiments/classical-bit-encryption-lean-eight-bit-boundary.json'
-    sources = dict(json.loads(prior.read_text())['source_sha256'])
-    for name, expected in sources.items():
-        if hashlib.sha256(Path(name).read_bytes()).hexdigest() != expected:
-            raise RuntimeError('Frozen boundary source changed: ' + name)
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-table-sampler-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + NAMESPACE + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        quoted = re.escape("'" + NAMESPACE + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        unexpected = set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}
-        if unexpected:
-            raise RuntimeError('Unexpected axioms: ' + repr(unexpected))
-    for path in [Path(__file__).resolve(), prior,
-                 ROOT / 'Foundation/Crypto/Semantics/Probability/ClassicalBitEightBitSampler.lean',
-                 ROOT / 'Foundation/Crypto/Semantics/Probability/ClassicalBitDyadicSampler.lean',
-                 ROOT / 'Foundation/Probability/Events.lean',
-                 ROOT / 'Foundation/Probability/Discrete.lean']:
-        sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    axioms, sources = verify(
+        __file__, MODULE, DECLARATIONS, NAMESPACE,
+        prerequisites=(
+            'classical-bit-encryption-lean-eight-bit-boundary.py',
+        ),
+    )
     print(json.dumps({
         'target_module': MODULE,
         'targeted_lake_build_passed': True,

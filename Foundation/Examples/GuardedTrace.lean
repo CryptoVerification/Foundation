@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.GuardedTrace
-import Foundation.Examples.GuardedTape
+module
+
+public import Foundation.Examples.GuardedTape
+public import Foundation.Machine.Guarded.Trace
+
+/-!
+# Traces of guarded execution
+-/
+
+public section
 
 namespace Machine.Examples
 

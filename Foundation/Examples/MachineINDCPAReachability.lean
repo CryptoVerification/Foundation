@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.INDCPAReachability
-import Foundation.Examples.BitMachineExecution
-import Foundation.Crypto.Semantics.Security.Asymptotic
+module
+
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.INDCPAReachability
+
+/-!
+# Reachability in a machine IND-CPA experiment
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

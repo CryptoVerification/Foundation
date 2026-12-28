@@ -1,9 +1,17 @@
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
-import Foundation.Examples.Relations
-import Foundation.Examples.PKE.Relation
-import Foundation.Examples.Signature.Relation
-import Foundation.Examples.ElGamal.Relation
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Foundation.Examples.ElGamal.Relation
+public import Foundation.Examples.PKE.Relation
+public import Foundation.Examples.Relations
+public import Foundation.Examples.Signature.Relation
+
+/-!
+# Resource usage in a reduction
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -52,13 +60,19 @@ example : (AdvantageBound.id.comp AdvantageBound.id).PreservesNegligible :=
 
 /-- Existing cryptographic reductions have identity advantage loss. These
 checks make no claim about preservation of their adversary classes. -/
-example : Foundation.Notions.PKE.RelationExamples.dummyReduction.loss.PreservesNegligible :=
+example : INDCCA2.cpaReduction.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
+
+/-- Embedding a CPA adversary is compatible with every choice of decryption budgets. -/
+example (before after : Nat → Nat) :
+    INDCCA2.cpaReduction.PreservesAdmissibility (AdversaryClass.all _)
+      (INDCCA2.queryClass before after) :=
+  ⟨fun family A _ => INDCCA2.admissible_cpa before after family A⟩
 
 example : Foundation.Notions.Signature.RelationExamples.dummyReduction.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
 
-example : Foundation.Constructions.ElGamal.Relations.R.loss.PreservesNegligible :=
+example : Foundation.Examples.ElGamal.Relations.R.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
 
 end Foundation.Examples.ReductionResources

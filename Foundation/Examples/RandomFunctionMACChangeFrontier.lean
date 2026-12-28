@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Oracle.ChangeFrontier
-import Foundation.Examples.RandomFunctionMACQueryFootprint
+module
 
-/-! Automatic first-change suspension for the existing four-query MAC caller.
-The input-7 edit reaches verification only after the three signing queries. -/
+public import Foundation.Examples.RandomFunctionMACQueryFootprint
+public import Foundation.Oracle.ChangeFrontier
+
+/-!
+# Suspending a MAC caller at the first changed request
+
+Automatic first-change suspension for the existing four-query MAC caller.
+The input-7 edit reaches verification only after the three signing queries.
+-/
+
+public section
+
 namespace Foundation.Symmetric.RandomFunctionMACChangeFrontier
 open Foundation.Probability CryptoOracle CryptoOracle.Program CryptoOracle.RandomOracle
 open RandomFunctionMACNativeCaller (target firstMessage secondMessage)
@@ -58,17 +67,20 @@ theorem always_reaches_change (world : Oracle (Fin 8) (Fin 256) (Table (Fin 8) (
     subst last
     exact ⟨7, _, rfl⟩
   have same := eventProb_congr_of_support ((pauseBefore {7} target).run world saved)
-    (event := atChanged) (other := fun _ => True) (fun past support => ⟨fun _ => trivial, fun _ => all past support⟩)
+    (event := atChanged) (other := fun _ => True) (fun past support =>
+      ⟨fun _ => trivial, fun _ => all past support⟩)
   rw [same]
   simp [eventProb, PMF.toOuterMeasure_apply]
 
 private theorem decoded_resume (mask : Bool)
     (past : Outcome (Fin 8) (Fin 256) (Program (Fin 8) (Fin 256) Bool) (Table (Fin 8) (Fin 256))) :
     (resumePast (Representation.oracle (codec mask))
-      (mapState (Representation.table (codec mask)) past)).map (RandomFunctionMACRepresentationGame.decode mask) =
+      (mapState (Representation.table (codec mask)) past)).map
+        (RandomFunctionMACRepresentationGame.decode mask) =
       resumePast RandomOracle.oracle past := by
   have law := Representation.decoded_run (codec mask) past.result past.state
-  have mapped := congrArg (fun p => p.map (fun last => {last with trace := past.trace ++ last.trace})) law
+  have mapped := congrArg (fun p => p.map (fun last => {last with trace :=
+        past.trace ++ last.trace})) law
   simpa only [resumePast, mapState, RandomFunctionMACRepresentationGame.decode,
     PMF.map_comp, Function.comp_def] using mapped
 
@@ -76,9 +88,12 @@ private theorem decoded_resume (mask : Bool)
 suffix outcomes. It uses the real captured candidate and shared signing cache. -/
 theorem local_decoded_repair
     (past : Outcome (Fin 8) (Fin 256) (Program (Fin 8) (Fin 256) Bool) (Table (Fin 8) (Bits 8)))
-    (reachable : past ∈ ((pauseBefore {7} target).run (Representation.oracle (codec false)) []).support) :
-    (resumePast (Representation.oracle (codec false)) past).map (RandomFunctionMACRepresentationGame.decode false) =
-      (resumePast (Representation.oracle (codec true)) past).map (RandomFunctionMACRepresentationGame.decode true) := by
+    (reachable : past ∈ ((pauseBefore {7} target).run (Representation.oracle
+          (codec false)) []).support) :
+    (resumePast (Representation.oracle (codec false)) past).map
+      (RandomFunctionMACRepresentationGame.decode false) =
+      (resumePast (Representation.oracle (codec true)) past).map
+        (RandomFunctionMACRepresentationGame.decode true) := by
   have encoded := Representation.run (codec false) (pauseBefore {7} target) []
   simp only [Representation.table, List.map_nil] at encoded
   rw [← encoded, PMF.mem_support_map_iff] at reachable
@@ -86,8 +101,10 @@ theorem local_decoded_repair
   have disjoint : Disjoint (pauseBefore ({7} : Finset (Fin 8)) target).footprint {7} := by
     rw [automatic_cut]
     exact pauseAfter_unaffected 3 target {7} RandomFunctionMACQueryFootprint.first_three_unaffected
-  generalize prefix_eq : pauseBefore ({7} : Finset (Fin 8)) target = prefixProgram at supported disjoint
-  have states : Representation.table (codec false) plain.state = Representation.table (codec true) plain.state := by
+  generalize prefix_eq : pauseBefore ({7} : Finset (Fin 8)) target =
+    prefixProgram at supported disjoint
+  have states : Representation.table (codec false) plain.state =
+    Representation.table (codec true) plain.state := by
     apply Representation.table_eq_of_agree
     intro input response member
     have effect := Representation.plain_entries_in_set prefixProgram
@@ -102,8 +119,10 @@ theorem local_decoded_repair
 
 /-- Assemble the complete decoded-game repair from the local frontier laws. -/
 theorem assembled_decoded_repair :
-    (target.run (Representation.oracle (codec false)) []).map (RandomFunctionMACRepresentationGame.decode false) =
-      (target.run (Representation.oracle (codec true)) []).map (RandomFunctionMACRepresentationGame.decode true) := by
+    (target.run (Representation.oracle (codec false)) []).map
+      (RandomFunctionMACRepresentationGame.decode false) =
+      (target.run (Representation.oracle (codec true)) []).map
+        (RandomFunctionMACRepresentationGame.decode true) := by
   apply repair_observation_at_frontier {7} target
   · intro request untouched state
     exact Representation.oracle_congr_at _ _ request

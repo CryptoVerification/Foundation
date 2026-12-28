@@ -1,12 +1,21 @@
-import Mathlib.Tactic
+module
 
-/-! A finite, mixed-scope rewinding benchmark.
+public import Mathlib.Algebra.Order.Field.Rat
+
+import Mathlib.Tactic.Linarith
+
+/-!
+# Measuring rewinding across scopes
+
+A finite, mixed-scope rewinding benchmark.
 
 The transition system models a fixed guessing policy, not all cryptographic
 simulators. General history compression, almost-sure absorption, and the
 Schnorr embedding are discussed separately in the research note. The local
 arithmetic and the strict affine-certificate gap are checked here.
 -/
+
+@[expose] public section
 
 namespace Foundation.Examples.CrossingRewindingCost
 

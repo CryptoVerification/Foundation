@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.StructuralCartesianCategoryCritical
+module
 
-/-! Typed classification and resolution of root/root and rigid proper-site
+public import Foundation.Logic.Polygraph.StructuralCartesianCategoryCritical
+
+/-!
+# Resolving typed categorical peaks
+
+Typed classification and resolution of root/root and rigid proper-site
 peaks for association and the two units. Variable-site and separated overlaps
 are handled by existing argument/exchange diagrams, not classified here.
-Other cartesian roots, including unitIdentity, are outside this fragment. -/
+Other cartesian roots, including unitIdentity, are outside this fragment.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.CategoryCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 inductive RootRule : {a b : Shape Atom} → Wire a b → Wire a b → Type where
   | assoc {a b c d} (p : Wire a b) (q : Wire b c) (r : Wire c d) :
@@ -84,33 +92,57 @@ def resolve {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r) : Resoluti
       cases first with
       | assoc p q r =>
           cases second with
-          | assoc p q r => exact ⟨_, .refl _, .refl _, none, by change 1 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
+          | assoc p q r =>
+              exact ⟨_, .refl _, .refl _, none,
+                by change 1 ≤ 3; omega, by change 1 ≤ 3; omega,
+                by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
           | rightUnit p =>
-              exact ⟨_, .step (.seqRight _ (rightUnit _)), .refl _, some ⟨3, by decide⟩, by change 2 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
+              exact ⟨_, .step (.seqRight _ (rightUnit _)), .refl _,
+                some ⟨3, by decide⟩, by change 2 ≤ 3; omega, by change 1 ≤ 3; omega, by
+                change True; exact True.intro, by change True; exact True.intro,
                 (rightUnitCell _ _).trans (Four.rightUnit _).symm⟩
       | leftUnit p =>
           cases second with
-          | leftUnit p => exact ⟨_, .refl _, .refl _, none, by change 1 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
+          | leftUnit p =>
+              exact ⟨_, .refl _, .refl _, none,
+                by change 1 ≤ 3; omega, by change 1 ≤ 3; omega,
+                by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
           | rightUnit p =>
-              exact ⟨_, .refl _, .refl _, some ⟨4, by decide⟩, by change 1 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro, Four.comp (unitCell _) (.refl _)⟩
+              exact ⟨_, .refl _, .refl _, some ⟨4, by decide⟩,
+                by change 1 ≤ 3; omega, by change 1 ≤ 3; omega,
+                by change True; exact True.intro, by change True; exact True.intro,
+                Four.comp (unitCell _) (.refl _)⟩
       | rightUnit p =>
           cases second with
-          | rightUnit p => exact ⟨_, .refl _, .refl _, none, by change 1 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
+          | rightUnit p =>
+              exact ⟨_, .refl _, .refl _, none,
+                by change 1 ≤ 3; omega, by change 1 ≤ 3; omega,
+                by change True; exact True.intro, by change True; exact True.intro, .refl _⟩
           | assoc p q r =>
-              exact ⟨_, .refl _, .step (.seqRight _ (rightUnit _)), some ⟨3, by decide⟩, by change 1 ≤ 3; omega, by change 2 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
+              exact ⟨_, .refl _, .step (.seqRight _ (rightUnit _)),
+                some ⟨3, by decide⟩, by change 1 ≤ 3; omega, by change 2 ≤ 3; omega, by
+                change True; exact True.intro, by change True; exact True.intro,
                 (Four.rightUnit _).trans (rightUnitCell _ _).symm⟩
           | leftUnit p =>
-              exact ⟨_, .refl _, .refl _, some ⟨4, by decide⟩, by change 1 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro, Four.comp (unitCell _).symm (.refl _)⟩
+              exact ⟨_, .refl _, .refl _, some ⟨4, by decide⟩,
+                by change 1 ≤ 3; omega, by change 1 ≤ 3; omega,
+                by change True; exact True.intro, by change True; exact True.intro,
+                Four.comp (unitCell _).symm (.refl _)⟩
   | assocNested p q r inner =>
       cases inner with
       | assoc p q r =>
           exact ⟨_, .step (associate _ _ _), two (associate _ _ _) (.seqRight _ (associate _ _ _)),
-            some ⟨0, by decide⟩, by change 2 ≤ 3; omega, by change 3 ≤ 3; omega, by change True; exact True.intro, by change True ∧ True; exact ⟨True.intro, True.intro⟩, pentagonCell _ _ _ _⟩
+            some ⟨0, by decide⟩, by change 2 ≤ 3; omega, by change 3 ≤ 3; omega, by
+              change True; exact True.intro, by change True ∧ True; exact ⟨True.intro, True.intro⟩,
+                pentagonCell _ _ _ _⟩
       | leftUnit p =>
-          exact ⟨_, .step (leftUnit _), .refl _, some ⟨1, by decide⟩, by change 2 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
+          exact ⟨_, .step (leftUnit _), .refl _, some ⟨1, by decide⟩, by change 2 ≤ 3; omega, by
+            change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
             (leftUnitCell _ _).trans (Four.rightUnit _).symm⟩
       | rightUnit p =>
-          exact ⟨_, .step (.seqRight _ (leftUnit _)), .refl _, some ⟨2, by decide⟩, by change 2 ≤ 3; omega, by change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
+          exact ⟨_, .step (.seqRight _ (leftUnit _)), .refl _,
+            some ⟨2, by decide⟩, by change 2 ≤ 3; omega, by
+            change 1 ≤ 3; omega, by change True; exact True.intro, by change True; exact True.intro,
             (middleUnitCell _ _).trans (Four.rightUnit _).symm⟩
   | leftNested p inner => cases inner
   | rightNested p inner => cases inner

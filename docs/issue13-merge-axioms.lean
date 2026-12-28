@@ -1,4 +1,6 @@
-import Foundation.Constructions.Symmetric.SecretPrefixMACGoal
+module
+
+import Foundation.Symmetric.SecretPrefixMAC.Goal
 
 #print axioms Foundation.Symmetric.SecretPrefixMAC.MergeJoint.run_public
 #print axioms Foundation.Symmetric.SecretPrefixMAC.MergeJoint.run_backend

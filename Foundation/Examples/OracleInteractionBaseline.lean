@@ -1,16 +1,24 @@
-import Foundation.Crypto.Semantics.Oracle.InteractionRules
+module
 
-/-! Ordinary context congruence for mixed query/record/refresh interchange.
+public import Foundation.Oracle.InteractionRules
+
+/-!
+# Context congruence for mixed oracle interactions
+
+Ordinary context congruence for mixed query/record/refresh interchange.
 The local probability facts are shared. No Cell or certificate is imported.
 -/
+
+public section
+
 namespace CryptoOracle.ProofEdits.Interaction.Baseline
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 variable {Input Tag : Type} [DecidableEq Input] [Fintype Tag] [Nonempty Tag]
 
 theorem exchange_context (front suffix : List (Action Input)) (first second : Action Input)
     (allowed : independent first second = true) (state : State Input Tag) :
-    run (front ++ first :: second :: suffix) state = run (front ++ second :: first :: suffix) state := by
+    run (front ++ first :: second :: suffix) state =
+      run (front ++ second :: first :: suffix) state := by
   rw [run_append, run_append]
   congr 1
   funext intermediate
@@ -18,7 +26,8 @@ theorem exchange_context (front suffix : List (Action Input)) (first second : Ac
   rw [← PMF.bind_bind, step_exchange first second allowed]
   exact PMF.bind_bind _ _ _
 
-theorem mixed_block (message coordinate : Input) (different : message ≠ coordinate) (state : State Input Tag) :
+theorem mixed_block (message coordinate : Input) (different : message ≠ coordinate)
+    (state : State Input Tag) :
     run [.refresh coordinate, .record message, .query message] state =
       run [.query message, .record message, .refresh coordinate] state := by
   calc

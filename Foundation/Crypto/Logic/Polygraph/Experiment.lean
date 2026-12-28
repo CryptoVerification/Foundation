@@ -1,8 +1,17 @@
-import Foundation.Crypto.Logic.General.Execution
+module
 
-/-! Changing the advantage observed by a security object leaves its actual
+public import Foundation.Crypto.Logic.General.Execution
+
+/-!
+# Changing the observed advantage of an experiment
+
+Changing the advantage observed by a security object leaves its actual
 machine, admissibility, and execution interface in place. This construction
-asserts no security: each reduction must separately prove its advantage bound. -/
+asserts no security: each reduction must separately prove its advantage bound.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.Polygraph
@@ -10,7 +19,6 @@ namespace CryptoLogic.Polygraph
 open General
 open scoped ENNReal
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 namespace Experiment
 

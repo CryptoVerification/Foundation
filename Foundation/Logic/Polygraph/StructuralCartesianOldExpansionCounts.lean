@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.StructuralCartesianOldExpansion
+module
 
-/-! A uniform bound on actual new-root occurrences, including formal inverse
+public import Foundation.Logic.Polygraph.StructuralCartesianOldExpansion
+
+/-!
+# Counting product-law steps in expanded wiring paths
+
+A uniform bound on actual new-root occurrences, including formal inverse
 uses, for every contextual old step and every old proof track. Context payload
-and proof/circuit bytes are excluded. No claim of forward simulation is made. -/
+and proof/circuit bytes are excluded. No claim of forward simulation is made.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.BoundedOld
 open Foundation.Logic.Polygraph
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 def steps {A : Type} {R : A → A → Type} : {a b : A} → Track R a b → Nat
   | _, _, .refl _ => 0
@@ -19,7 +27,8 @@ theorem steps_map {A B : Type} {R : A → A → Type} {S : B → B → Type}
     steps (path.map f maps) = steps path := by
   induction path <;> simp_all only [Track.map, steps]
 
-theorem toTrack_steps {a b : Shape Atom} {p q : Wire a b} (proof : Cell p q) : steps proof.toTrack = roots proof := by
+theorem toTrack_steps {a b : Shape Atom} {p q : Wire a b} (proof : Cell p q) :
+    steps proof.toTrack = roots proof := by
   induction proof with
   | refl => rfl
   | root => rfl
@@ -41,19 +50,23 @@ theorem expandStep_roots {a b : Shape Atom} {p q : Wire a b} (change : Rewrite.S
     roots (expandStep change) ≤ 20 := by
   induction change with
   | root root => exact roots_bounded root
-  | seqLeft child fixed ih | tensorLeft child fixed ih => simpa only [expandStep, roots, Nat.add_zero] using ih
-  | seqRight fixed child ih | tensorRight fixed child ih => simpa only [expandStep, roots, Nat.zero_add] using ih
+  | seqLeft child fixed ih | tensorLeft child fixed ih =>
+    simpa only [expandStep, roots, Nat.add_zero] using ih
+  | seqRight fixed child ih | tensorRight fixed child ih =>
+    simpa only [expandStep, roots, Nat.zero_add] using ih
 
 theorem expandStep_steps {a b : Shape Atom} {p q : Wire a b} (change : Rewrite.Step p q) :
     steps (expandStep change).toTrack ≤ 20 := by rw [toTrack_steps]; exact expandStep_roots change
 
-def expandTrack {a b : Shape Atom} : {p q : Wire a b} → Track (fun x y => Rewrite.Step x y) p q → ProofTrack p q
+def expandTrack {a b : Shape Atom} : {p q : Wire a b} → Track (fun x y =>
+    Rewrite.Step x y) p q → ProofTrack p q
   | _, _, .refl p => .refl p
   | _, _, .step change => (expandStep change).toTrack
   | _, _, .comp first second => .comp (expandTrack first) (expandTrack second)
   | _, _, .inv child => .inv (expandTrack child)
 
-theorem expandTrack_steps {a b : Shape Atom} {p q : Wire a b} (path : Track (fun x y => Rewrite.Step x y) p q) :
+theorem expandTrack_steps {a b : Shape Atom} {p q : Wire a b} (path : Track (fun x y =>
+      Rewrite.Step x y) p q) :
     steps (expandTrack path) ≤ 20 * steps path := by
   induction path with
   | refl => exact Nat.le_refl 0

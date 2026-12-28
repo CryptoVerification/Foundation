@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Security.Reduction
-import Foundation.Examples.Relations
-import Foundation.Examples.PKE.Relation
-import Foundation.Examples.Signature.Relation
-import Foundation.Examples.ElGamal.Relation
+module
+
+public import Foundation.Crypto.Semantics.Security.INDCCA2
+public import Foundation.Examples.ElGamal.Relation
+public import Foundation.Examples.PKE.Relation
+public import Foundation.Examples.Relations
+public import Foundation.Examples.Signature.Relation
+
+/-!
+# Asymptotic security under a reduction
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.AsymptoticReduction
 
@@ -58,26 +66,15 @@ example (hQ : SecureOnWithin Foundation.Examples.Relations.B
     (dummyReduction.preservesAdmissibility_allTarget (AdversaryClass.all _))
     AdvantageBound.id_preservesNegligible hQ
 
-/-- The next three checks use unrestricted adversary classes. They state
-transport implications and do not establish PPT security. -/
-theorem cpaOfCca2
-    (hCCA2 : SecureOnWithin
-      (INDCCA2 Foundation.Notions.PKE.Examples.Plain
-        Foundation.Notions.PKE.CCAExamples.dummySemantics)
-      (AdversaryClass.all _)
-      (Foundation.Notions.PKE.RelationExamples.dummyReduction.mapFamily
-        Foundation.Notions.PKE.Examples.fixedSchemeFamily)) :
-    SecureOnWithin
-      (INDCPA Foundation.Notions.PKE.Examples.Plain
-        Foundation.Notions.PKE.Examples.dummySemantics)
-      (AdversaryClass.all _)
-      Foundation.Notions.PKE.Examples.fixedSchemeFamily := by
-  let R := Foundation.Notions.PKE.RelationExamples.dummyReduction
-  exact R.secureOnWithin (AdversaryClass.all _) (AdversaryClass.all _)
-    Foundation.Notions.PKE.Examples.fixedSchemeFamily
-    (R.preservesAdmissibility_allTarget (AdversaryClass.all _))
-    AdvantageBound.id_preservesNegligible hCCA2
+open Foundation.Probability
 
+/-- Pull any chosen resource class back to the CPA families that use no decryption. -/
+theorem cpaOfCca2 (F : Nat → PKE ProbComp) (C : AdversaryClass INDCCA2)
+    (h : SecureOnWithin INDCCA2 C F) :
+    SecureOnWithin (INDCPA ProbComp concreteINDCPASemantics) (INDCCA2.cpaClass C) F :=
+  INDCCA2.cpa_secure C h
+
+/-- The next two checks use unrestricted adversary classes. -/
 theorem eufOfStrongEuf
     (hStrong : SecureOnWithin
       (StrongEUFCMA Foundation.Notions.Signature.Examples.Plain
@@ -98,17 +95,17 @@ theorem eufOfStrongEuf
 
 theorem elGamalOfDDH
     (hDDH : SecureOnWithin
-      (DDH Id Foundation.Constructions.ElGamal.Relations.Sddh)
+      (DDH Id Foundation.Examples.ElGamal.Relations.Sddh)
       (AdversaryClass.all _)
-      (Foundation.Constructions.ElGamal.Relations.R.mapFamily
-        Foundation.Constructions.ElGamal.Relations.Ifam)) :
+      (Foundation.Examples.ElGamal.Relations.R.mapFamily
+        Foundation.Examples.ElGamal.Relations.Ifam)) :
     SecureOnWithin
-      (ElGamalINDCPA Id Foundation.Constructions.ElGamal.Relations.Sind)
+      (ElGamalINDCPA Id Foundation.Examples.ElGamal.Relations.Sind)
       (AdversaryClass.all _)
-      Foundation.Constructions.ElGamal.Relations.Ifam := by
-  let R := Foundation.Constructions.ElGamal.Relations.R
+      Foundation.Examples.ElGamal.Relations.Ifam := by
+  let R := Foundation.Examples.ElGamal.Relations.R
   exact R.secureOnWithin (AdversaryClass.all _) (AdversaryClass.all _)
-    Foundation.Constructions.ElGamal.Relations.Ifam
+    Foundation.Examples.ElGamal.Relations.Ifam
     (R.preservesAdmissibility_allTarget (AdversaryClass.all _))
     AdvantageBound.id_preservesNegligible hDDH
 

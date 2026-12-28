@@ -1,17 +1,25 @@
-import Foundation.Crypto.Meta.General.CertifiedPipeline
-import Foundation.Crypto.Logic.General.Backends
+module
 
-/-! Variable-depth certified chains on the actual native machine. Appending
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Meta.General.CertifiedPipeline
+
+/-!
+# Certified compiler chains of variable depth
+
+Variable-depth certified chains on the actual native machine. Appending
 halts preserves all transitions, including random branches, for any protocol
 adapter. Code length grows with depth while its time certificate is unchanged.
 Parameter-indexed emitted syntax is not silently called a uniform program;
-here an explicit elimination theorem supplies the original fixed program. -/
+here an explicit elimination theorem supplies the original fixed program.
+-/
+
+@[expose] public section
+
 open Crypto (Compiler)
 
 namespace CryptoLogic.General.CertifiedPipeline.Examples
 open CryptoLogic.General.Backends
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 variable (X : CryptoLogic.SecurityObject.{u, v, w})
 
 noncomputable def suffixHalt : CertifiedTransform (nativeObject X) (nativeObject X) where
@@ -21,7 +29,8 @@ noncomputable def suffixHalt : CertifiedTransform (nativeObject X) (nativeObject
     code := List.append (W.code : Machine.Program) [Machine.Instruction.halt]
     resources := W.resources
     executes := ⟨W.executes.1, fun input =>
-      (Machine.haltsWithin_append_halt_iff W.code input (W.resources input.length)).mpr (W.executes.2 input)⟩
+      (Machine.haltsWithin_append_halt_iff W.code input (W.resources input.length)).mpr
+        (W.executes.2 input)⟩
     realizes := by
       exact (Machine.MachineAdversaryInterface.realizeFamily_append_halt
         X.interface F W.code W.resources).trans W.realizes
@@ -31,11 +40,13 @@ noncomputable def suffixHalt : CertifiedTransform (nativeObject X) (nativeObject
 noncomputable def stage (_i : Nat) := suffixHalt X
 
 theorem emitted (program : Machine.Program) (depth : Nat) :
-    (compiler (stage X) depth).run program = program ++ List.replicate depth Machine.Instruction.halt := by
+    (compiler (stage X) depth).run program = program ++
+      List.replicate depth Machine.Instruction.halt := by
   induction depth with
-  | zero => simp only [compiler, Compiler.run, List.replicate_zero, List.append_nil]
+  | zero => exact (List.append_nil program).symm
   | succ depth ih =>
-      change List.append ((compiler (stage X) depth).run program : Machine.Program) [Machine.Instruction.halt] = _
+      change List.append ((compiler (stage X) depth).run program : Machine.Program)
+        [Machine.Instruction.halt] = _
       rw [ih, List.replicate_succ']
       exact List.append_assoc _ _ _
 
@@ -71,7 +82,8 @@ theorem eliminate (program : Machine.Program) (depth : Nat) (input : List Bool) 
   induction depth with
   | zero => rfl
   | succ depth ih =>
-      change Machine.evalWithin (List.append ((compiler (stage X) depth).run program : Machine.Program) [Machine.Instruction.halt]) input fuel = _
+      change Machine.evalWithin (List.append ((compiler (stage X) depth).run
+          program : Machine.Program) [Machine.Instruction.halt]) input fuel = _
       exact (Machine.evalWithin_append_halt _ input fuel).trans ih
 
 end CryptoLogic.General.CertifiedPipeline.Examples

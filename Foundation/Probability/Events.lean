@@ -1,7 +1,16 @@
-import Foundation.Probability.Discrete
+module
 
-/-! Distribution facts independent of a scheme, tag representation or machine.
-Semantic maps do not assert any runtime cost for their host functions. -/
+public import Foundation.Probability.Discrete
+
+/-!
+# Probabilities of events and observations
+
+Distribution facts independent of a scheme, tag representation or machine. Semantic maps do not
+assert any runtime cost for their host functions.
+-/
+
+public section
+
 namespace Foundation.Probability
 open scoped ENNReal
 
@@ -29,24 +38,14 @@ theorem uniform_guess {α : Type*} [Fintype α] [Nonempty α] (a : α) :
   classical
   simp [eventProb, uniform, Set.indicator_apply]
 
-/-- Equality of continuations is required only on reachable branches. -/
-theorem bind_congr_of_support {α β : Type*} (p : PMF α) (f g : α → PMF β)
-    (h : ∀ a ∈ p.support, f a = g a) : p.bind f = p.bind g := by
-  ext b
-  simp only [PMF.bind_apply]
-  apply tsum_congr
-  intro a
-  by_cases ha : p a = 0
-  · simp [ha]
-  · rw [h a ((PMF.mem_support_iff _ _).mpr ha)]
-
 /-- A supported branch of an exact mixture has a matching supported
 observation in the target law. This transfers state predicates, not branch
 probabilities; the observation may deliberately forget a transcript. -/
 theorem support_witness_of_mixture_map_eq {Index Source Target Observation : Type*}
     (mixture : PMF Index) (branches : Index → PMF Source) (target : PMF Target)
     (observeSource : Source → Observation) (observeTarget : Target → Observation)
-    (same : mixture.bind (fun index => (branches index).map observeSource) = target.map observeTarget)
+    (same : mixture.bind (fun index => (branches index).map observeSource) =
+      target.map observeTarget)
     (index : Index) (selected : index ∈ mixture.support) (source : Source)
     (reachable : source ∈ (branches index).support) :
     ∃ result ∈ target.support, observeTarget result = observeSource source := by

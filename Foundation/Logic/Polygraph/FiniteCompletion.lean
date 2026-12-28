@@ -1,9 +1,18 @@
-import Foundation.Logic.Polygraph.FiniteConfluence
+module
 
-/-! Full coherence for reversible typed composition paths, derived from the
+public import Foundation.Logic.Polygraph.FiniteConfluence
+
+/-!
+# Coherent completion of reversible typed circuits
+
+Full coherence for reversible typed composition paths, derived from the
 finite schematic basis. Components merely fix the common terminal expression;
 all comparisons are returned as Finite.Cell4 data on the original raw paths.
-No normalizing-square generator is used. -/
+No normalizing-square generator is used.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Composition.Finite
 
 universe u v

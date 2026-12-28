@@ -1,31 +1,47 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathCompatibility
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathNaturalitySupport
+module
 
-/-! Guard-preserving higher compatibility with empty and multi-step residuals.
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathNaturalitySupport
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathCompatibility
+
+/-!
+# Guard contracts for wire path compatibility
+
+Guard-preserving higher compatibility with empty and multi-step residuals.
 Residual support may shrink; the generated comparison still retains exactly
-all source-track requirements, including when a rule is erased. -/
+all source-track requirements, including when a rule is erased.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.WirePass.PathResidual
 open Foundation.Logic.Polygraph
 variable {Box Requirement Budget Rule SourceRule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {original : Rule → Relator signature}
 variable {sourceRules : SourceRule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 
-theorem embeddedTrack_support (contract : Contract sourceRules original) {a b} {p q : Circuit signature a b}
-    (path : RewriteTrack (relators := sourceRules) p q) : (embeddedTrack contract path).support = path.support := by
-  induction path <;> simp_all only [embeddedTrack, FourPathNaturality.replace, RewriteTrack.support, embedStep_support, id_eq]
+theorem embeddedTrack_support (contract : Contract sourceRules original) {a b}
+    {p q : Circuit signature a b}
+    (path : RewriteTrack (relators := sourceRules) p q) :
+      (embeddedTrack contract path).support = path.support := by
+  induction path <;> simp_all only [embeddedTrack, FourPathNaturality.replace, RewriteTrack.support,
+    embedStep_support, id_eq]
 
-theorem residualTrack_covered (contract : Contract sourceRules original) {a b} {p q : Circuit signature a b}
-    (path : RewriteTrack (relators := sourceRules) p q) : (residualTrack contract path).support ⊆ path.support := by
+theorem residualTrack_covered (contract : Contract sourceRules original) {a b}
+    {p q : Circuit signature a b}
+    (path : RewriteTrack (relators := sourceRules) p q) :
+      (residualTrack contract path).support ⊆ path.support := by
   induction path with
-  | refl => simp only [residualTrack, FourPathNaturality.replace, RewriteTrack.support, output_needs]; exact Finset.Subset.refl _
+  | refl => simp only [residualTrack, FourPathNaturality.replace, RewriteTrack.support,
+    output_needs]; exact Finset.Subset.refl _
   | step change => exact residualStep_covered contract change
   | comp first second one two => exact Finset.union_subset_union one two
   | inv child ih => exact ih
 
-theorem square_support (contract : Contract sourceRules original) {a b} {p q : Circuit signature a b}
-    (change : Step sourceRules p q) : Homotopy.support (square contract change) = change.support := by
+theorem square_support (contract : Contract sourceRules original) {a b}
+    {p q : Circuit signature a b}
+    (change : Step sourceRules p q) : Homotopy.support (square contract change) =
+      change.support := by
   apply Finset.Subset.antisymm
   · induction change with
     | root primitive => cases primitive; exact (contract.square_support _).le
@@ -36,9 +52,10 @@ theorem square_support (contract : Contract sourceRules original) {a b} {p q : C
         have hq := child.boundaries.2.trans hg
         have hc := ih.trans hg
         have hr := (residualStep_covered contract child).trans hg
-        simp only [square, Homotopy.support, Homotopy.whisker_support, Placement.track_support,
-          Placement.map_support, RewriteTrack.support]
-        first | rw [PathExchange.seq_support] | rw [PathExchange.tensor_support]
+        simp only [square, Homotopy.support, RewriteTrack.support]
+        erw [Homotopy.whisker_support]
+        first | erw [PathExchange.seq_support] | erw [PathExchange.tensor_support]
+        repeat' first | erw [Placement.track_support] | erw [Placement.map_support]
         simp only [Placement.needs, witness_support, embedStep_support, output_needs, Step.support]
         clear ih
         repeat' first | assumption | apply Finset.union_subset
@@ -49,9 +66,10 @@ theorem square_support (contract : Contract sourceRules original) {a b} {p q : C
         have hq := child.boundaries.2.trans hg
         have hc := ih.trans hg
         have hr := (residualStep_covered contract child).trans hg
-        simp only [square, Homotopy.support, Homotopy.whisker_support, Placement.track_support,
-          Placement.map_support, RewriteTrack.support]
-        first | rw [TrackExchange.seqLeft_support] | rw [TrackExchange.tensorLeft_support]
+        simp only [square, Homotopy.support, RewriteTrack.support]
+        erw [Homotopy.whisker_support]
+        first | erw [TrackExchange.seqLeft_support] | erw [TrackExchange.tensorLeft_support]
+        repeat' first | erw [Placement.track_support] | erw [Placement.map_support]
         simp only [Placement.needs, witness_support, embedStep_support, output_needs, Step.support]
         clear ih
         repeat' first | assumption | apply Finset.union_subset
@@ -63,12 +81,17 @@ theorem square_support (contract : Contract sourceRules original) {a b} {p q : C
 def exactTrackSquare (contract : Contract sourceRules original) {a b} {p q : Circuit signature a b}
     (path : RewriteTrack (relators := sourceRules) p q) :
     { cell : Homotopy (.comp (embeddedTrack contract path) (witness (original := original) q))
-        (.comp (witness (original := original) p) (residualTrack contract path)) // cell.support = path.support } := by
+        (.comp (witness (original := original) p) (residualTrack contract path)) // cell.support =
+          path.support } := by
   refine ⟨trackSquare contract path, ?_⟩
-  change Homotopy.support (FourPathNaturality.natural id output (fun change => .step (embedStep contract change))
-    (fun change => residualStep contract change) (witness (original := original)) (fun change => square contract change) path) = _
-  have result := PathNaturality.natural_support (relators := rules original) (sourceRules := sourceRules)
-    id output (fun change => .step (embedStep contract change)) (fun change => residualStep contract change)
+  change Homotopy.support (FourPathNaturality.natural id output (fun change =>
+      .step (embedStep contract change))
+    (fun change => residualStep contract change) (witness (original := original)) (fun change =>
+        square contract change) path) = _
+  have result := PathNaturality.natural_support (relators :=
+    rules original) (sourceRules := sourceRules)
+    id output (fun change => .step (embedStep contract change)) (fun change =>
+      residualStep contract change)
     (witness (original := original)) (fun change => square contract change) ∅
     (fun track => by
       change (embeddedTrack contract track).support ⊆ _
@@ -76,7 +99,8 @@ def exactTrackSquare (contract : Contract sourceRules original) {a b} {p q : Cir
     (fun track => by
       change (residualTrack contract track).support ⊆ _
       exact (residualTrack_covered contract track).trans Finset.subset_union_left)
-    (fun circuit => (witness_support (original := original) circuit).trans (Finset.union_empty _).symm)
+    (fun circuit => (witness_support (original := original) circuit).trans
+      (Finset.union_empty _).symm)
     (fun change => (square_support contract change).trans (Finset.union_empty _).symm) path
   exact result.trans (Finset.union_empty _)
 
@@ -92,13 +116,18 @@ theorem repaired_joint {State Context : Type} {old updated : Requirement → Pro
       (CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.fresh path.support changed))
     (law : Foundation.Probability.ProbComp (Context × (State × Bundle Value a))) :
     ∃ left : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds updated p.needs,
-    ∃ right : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds updated (output q).needs,
-      law.bind (fun past => (evaluate model.base p left past.2.1 past.2.2).map (fun next => (past, next))) =
-        law.bind (fun past => (evaluate model.base (output q) right past.2.1 past.2.2).map (fun next => (past, next))) := by
+    ∃ right : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds
+      updated (output q).needs,
+      law.bind (fun past => (evaluate model.base p left past.2.1 past.2.2).map
+        (fun next => (past, next))) =
+        law.bind (fun past => (evaluate model.base (output q) right past.2.1 past.2.2).map
+          (fun next => (past, next))) := by
   let comparison := exactTrackSquare contract path
-  have valid : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds updated (Homotopy.support comparison.val) := by
+  have valid : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds updated
+    (Homotopy.support comparison.val) := by
     rw [comparison.property]
-    exact CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.repair cached unchanged rechecked
+    exact CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.repair
+      cached unchanged rechecked
   let route : RewriteTrack (relators := rules original) p (output q) :=
     .comp (embeddedTrack contract path) (witness (original := original) q)
   let guard := valid.restrict (Homotopy.boundaries comparison.val).1

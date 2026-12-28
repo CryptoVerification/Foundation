@@ -1,13 +1,21 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.NativeMaskReductionBackend
+module
 
-/-! Concrete inhabitants of both registered reduction branches. Each uses a
+public import Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionBackend
+
+/-!
+# Examples of registered native mask reductions
+
+Concrete inhabitants of both registered reduction branches. Each uses a
 single fixed finite observer program for every public parameter. No security
-assumption about the challenge generator is needed for execution membership. -/
+assumption about the challenge generator is needed for execution membership.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.NativeMaskReduction
 open Machine Foundation.Probability Foundation.Symmetric
 open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General
-set_option backward.isDefEq.respectTransparency false
 variable (G : Generator) (F : InstanceFamily G.prgGoal) (branch : Bool)
     (hWidth : PolynomiallyBounded G.outputLength)
 
@@ -21,7 +29,8 @@ noncomputable def randomWitness :=
 
 theorem firstWitness_code : (firstWitness G F branch hWidth).code = NativeObservers.firstCode := rfl
 
-theorem randomWitness_code : (randomWitness G F branch hWidth).code = NativeObservers.randomCode := rfl
+theorem randomWitness_code : (randomWitness G F branch hWidth).code =
+    NativeObservers.randomCode := rfl
 
 theorem firstWitness_queries : (firstWitness G F branch hWidth).resources.2 = (fun _ => 1) := rfl
 

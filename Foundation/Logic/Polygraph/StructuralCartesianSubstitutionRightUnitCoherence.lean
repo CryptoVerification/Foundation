@@ -1,12 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianRightUnitPasting
+module
 
-/-! Right unit of the retained routing-substitution calculation. This follows
+public import Foundation.Logic.Polygraph.StructuralCartesianRightUnitPasting
+
+/-!
+# The right unit of routing substitution
+
+Right unit of the retained routing-substitution calculation. This follows
 the actual identityNormal path in the second operand, then the actual
-seqNormal path. Recursive endpoint corrections have zero rewrite leaves. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SubstitutionRightUnit
+seqNormal path. Recursive endpoint corrections have zero rewrite leaves.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.SubstitutionRightUnit
 open TypedRouting AssociatorPaths
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 local infixr:70 " ⊙ " => Track.comp
@@ -14,7 +23,8 @@ local infixr:70 " ⊙ " => Track.comp
 def unitLayout {a b : Shape Atom} (layout : Layout a b) : Layout a b :=
   substitute (a := a) (b := b) (c := b) layout (universal b)
 
-theorem unitLayout_eq {a b : Shape Atom} (layout : Layout a b) : unitLayout (a := a) (b := b) layout = layout :=
+theorem unitLayout_eq {a b : Shape Atom} (layout : Layout a b) :
+    unitLayout (a := a) (b := b) layout = layout :=
   map_universal b layout
 
 def correction {a : Shape Atom} : {b : Shape Atom} → (layout : Layout a b) →
@@ -23,7 +33,8 @@ def correction {a : Shape Atom} : {b : Shape Atom} → (layout : Layout a b) →
   | .unit, _ => .refl (Wire.discard a)
   | .pair b c, layout => ProjectedTrackNaturality.forkPaths
       (correction layout.1 ⊙ ProjectedSubstitution.correction .left layout.1 layout.2 (universal b))
-      (correction layout.2 ⊙ ProjectedSubstitution.correction .right layout.2 layout.1 (universal c))
+      (correction layout.2 ⊙ ProjectedSubstitution.correction .right layout.2
+        layout.1 (universal c))
 
 theorem correction_count {a b : Shape Atom} (layout : Layout a b) :
     stepCount (correction (a := a) (b := b) layout) = 0 := by
@@ -31,8 +42,12 @@ theorem correction_count {a b : Shape Atom} (layout : Layout a b) :
   | atom => rfl
   | unit => rfl
   | pair b c ih₁ ih₂ =>
-      simp only [correction, SubstitutionUnit.fork_count, stepCount, ih₁ layout.1, ih₂ layout.2,
-        ProjectedSubstitution.correction_count, Nat.zero_add]
+      rw [correction]
+      apply SubstitutionUnit.fork_count_eq_zero
+      · exact congrArg₂ Nat.add (ih₁ layout.1)
+          (ProjectedSubstitution.correction_count .left layout.1 layout.2 (universal b))
+      · exact congrArg₂ Nat.add (ih₂ layout.2)
+          (ProjectedSubstitution.correction_count .right layout.2 layout.1 (universal c))
 
 def first {a b : Shape Atom} (layout : Layout a b) :=
   seqRightTrack (reify layout) (identityNormal b).toTrack ⊙
@@ -43,24 +58,27 @@ def second {a b : Shape Atom} (layout : Layout a b) :=
 
 def pairFst {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
     (child : Cell (first (a := a) (b := b) left) (second (a := a) (b := b) left)) :
-    Cell (seqLeftTrack (fst b c) (first (a := a) (b := .pair b c) (left,right)) ⊙
+    Cell (seqLeftTrack (fst b c) (first (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaFst
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
-      (seqLeftTrack (fst b c) (second (a := a) (b := .pair b c) (left,right)) ⊙
+      (seqLeftTrack (fst b c) (second (a := a) (b := .pair b c) (left, right)) ⊙
         .step (.root (.betaFst
           (reify (ProjectedSubstitution.result .left left right (universal b)))
           (reify (ProjectedSubstitution.result .right right left (universal c)))))) := by
   let p := fork (reify left) (reify right)
   let h := fst b c
   let v := reify (universal (.pair b c))
-  let nl := (seqNormal (a := a) (b := .pair b c) (left,right)
+  let nl := (seqNormal (a := a) (b := .pair b c) (left, right)
     (c := b) (LiftSelection.mapLayout .left c (a := b) (universal b))).toTrack
-  let nr := (seqNormal (a := a) (b := .pair b c) (left,right)
+  let nr := (seqNormal (a := a) (b := .pair b c) (left, right)
     (c := c) (LiftSelection.mapLayout .right b (a := c) (universal c))).toTrack
-  let lc := correction (a := a) (b := b) left ⊙ ProjectedSubstitution.correction .left left right (universal b)
-  let rc := correction (a := a) (b := c) right ⊙ ProjectedSubstitution.correction .right right left (universal c)
-  let betaCanonical := Step.root (Root.betaFst (ProjectionCoherence.leftCanonical b c) (ProjectionCoherence.rightCanonical b c))
+  let lc := correction (a := a) (b := b) left ⊙ ProjectedSubstitution.correction .left
+    left right (universal b)
+  let rc := correction (a := a) (b := c) right ⊙ ProjectedSubstitution.correction .right
+    right left (universal c)
+  let betaCanonical := Step.root (Root.betaFst (ProjectionCoherence.leftCanonical b c)
+    (ProjectionCoherence.rightCanonical b c))
   let betaParent := Step.root (Root.betaFst (reify left) (reify right))
   have projected : Cell (seqLeftTrack h (identityNormal (.pair b c)).toTrack ⊙ .step betaCanonical)
       (.step (.root (.leftId h)) ⊙ (.inv (.step (.root (.rightId h))) ⊙
@@ -68,7 +86,7 @@ def pairFst {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
           (LiftSelection.lift .left c (a := b) (universal b)).toTrack))) := by
     refine Four.trans (ProjectionCoherence.identityNormalFst b c) ?_
     four_assoc_ctx
-  have one : Cell (seqLeftTrack h (first (a := a) (b := .pair b c) (left,right)) ⊙
+  have one : Cell (seqLeftTrack h (first (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaFst
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
@@ -76,12 +94,14 @@ def pairFst {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
         (alpha p v h ⊙ (seqRightTrack p (.step betaCanonical) ⊙ nl))) := by
     four_rewrite_ctx (SelectionPasting.fstSquare p (ProjectionCoherence.leftCanonical b c)
       (ProjectionCoherence.rightCanonical b c) nl nr)
-  have two := RightUnitPasting.branch p h (identityNormal (.pair b c)).toTrack (identityNormal b).toTrack
+  have two := RightUnitPasting.branch p h (identityNormal (.pair b c)).toTrack
+    (identityNormal b).toTrack
     betaCanonical betaParent (LiftSelection.lift .left c (a := b) (universal b)).toTrack nl
     (seqNormal (a := a) (b := b) left (c := b) (universal b)).toTrack
-    (correction (a := a) (b := b) left) (ProjectedSubstitution.correction .left left right (universal b))
+    (correction (a := a) (b := b) left) (ProjectedSubstitution.correction .left
+      left right (universal b))
     projected (ProjectedSubstitution.compare .left left right (universal b)) child
-  have other : Cell (seqLeftTrack h (second (a := a) (b := .pair b c) (left,right)) ⊙
+  have other : Cell (seqLeftTrack h (second (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaFst
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
@@ -91,24 +111,27 @@ def pairFst {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
 
 def pairSnd {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
     (child : Cell (first (a := a) (b := c) right) (second (a := a) (b := c) right)) :
-    Cell (seqLeftTrack (snd b c) (first (a := a) (b := .pair b c) (left,right)) ⊙
+    Cell (seqLeftTrack (snd b c) (first (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaSnd
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
-      (seqLeftTrack (snd b c) (second (a := a) (b := .pair b c) (left,right)) ⊙
+      (seqLeftTrack (snd b c) (second (a := a) (b := .pair b c) (left, right)) ⊙
         .step (.root (.betaSnd
           (reify (ProjectedSubstitution.result .left left right (universal b)))
           (reify (ProjectedSubstitution.result .right right left (universal c)))))) := by
   let p := fork (reify left) (reify right)
   let h := snd b c
   let v := reify (universal (.pair b c))
-  let nl := (seqNormal (a := a) (b := .pair b c) (left,right)
+  let nl := (seqNormal (a := a) (b := .pair b c) (left, right)
     (c := b) (LiftSelection.mapLayout .left c (a := b) (universal b))).toTrack
-  let nr := (seqNormal (a := a) (b := .pair b c) (left,right)
+  let nr := (seqNormal (a := a) (b := .pair b c) (left, right)
     (c := c) (LiftSelection.mapLayout .right b (a := c) (universal c))).toTrack
-  let lc := correction (a := a) (b := b) left ⊙ ProjectedSubstitution.correction .left left right (universal b)
-  let rc := correction (a := a) (b := c) right ⊙ ProjectedSubstitution.correction .right right left (universal c)
-  let betaCanonical := Step.root (Root.betaSnd (ProjectionCoherence.leftCanonical b c) (ProjectionCoherence.rightCanonical b c))
+  let lc := correction (a := a) (b := b) left ⊙ ProjectedSubstitution.correction .left
+    left right (universal b)
+  let rc := correction (a := a) (b := c) right ⊙ ProjectedSubstitution.correction .right
+    right left (universal c)
+  let betaCanonical := Step.root (Root.betaSnd (ProjectionCoherence.leftCanonical b c)
+    (ProjectionCoherence.rightCanonical b c))
   let betaParent := Step.root (Root.betaSnd (reify left) (reify right))
   have projected : Cell (seqLeftTrack h (identityNormal (.pair b c)).toTrack ⊙ .step betaCanonical)
       (.step (.root (.leftId h)) ⊙ (.inv (.step (.root (.rightId h))) ⊙
@@ -116,7 +139,7 @@ def pairSnd {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
           (LiftSelection.lift .right b (a := c) (universal c)).toTrack))) := by
     refine Four.trans (ProjectionCoherence.identityNormalSnd b c) ?_
     four_assoc_ctx
-  have one : Cell (seqLeftTrack h (first (a := a) (b := .pair b c) (left,right)) ⊙
+  have one : Cell (seqLeftTrack h (first (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaSnd
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
@@ -124,12 +147,14 @@ def pairSnd {a b c : Shape Atom} (left : Layout a b) (right : Layout a c)
         (alpha p v h ⊙ (seqRightTrack p (.step betaCanonical) ⊙ nr))) := by
     four_rewrite_ctx (SelectionPasting.sndSquare p (ProjectionCoherence.leftCanonical b c)
       (ProjectionCoherence.rightCanonical b c) nl nr)
-  have two := RightUnitPasting.branch p h (identityNormal (.pair b c)).toTrack (identityNormal c).toTrack
+  have two := RightUnitPasting.branch p h (identityNormal (.pair b c)).toTrack
+    (identityNormal c).toTrack
     betaCanonical betaParent (LiftSelection.lift .right b (a := c) (universal c)).toTrack nr
     (seqNormal (a := a) (b := c) right (c := c) (universal c)).toTrack
-    (correction (a := a) (b := c) right) (ProjectedSubstitution.correction .right right left (universal c))
+    (correction (a := a) (b := c) right) (ProjectedSubstitution.correction .right
+      right left (universal c))
     projected (ProjectedSubstitution.compare .right right left (universal c)) child
-  have other : Cell (seqLeftTrack h (second (a := a) (b := .pair b c) (left,right)) ⊙
+  have other : Cell (seqLeftTrack h (second (a := a) (b := .pair b c) (left, right)) ⊙
       .step (.root (.betaSnd
         (reify (ProjectedSubstitution.result .left left right (universal b)))
         (reify (ProjectedSubstitution.result .right right left (universal c))))))
@@ -156,4 +181,5 @@ def publicCompare {a b : Shape Atom} (layout : Layout a b) :
   rw [publicFirst, ProjectionCoherence.normalizeIdentity]
   exact compare layout
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SubstitutionRightUnit
+end ExpansionCritical.SubstitutionRightUnit
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

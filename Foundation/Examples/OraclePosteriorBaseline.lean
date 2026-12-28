@@ -1,15 +1,22 @@
-import Foundation.Examples.OracleProofEditsBaseline
-import Foundation.Crypto.Semantics.Oracle.PosteriorCoupling
+module
 
-/-! Ordinary invariant-proof baseline for the new, genuinely different
+public import Foundation.Examples.OracleProofEditsBaseline
+public import Foundation.Oracle.PosteriorCoupling
+
+/-!
+# An invariant proof for posterior updates
+
+Ordinary invariant-proof baseline for the new, genuinely different
 eager/lazy state types. Neither elementary edits nor their cells are imported.
 It proves exactly the equality of chosen common realizations needed by the
 mixed square. It may share all ordinary cache and sampling lemmas.
 -/
+
+public section
+
 namespace CryptoOracle.ProofEdits.Baseline
 open Foundation.Probability Foundation.Symmetric.RandomFunctionMACProofEdits
 open CryptoOracle.RandomOracle CryptoOracle.RandomOracle.Posterior
-set_option backward.isDefEq.respectTransparency false
 variable {Input Tag : Type} [DecidableEq Input] [DecidableEq Tag]
   [Fintype Input] [Fintype Tag] [Nonempty Tag]
 

@@ -1,4 +1,12 @@
-import Foundation.Crypto.Core.Reduction
+module
+
+public import Foundation.Crypto.Core.Reduction
+
+/-!
+# Composing two reductions
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

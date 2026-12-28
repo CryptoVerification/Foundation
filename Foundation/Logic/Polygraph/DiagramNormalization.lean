@@ -1,22 +1,33 @@
-import Foundation.Logic.Polygraph.Coherence
+module
 
-/-! The convergent typed composition calculus acts on inference diagrams.
-Recursive normalization also visits tensors and tuples. Every invocation
-returns its original three-path, so all proof-relevant interpretations can be
-transported along the same certificate. -/
+public import Foundation.Logic.Polygraph.Coherence
+
+/-!
+# Normalizing composition in diagrams
+
+The convergent typed composition calculus acts on inference diagrams. Recursive normalization
+also visits tensors and tuples. Every invocation returns its original three-path, so all
+proof-relevant interpretations can be transported along the same certificate.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Diagram
 
 universe j r
 variable {T : Presentation.{j, r}}
 
+/-- A typed composition expression whose atoms are diagrams. -/
 abbrev Composition (T : Presentation.{j, r}) :=
   Polygraph.Composition.Expr (Diagram T)
 
+/-- Read the outer identities and sequential compositions of a diagram as a typed expression. -/
 def quoteComposition : {Γ Δ : Logic.Context T} → Diagram T Γ Δ → Composition T Γ Δ
   | _, _, .identity Γ => .identity Γ
   | _, _, .seq f g => .seq (quoteComposition f) (quoteComposition g)
   | _, _, d => .atom d
 
+/-- Interpret an expression by composing its diagram atoms. -/
 def denoteComposition : {Γ Δ : Logic.Context T} → Composition T Γ Δ → Diagram T Γ Δ
   | _, _, .identity Γ => .identity Γ
   | _, _, .atom d => d
@@ -26,6 +37,7 @@ def denoteComposition : {Γ Δ : Logic.Context T} → Composition T Γ Δ → Di
     denoteComposition (quoteComposition d) = d := by
   induction d <;> simp_all [quoteComposition, denoteComposition]
 
+/-- Realize one composition rewrite as a structural move between diagrams. -/
 def compositionStep : {Γ Δ : Logic.Context T} → {f g : Composition T Γ Δ} →
     Polygraph.Composition.Expr.Step f g →
     StructuralStep (denoteComposition f) (denoteComposition g)
@@ -35,9 +47,11 @@ def compositionStep : {Γ Δ : Logic.Context T} → {f g : Composition T Γ Δ} 
   | _, _, _, _, .left s _ => .seqLeft (compositionStep s) _
   | _, _, _, _, .right _ s => .seqRight _ (compositionStep s)
 
+/-- Normalize the outer chain of sequential compositions. -/
 def normalizeTop {Γ Δ : Logic.Context T} (d : Diagram T Γ Δ) : Diagram T Γ Δ :=
   denoteComposition (quoteComposition d).normal
 
+/-- A track from a diagram to the normalization of its outer composition chain. -/
 def normalizeTopPath {Γ Δ : Logic.Context T} (d : Diagram T Γ Δ) : Cell3 d (normalizeTop d) :=
   .comp (Track.ofEq (denote_quote d).symm) (Track.ofPath
     ((Polygraph.Composition.Expr.normalizePath (quoteComposition d)).map
@@ -64,9 +78,11 @@ def normalizeWithPath : {Γ Δ : Logic.Context T} → (d : Diagram T Γ Δ) →
       ⟨.tuple (fun i => (normalizeWithPath (f i)).1),
         Cell3.tuple (fun i => (normalizeWithPath (f i)).2)⟩
 
+/-- Recursively normalize composition throughout a diagram. -/
 def normalize {Γ Δ : Logic.Context T} (d : Diagram T Γ Δ) : Diagram T Γ Δ :=
   (normalizeWithPath d).1
 
+/-- The structural track produced alongside the normalized diagram. -/
 def normalizePath {Γ Δ : Logic.Context T} (d : Diagram T Γ Δ) : Cell3 d (normalize d) :=
   (normalizeWithPath d).2
 

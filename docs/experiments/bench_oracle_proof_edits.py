@@ -22,14 +22,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
     "Foundation/Crypto/Logic/Polygraph/OracleProofEdits.lean",
     "Foundation/Crypto/Logic/Polygraph/OracleLocalEdits.lean",
-    "Foundation/Constructions/Symmetric/RandomFunctionMACProofSyntax.lean",
-    "Foundation/Constructions/Symmetric/RandomFunctionMACProofEdits.lean",
+    "Foundation/Symmetric/RandomFunctionMAC/ProofSyntax.lean",
+    "Foundation/Symmetric/RandomFunctionMAC/ProofEdits.lean",
     "Foundation/Examples/OracleProofEditsBaseline.lean",
     "Foundation/Examples/ScheduleCertificate.lean",
 ]
-PRELUDE = """import Foundation.Examples.OracleProofEditsBaseline
-import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
+PRELUDE = """module
+
+import Foundation.Symmetric.RandomFunctionMAC.ProofEdits
+import Foundation.Examples.OracleProofEditsBaseline
 import Foundation.Examples.ScheduleCertificate
+
 open CryptoOracle CryptoOracle.ProofEdits Foundation.Symmetric.RandomFunctionMACProofEdits
 def padded : Nat → Program (Fin 8) (Fin 256) (Fin 8 × Fin 256)
   | 0 => Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack
@@ -57,7 +60,7 @@ def main():
     if args.runs < 3:
         parser.error("Use at least three measured repetitions.")
     run(["lake", "build", "Foundation.Examples.OracleProofEditsBaseline",
-         "Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits",
+         "Foundation.Symmetric.RandomFunctionMAC.ProofEdits",
          "Foundation.Examples.ScheduleCertificate"])
     records, clients = [], {}
     with tempfile.TemporaryDirectory(prefix="foundation-proof-edits-") as directory:

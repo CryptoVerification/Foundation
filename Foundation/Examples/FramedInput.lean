@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.FramedInput
+module
+
+public import Foundation.Machine.Framed.Input
+
+/-!
+# Framed machine input
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 
@@ -136,10 +144,14 @@ example (input output : Tape) :
 example :
     ∃ finish used, used ≤ 240 ∧
       RunsFor skipFrame
-        ({ inputTape := { left := [some true], current := some true, right := [some true, some false, some true, none] }, outputTape := { left := [some false, some true], current := some false, right := [some true, none] } } : Configuration)
+        ({ inputTape := { left := [some true], current := some true, right :=
+              [some true, some false, some true, none] }, outputTape :=
+          { left := [some false, some true], current := some false, right :=
+              [some true, none] } } : Configuration)
         finish used ∧ finish.halted = true := by
   simpa [Tape.cells] using skipFrame_terminates_from_anyTape
-    ({ left := [some true], current := some true, right := [some true, some false, some true, none] } : Tape)
+    ({ left := [some true], current := some true, right :=
+        [some true, some false, some true, none] } : Tape)
     ({ left := [some false, some true], current := some false, right := [some true, none] } : Tape)
 
 end Machine.Examples

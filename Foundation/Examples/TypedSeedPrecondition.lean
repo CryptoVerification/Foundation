@@ -1,13 +1,21 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorSecurity
+module
 
-/-! A native component that terminates on actual sampled-seed layouts but
+public import Foundation.Symmetric.EncryptThenMAC.SeededGeneratorSecurity
+
+/-!
+# Termination of a native component on admissible seeds
+
+A native component that terminates on actual sampled-seed layouts but
 loops on a malformed layout. Its typed composition proves no global native
 termination assumption is being reintroduced. Identity output is deliberate:
-this tests preconditions, not a cryptographic stretching candidate. -/
+this tests preconditions, not a cryptographic stretching candidate.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.TypedSeedPrecondition
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution
 open Foundation.Symmetric.EncryptThenMAC
-set_option backward.isDefEq.respectTransparency false
 
 def generator : Generator where
   seedLength := id
@@ -27,7 +35,8 @@ noncomputable def execution (width : Nat) :
     (fun seed => PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator width seed)))
     (fun _ => 2)
     (fun seed => by
-      have hb : (SeededGeneratorImplementation.seedEntry generator width seed).outputTape.current = none := rfl
+      have hb : (SeededGeneratorImplementation.seedEntry generator width seed).outputTape.current =
+        none := rfl
       simp [evalConfigWithin, code, stepPMF, Machine.next, Configuration.resumeAt,
         Instruction.next, Configuration.tape, finish, hb, PMF.pure_map])).execution
 
@@ -39,14 +48,16 @@ noncomputable def expander : SeededGeneratorImplementation.Expander generator wh
   entry := fun _ _ => rfl
   nonempty := by decide
   halted := fun width seed result h => by
-    change result ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator width seed))).support at h
+    change result ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator
+          width seed))).support at h
     rw [PMF.mem_support_pure_iff] at h
     subst result
     rfl
   cap := fun _ => 2
   bounded := fun _ _ => Nat.le_refl _
   tape := fun width seed result h => by
-    change result ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator width seed))).support at h
+    change result ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator
+          width seed))).support at h
     rw [PMF.mem_support_pure_iff] at h
     subst result
     rfl
@@ -78,7 +89,8 @@ theorem malformed_self_loop : stepPMF code malformed = PMF.pure malformed := by
   simp [stepPMF, Machine.next, code, malformed, Instruction.next,
     Configuration.tape, Tape.ofBits]
 
-theorem malformed_run (horizon : Nat) : evalConfigWithin code malformed horizon = PMF.pure malformed := by
+theorem malformed_run (horizon : Nat) : evalConfigWithin code malformed horizon =
+    PMF.pure malformed := by
   induction horizon with
   | zero => rfl
   | succ horizon ih =>
@@ -102,7 +114,8 @@ theorem no_global_stopping_contract {Output : Type u} (P : Machine.Procedure Con
   have hr := (congrArg (fun nativeCode => evalConfigWithin nativeCode malformed
     (P.execution.budget malformed)) hCode).trans (malformed_run (P.execution.budget malformed))
   have heq := hr.symm.trans h
-  have hm : malformed ∈ ((P.execution.semantics malformed).map (P.execution.exit malformed)).support := by
+  have hm : malformed ∈ ((P.execution.semantics malformed).map
+    (P.execution.exit malformed)).support := by
     rw [← heq]
     simp
   rw [PMF.mem_support_map_iff] at hm

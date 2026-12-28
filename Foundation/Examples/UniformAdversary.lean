@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Resource.Uniformity
-import Foundation.Crypto.Semantics.Security.Asymptotic
+module
+
+public import Foundation.Crypto.Semantics.Resource.Uniformity
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+
+/-!
+# A uniform adversary family
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.UniformAdversary
 

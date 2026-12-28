@@ -1,5 +1,13 @@
-import Foundation.Constructions.ElGamal.PrimeOrderArithmetic
-import Foundation.Constructions.ElGamal.PrimeOrderChooseNormalization
+module
+
+public import Foundation.ElGamal.PrimeOrderArithmetic
+public import Foundation.ElGamal.PrimeOrderChooseNormalization
+
+/-!
+# A group of prime order
+-/
+
+@[expose] public section
 
 namespace ElGamal.PrimeOrderExamples
 
@@ -101,7 +109,8 @@ example :
       (by simpa using (Machine.Binary.value_lt q.bits).le)
     (Machine.evalLimit Machine.RejectionSampling.program q.bits
       (Machine.RejectionSampling.expectedPolynomialTime.almostSureHalts q.bits)).map code.decode =
-      ((PrimeOrderRepresentation.embed 0 representedSeven).algebra.sampling.sampleScalar).map some :=
+      ((PrimeOrderRepresentation.embed 0
+          representedSeven).algebra.sampling.sampleScalar).map some :=
   PrimeOrderRepresentation.scalarSampler_exact 0 representedSeven
 
 /-- The same finite binary multiplier computes the represented group product
@@ -139,7 +148,7 @@ example (state : List Bool) :
     let raw := Machine.encodeSecurityParameter 0 ++
       Machine.frame ((PrimeOrderRepresentation.instanceCode 0).encode representedSeven) ++
         Machine.frame reply
-    Machine.evalWithin Machine.ChooseAcceptedOutput.program raw (10000*(raw.length+1)) =
+    Machine.evalWithin Machine.ChooseAcceptedOutput.program raw (10000 * (raw.length + 1)) =
       PMF.pure (some reply) :=
   Machine.ChooseAcceptedOutput.eval_valid 0
     ((PrimeOrderRepresentation.instanceCode 0).encode representedSeven) _
@@ -152,8 +161,9 @@ example (reply : List Bool) :
       Machine.frame ((PrimeOrderRepresentation.instanceCode 0).encode representedSeven) ++
         Machine.frame reply
     Machine.evalWithin Machine.FramedChooseDefaultOutput.program raw
-      (10000000000000*(raw.length+1)) =
-      PMF.pure (some (Machine.canonicalMessageBits [false, true, false] [false, true, false] [])) := by
+      (10000000000000 * (raw.length + 1)) =
+      PMF.pure (some (Machine.canonicalMessageBits [false, true, false] [false,
+            true, false] [])) := by
   have h := Machine.FramedChooseDefaultOutput.eval_valid 0
     (Machine.Binary.encode 3 7) (Machine.Binary.encode 3 3) (Machine.Binary.encode 3 2) reply
     (Machine.Binary.encode_length _ _) (by simp) (by simp)

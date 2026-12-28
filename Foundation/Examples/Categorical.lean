@@ -1,13 +1,22 @@
-import Foundation.Constructions.Symmetric.OneTimePad
-import Foundation.Crypto.Semantics.Probability.Relational
-import Foundation.Crypto.Logic.Polygraph.GameFrames
-import Foundation.Crypto.Logic.Polygraph.GameProofCategory
-import Foundation.Crypto.Semantics.Oracle.Category
-import Foundation.Crypto.Semantics.TimedCategory
-import Foundation.Logic.Cartesian
+module
 
-/-! Regression checks at the boundaries between logical products, fresh
-randomness, support, exact comparisons and explicit resource grades. -/
+public import Foundation.Crypto.Logic.Polygraph.GameFrames
+public import Foundation.Crypto.Logic.Polygraph.GameProofCategory
+public import Foundation.Crypto.Semantics.TimedCategory
+public import Foundation.Logic.Cartesian
+public import Foundation.Oracle.Category
+public import Foundation.Probability.Relation
+public import Foundation.Symmetric.OneTimePad.Basic
+public import Mathlib.Logic.Equiv.Bool
+
+/-!
+# Categorical products, randomness and retained inputs
+
+Regression checks at the boundaries between logical products, fresh
+randomness, support, exact comparisons and explicit resource grades.
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.Categorical
 
@@ -15,7 +24,6 @@ open CategoryTheory MonoidalCategory ComonObj
 open Foundation.Probability Foundation.Symmetric
 open CryptoLogic.Polygraph.Experiment
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -25,12 +33,37 @@ example {T : Logic.Presentation} (M : Logic.Model T) :
 example {T U : Logic.Presentation} (f : Logic.Translation T U) :
     Limits.PreservesFiniteProducts f.contexts := inferInstance
 
+example {X Y : Probability.Stoch} (f : X ⟶ Y) :
+    Stoch.kleisliCatEquivalence.inverse.map (Stoch.kleisliCatEquivalence.functor.map f) = f :=
+  rfl
+
 /-- A fair bit does not commute with copying. -/
 theorem fresh_bit : ¬ Deterministic (Probability.Stoch.stateEquiv Bool sampleBit) := by
   intro h
-  have bad : false = true := Probability.Stoch.unique_output (Probability.Stoch.stateEquiv Bool sampleBit) PUnit.unit
+  have bad : false = true := Probability.Stoch.unique_output
+    (Probability.Stoch.stateEquiv Bool sampleBit) PUnit.unit
     (PMF.mem_support_uniformOfFintype false) (PMF.mem_support_uniformOfFintype true)
   cases bad
+
+/-- Flipping a fair bit preserves its marginal. Keeping the original bit distinguishes
+the two programs, since one returns equal bits and the other returns opposite bits. -/
+theorem flip_changes_joint :
+    let B := Stoch.of Bool
+    let coin := Stoch.stateEquiv Bool sampleBit
+    let flip : B ⟶ B := Kernel.det Equiv.boolNot
+    coin ≫ 𝟙 B = coin ≫ flip ∧
+      coin ≫ Δ[B] ≫ (𝟙 B ⊗ₘ 𝟙 B) ≠ coin ≫ Δ[B] ≫ (𝟙 B ⊗ₘ flip) := by
+  intro B coin flip
+  constructor
+  · rw [Category.comp_id]
+    funext _
+    exact (uniform_map_equiv Equiv.boolNot).symm
+  · intro same
+    have h : PMF.pure true = PMF.pure false :=
+      (Stoch.copy_comp_eq_iff coin (𝟙 B) flip).mp same PUnit.unit true
+        (PMF.mem_support_uniformOfFintype true)
+    have := congrArg (fun law : PMF Bool => law true) h
+    simp at this
 
 /-- One draw shared between two outputs and two independent draws have
 the same marginals, but the diagonal event separates their laws. -/
@@ -49,9 +82,12 @@ theorem shared_ne_independent :
 reference law must be common. The encryption uses a fresh uniform key. -/
 theorem pad_reference {n : Nat} {W R : Probability.Stoch.{0}}
     (p q : W ⟶ R ⊗ Probability.Stoch.of (Bits n))
-    (same : p ≫ (𝟙 R ⊗ₘ ε[Probability.Stoch.of (Bits n)]) = q ≫ (𝟙 R ⊗ₘ ε[Probability.Stoch.of (Bits n)])) :
-    p ≫ (𝟙 R ⊗ₘ (OneTimePad.ciphertext : Probability.Stoch.of (Bits n) ⟶ Probability.Stoch.of (Bits n))) =
-      q ≫ (𝟙 R ⊗ₘ (OneTimePad.ciphertext : Probability.Stoch.of (Bits n) ⟶ Probability.Stoch.of (Bits n))) :=
+    (same : p ≫ (𝟙 R ⊗ₘ ε[Probability.Stoch.of (Bits n)]) =
+      q ≫ (𝟙 R ⊗ₘ ε[Probability.Stoch.of (Bits n)])) :
+    p ≫ (𝟙 R ⊗ₘ (OneTimePad.ciphertext : Probability.Stoch.of (Bits n) ⟶
+        Probability.Stoch.of (Bits n))) =
+      q ≫ (𝟙 R ⊗ₘ (OneTimePad.ciphertext : Probability.Stoch.of (Bits n) ⟶
+          Probability.Stoch.of (Bits n))) :=
   (OneTimePad.independent n).withReference same
 
 namespace NullInput

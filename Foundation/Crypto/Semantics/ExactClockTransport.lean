@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.ExactBoundaryClock
+module
 
-/-! Reuse exact clocks across an invertible change of state representation.
+public import Foundation.Crypto.Semantics.ExactBoundaryClock
+
+/-!
+# Transport of exact clocks under an equivalence
+
+Reuse exact clocks across an invertible change of state representation.
 The target must execute one transition for every source transition with
-the same probabilities. This does not certify a slower implementation. -/
+the same probabilities. This does not certify a slower implementation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.ExactBoundaryClock
 universe u v
 variable {Source : Type u} {Target : Type v}
@@ -30,6 +39,7 @@ noncomputable def transport (clock : ExactBoundaryClock sourceStep sourceBoundar
     rw [hStep, PMF.mem_support_map_iff] at hNext
     obtain ⟨sourceNext, hSourceNext, rfl⟩ := hNext
     simpa only [equiv.symm_apply_apply] using
-      clock.transition (equiv.symm target) hValid (hBoundary.symm.trans hActive) sourceNext hSourceNext
+      clock.transition (equiv.symm target) hValid (hBoundary.symm.trans hActive)
+        sourceNext hSourceNext
 
 end Foundation.Probability.TimedExecution.ExactBoundaryClock

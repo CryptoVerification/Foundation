@@ -1,13 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotation
+module
 
-/-! Exact scalar coefficient constraints for preservation of the current
+public import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotation
+
+/-!
+# Coefficients preserving critical root annotations
+
+Exact scalar coefficient constraints for preservation of the current
 25-form pure higher basis. Necessity uses one supplied atomic shape; without
 an atom the annotations can be vacuous. No completeness of the higher basis
-or of all possible countermodels is inferred. -/
+or of all possible countermodels is inferred.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.RootAnnotation
 open CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 attribute [local instance] CoherenceInvariant.weightGroup
 
 structure Admissible (coeff : Fin 18 → Int) : Prop where
@@ -53,10 +61,12 @@ def Preserves (coeff : Fin 18 → Int) : Prop :=
   ∀ {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q},
     ProductCritical.Generator first second → trackWeight coeff first = trackWeight coeff second
 
-theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) : Admissible coeff := by
+theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) :
+    Admissible coeff := by
   let a : Shape Atom := .atom name
   have pentagon := preserves (ProductCritical.Generator.existing
-    (CategoryCritical.Generator.pentagon (Wire.identity a) (Wire.identity a) (Wire.identity a) (Wire.identity a)))
+    (CategoryCritical.Generator.pentagon (Wire.identity a) (Wire.identity a)
+      (Wire.identity a) (Wire.identity a)))
   have units := preserves (ProductCritical.Generator.existing
     (CategoryCritical.Generator.existing (UnitCritical.Generator.unit a)))
   have fst := preserves (ProductCritical.Generator.fst (Wire.identity (.pair a a)))
@@ -67,8 +77,10 @@ theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := At
   change coeff 5 = coeff 4 at snd
   exact ⟨by omega, units, fst, snd⟩
 
-theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔ Preserves (Atom := Atom) coeff :=
-  ⟨fun valid _ _ _ _ _ _ generator => productGenerator_weight valid generator, admissible_of_preserves name⟩
+theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔
+    Preserves (Atom := Atom) coeff :=
+  ⟨fun valid _ _ _ _ _ _ generator => productGenerator_weight valid generator,
+    admissible_of_preserves name⟩
 
 theorem homotopy_weight (valid : Admissible coeff) {a b : Shape Atom} {p q : Wire a b}
     {first second : ProofTrack p q} (cell : ProductCritical.Cell first second) :

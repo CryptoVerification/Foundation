@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! Public simulations compose while retaining the joint distribution of
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# Composition of public simulations
+
+Public simulations compose while retaining the joint distribution of
 outputs and actual costs. The intermediate public value chooses the next
-public kernel; private values need not be recoverable from that view. -/
+public kernel; private values need not be recoverable from that view.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.CostedComposition
 universe u v
 variable {Middle : Type u} {Output : Type v}
@@ -32,7 +41,8 @@ theorem seq_public_cost (first : Procedure step Input Middle)
     (publicFirst : PMF (PublicMiddle × Nat))
     (publicSecond : PublicMiddle → PMF (PublicOutput × Nat))
     (input : Input)
-    (hFirst : (first.costed input).map (fun result => (middleView result.1, result.2)) = publicFirst)
+    (hFirst : (first.costed input).map (fun result =>
+        (middleView result.1, result.2)) = publicFirst)
     (hSecond : ∀ middle, (second.costed middle).map
       (fun result => (outputView middle result.1, result.2)) = publicSecond (middleView middle)) :
     ((first.seq second handoff cap hCap).costed input).map

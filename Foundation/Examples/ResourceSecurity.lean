@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Machine.ResourceSecurity
-import Foundation.Examples.MultiAssumption
+module
 
-/-! A concrete resource class as a native object of the typed logic.
+public import Foundation.Examples.MultiAssumption
+public import Foundation.Machine.ResourceSecurity
+
+/-!
+# A concrete resource class for native observations
+
+A concrete resource class as a native object of the typed logic.
 The profile is fixed by the object. Each witness must meet both stopping
-and input-length bounds, and must realize the same family at that fuel. -/
+and input-length bounds, and must realize the same family at that fuel.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.MultiExamples
 
 open Machine Machine.Examples General.Backends
-set_option backward.isDefEq.respectTransparency false
 open scoped ENNReal
 
 def resourceObject {P : CryptoGoal} (J : MachineAdversaryInterface.{0, 0, 0} P)
@@ -62,7 +70,7 @@ theorem too_short (steps : Nat → Nat)
     ¬ (resourceObject protocol ⟨steps, fun n => n + 4⟩).adversaries.admissible (fun _ => ()) A := by
   rintro ⟨p, _, hSize, _⟩
   have h := hSize 0 false
-  rw [MachineAdversaryInterface.machineInput_length] at h
+  erw [MachineAdversaryInterface.machineInput_length] at h
   simp [protocol, ThreeGames.interface, FiniteBitEncoding.unit, FiniteBitEncoding.bool] at h
 
 end CryptoLogic.MultiExamples

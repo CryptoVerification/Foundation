@@ -1,10 +1,18 @@
-import Foundation.Constructions.ElGamal.INDCPA
-import Foundation.Examples.DDH.Basic
-import Foundation.Examples.PKE.INDCPA
+module
+
+public import Foundation.ElGamal.INDCPA
+public import Foundation.Examples.DDH.Basic
+public import Foundation.Examples.PKE.INDCPA
+
+/-!
+# ElGamal parameters and operations
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
-namespace Foundation.Constructions.ElGamal.Examples
+namespace Foundation.Examples.ElGamal
 
 open Foundation.Notions.PKE.Examples (Plain)
 
@@ -56,4 +64,4 @@ example (n : Nat) (A : INDCPAAdversary Plain (dummyFamily n).scheme) :
       (INDCPA Plain dummySemantics).advantage n (pkeFamily n) A := by
   rfl
 
-end Foundation.Constructions.ElGamal.Examples
+end Foundation.Examples.ElGamal

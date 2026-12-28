@@ -1,9 +1,22 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.TableMAC
-import Foundation.Constructions.Symmetric.EncryptThenMAC.OneBitEncryption
-import Foundation.Examples.OneTimePadNative
+module
 
-/-! The concrete authentication primitive is tested on the native transition
-interpreter, including the exact valid-input budget and malformed packets. -/
+public import Foundation.Examples.OneTimePadNative
+public import Foundation.Symmetric.EncryptThenMAC.OneBitEncryption
+public import Foundation.Symmetric.EncryptThenMAC.TableMAC
+
+meta import Foundation.Examples.OneTimePadNative
+meta import Foundation.Symmetric.EncryptThenMAC.OneBitEncryption
+meta import Foundation.Symmetric.EncryptThenMAC.TableMAC
+
+/-!
+# A table MAC for authenticated encryption
+
+The concrete authentication primitive is tested on the native transition
+interpreter, including the exact valid-input budget and malformed packets.
+-/
+
+public section
+
 namespace Foundation.Symmetric.EncryptThenMAC.TableExamples
 open Machine Foundation.Symmetric.OneTimePadExamples
 
@@ -20,7 +33,8 @@ open Machine Foundation.Symmetric.OneTimePadExamples
 #eval runProgram TableMAC.Native.signCode [true, true, false, false, true] false 19
 
 -- Empty-width keys, missing ciphertexts, and incomplete row pairs terminate.
-/-- info: [(some [], 2, []), (some [], 4, [true]), (some [], 6, [false, true]), (some [], 6, [true, false])] -/
+/-- info: [(some [], 2, []), (some [], 4, [true]), (some [], 6, [false, true]), (some [], 6, [true,
+false])] -/
 #guard_msgs in
 #eval [[], [true], [false, true], [true, false]].map fun raw =>
   runProgram TableMAC.Native.signCode raw false (4 * raw.length + 6)

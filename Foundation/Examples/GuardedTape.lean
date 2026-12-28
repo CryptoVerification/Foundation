@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.GuardedTape
-import Foundation.Examples.GuardedCompiler
+module
+
+public import Foundation.Examples.GuardedCompiler
+public import Foundation.Machine.Guarded.Tape
+
+/-!
+# Tape guards and their invariants
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

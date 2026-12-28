@@ -17,9 +17,9 @@
 
 ## 三つの例
 
-[OneTimePadTerminal](../Foundation/Constructions/Symmetric/OneTimePadTerminal.lean) の `observation` は `OneTimePad.perfect_secrecy` を使う。観測器の入力は、安全性パラメータと二つの公開メッセージを符号化した [ヘッダー](../Foundation/Constructions/Symmetric/PRGResource.lean) に、一回分の暗号文を続けたものになる。`actual` は有限プログラム `freshEncryptionCode` の出力を使って観測器を実行し、どちらかが時間切れなら `none` を返す。`realization` はその出力分布と高水準の観測との一致を証明する。`encryption_halts` の予算は幅 $w$ に対して $8w+2$ で、観測器の予算は別に指定する。`execution` は元の観測器の停止と分布の実現も保持する。同一鍵で複数回暗号化する実験や秘密鍵を渡す観測は含まない。
+[OneTimePadTerminal](../Foundation/Symmetric/OneTimePad/Terminal.lean) の `observation` は `OneTimePad.perfect_secrecy` を使う。観測器の入力は、安全性パラメータと二つの公開メッセージを符号化した [ヘッダー](../Foundation/Symmetric/PRG/Resource.lean) に、一回分の暗号文を続けたものになる。`actual` は有限プログラム `freshEncryptionCode` の出力を使って観測器を実行し、どちらかが時間切れなら `none` を返す。`realization` はその出力分布と高水準の観測との一致を証明する。`encryption_halts` の予算は幅 $w$ に対して $8w+2$ で、観測器の予算は別に指定する。`execution` は元の観測器の停止と分布の実現も保持する。同一鍵で複数回暗号化する実験や秘密鍵を渡す観測は含まない。
 
-[PRGTerminal](../Foundation/Constructions/Symmetric/PRGTerminal.lean) の `hybrid_bound` は実際の左、一様な左、一様な右、実際の右の四実験に三角不等式を使う。`hybrid` では中央の差をまだ仮定として残す。`proof` は `closeIdeal` をカットして中央の項を閉じ、左右は同じ位置の PRG 仮定をそれぞれ使う。`execution` が二つの帰着証拠と一つの終端を記録する。`run_eq_logic` と `loss_eq_logic` が `Generator.Logic.proof` との一致を示す。`closed_iff` によれば、この規則集合で空の文脈から導けるのは一様な中間実験だけである。
+[PRGTerminal](../Foundation/Symmetric/PRG/Terminal.lean) の `hybrid_bound` は実際の左、一様な左、一様な右、実際の右の四実験に三角不等式を使う。`hybrid` では中央の差をまだ仮定として残す。`proof` は `closeIdeal` をカットして中央の項を閉じ、左右は同じ位置の PRG 仮定をそれぞれ使う。`execution` が二つの帰着証拠と一つの終端を記録する。`run_eq_logic` と `loss_eq_logic` が `Generator.Logic.proof` との一致を示す。`closed_iff` によれば、この規則集合で空の文脈から導けるのは一様な中間実験だけである。
 
 [TerminalSecurity](../Foundation/Examples/TerminalSecurity.lean) の `ZeroQuery.model` は、問い合わせ回数が 0 である証明を持つプログラムに限り、返り値を観測した分布の一致を `BoundedQueries.zero_run_result_eq` で解釈する。`state_boundary` は同じ返り値でも隠れた状態を区別できる例である。このモデルからコード、停止時間、実行履歴全体の一致は導いていない。
 

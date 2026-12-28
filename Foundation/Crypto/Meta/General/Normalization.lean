@@ -1,19 +1,28 @@
-import Foundation.Crypto.Bounds
-import Foundation.Crypto.Normalize
+module
 
-/-! Compiler normalization preserves the original execution witnesses. -/
+public import Foundation.Crypto.Bounds
+public import Foundation.Crypto.Normalize
+
+/-!
+# Normalization of certified compiler chains
+
+Compiler normalization preserves the original execution witnesses.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem Compiler Language Plan Signature)
 
 namespace CryptoLogic.General
 
 universe u v a b
-set_option backward.isDefEq.respectTransparency false
 
 namespace CertifiedTransform
 
 variable {K : CodeSystem} {m n : K.Machine}
   {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}
 
+/-- Normalize the compiler while retaining the transformation and its witness map. -/
 def normalize (T : CertifiedTransform X Y) : CertifiedTransform X Y where
   transform := T.transform
   compiler := T.compiler.normalize
@@ -25,9 +34,10 @@ theorem normalize_witness (T : CertifiedTransform X Y) (F A W) :
 
 end CertifiedTransform
 
-variable {K : CodeSystem} {L : Language.{a,b} K} {S : Signature.{u,v} L}
+variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
   {Γ : Context S} {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
 
+/-- Normalize the compiler of a branch without changing its hypothesis position. -/
 def BranchLeaf.normalize (leaf : BranchLeaf Γ X F) : BranchLeaf Γ X F :=
   ⟨leaf.index, leaf.transform.normalize, leaf.family_eq⟩
 
@@ -53,8 +63,8 @@ open CryptoLogic
 
 open General
 universe a b p u v
-variable {K : CodeSystem} {L : Crypto.Language.{a,b} K}
-  {P : Params.{a,b,p} L} {S : Crypto.Signature.{u,v} L}
+variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
+  {P : Params.{a, b, p} L} {S : Crypto.Signature.{u, v} L}
   {Γ : Crypto.Context P} {X : L.Object} {F : P.Family X}
 
 theorem Model.normalized_emitted (M : Model P S)

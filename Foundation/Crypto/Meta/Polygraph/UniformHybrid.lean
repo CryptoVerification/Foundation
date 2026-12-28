@@ -1,9 +1,18 @@
-import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
-import Foundation.Crypto.Meta.General.UniformHybrid
+module
 
-/-! Parameter-dependent experiment chains require the same bound at every
+public import Foundation.Crypto.Meta.General.UniformHybrid
+public import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
+
+/-!
+# Uniform hybrid bounds on diagrams
+
+Parameter-dependent experiment chains require the same bound at every
 used edge. The executed instance retains one fixed finite machine and the
-existing stopping and exact query-count guarantees in every oracle world. -/
+existing stopping and exact query-count guarantees in every oracle world.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.UniformHybrid
 
 open Foundation.Probability

@@ -1,13 +1,20 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorSecurity
-import Foundation.Crypto.Semantics.Machine.TypedCompositionRelation
+module
 
-/-! Arbitrary-width regression for the native seeded assembly interface.
-The expander is identity: this validates the actual finite linking, retained
-input tape and projected result contract, not a stretching PRG candidate. -/
+public import Foundation.Machine.TypedCompositionRelation
+public import Foundation.Symmetric.EncryptThenMAC.SeededGeneratorSecurity
+
+/-!
+# Seeded generators with independent input and result types
+
+An identity expander lets us check linking, input tape retention and projection at every width.
+The last examples check the interface when public inputs live in a different universe.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.SeededGeneratorAssembly
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution
 open Foundation.Symmetric.EncryptThenMAC
-set_option backward.isDefEq.respectTransparency false
 
 def generator : Generator where
   seedLength := id
@@ -32,14 +39,16 @@ noncomputable def expander : SeededGeneratorImplementation.Expander generator wh
   entry := fun _ _ => rfl
   nonempty := by decide
   halted := fun n seed output h => by
-    change output ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator n seed))).support at h
+    change output ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator
+          n seed))).support at h
     rw [PMF.mem_support_pure_iff] at h
     subst output
     rfl
   cap := fun _ => 1
   bounded := fun _ _ => Nat.le_refl _
   tape := fun n seed output h => by
-    change output ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator n seed))).support at h
+    change output ∈ (PMF.pure (finish (SeededGeneratorImplementation.seedEntry generator
+          n seed))).support at h
     rw [PMF.mem_support_pure_iff] at h
     subst output
     rfl
@@ -82,11 +91,31 @@ theorem input_retained (width : Nat) (machine : Configuration)
   · intro seed output ho
     change output ∈ (PMF.pure (finish
       (SeededGeneratorImplementation.seedEntry generator width seed))).support at ho
-    rw [PMF.mem_support_pure_iff] at ho
+    erw [PMF.mem_support_pure_iff] at ho
     subst output
     rfl
 
-theorem time_polynomial : PolynomiallyBounded (fun width => (expander.projected.execution width).budget ()) :=
+theorem time_polynomial : PolynomiallyBounded (fun width =>
+    (expander.projected.execution width).budget ()) :=
   expander.time_polynomial PolynomiallyBounded.id (PolynomiallyBounded.const 1)
+
+section
+
+open ProjectedGeneratedBlockMask.PRG
+
+-- The input family can live above the result type.
+example (G : Generator) (I : Implementation.{1, 0} G (fun _ => Type)) (n : Nat) :
+    (I.native n).code = I.code := I.native_code n
+
+-- Projection preserves the budget for each public input.
+example (G : Generator) (I : PhysicalImplementation.{1, 2} G (fun _ => Type))
+    (n : Nat) (input : Type) :
+    (I.projected.execution n).budget input = (I.execution n).budget input :=
+  I.projected_budget n input
+
+example (G : Generator) (I : GeneratedBlockMask.PRG.Implementation.{1} G) :
+    (Implementation.ofDirect I).code = I.code := Implementation.ofDirect_code I
+
+end
 
 end Foundation.Examples.SeededGeneratorAssembly

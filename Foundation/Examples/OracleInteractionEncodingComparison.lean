@@ -1,27 +1,41 @@
-import Foundation.Examples.OracleInteractionEncodingBaseline
-import Foundation.Examples.OracleInteractionReplayComparison
+module
 
-/-! A controlled representation-change task for the same action fragment.
+public import Foundation.Examples.OracleInteractionEncodingBaseline
+public import Foundation.Examples.OracleInteractionReplayComparison
+
+/-!
+# Comparing proofs after an oracle representation change
+
+A controlled representation-change task for the same action fragment.
 Both methods reuse the supplied swap script and old local probability facts.
-The example changes stored values nontrivially and retains public responses. -/
+The example changes stored values nontrivially and retains public responses.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.Interaction.Encoding.Comparison
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 section General
 variable {Input Tag : Type} [DecidableEq Input] [Fintype Tag] [Nonempty Tag]
     (codecs next : Input → Tag ≃ Tag)
 
-theorem diagram_run {first second : List (Action Input)} (cell : Cell first second) (stored : State Input Tag) :
+theorem diagram_run {first second : List (Action Input)} (cell : Cell first second)
+    (stored : State Input Tag) :
     run codecs first stored = run codecs second stored :=
   transport codecs (fun plain => cell.sound plain) stored
 
-theorem diagram_repair {first second : List (Action Input)} (cell : Cell first second) (stored : State Input Tag) :
-    (run codecs first stored).map (recode codecs next) = run next second (recode codecs next stored) := by
+theorem diagram_repair {first second : List (Action Input)} (cell : Cell first second)
+    (stored : State Input Tag) :
+    (run codecs first stored).map (recode codecs next) =
+      run next second (recode codecs next stored) := by
   rw [recode_run, diagram_run next cell]
 
-theorem validated_diagram_repair (seen : Finset Input) (first second : List (Action Input)) (positions : List Nat)
-    (accepted : Certificate.validates seen first second positions = true) (stored : State Input Tag) :
-    (run codecs first stored).map (recode codecs next) = run next second (recode codecs next stored) := by
+theorem validated_diagram_repair (seen : Finset Input) (first second : List (Action Input))
+    (positions : List Nat)
+    (accepted : Certificate.validates seen first second positions =
+      true) (stored : State Input Tag) :
+    (run codecs first stored).map (recode codecs next) =
+      run next second (recode codecs next stored) := by
   obtain ⟨_, cell, _, _⟩ := Certificate.validates_sound seen first second positions accepted
   exact diagram_repair codecs next cell stored
 
@@ -29,8 +43,10 @@ theorem validated_diagram_repair (seen : Finset Input) (first second : List (Act
 by the diagram checker. There is no path-enumeration restriction. -/
 theorem ordinary_repair_from_diagram_validation (seen : Finset Input)
     (first second : List (Action Input)) (positions : List Nat)
-    (accepted : Certificate.validates seen first second positions = true) (stored : State Input Tag) :
-    (run codecs first stored).map (recode codecs next) = run next second (recode codecs next stored) := by
+    (accepted : Certificate.validates seen first second positions =
+      true) (stored : State Input Tag) :
+    (run codecs first stored).map (recode codecs next) =
+      run next second (recode codecs next stored) := by
   rw [ReplayComparison.validates_eq] at accepted
   exact Baseline.repair codecs next seen first second positions accepted stored
 
@@ -82,7 +98,8 @@ theorem encoding_changes_secret : state codecs plain ≠ plain := by
   have changed := congrArg (fun value : State (Fin 8) (Fin 256) => (value.function 0).val) same
   norm_num [state, plain, codecs, complement] at changed
 
-theorem coordinate_difference : (state codecs plain).function 0 = 255 ∧ (state codecs plain).function 1 = 0 := by
+theorem coordinate_difference : (state codecs plain).function 0 = 255 ∧
+    (state codecs plain).function 1 = 0 := by
   constructor <;> rfl
 
 theorem public_response : (ask codecs (state codecs plain) 0).reverseTrace = [(0, 0)] := rfl
@@ -90,14 +107,17 @@ theorem public_response : (ask codecs (state codecs plain) 0).reverseTrace = [(0
 /-- Reusing the original lookup operation would publish the internal code
 255 instead of response 0. The diagnostic catches that real mismatch. -/
 theorem rejects_undecoded_history :
-    (Interaction.ask (state codecs plain) 0).reverseTrace ≠ (ask codecs (state codecs plain) 0).reverseTrace := by decide
+    (Interaction.ask (state codecs plain) 0).reverseTrace ≠
+      (ask codecs (state codecs plain) 0).reverseTrace := by decide
 
 def beforeWord : List (Action (Fin 8)) := [.refresh 7, .record 0, .query 0]
 def afterWord : List (Action (Fin 8)) := [.query 0, .record 0, .refresh 7]
 
-theorem ordinary_accepts : ReplayBaseline.validates {0, 2} beforeWord afterWord [0, 1, 0] = true := by decide
+theorem ordinary_accepts : ReplayBaseline.validates {0, 2} beforeWord afterWord
+    [0, 1, 0] = true := by decide
 
-theorem diagram_accepts : Certificate.validates {0, 2} beforeWord afterWord [0, 1, 0] = true := by decide
+theorem diagram_accepts : Certificate.validates {0, 2} beforeWord afterWord
+    [0, 1, 0] = true := by decide
 
 /-- The representation changes from plain values to coordinate-dependent
 encoded values. The original three-swap script remains unchanged. -/
@@ -105,13 +125,15 @@ theorem ordinary_repair (initial : State (Fin 8) (Fin 256)) :
     (run (fun _ => Equiv.refl _) beforeWord initial).map
       (recode (fun _ => Equiv.refl _) codecs) =
     run codecs afterWord (recode (fun _ => Equiv.refl _) codecs initial) :=
-  Baseline.repair (fun _ => Equiv.refl _) codecs {0, 2} beforeWord afterWord [0, 1, 0] ordinary_accepts initial
+  Baseline.repair (fun _ => Equiv.refl _) codecs {0, 2} beforeWord afterWord [0, 1,
+    0] ordinary_accepts initial
 
 theorem diagram_repair (initial : State (Fin 8) (Fin 256)) :
     (run (fun _ => Equiv.refl _) beforeWord initial).map
       (recode (fun _ => Equiv.refl _) codecs) =
     run codecs afterWord (recode (fun _ => Equiv.refl _) codecs initial) :=
-  validated_diagram_repair (fun _ => Equiv.refl _) codecs {0, 2} beforeWord afterWord [0, 1, 0] diagram_accepts initial
+  validated_diagram_repair (fun _ => Equiv.refl _) codecs {0, 2} beforeWord afterWord [0, 1,
+    0] diagram_accepts initial
 
 end ByteExample
 end CryptoOracle.ProofEdits.Interaction.Encoding.Comparison

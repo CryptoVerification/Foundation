@@ -1,4 +1,6 @@
-import Foundation.Constructions.Symmetric.PRFCounterStorage
+module
+
+import Foundation.Symmetric.PRFCounter.Storage
 
 #print axioms CryptoOracle.CounterMasking.Storage.compiled_length
 #print axioms CryptoOracle.CounterMasking.Storage.compiled_length_le

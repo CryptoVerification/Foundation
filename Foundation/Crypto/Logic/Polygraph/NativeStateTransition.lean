@@ -1,17 +1,25 @@
-import Foundation.Crypto.Logic.Polygraph.EncodedMaximalStep
-import Foundation.Crypto.Semantics.Machine.NativePreparedState
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
+module
 
-/-! Statistical transformations of the complete native cell state, modulo
+public import Foundation.Crypto.Logic.Polygraph.EncodedMaximalStep
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
+public import Foundation.Machine.Native.PreparedState
+
+/-!
+# Statistical transformations of complete native states
+
+Statistical transformations of the complete native cell state, modulo
 only redundant blank padding. Both tapes, program counter and halt flag are
-retained. Coupling construction is semantic, with no new sampler runtime. -/
+retained. Coupling construction is semantic, with no new sampler runtime.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativeState
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open GameCoherence
 open Machine.NativePreparedState (State Result encode decode decode_encode)
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 abbrev Vertex := OrderedGridVertex 32
@@ -22,14 +30,16 @@ def nativeLaw (v : Vertex) (message : Bool) : PMF State :=
       Machine.NativePreparedState.state
 
 theorem nativeLaw_eq (v : Vertex) (message : Bool) :
-    nativeLaw v message = (tableEightBitLaw v message).map encode := Machine.NativePreparedState.initial_law v message
+    nativeLaw v message = (tableEightBitLaw v message).map encode :=
+      Machine.NativePreparedState.initial_law v message
 
 abbrev game (v : Vertex) (message : Bool) (event : State → Prop) : Observed :=
   ⟨State, .sample (nativeLaw v message), event⟩
 
 def transition (u v : Vertex) (message : Bool) (event : State → Prop) :
     Step (game u message event) (game v message event) where
-  kernel := EncodedMaximal.kernel encode decode (tableEightBitLaw u message) (tableEightBitLaw v message)
+  kernel := EncodedMaximal.kernel encode decode (tableEightBitLaw u message)
+    (tableEightBitLaw v message)
   preserve := by
     change (nativeLaw u message).bind _ = nativeLaw v message
     rw [nativeLaw_eq, nativeLaw_eq]
@@ -42,8 +52,9 @@ def transition (u v : Vertex) (message : Bool) (event : State → Prop) :
   loss := ENNReal.ofReal (finiteVariation (tableEightBitLaw u message) (tableEightBitLaw v message))
   bound := by
     change eventProb ((nativeLaw u message).bind fun x =>
-      (EncodedMaximal.kernel encode decode (tableEightBitLaw u message) (tableEightBitLaw v message) x).map
-        fun y => (x,y)) (fun pair => pair.1 ≠ pair.2) ≤ _
+      (EncodedMaximal.kernel encode decode (tableEightBitLaw u message)
+        (tableEightBitLaw v message) x).map
+        fun y => (x, y)) (fun pair => pair.1 ≠ pair.2) ≤ _
     rw [nativeLaw_eq, EncodedMaximal.joint_eq encode decode decode_encode,
       EncodedMaximal.mismatch_probability encode decode decode_encode]
 
@@ -51,7 +62,8 @@ theorem event_independent (u v : Vertex) (message : Bool) (e f : State → Prop)
     (transition u v message e).kernel x = (transition u v message f).kernel x := rfl
 
 theorem loss_eq (u v : Vertex) (message : Bool) (event : State → Prop) :
-    (transition u v message event).loss = ENNReal.ofReal (tableEightBitJointDistance u v message) := by
+    (transition u v message event).loss =
+      ENNReal.ofReal (tableEightBitJointDistance u v message) := by
   change ENNReal.ofReal (finiteVariation _ _) = _
   rw [table_finiteVariation_eq]
 

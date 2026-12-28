@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.PolynomialTime
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.PolynomialTime
+
+/-!
+# Polynomial bounds on machine time
+-/
+
+public section
 
 namespace Machine.Examples
 

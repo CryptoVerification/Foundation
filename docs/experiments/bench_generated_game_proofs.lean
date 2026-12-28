@@ -1,14 +1,20 @@
+module
+
 import Foundation.Examples.GameProofGeneratedSharedMAC
 
-/-! Actual MAC normalizer-output experiment. Both modes start from the same
+/-!
+Actual MAC normalizer-output experiment. Both modes start from the same
 generated Cell and use the same typed/support checker. Ordinary semantic
 proofs may use the identical shared certificate; this is not a claim of a
-geometric/ordinary speed difference. Timers force their results. -/
+geometric/ordinary speed difference. Timers force their results.
+-/
+
 open Foundation.Logic.SharedInference
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
 
-private def payload (tree : Foundation.Logic.SharedInference.Tree (CellPresentation.Rule MACNormalization.layout Nat)) : Nat :=
+private def payload (tree : Foundation.Logic.SharedInference.Tree
+    (CellPresentation.Rule MACNormalization.layout Nat)) : Nat :=
   match tree with
   | .node rule children => (CellPresentation.render rule).utf8ByteSize + (children.map payload).sum
 
@@ -32,12 +38,19 @@ private def measureRow (sample stage : Nat) : IO Unit := do
     let size := (output.data.encode CellPresentation.render).utf8ByteSize
     if size == 0 then throw (IO.userError "Empty encoding")
     let encoded ← IO.monoNanosNow
-    if output.data.expandedSize != some sourceNodes then throw (IO.userError "Expansion count changed")
-    if !sharing && output.data.nodeCount != sourceNodes then throw (IO.userError "Unshared count changed")
-    IO.println s!"{sample},{stage},{sharing},{sourceNodes},{sourcePayload},{output.data.nodeCount},{output.data.referenceCount},{size},{generated - began},{compiled - started},{encoded - compiled}"
+    if output.data.expandedSize != some sourceNodes then
+      throw (IO.userError "Expansion count changed")
+    if !sharing && output.data.nodeCount != sourceNodes then
+      throw (IO.userError "Unshared count changed")
+    IO.println <|
+      s!"{sample},{stage},{sharing},{sourceNodes},{sourcePayload},{output.data.nodeCount}," ++
+      s!"{output.data.referenceCount},{size},{generated - began},{compiled - started}," ++
+      s!"{encoded - compiled}"
 
-def main : IO Unit := do
-  IO.println "sample,mac_stage,sharing,source_tree_nodes,source_payload_bytes,certificate_rows,references,encoded_bytes,generation_accounting_ns,lowering_validation_ns,encoding_ns"
-  for sample in [0:3] do
+public def main : IO Unit := do
+  IO.println <|
+    "sample,mac_stage,sharing,source_tree_nodes,source_payload_bytes,certificate_rows," ++
+    "references,encoded_bytes,generation_accounting_ns,lowering_validation_ns,encoding_ns"
+  for sample in [0 : 3] do
     for stage in [0, 1, 2, 3, 4] do
       measureRow sample stage

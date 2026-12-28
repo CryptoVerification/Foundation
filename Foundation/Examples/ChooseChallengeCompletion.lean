@@ -1,13 +1,22 @@
-import Foundation.Crypto.Semantics.Machine.ChooseChallengeCompletion
-import Foundation.Crypto.Semantics.Machine.ChooseChallengeRuntime
-import Foundation.Examples.NormalizationGuessCompletion
-import Foundation.Constructions.ElGamal.Concrete
+module
+
+public import Foundation.ElGamal.Concrete
+public import Foundation.Examples.NormalizationGuessCompletion
+public import Foundation.Machine.Choose.ChallengeCompletion
+public import Foundation.Machine.Choose.ChallengeRuntime
+
+/-!
+# Completing a challenge after message selection
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ChooseChallengeCompletion
 
 open Machine Machine.GuardedCompiler
 open Foundation.Examples.GuessCompletion
-open Foundation.Examples.NormalizationGuessCompletion (emptyNormalizer emptyNormalizer_haltsWithin emptyNormalizer_correct)
+open Foundation.Examples.NormalizationGuessCompletion
+  (emptyNormalizer emptyNormalizer_haltsWithin emptyNormalizer_correct)
 
 def demoInput : List Bool :=
   encodeSecurityParameter 0 ++ frame [] ++
@@ -19,7 +28,8 @@ def demoTailBudget : Nat := chooseChallengeTailBudget randomTaggedGuess
 
 def demoBudget : Nat := chooseTraceBudget (fun _ => 4) 0 [] [] [false] + (demoTailBudget + 1)
 
-def demoProgram : Program := chooseChallengeGuessCompile randomTaggedGuess emptyNormalizer [.halt] randomTaggedGuess
+def demoProgram : Program := chooseChallengeGuessCompile randomTaggedGuess emptyNormalizer
+  [.halt] randomTaggedGuess
 
 example : demoProgram.length = 2784 := by
   rw [demoProgram, chooseChallengeGuessCompile_length]
@@ -38,9 +48,11 @@ theorem demo_eval :
     (evalConfigWithin demoProgram (Configuration.initial demoInput) demoBudget).map
       (fun c => (c.halted, c.outputBits)) =
       Foundation.Probability.sampleBit.bind (fun bit =>
-        (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4).map
+        (evalConfigWithin randomTaggedGuess (preparedSource
+            (guessFromProductRequest 0 [] [] [] [])) 4).map
           (fun c => (true, [taggedGuessValue c.outputBits == bit]))) := by
-  have h := chooseChallengeGuessCompile_correct randomTaggedGuess emptyNormalizer [.halt] randomTaggedGuess
+  have h := chooseChallengeGuessCompile_correct randomTaggedGuess emptyNormalizer
+    [.halt] randomTaggedGuess
     (fun _ => 4) (fun _ => 6) (fun _ => 1) (fun _ => 4) 0 [] [] [] []
     false false [] [false] rfl rfl (fun _ => []) (fun _ => []) (fun _ => []) (fun _ _ => [])
     (randomTaggedGuess_haltsWithin _) emptyNormalizer_haltsWithin
@@ -86,7 +98,8 @@ example :
       (fun c => (c.halted, c.outputBits)) =
       Foundation.Probability.sampleBit.map (fun bit => (true, [bit])) := by
   rw [demo_eval]
-  let source := evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4
+  let source := evalConfigWithin randomTaggedGuess (preparedSource
+    (guessFromProductRequest 0 [] [] [] [])) 4
   have h := congrArg (fun law : PMF Bool => law.map (fun bit => (true, [bit])))
     (ElGamal.independentGuess_game_eq (source.map (fun c => taggedGuessValue c.outputBits)))
   change (Foundation.Probability.sampleBit.bind fun bit =>

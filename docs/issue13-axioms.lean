@@ -1,5 +1,7 @@
-import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
-import Foundation.Constructions.Symmetric.SecretPrefixMACPhysicalPrefixes
+module
+
+import Foundation.Symmetric.SecretPrefixMAC.Category
+import Foundation.Symmetric.SecretPrefixMAC.PhysicalPrefixes
 
 #print axioms CryptoOracle.Interactive.ServiceCompiler.load_link
 #print axioms CryptoOracle.Interactive.ServiceCompiler.link_length

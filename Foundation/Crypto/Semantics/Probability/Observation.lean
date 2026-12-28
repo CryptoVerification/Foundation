@@ -1,11 +1,19 @@
-import Foundation.Crypto.Semantics.Probability.GeneralVariationObservers
-import Foundation.Probability.Category
-import Foundation.Logic.Predicate
-import Mathlib.Topology.EMetricSpace.Defs
+module
 
-/-! Observations with an explicit admissibility predicate. States push
+public import Foundation.Crypto.Semantics.Probability.GeneralVariationObservers
+public import Foundation.Logic.Predicate
+public import Foundation.Probability.Category
+public import Mathlib.Topology.EMetricSpace.Defs
+
+/-!
+# Admissible observations
+
+Observations with an explicit admissibility predicate. States push
 forward and permitted tests pull back. Forgetting the test closure gives
-the underlying stochastic transformation. -/
+the underlying stochastic transformation.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 open CategoryTheory
@@ -19,7 +27,6 @@ structure ObserverSpace where
 
 namespace ObserverSpace
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 
 variable {X Y Z : ObserverSpace.{u}}
 

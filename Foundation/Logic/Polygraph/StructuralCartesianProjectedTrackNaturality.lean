@@ -1,15 +1,19 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProductProjectionNaturality
-import Foundation.Logic.Polygraph.StructuralCartesianProductTracks
+module
 
-/-! Projection argument diagrams extended to actual finite paths, including
-inverses and erased branches. Only old argument/exchange cells are used. -/
+public import Foundation.Logic.Polygraph.StructuralCartesianProductProjectionNaturality
+public import Foundation.Logic.Polygraph.StructuralCartesianProductTracks
+
+/-!
+# Naturality of projection arguments along tracks
+
+Projection argument diagrams extended to actual finite paths, including
+inverses and erased branches. Only old argument/exchange cells are used.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProjectedTrackNaturality
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
-
-private theorem mapIdentity {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
-    path.map (fun x => x) (fun change => change) = path := by
-  induction path <;> simp_all only [Track.map]
 
 def forkFirst {a b c : Shape Atom} {p p' : Wire a b} (path : ProofTrack p p') (q : Wire a c) :=
   seqRightTrack (.copy a) (tensorLeftTrack q path)
@@ -25,8 +29,8 @@ def fstFirst {a b c : Shape Atom} {p p' : Wire a b} (path : ProofTrack p p') (q 
     (fun change => Step.seqLeft (ProductProjectionNaturality.forkLeft change q) (fst b c))
     (fun change => change) (fun w => Track.step (Step.root (.betaFst w q)))
     (fun change => ProductProjectionNaturality.fstLeft change q) path
-  simpa only [forkFirst, seqLeftTrack, seqRightTrack, tensorLeftTrack, FourNaturality.map_map,
-    ProductProjectionNaturality.forkLeft, Cartesian.fork, mapIdentity] using square
+  simpa only [forkFirst, seqLeftTrack, seqRightTrack, tensorLeftTrack, Track.map_map,
+    ProductProjectionNaturality.forkLeft, Cartesian.fork, Track.map_id] using square
 
 def sndLast {a b c : Shape Atom} (p : Wire a b) {q q' : Wire a c} (path : ProofTrack q q') :
     Homotopy (.comp (seqLeftTrack (snd b c) (forkLast p path)) (.step (.root (.betaSnd p q'))))
@@ -36,8 +40,8 @@ def sndLast {a b c : Shape Atom} (p : Wire a b) {q q' : Wire a c} (path : ProofT
     (fun change => Step.seqLeft (ProductProjectionNaturality.forkRight p change) (snd b c))
     (fun change => change) (fun w => Track.step (Step.root (.betaSnd p w)))
     (fun change => ProductProjectionNaturality.sndRight p change) path
-  simpa only [forkLast, seqLeftTrack, seqRightTrack, tensorRightTrack, FourNaturality.map_map,
-    ProductProjectionNaturality.forkRight, Cartesian.fork, mapIdentity] using square
+  simpa only [forkLast, seqLeftTrack, seqRightTrack, tensorRightTrack, Track.map_map,
+    ProductProjectionNaturality.forkRight, Cartesian.fork, Track.map_id] using square
 
 def fstLast {a b c : Shape Atom} (p : Wire a b) : {q q' : Wire a c} → (path : ProofTrack q q') →
     Homotopy (.comp (seqLeftTrack (fst b c) (forkLast p path)) (.step (.root (.betaFst p q'))))
@@ -65,13 +69,15 @@ def forkPaths {a b c : Shape Atom} {p p' : Wire a b} {q q' : Wire a c}
 
 def fstBoth {a b c : Shape Atom} {p p' : Wire a b} {q q' : Wire a c}
     (first : ProofTrack p p') (second : ProofTrack q q') :
-    Homotopy (.comp (seqLeftTrack (fst b c) (forkPaths first second)) (.step (.root (.betaFst p' q'))))
+    Homotopy (.comp (seqLeftTrack (fst b c) (forkPaths first second))
+      (.step (.root (.betaFst p' q'))))
       (.comp (.step (.root (.betaFst p q))) first) :=
   (Four.assoc _ _ _).trans ((Four.comp (.refl _) (fstLast p' second)).trans (fstFirst first q))
 
 def sndBoth {a b c : Shape Atom} {p p' : Wire a b} {q q' : Wire a c}
     (first : ProofTrack p p') (second : ProofTrack q q') :
-    Homotopy (.comp (seqLeftTrack (snd b c) (forkPaths first second)) (.step (.root (.betaSnd p' q'))))
+    Homotopy (.comp (seqLeftTrack (snd b c) (forkPaths first second))
+      (.step (.root (.betaSnd p' q'))))
       (.comp (.step (.root (.betaSnd p q))) second) :=
   (Four.assoc _ _ _).trans
     ((Four.comp (.refl _) (sndLast p' second)).trans

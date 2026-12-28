@@ -1,8 +1,20 @@
-import Foundation.Examples.LocalRewindingCompiler
+module
 
-/-! Arithmetic of the one-probe correction. The unknown continuation mass is
+public import Foundation.Examples.LocalRewindingCompiler
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Cost of a single-probe rewinding correction
+
+Arithmetic of the one-probe correction. The unknown continuation mass is
 not an input to the executable sampler: a pilot query implements its affine
-acceptance probability. Operational and full-transcript proofs are separate. -/
+acceptance probability. Operational and full-transcript proofs are separate.
+-/
+
+public section
 
 namespace Foundation.Examples.ProbeRewindingCorrection
 

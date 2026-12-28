@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitNormalizedBoundary
+module
 
-/-! Concrete zero-avoidance certificates on the boundary of the four-vertex
-simplex. Non-nullity of the normalized boundary map is not proved here. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitNormalizedBoundary
+
+/-!
+# Zero avoidance on the tetrahedral boundary
+
+Concrete zero-avoidance certificates on the boundary of the four-vertex
+simplex. Non-nullity of the normalized boundary map is not proved here.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators

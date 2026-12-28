@@ -1,17 +1,25 @@
-import Foundation.Examples.MixedCircuitUnifiedFusionResolution
-import Foundation.Logic.Polygraph.StructuralCartesianOldExpansionCounts
+module
 
-/-! Bounded definitional comparison of one old contextual wire step with its
+public import Foundation.Examples.MixedCircuitUnifiedFusionResolution
+public import Foundation.Logic.Polygraph.StructuralCartesianOldExpansionCounts
+
+/-!
+# Expanding a contextual wire step into eighteen laws
+
+Bounded definitional comparison of one old contextual wire step with its
 explicit eighteen-law expansion. The input is one Step, never an arbitrary
 whole proof or a whole-wire normalizer. Eleven old roots and four one-hole
 placements describe these instances; boundary root uses are uniformly <= 20.
-This extends the partial higher basis, not its completeness. -/
+This extends the partial higher basis, not its completeness.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.StatefulWiring.OldDefinitions
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open Overlap
-set_option backward.isDefEq.respectTransparency false
 abbrev PriorBasis := StatefulWiring.basis
 
 def macroTrack {a b} {p q : Wiring signature a b} (change : Structural.WireEdit p q) :
@@ -24,11 +32,14 @@ theorem macro_support {a b} {p q : Wiring signature a b} (change : Structural.Wi
 theorem oldEdit_support {a b} {p q : Wiring signature a b} (change : Structural.WireEdit p q) :
     (oldEdit change).support = ∅ := by
   simp [oldEdit, oldStep, oldPrimitive, Step.support, Primitive.support, Relator.support,
-    UnionRules, Stateful.WiringUnion.rules, Structural.Fusion.rules, Structural.rules, Circuit.needs]
+    UnionRules, Stateful.WiringUnion.rules, Structural.Fusion.rules,
+      Structural.rules, Circuit.needs]
 
 inductive Generator : {a b : Port signature} → {p q : Circuit signature a b} →
-    RewriteTrack (relators := UnionRules) p q → RewriteTrack (relators := UnionRules) p q → Type where
-  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators := UnionRules) p q}
+    RewriteTrack (relators := UnionRules) p q → RewriteTrack (relators :=
+      UnionRules) p q → Type where
+  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack
+    (relators := UnionRules) p q}
       (generator : PriorBasis.Generator first second) : Generator first second
   | definition {a b} {p q : Wiring signature a b} (change : Structural.WireEdit p q) :
       Generator (.step (oldEdit change)) (macroTrack change)
@@ -48,7 +59,8 @@ def baseBasis : HigherBasis UnionRules where
 
 def basis : HigherBasis UnionRules := contextualBasis baseBasis
 
-abbrev Cell {a b} {p q : Circuit signature a b} (first second : RewriteTrack (relators := UnionRules) p q) :=
+abbrev Cell {a b} {p q : Circuit signature a b} (first second : RewriteTrack
+    (relators := UnionRules) p q) :=
   PresentedCell basis first second
 
 structure ExactCell {a b} {p q : Circuit signature a b}
@@ -68,7 +80,8 @@ def expandPrimitive {a b} {p q : Circuit signature a b} (primitive : Primitive U
   | wireSuffix p q tail => exact .step (Overlap.suffixStep p q tail)
   | cartesian change => exact .step (edit change)
 
-theorem expandPrimitive_support {a b} {p q : Circuit signature a b} (change : Primitive UnionRules p q) :
+theorem expandPrimitive_support {a b} {p q : Circuit signature a b}
+    (change : Primitive UnionRules p q) :
     RewriteTrack.support (expandPrimitive change) = change.support := by
   cases rootView change with
   | oldWire change =>
@@ -88,8 +101,10 @@ theorem expandStep_support {a b} {p q : Circuit signature a b} (change : Step Un
     RewriteTrack.support (expandStep change) = change.support := by
   induction change with
   | root primitive => exact expandPrimitive_support primitive
-  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih | tensorRight fixed change ih =>
-      simp only [expandStep, Placement.track_support, ih, Placement.needs, Step.support] <;> exact Finset.union_comm _ _
+  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih
+    | tensorRight fixed change ih =>
+      erw [expandStep, Placement.track_support, ih]
+      simp only [Placement.needs, Step.support] <;> exact Finset.union_comm _ _
 
 def expandTrack {a b : Port signature} : {p q : Circuit signature a b} →
     RewriteTrack (relators := UnionRules) p q → RewriteTrack (relators := UnionRules) p q
@@ -98,7 +113,8 @@ def expandTrack {a b : Port signature} : {p q : Circuit signature a b} →
   | _, _, .comp first second => .comp (expandTrack first) (expandTrack second)
   | _, _, .inv child => .inv (expandTrack child)
 
-theorem expandTrack_support {a b} {p q : Circuit signature a b} (path : RewriteTrack (relators := UnionRules) p q) :
+theorem expandTrack_support {a b} {p q : Circuit signature a b}
+    (path : RewriteTrack (relators := UnionRules) p q) :
     RewriteTrack.support (expandTrack path) = RewriteTrack.support path := by
   induction path <;> simp_all only [expandTrack, RewriteTrack.support, expandStep_support]
 
@@ -109,43 +125,53 @@ def eliminatePrimitive {a b} {p q : Circuit signature a b} (change : Primitive U
       refine ⟨.generator (.root (.definition change)), ?_⟩
       change ∅ = (oldEdit change).support
       exact (oldEdit_support change).symm
-  | crypto | assoc | seqFusion | tensorFusion | cryptoSuffix | wireSuffix | cartesian => exact ⟨.refl _, rfl⟩
+  | crypto | assoc | seqFusion | tensorFusion | cryptoSuffix | wireSuffix | cartesian =>
+    exact ⟨.refl _, rfl⟩
 
-def eliminateStep : {a b : Port signature} → {p q : Circuit signature a b} → (change : Step UnionRules p q) →
+def eliminateStep : {a b : Port signature} → {p q : Circuit signature a b} →
+    (change : Step UnionRules p q) →
     ExactCell (.step change) (expandStep change) change.support
   | _, _, _, _, .root primitive => eliminatePrimitive primitive
   | _, _, _, _, .seqLeft change fixed => by
       let child := eliminateStep change
       refine ⟨child.cell.whisker (Placement.seqLeft fixed), ?_⟩
-      simp only [PresentedCell.whisker_support, child.support_eq, Placement.needs, Step.support]
+      erw [PresentedCell.whisker_support, child.support_eq]
+      rfl
   | _, _, _, _, .seqRight fixed change => by
       let child := eliminateStep change
       refine ⟨child.cell.whisker (Placement.seqRight fixed), ?_⟩
-      simp only [PresentedCell.whisker_support, child.support_eq, Placement.needs, Step.support, Finset.union_comm]
+      erw [PresentedCell.whisker_support, child.support_eq]
+      simp only [Placement.needs, Step.support, Finset.union_comm]
   | _, _, _, _, .tensorLeft change fixed => by
       let child := eliminateStep change
       refine ⟨child.cell.whisker (Placement.tensorLeft fixed), ?_⟩
-      simp only [PresentedCell.whisker_support, child.support_eq, Placement.needs, Step.support]
+      erw [PresentedCell.whisker_support, child.support_eq]
+      rfl
   | _, _, _, _, .tensorRight fixed change => by
       let child := eliminateStep change
       refine ⟨child.cell.whisker (Placement.tensorRight fixed), ?_⟩
-      simp only [PresentedCell.whisker_support, child.support_eq, Placement.needs, Step.support, Finset.union_comm]
+      erw [PresentedCell.whisker_support, child.support_eq]
+      simp only [Placement.needs, Step.support, Finset.union_comm]
 
-def eliminateTrack {a b : Port signature} : {p q : Circuit signature a b} → (path : RewriteTrack (relators := UnionRules) p q) →
+def eliminateTrack {a b : Port signature} : {p q : Circuit signature a b} →
+    (path : RewriteTrack (relators := UnionRules) p q) →
     ExactCell path (expandTrack path) (RewriteTrack.support path)
   | _, _, .refl p => ⟨.refl _, rfl⟩
   | _, _, .step change => eliminateStep change
   | _, _, .comp first second =>
       let one := eliminateTrack first
       let two := eliminateTrack second
-      ⟨.comp one.cell two.cell, by simp only [PresentedCell.support, one.support_eq, two.support_eq, RewriteTrack.support]⟩
+      ⟨.comp one.cell two.cell, by simp only [PresentedCell.support, one.support_eq,
+          two.support_eq, RewriteTrack.support]⟩
   | _, _, .inv child =>
       let proof := eliminateTrack child
-      ⟨.inverse proof.cell, by simp only [PresentedCell.support, proof.support_eq, RewriteTrack.support]⟩
+      ⟨.inverse proof.cell, by simp only [PresentedCell.support, proof.support_eq,
+          RewriteTrack.support]⟩
 
 /-- Retain previous higher proofs compositionally, not as whole-cell roots. -/
 def embedPrior {a b : Port signature} : {p q : Circuit signature a b} →
-    {first second : RewriteTrack (relators := UnionRules) p q} → PresentedCell PriorBasis first second → Cell first second
+    {first second : RewriteTrack (relators := UnionRules) p q} →
+      PresentedCell PriorBasis first second → Cell first second
   | _, _, _, _, .refl p => .refl p
   | _, _, _, _, .generator generator => .generator (.root (.existing generator))
   | _, _, _, _, .symm child => (embedPrior child).symm
@@ -159,24 +185,29 @@ def embedPrior {a b : Port signature} : {p q : Circuit signature a b} →
   | _, _, _, _, .rightInv p => .rightInv p
 
 theorem embedPrior_support {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := UnionRules) p q} (cell : PresentedCell PriorBasis first second) :
+    {first second : RewriteTrack (relators := UnionRules) p q}
+      (cell : PresentedCell PriorBasis first second) :
     PresentedCell.support (embedPrior cell) = PresentedCell.support cell := by
-  induction cell <;> simp_all only [embedPrior, PresentedCell.support, basis, contextualBasis, ContextualGenerator.support, baseBasis]
+  induction cell <;> simp_all only [embedPrior, PresentedCell.support, basis, contextualBasis,
+    ContextualGenerator.support, baseBasis]
 
 theorem embedPrior_count {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := UnionRules) p q} (cell : PresentedCell PriorBasis first second) :
+    {first second : RewriteTrack (relators := UnionRules) p q}
+      (cell : PresentedCell PriorBasis first second) :
     PresentedCell.constructorCount (embedPrior cell) = PresentedCell.constructorCount cell := by
   induction cell <;> simp_all only [embedPrior, PresentedCell.constructorCount]
 
 /-- Only the boundary tracks are eliminated. The comparison may still use
 old-library generators internally; this is not a smaller-basis projection. -/
 def expandComparison {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := UnionRules) p q} (cell : PresentedCell PriorBasis first second) :
+    {first second : RewriteTrack (relators := UnionRules) p q}
+      (cell : PresentedCell PriorBasis first second) :
     Cell (expandTrack first) (expandTrack second) :=
   (eliminateTrack first).cell.symm.trans ((embedPrior cell).trans (eliminateTrack second).cell)
 
 theorem expandComparison_support {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := UnionRules) p q} (cell : PresentedCell PriorBasis first second) :
+    {first second : RewriteTrack (relators := UnionRules) p q}
+      (cell : PresentedCell PriorBasis first second) :
     PresentedCell.support (expandComparison cell) = PresentedCell.support cell := by
   simp only [expandComparison, PresentedCell.support, embedPrior_support,
     (eliminateTrack first).support_eq, (eliminateTrack second).support_eq]

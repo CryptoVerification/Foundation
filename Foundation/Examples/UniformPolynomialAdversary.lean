@@ -1,5 +1,13 @@
-import Foundation.Examples.UniformAdversary
-import Foundation.Crypto.Semantics.Resource.Measure
+module
+
+public import Foundation.Crypto.Semantics.Resource.Measure
+public import Foundation.Examples.UniformAdversary
+
+/-!
+# A uniform adversary with a polynomial bound
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.UniformPolynomialAdversary
 

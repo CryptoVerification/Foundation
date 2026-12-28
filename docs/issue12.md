@@ -1,7 +1,7 @@
 # #12 固定幅の理想シミュレータ
 
 実装は `Foundation.Hash.Native.SimulatorIdealService` にある。
-[入口](../Foundation/Constructions/Hash/NativeSimulatorIdealControl.lean) の
+[入口](../Foundation/Hash/Native/Simulator/IdealControl.lean) の
 `beginRound saved request` と `step initial terminal ideal` を使う。
 保持状態は実際の入力テープ、外部オラクルの私有状態、最新順の外部履歴を含む。
 `saved state trace table` は一巡の境界で成立する配置を表し、
@@ -32,11 +32,11 @@
 | 終端の復元に失敗 | 一様な値を生成し先頭に登録 | 呼ばない |
 | 終端の復元に成功 | 読み込んだ返答を先頭に登録 | 復元したブロック列で 1 回 |
 
-[探索](../Foundation/Constructions/Hash/NativeSimulatorIdealLookup.lean) は既存の
+[探索](../Foundation/Hash/Native/Simulator/IdealLookup.lean) は既存の
 `lookupCode` の実際の戻り先を使う。
 終端ガード通過後は物理的に表の長さを数えて反復回数を用意し、元のキーを入力テープに退避する。
 退避プログラムの末尾で一度停止し、余白を含むダイジェスト領域から必要なセルを 1 個ずつ移す。
-[再構成の不変条件](../Foundation/Constructions/Hash/NativeSimulatorTerminalLayout.lean)
+[再構成の不変条件](../Foundation/Hash/Native/Simulator/TerminalLayout.lean)
 は成功時と失敗時の両方でキー、区切り、残りと消費済みのカウンタ、表の実配置を保存する。
 前駆の衝突には最初の一致を使い、循環は有限のカウンタで停止する。
 
@@ -71,12 +71,12 @@
 外部能力は 1 回の遷移で状態を更新し、能力側のデコード、計算、返答の符号化にかかる内部時間は含めない。
 
 `execution_costed` は最初の応答可能時刻を使う。
-[呼出元との接続](../Foundation/Constructions/Hash/NativeSimulatorIdealHandler.lean)
+[呼出元との接続](../Foundation/Hash/Native/Simulator/IdealHandler.lean)
 の `waiting_costed` は、呼出元が既に要請を送出済みの配置から、制御の受け渡し 1 ステップ、
 実際の処理時間、返答長を `b` とした `3 * b + 4` ステップを合計する。
 `waiting_typed` と `waiting_law` は更新済み保持フレームと再開後の呼出元を返す。
 
-[保存量](../Foundation/Constructions/Hash/NativeSimulatorIdealResources.lean) の
+[保存量](../Foundation/Hash/Native/Simulator/IdealResources.lean) の
 `Resources.peak_with_terminal` は各到達可能な途中状態の実符号長を、
 初期状態とそこから到達する一つの終了状態の外部記憶量を含めて評価する。
 `Resources.encoded_peak` は初期状態と、そこから長さ `m` 以下のメッセージで

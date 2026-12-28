@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitProjectiveInterpolation
-import Mathlib.Topology.Homeomorph.Lemmas
+module
 
-/-! A finite simplicial realization is compact. A bijective geometric
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitProjectiveInterpolation
+public import Mathlib.Topology.Homeomorph.Lemmas
+
+/-!
+# Coordinates of a finite simplicial mesh
+
+A finite simplicial realization is compact. A bijective geometric
 projection therefore supplies continuous global barycentric coordinates.
-The geometric cover and uniqueness obligations remain explicit. -/
+The geometric cover and uniqueness obligations remain explicit.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section

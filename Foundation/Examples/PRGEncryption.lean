@@ -1,5 +1,16 @@
-import Foundation.Constructions.Symmetric.OneTimePad
-import Foundation.Constructions.Symmetric.PRGResource
+module
+
+public import Foundation.Symmetric.OneTimePad.Basic
+public import Foundation.Symmetric.PRG.Resource
+
+meta import Foundation.Symmetric.OneTimePad.Basic
+meta import Foundation.Symmetric.PRG.Resource
+
+/-!
+# Encryption from a pseudorandom generator
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.Examples
 
@@ -8,7 +19,6 @@ open scoped ENNReal
 
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option backward.isDefEq.respectTransparency false
 
 /-- A deliberately insecure test generator: its first output bit is zero.
 This is an execution fixture, not an asserted secure PRG. -/
@@ -104,7 +114,8 @@ theorem random_eval (input : List Bool) :
   rw [Masking.running_eval]
   have first : evalConfigWithin [.randomBit .output, .halt]
       (Machine.Configuration.initial input) 1 = sampleBit.map (fun bit =>
-        ({ pc := 1, inputTape := Tape.ofBits input, outputTape := { current := some bit } } : Machine.Configuration)) := by
+        ({ pc := 1, inputTape := Tape.ofBits input, outputTape :=
+              { current := some bit } } : Machine.Configuration)) := by
     simp [evalConfigWithin, stepPMF, Machine.next, Machine.Configuration.initial,
       Instruction.next, Machine.Configuration.updateTape, Machine.Configuration.advance, Tape.write]
     congr 1
@@ -114,11 +125,13 @@ theorem random_eval (input : List Bool) :
   rw [evalConfigWithin, first, PMF.bind_map]
   have last (bit : Bool) : stepPMF [.randomBit .output, .halt]
       { inputTape := Tape.ofBits input, outputTape := { current := some bit }, pc := 1 } =
-    PMF.pure { pc := 1, halted := true, inputTape := Tape.ofBits input, outputTape := { current := some bit } } := by
+    PMF.pure { pc := 1, halted := true, inputTape := Tape.ofBits input, outputTape :=
+      { current := some bit } } := by
     simp [stepPMF, Machine.next, Instruction.next]
   simp only [Function.comp_def, last]
   change (sampleBit.map (fun bit =>
-    ({ pc := 1, halted := true, inputTape := Tape.ofBits input, outputTape := { current := some bit } } :
+    ({ pc := 1, halted := true, inputTape := Tape.ofBits input, outputTape :=
+        { current := some bit } } :
       Machine.Configuration))).map Masking.Configuration.running = _
   rw [PMF.map_comp]
   rfl

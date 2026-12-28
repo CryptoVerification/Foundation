@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitMeshCoordinates
+module
 
-/-! Local geometric conditions imply the global coordinate homeomorphism.
-No continuous inverse, global matching map, or bijectivity proof is supplied. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitMeshCoordinates
+
+/-!
+# From local geometry to global mesh conditions
+
+Local geometric conditions imply the global coordinate homeomorphism.
+No continuous inverse, global matching map, or bijectivity proof is supplied.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -48,7 +57,8 @@ theorem supported_weights_mem_convexHull (r : Vertex → Fin 4 → ℝ)
   have hsum := sum_supported_on_face cell a ht
   have hvec := sum_supported_on_face cell (fun i => a i • r i)
     (fun i hi => by rw [ht i hi, zero_smul])
-  exact mem_convexHull_of_exists_fintype (s := r '' (cell : Set Vertex)) (fun i : cell => a i) (fun i : cell => r i)
+  exact mem_convexHull_of_exists_fintype (s := r '' (cell : Set Vertex)) (fun i : cell =>
+    a i) (fun i : cell => r i)
     (fun i => ha i) (hsum.symm.trans hs) (fun i => ⟨i, i.property, rfl⟩) hvec.symm
 
 /-- Affine independence is needed only inside the given face. -/

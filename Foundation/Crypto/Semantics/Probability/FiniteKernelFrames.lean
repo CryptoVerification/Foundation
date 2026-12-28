@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.FiniteKernelVariation
+module
 
-/-! Retaining a finite register does not amplify conditional variation.
+public import Foundation.Crypto.Semantics.Probability.FiniteKernelVariation
+
+/-!
+# Total variation with a retained finite register
+
+Retaining a finite register does not amplify conditional variation.
 The input law may correlate the active input and the retained register.
-The compared kernels depend only on the active input. -/
+The compared kernels depend only on the active input.
+-/
+
+public section
+
 namespace Foundation.Probability.FiniteKernelVariation
 open scoped BigOperators
 noncomputable section

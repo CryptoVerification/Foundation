@@ -1,10 +1,17 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteSecurity
-import Foundation.Examples.EncryptThenMACConcreteOperational
+module
+
+public import Foundation.Examples.EncryptThenMACConcreteOperational
+public import Foundation.Symmetric.EncryptThenMAC.ConcreteSecurity
+
+/-!
+# Concrete security of Encrypt-then-MAC
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.ConcreteSecurityExamples
 open Foundation.Probability CryptoOracle ConcreteSecurity
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 /-- Randomize the requested row, then use its returned tag and another coin
 to construct the candidate for the other ciphertext. -/
@@ -26,7 +33,7 @@ example (width : Nat → Nat) (n : Nat) :
 
 -- Width zero really gives success probability one, rather than an omitted case.
 example : TableMAC.forgeryProbability (fun _ => 0) 0 (.done (false, fun i => Fin.elim0 i)) = 1 := by
-  rw [TableMAC.done_forgery]
+  erw [TableMAC.done_forgery]
   norm_num
 
 -- For the disclosed ciphertext, every fresh alternate tag fails verification.
@@ -36,6 +43,9 @@ example (width : Nat → Nat) (n : Nat) (request : Bool)
       (TableMAC.rowKey request tag hidden) ((request, candidateTag), [(request, tag)]) := by
   classical
   cases request <;> simp [macWins, TableMAC.scheme, TableMAC.rowKey, TableMAC.sign, eq_comm]
+  all_goals
+    rintro rfl
+    exact .head _
 
 /-- Two public requests are allowed, but exhaustion causes the second one to
 fail. The candidate still depends on the first response and a private coin. -/
@@ -50,7 +60,8 @@ example (width : Nat → Nat) (n : Nat) (key : Bool) :
 
 example (width : Nat → Nat) (n : Nat) :
     integrityAdvantage OneBitEncryption.scheme (TableMAC.scheme width) n
-      (repeatedIntegrity (width n)) ≤ tagGuessBound width n := TableMAC.integrity_advantage width n _
+      (repeatedIntegrity (width n)) ≤ tagGuessBound width n :=
+        TableMAC.integrity_advantage width n _
 
 /-- An adaptive second request may depend on a local coin, but the exhausted
 state returns failure and preserves perfect privacy. -/
@@ -66,9 +77,11 @@ example (n : Nat) : (encryptionGoal OneBitEncryption.scheme).advantage n ()
 
 -- Use the actual operational witness from the previous construction.
 example (n : Nat) :
-    (goal OneBitEncryption.scheme (TableMAC.scheme ConcreteOperationalExamples.width)).advantage n ()
+    (goal OneBitEncryption.scheme
+      (TableMAC.scheme ConcreteOperationalExamples.width)).advantage n ()
       (ConcreteOperationalExamples.attacks n) ≤ tagGuessBound ConcreteOperationalExamples.width n :=
-  (witness_security ConcreteOperationalExamples.width _ ConcreteOperationalExamples.sourceWitness n).1
+  (witness_security ConcreteOperationalExamples.width _
+    ConcreteOperationalExamples.sourceWitness n).1
 
 example (n : Nat) := witness_security ConcreteOperationalExamples.width _
   ConcreteOperationalExamples.sourceWitness n

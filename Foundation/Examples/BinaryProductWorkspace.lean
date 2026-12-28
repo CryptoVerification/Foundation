@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryProductGather
+module
+
+public import Foundation.Machine.Binary.ProductGather
+
+/-!
+# Working storage for binary multiplication
+-/
+
+public section
 
 namespace Machine.Examples.BinaryProductWorkspace
 
@@ -24,7 +32,8 @@ example : pendingCount columns = 4 := by
 /-- The most significant padding bit is selected first. Its actual pending
 flag is changed on the input tape, with the operand and modulus retained. -/
 example :
-    (evalConfigWithin BinaryProductSelection.program (Configuration.initial (matrix columns)) 92).map
+    (evalConfigWithin BinaryProductSelection.program (Configuration.initial
+        (matrix columns)) 92).map
       (fun c => (c.halted, c.inputTape.bits, c.outputBits)) =
       PMF.pure (true, matrix (consume columns.reverse).reverse, [false]) := by
   simpa [columns, inputColumns, initialColumns, matrix, row, selected] using eval_selection columns
@@ -75,22 +84,28 @@ example :
         Binary.encode 4 6) :=
   BinaryProductWorkspace.eval_scatter columns _ (by decide)
 
-example : pendingCount (BinaryProductWorkspace.replaceAccumulator columns (Binary.encode 4 6)) = 4 := by
+example : pendingCount (BinaryProductWorkspace.replaceAccumulator columns
+    (Binary.encode 4 6)) = 4 := by
   rw [BinaryProductWorkspace.replaceAccumulator_pendingCount _ _ (by decide)]
   decide
 
 example : evalWithin BinaryProductGather.resultProgram
     (matrix (BinaryProductWorkspace.replaceAccumulator columns (Binary.encode 4 6))) 122 =
     PMF.pure (some (Binary.encode 4 6)) := by
-  simpa [columns, inputColumns, initialColumns, BinaryProductWorkspace.replaceAccumulator, Binary.encode] using
+  simpa [columns, inputColumns, initialColumns, BinaryProductWorkspace.replaceAccumulator,
+    Binary.encode] using
     BinaryProductGather.eval_result
       (BinaryProductWorkspace.replaceAccumulator columns (Binary.encode 4 6))
 
-example : PolynomialTime BinaryProductInitialization.program := BinaryProductInitialization.polynomialTime
+example : PolynomialTime BinaryProductInitialization.program :=
+  BinaryProductInitialization.polynomialTime
 example : PolynomialTime BinaryProductSelection.program := BinaryProductSelection.polynomialTime
-example : PolynomialTime BinaryProductGather.doubleInputProgram := BinaryProductGather.doubleInput_polynomialTime
-example : PolynomialTime (BinaryProductGather.addTriplesProgram false) := BinaryProductGather.addTriples_polynomialTime false
-example : PolynomialTime BinaryProductGather.resultProgram := BinaryProductGather.result_polynomialTime
+example : PolynomialTime BinaryProductGather.doubleInputProgram :=
+  BinaryProductGather.doubleInput_polynomialTime
+example : PolynomialTime (BinaryProductGather.addTriplesProgram false) :=
+  BinaryProductGather.addTriples_polynomialTime false
+example : PolynomialTime BinaryProductGather.resultProgram :=
+  BinaryProductGather.result_polynomialTime
 
 /-- Truncated rows also stop. The scatter certificate permits arbitrary
 saved prefixes and both loaded tapes, as required by a later caller. -/

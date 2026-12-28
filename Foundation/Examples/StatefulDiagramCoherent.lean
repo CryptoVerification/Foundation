@@ -1,10 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramCoherent
-import Foundation.Examples.StatefulDiagramAnalysisTransport
-import Foundation.Examples.StatefulDiagramHorizontal
+module
 
-/-! Run the general coherence constructor without supplying a comparison
+public import Foundation.Examples.StatefulDiagramAnalysisTransport
+public import Foundation.Examples.StatefulDiagramHorizontal
+public import Foundation.Oracle.Stateful.DiagramCoherent
+
+meta import Foundation.Examples.StatefulDiagramAnalysisTransport
+meta import Foundation.Examples.StatefulDiagramHorizontal
+meta import Foundation.Oracle.Stateful.DiagramCoherent
+
+/-!
+# Constructing coherence for a stateful diagram
+
+Run the general coherence constructor without supplying a comparison
 cell: braids, separated edits, composite inverses, repeated-ID loops and the
-empty word all use the same source-length recursion. -/
+empty word all use the same source-length recursion.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.StatefulDiagramCoherent
 open CryptoOracle.StatefulDiagram
 open Foundation.Examples.StatefulDiagramAnalysisTransport
@@ -26,7 +39,8 @@ def automaticComposite : HorizontalCoherence StatefulDiagramHorizontal.signature
   exchangeCoherent StatefulDiagramHorizontal.signature _ _
 
 /-- The former parity obstruction is handled by the same general algorithm. -/
-def automaticSelf : HorizontalCoherence HigherBoundary.readOnly HigherBoundary.selfSwap HigherBoundary.identityPath :=
+def automaticSelf : HorizontalCoherence HigherBoundary.readOnly HigherBoundary.selfSwap
+    HigherBoundary.identityPath :=
   exchangeCoherent HigherBoundary.readOnly HigherBoundary.selfSwap HigherBoundary.identityPath
 
 def emptyPath : Exchange Checked.signature [] [] :=

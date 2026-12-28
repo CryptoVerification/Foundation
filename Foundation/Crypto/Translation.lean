@@ -1,19 +1,30 @@
-import Foundation.Logic.Translation
-import Foundation.Crypto.Bounds
+module
 
-/-! Code is an interpretation of the rule presentation, independently of
-security semantics. A derived-rule translation can consequently certify its
-code behavior by the general interpretation theorem. -/
+public import Foundation.Crypto.Bounds
+public import Foundation.Logic.Translation
+
+/-!
+# Executable and numeric interpretations
+
+Code is an interpretation of the rule presentation, independently of security semantics. A
+derived-rule translation can consequently certify its code behavior by the general
+interpretation theorem.
+-/
+
+@[expose] public section
+
 namespace Crypto
 open CryptoLogic
 
 universe u v a b p
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L}
 
+/--
+Interpret each claim as a function from its machine code to an ordered list of indexed outputs.
+-/
 def codeModel (P : Params L) (length : Nat) : Foundation.Logic.Model (presentation P) where
   Carrier := fun A => K.Code (L.machine A.object) → List (Plan.Output K length)
   operation := fun rule children code => match rule with
@@ -80,7 +91,7 @@ theorem advantage_eval {S : Signature.{u, v} L} (M : Model P S)
           ((children 1).eval (advantageModel P S Γ.length) (fun i ε n => ε i n) ε n) =
         (S.binary e).leftLoss.eval n ((M.left e F ▸ M.tree (children 0)).loss.eval ε n) +
         (S.binary e).rightLoss.eval n ((M.right e F ▸ M.tree (children 1)).loss.eval ε n)
-      rw [loss_cast, loss_cast]
+      erw [loss_cast, loss_cast]
       exact congrArg₂ (· + ·)
         (congrArg ((S.binary e).leftLoss.eval n) (congrFun (congrFun (ih 0) ε) n))
         (congrArg ((S.binary e).rightLoss.eval n) (congrFun (congrFun (ih 1) ε) n))

@@ -1,9 +1,18 @@
-import Foundation.Logic.Polygraph.FiniteCompletion
-import Foundation.Crypto.Diagram.Normalize
+module
 
-/-! The finite schematic coherence basis acts on cryptographic diagrams.
+public import Foundation.Crypto.Diagram.Normalize
+public import Foundation.Logic.Polygraph.FiniteCompletion
+
+/-!
+# A finite coherence basis for cryptographic diagrams
+
+The finite schematic coherence basis acts on cryptographic diagrams.
 Every route preserves exactly the emitted codes, chosen loss expression, and
-full execution certificate list in its original backend-specific types. -/
+full execution certificate list in its original backend-specific types.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.Polygraph.FiniteCoherence
@@ -30,7 +39,8 @@ theorem run_path (path : Composition.Finite.Three f g) (code : K.Code (L.machine
   Crypto.Diagram.run_path (interpretPath path) code
 
 theorem loss_path (path : Composition.Finite.Three f g) (M : Crypto.Model P S) :
-    Crypto.Diagram.loss M (Diagram.denoteComposition f) = Crypto.Diagram.loss M (Diagram.denoteComposition g) :=
+    Crypto.Diagram.loss M (Diagram.denoteComposition f) =
+      Crypto.Diagram.loss M (Diagram.denoteComposition g) :=
   Crypto.Diagram.loss_path (interpretPath path) M
 
 theorem witnesses_path (path : Composition.Finite.Three f g) (M : Crypto.Model P S)

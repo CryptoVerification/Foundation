@@ -1,10 +1,18 @@
-import Foundation.Logic.Predicate
-import Foundation.Probability.Category
-import Mathlib.CategoryTheory.Category.RelCat
+module
 
-/-! Reachability forgets probabilities but retains the entire support. The
-two modal predicate transformers factor through this relation. Since the
-laws are discrete, they also detect probability one and positive probability. -/
+public import Foundation.Logic.Predicate
+public import Foundation.Probability.Category
+public import Mathlib.CategoryTheory.Category.RelCat
+
+/-!
+# Possible and almost sure outcomes
+
+Reachability forgets probabilities but retains the entire support. The two modal predicate
+transformers factor through this relation. Since the laws are discrete, they also detect
+probability one and positive probability.
+-/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -21,8 +29,10 @@ variable {X Y Z : Type*}
 /-- Universal and existential quantification over the reachable outputs. -/
 def sure (f : Kernel X Y) (P : Pred Y) : Pred X := fun x => ∀ y ∈ (f x).support, P y
 
+/-- The predicate holds for at least one output in the kernel's support. -/
 def possible (f : Kernel X Y) (P : Pred Y) : Pred X := fun x => ∃ y ∈ (f x).support, P y
 
+/-- Input-output pairs with the output in the support of the kernel at that input. -/
 abbrev Reach (f : Kernel X Y) := {xy : X × Y // xy.2 ∈ (f xy.1).support}
 
 /-- Pull along the output leg of the support span and quantify along its input. -/
@@ -100,7 +110,6 @@ theorem possible_iff_test (f : Kernel X Y) (P : Pred Y) (x : X) :
 end Kernel
 
 namespace Stoch
-set_option backward.isDefEq.respectTransparency.types false
 
 /-- A stochastic map has a total, countably branching reachability relation. -/
 def support : Stoch.{u} ⥤ RelCat.{u} where
@@ -122,6 +131,7 @@ theorem support_det {X Y : Type u} (f : X ⟶ Y) :
   ext ⟨x, y⟩
   exact (PMF.mem_support_pure_iff (f x) y).trans eq_comm
 
+/-- Pull a predicate back along a stochastic map by requiring it at every supported output. -/
 def sure : (Stoch.{u})ᵒᵖ ⥤ PartOrd.{u} where
   obj X := PartOrd.of (Pred (carrier X.unop))
   map f := PartOrd.ofHom ⟨Kernel.sure f.unop, fun _ _ h x p y hy => h y (p y hy)⟩
@@ -134,6 +144,7 @@ def sure : (Stoch.{u})ᵒᵖ ⥤ PartOrd.{u} where
     intro p
     exact Kernel.sure_seq g.unop f.unop p
 
+/-- Pull a predicate back along a stochastic map by requiring it at some supported output. -/
 def possible : (Stoch.{u})ᵒᵖ ⥤ PartOrd.{u} where
   obj X := PartOrd.of (Pred (carrier X.unop))
   map f := PartOrd.ofHom ⟨Kernel.possible f.unop, by

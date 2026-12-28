@@ -1,11 +1,20 @@
-import Foundation.Crypto.Semantics.Invariant
-import Foundation.Crypto.Semantics.BoundaryReachability
-import Foundation.Crypto.Semantics.ProcedureReachability
+module
 
-/-! Bounded first arrival from a natural-number ranking on admissible states.
+public import Foundation.Crypto.Semantics.BoundaryReachability
+public import Foundation.Crypto.Semantics.Invariant
+public import Foundation.Crypto.Semantics.ProcedureReachability
+
+/-!
+# Bounded first arrival from a natural-valued rank
+
+Bounded first arrival from a natural-number ranking on admissible states.
 Only transitions that remain outside the boundary must decrease the rank.
 The boundary may be active in the enclosing machine. No absorption, global
-termination on malformed states, or expected-time assumption is used. -/
+termination on malformed states, or expected-time assumption is used.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Ranking
 universe u
 variable {State : Type u} (step : State → PMF State) (boundary : State → Bool)
@@ -20,7 +29,8 @@ include hPreserves hDecrease in
 The extra step allows rank-zero active states to move directly to the boundary. -/
 theorem completes (fuel : Nat) (start : State) (hStart : invariant start)
     (hFuel : rank start < fuel) (result : State × Nat)
-    (hResult : result ∈ (runToBoundary step boundary fuel start).support) : boundary result.1 = true := by
+    (hResult : result ∈ (runToBoundary step boundary fuel start).support) :
+      boundary result.1 = true := by
   induction fuel generalizing start result with
   | zero => omega
   | succ fuel ih =>
@@ -77,35 +87,41 @@ retains actual first-arrival costs, even when arrival is earlier than the cap. -
 noncomputable def raw : Procedure step {state // invariant state} State where
   entry := Subtype.val
   exit := fun _ state => state
-  semantics := fun input => (runToBoundary step boundary (rank input.val + 1) input.val).map Prod.fst
+  semantics := fun input => (runToBoundary step boundary (rank input.val +
+      1) input.val).map Prod.fst
   costed := fun input => runToBoundary step boundary (rank input.val + 1) input.val
   budget := fun input => rank input.val + 1
   bounded := fun input => runToBoundary_bounded step boundary (rank input.val + 1) input.val
   correct := fun _ => rfl
-  law := fun input horizon hTime => runToBoundary_law step boundary (rank input.val + 1) horizon input.val hTime
+  law := fun input horizon hTime => runToBoundary_law step boundary (rank input.val +
+    1) horizon input.val hTime
 
 include hPreserves hDecrease in
 private theorem supported (input : {state // invariant state}) (state : State)
     (h : state ∈ ((raw step boundary invariant rank).semantics input).support) :
     invariant state ∧ boundary state = true := by
-  change state ∈ ((runToBoundary step boundary (rank input.val + 1) input.val).map Prod.fst).support at h
+  change state ∈ ((runToBoundary step boundary (rank input.val + 1) input.val).map
+    Prod.fst).support at h
   rw [PMF.mem_support_map_iff] at h
   obtain ⟨result, hr, rfl⟩ := h
   exact ⟨preserved step boundary invariant hPreserves _ _ input.property _ hr,
-    completes step boundary invariant rank hPreserves hDecrease _ _ input.property (by omega) result hr⟩
+    completes step boundary invariant rank hPreserves hDecrease _ _ input.property
+      (by omega) result hr⟩
 
 /-- A completed, invariant-certified physical endpoint. Proofs add no steps. -/
 noncomputable def procedure : Procedure step {state // invariant state}
     {state // invariant state ∧ boundary state = true} :=
   (raw step boundary invariant rank).certify _
-    (supported step boundary invariant rank hPreserves hDecrease)
+    (by exact supported step boundary invariant rank hPreserves hDecrease)
 
 theorem budget (input : {state // invariant state}) :
-    (procedure step boundary invariant rank hPreserves hDecrease).budget input = rank input.val + 1 := rfl
+    (procedure step boundary invariant rank hPreserves hDecrease).budget input =
+      rank input.val + 1 := rfl
 
 theorem exit (input : {state // invariant state})
     (output : {state // invariant state ∧ boundary state = true}) :
-    (procedure step boundary invariant rank hPreserves hDecrease).exit input output = output.val := rfl
+    (procedure step boundary invariant rank hPreserves hDecrease).exit input output =
+      output.val := rfl
 
 /-- Erasure recovers the joint law of full endpoints and actual arrival times. -/
 theorem costed (input : {state // invariant state}) :

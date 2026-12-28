@@ -1,8 +1,17 @@
-import Foundation.Logic.FiniteCodecRepair
+module
 
-/-! Compute the exact changed rows of two finite-output declarations on a
+public import Foundation.Logic.FiniteCodecRepair
+
+/-!
+# Changed rows of finite codecs
+
+Compute the exact changed rows of two finite-output declarations on a
 supplied finite scope. This compares ALL public values at each scoped row;
-it does not inspect just reachable responses or infer arbitrary relations. -/
+it does not inspect just reachable responses or infer arbitrary relations.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.FiniteCodecDifference
 variable {Index : Type} [DecidableEq Index] {width : Nat}
 
@@ -43,13 +52,15 @@ theorem minimal (used candidate : Finset Index)
 def compile (used : Finset Index)
     (left right : Index → Fin (width + 1) → Fin (width + 1))
     (accepted : (FiniteCodecRestriction.compile used left).isSome = true) :=
-  FiniteCodecRepair.compile used (changed used left right) left right accepted (unchanged used left right)
+  FiniteCodecRepair.compile used (changed used left right) left right accepted
+    (unchanged used left right)
 
 theorem compile_eq_full (used : Finset Index)
     (left right : Index → Fin (width + 1) → Fin (width + 1))
     (accepted : (FiniteCodecRestriction.compile used left).isSome = true) :
     compile used left right accepted = FiniteCodecRestriction.compile used right :=
-  FiniteCodecRepair.compile_eq_full used (changed used left right) left right accepted (unchanged used left right)
+  FiniteCodecRepair.compile_eq_full used (changed used left right) left right accepted
+    (unchanged used left right)
 
 theorem complete (used : Finset Index)
     (left right : Index → Fin (width + 1) → Fin (width + 1))

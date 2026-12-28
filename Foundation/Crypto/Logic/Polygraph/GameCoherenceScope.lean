@@ -1,17 +1,25 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceCertificate
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+module
 
-/-! Scope checks for research claims about the stochastic game layer.
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceCertificate
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+
+/-!
+# Scope of the coherence laws for game paths
+
+Scope checks for research claims about the stochastic game layer.
 These facts expose what its current interfaces do and do not establish:
 arbitrary semantic equality is an allowed four-cell generator; witness-register
 exchange is an instance of ordinary independent interchange; and elimination
 of every successful outcome is equivalent to supplying the success bound.
-These are interface audits, not claims of new mathematical results. -/
+These are interface audits, not claims of new mathematical results.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Scope
 open Foundation.Probability
 open scoped ENNReal
 universe u
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 /-- This is not completeness for a restricted syntactic list of local rules:
@@ -52,7 +60,7 @@ theorem certified_exchange_specializes {K : Crypto.CodeSystem} {m n : K.Machine}
 def losingGame : Observed.{u} := ⟨ULift.{u} Unit, .pure ⟨()⟩, fun _ => False⟩
 
 theorem losing_probability : losingGame.probability = 0 := by
-  simp [losingGame, Observed.probability, eventProb]
+  exact eventProb_false _
 
 /-- The success bound is an input to this transformation. This construction
 alone cannot serve as an independent proof of that same bound. -/

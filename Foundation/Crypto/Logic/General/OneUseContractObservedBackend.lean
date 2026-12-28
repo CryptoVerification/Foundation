@@ -1,16 +1,24 @@
-import Foundation.Crypto.Logic.General.ObservedExecution
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Semantics.Oracle.OneUseProgramObservation
+module
 
-/-! An arbitrary finite native handler and certified finite caller register
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Logic.General.ObservedExecution
+public import Foundation.Oracle.OneUse.ProgramObservation
+
+/-!
+# One-use observations of finite handler contracts
+
+An arbitrary finite native handler and certified finite caller register
 through the same observed-game interface. No XOR semantics or caller query
 clock is assumed here. Consumer contracts must establish actual machine laws,
-terminal exits and budgets. Observations are mathematical projections. -/
+terminal exits and budgets. Observations are mathematical projections.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.OneUseContractObservedBackend
 open Foundation (Bits)
 open Foundation.Probability CryptoOracle.Interactive
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure Profile (P : CryptoGoal.{u}) (State : Type v) where
   width : Nat → Nat
@@ -41,14 +49,16 @@ noncomputable def nativeGame (native : Machine.Program) (F : InstanceFamily P)
   (TimedExecution.eval (OneUseInitialization.step Machine.OneTimePad.keygen
     native code (r.oracle n (F n) side) (r.caller n (F n) side))
     (r.horizon n) (.initializing (.generating
-      (Machine.Configuration.initial (List.replicate (r.width n) true))))).map (r.readPhysical n (F n) side)
+      (Machine.Configuration.initial (List.replicate (r.width n) true))))).map
+        (r.readPhysical n (F n) side)
 
 noncomputable def logicalGame (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
     (n : Nat) (side : Bool) : PMF Bool :=
   (uniform (Bits (r.width n))).bind (r.keyGame code n (F n) side)
 
 theorem nativeGame_eq (native : Machine.Program) (F : InstanceFamily P)
-    (code : CryptoOracle.Interactive.Code) (hExec : r.ExecutesWithin native F code) (n : Nat) (side : Bool) :
+    (code : CryptoOracle.Interactive.Code) (hExec : r.ExecutesWithin native F code)
+      (n : Nat) (side : Bool) :
     r.nativeGame native F code n side = r.logicalGame F code n side := by
   obtain ⟨hHorizon, consumers, hCap, hGame⟩ := hExec.2 n side
   exact OneUseProgramInitialization.observed_run native code (r.oracle n (F n) side)

@@ -1,15 +1,23 @@
-import Foundation.Logic.Polygraph.Structural
-import Foundation.Logic.Polygraph.Higher
-import Mathlib.Logic.Function.Basic
+module
 
-/-! User-specified three- and four-generators with parallel composite
+public import Foundation.Logic.Polygraph.Higher
+public import Foundation.Logic.Polygraph.Structural
+public import Mathlib.Logic.Function.Basic
+
+/-!
+# Presentations with chosen three- and four-generators
+
+User-specified three- and four-generators with parallel composite
 boundaries. Three-dimensional rewriting is closed under sequential and tensor
 contexts and finite tuples. Semantic preservation is a separate obligation
-for each registered generator, never inferred just from its boundary. -/
+for each registered generator, never inferred just from its boundary.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 
 universe j r s t v
-set_option backward.isDefEq.respectTransparency false
 
 structure Presentation3 (T : Presentation.{j, r}) where
   Generator : {Γ Δ : Logic.Context T} → Diagram T Γ Δ → Diagram T Γ Δ → Type s
@@ -140,7 +148,8 @@ inductive Cell4 : {Γ Δ : Logic.Context T} → {f g : Diagram T Γ Δ} →
       (children : ∀ i, Diagram T Γ (Logic.Context.singleton (Δ.claim i))) (i : Fin Δ.length)
       {a b : Diagram T Γ (Logic.Context.singleton (Δ.claim i))} {p q : P.Cell3 a b}
       (h : Cell4 p q) :
-      Cell4 (Presentation3.Cell3.tupleAt P children i p) (Presentation3.Cell3.tupleAt P children i q)
+      Cell4 (Presentation3.Cell3.tupleAt P children i p)
+        (Presentation3.Cell3.tupleAt P children i q)
 
 end Presentation4
 

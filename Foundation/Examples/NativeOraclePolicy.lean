@@ -1,12 +1,23 @@
-import Foundation.Examples.NativeOracleExecution
+module
 
-/-! Discharge the concrete caller's obligations and instantiate the continuing
+import all Foundation.Hash.Native.Simulator.FreshAfterLookup
+import all Foundation.Hash.Native.Simulator.Remember
+
+public import Foundation.Examples.NativeOracleExecution
+
+/-!
+# Verifying an oracle policy for a concrete caller
+
+Discharge the concrete caller's obligations and instantiate the continuing
 execution theorem. The invariant is actual physical reachability, not an
-assumption that the desired caller or service result has already occurred. -/
+assumption that the desired caller or service result has already occurred.
+-/
+
+@[expose] public section
+
 namespace Foundation.Hash.Native.NativeOracleExecution.Examples.Certified
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 open SimulatorQueryRound
-set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000
 
@@ -46,7 +57,8 @@ theorem eval_visited (fuel time : Nat) (control final : Physical) (ht : time ≤
       | zero => omega
       | succ fuel =>
           by_cases h : stopped control = true
-          · rw [Block.eval_of_absorbing control (stopped_absorbing control h), PMF.mem_support_pure_iff] at hs
+          · rw [Block.eval_of_absorbing control (stopped_absorbing control h),
+              PMF.mem_support_pure_iff] at hs
             subst final
             simp [visited]
           · rw [TimedExecution.eval] at hs
@@ -83,7 +95,8 @@ def sourceFrames : Nat → Configuration Unit → List (Configuration Unit)
   | fuel + 1, frame => (sourceChoice frame).values.flatMap (sourceFrames fuel)
 
 theorem sourceFrames_support (fuel : Nat) (frame final : Configuration Unit) :
-    final ∈ (eval (SourcePrefix.step callerCode oracle) fuel frame).support ↔ final ∈ sourceFrames fuel frame := by
+    final ∈ (eval (SourcePrefix.step callerCode oracle) fuel frame).support ↔
+      final ∈ sourceFrames fuel frame := by
   induction fuel generalizing frame with
   | zero => simp [TimedExecution.eval, sourceFrames]
   | succ fuel ih =>
@@ -142,9 +155,11 @@ theorem request_format (session : Session 1 1 Unit Unit) (hr : Reachable (embed 
     (frame : Configuration Unit)
     (hf : frame ∈ (eval (SourcePrefix.step callerCode oracle) 25 session.val.2).support)
     (caller : Machine.Configuration) (raw : List Bool) (hc : frame.control = .awaiting caller raw) :
-    raw = compressionPacket CryptoOracle.RandomOracle.PolygraphExamples.Native.first ++ [false] := by
+    raw = compressionPacket CryptoOracle.RandomOracle.PolygraphExamples.Native.first ++
+      [false] := by
   have h := ((source_facts session hr).2.2 frame hf).2.1
-  have packet : compressionPacket CryptoOracle.RandomOracle.PolygraphExamples.Native.first ++ [false] =
+  have packet : compressionPacket CryptoOracle.RandomOracle.PolygraphExamples.Native.first ++
+    [false] =
       [false, false, false, false] := by decide
   rw [packet]
   simpa only [format, hc, beq_iff_eq] using h
@@ -164,7 +179,8 @@ noncomputable def selection (session : Session 1 1 Unit Unit) (hr : Reachable (e
     have formatOK := request_format session hr frame hf caller raw hc
     refine ⟨CryptoOracle.RandomOracle.PolygraphExamples.Native.first, ?_, ?_⟩
     · exact formatOK
-    · have bound := PolygraphOracle.steps_budget CryptoOracle.RandomOracle.PolygraphExamples.Native.first
+    · have bound := PolygraphOracle.steps_budget
+        CryptoOracle.RandomOracle.PolygraphExamples.Native.first
         (retained session).table (Nat.zero_lt_succ 0) (table_bound session hr)
       change SimulatorQueryPacket.steps _ _ + (3 * 1 + 4) ≤ 133
       have : PolygraphOracle.budget 1 1 1 = 126 := rfl
@@ -172,45 +188,55 @@ noncomputable def selection (session : Session 1 1 Unit Unit) (hr : Reachable (e
 
 theorem round_closed (session : Session 1 1 Unit Unit) (hr : Reachable (embed session))
     (output : Session 1 1 Unit Unit)
-    (hs : output ∈ ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr)).semantics ()).support) :
+    (hs : output ∈ ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session
+          (selection session hr)).semantics ()).support) :
     Reachable (embed output) := by
-  rw [← (round oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr)).correct,
+  rw [← (round oracle (Nat.zero_lt_succ 0) callerCode oracle session
+      (selection session hr)).correct,
     PMF.mem_support_map_iff] at hs
   obtain ⟨result, hs, rfl⟩ := hs
   obtain ⟨time, ht⟩ := hr
   refine ⟨time + result.2, ?_⟩
   rw [eval_add, PMF.mem_support_bind_iff]
-  exact ⟨embed session, ht, stage_reachable oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session ⟨time, ht⟩) result hs⟩
+  exact ⟨embed session, ht, stage_reachable oracle (Nat.zero_lt_succ 0) callerCode oracle session
+    (selection session ⟨time, ht⟩) result hs⟩
 
 /-- Every nonterminating round contributes one real query/response to the
 caller's physical transcript. Prefix computation never fabricates a query. -/
 theorem round_progress (session : Session 1 1 Unit Unit) (hr : Reachable (embed session))
     (output : Session 1 1 Unit Unit)
-    (hs : output ∈ ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr)).semantics ()).support) :
+    (hs : output ∈ ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session
+          (selection session hr)).semantics ()).support) :
     Halted output ∨ output.val.2.reverseTrace.length = session.val.2.reverseTrace.length + 1 := by
-  have hs' : output.val ∈ ((rawRound oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr)).semantics ()).support := by
-    rw [← Procedure.certify_semantics (rawRound oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr))
+  have hs' : output.val ∈ ((rawRound oracle (Nat.zero_lt_succ 0) callerCode oracle session
+      (selection session hr)).semantics ()).support := by
+    rw [← Procedure.certify_semantics (rawRound oracle (Nat.zero_lt_succ 0) callerCode oracle
+        session (selection session hr))
       (fun out => Layout 1 1 out.1)
-      (fun _ out ho => round_layout oracle (Nat.zero_lt_succ 0) callerCode oracle session (selection session hr) out ho) (),
+      (fun _ out ho => round_layout oracle (Nat.zero_lt_succ 0) callerCode oracle session
+        (selection session hr) out ho) (),
       PMF.mem_support_map_iff]
     exact ⟨output, hs, rfl⟩
   rw [rawRound, simulatorSourceRound_semantics, PMF.mem_support_bind_iff] at hs'
   obtain ⟨selected, hSelected, hResponse⟩ := hs'
-  have hPrefix : selected.val ∈ (eval (SourcePrefix.step callerCode oracle) 25 session.val.2).support := by
+  have hPrefix : selected.val ∈ (eval (SourcePrefix.step callerCode oracle) 25
+    session.val.2).support := by
     change selected.val ∈ (eval (SourcePrefix.step callerCode oracle)
       (selection session hr).sourceInput.budget (selection session hr).sourceInput.start).support
     rw [← simulatorCertifiedPrefix_erase (oracle := oracle) callerCode oracle (retained session)
-      (selection session hr).sourceInput (selection session hr).replyCap (selection session hr).valid,
+      (selection session hr).sourceInput (selection session hr).replyCap
+        (selection session hr).valid,
       PMF.mem_support_map_iff]
     exact ⟨selected, hSelected, rfl⟩
   have facts := (source_facts session hr).2.2 selected.val hPrefix
   unfold simulatorResponse at hResponse
   split at hResponse
   · next caller raw hc =>
-      rw [simulatorWaitingService_semantics, SimulatorQueryService.simulatorService,
+      erw [simulatorWaitingService_semantics, SimulatorQueryService.simulatorService,
         PacketResponseService.service_semantics, PMF.mem_support_map_iff] at hResponse
       obtain ⟨packet, _, he⟩ := hResponse
-      have traceEq := congrArg (fun frames : Configuration Unit × Configuration Unit => frames.2.reverseTrace) he
+      have traceEq := congrArg (fun frames : Configuration Unit × Configuration Unit =>
+        frames.2.reverseTrace) he
       simp only [NativeCallback.resumed] at traceEq
       exact Or.inr (by rw [← traceEq, List.length_cons, facts.2.2])
   · next hNot =>
@@ -223,7 +249,8 @@ theorem round_progress (session : Session 1 1 Unit Unit) (hr : Reachable (embed 
       cases hc : selected.val.control <;>
         simp_all [SourcePrefix.boundary, Reification.terminal]
 
-noncomputable def policy : Policy (n := 1) (κ := 1) oracle (Nat.zero_lt_succ 0) callerCode oracle where
+noncomputable def policy : Policy (n := 1) (κ := 1) oracle
+    (Nat.zero_lt_succ 0) callerCode oracle where
   admitted := fun session => Reachable (embed session)
   select := fun session => selection session.val session.property
   closed := fun session output hs => round_closed session.val session.property output hs
@@ -231,35 +258,44 @@ noncomputable def policy : Policy (n := 1) (κ := 1) oracle (Nat.zero_lt_succ 0)
   bounded := fun _ => by change 25 + (1 + 133) ≤ 159; decide
 
 noncomputable def initialSession : Session 1 1 Unit Unit :=
-  ⟨(⟨(), .running {inputTape := Tape.ofBits (SimulatorLookup.tableBits ([] : PolygraphOracle.Table 1 1))}, []⟩,
+  ⟨(⟨(), .running {inputTape := Tape.ofBits (SimulatorLookup.tableBits
+        ([] : PolygraphOracle.Table 1 1))}, []⟩,
      Configuration.initial () []),
     ⟨[], _, rfl, Tape.Equivalent.refl _⟩⟩
 
 noncomputable def start : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy :=
   ⟨initialSession, 0, by simp [initialSession, embed, initial, TimedExecution.eval]⟩
 
-noncomputable abbrev run (count : Nat) := execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count start
+noncomputable abbrev run (count : Nat) :=
+  execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count start
 
 /-- Unpack the certified stage without changing the physical outcome. -/
 theorem checked_progress (session : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy)
     (result : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
-    (hs : result ∈ (checkedStage oracle (Nat.zero_lt_succ 0) callerCode oracle policy session).outcome.support) :
+    (hs : result ∈ (checkedStage oracle (Nat.zero_lt_succ 0) callerCode oracle policy
+        session).outcome.support) :
     Halted result.1.val ∨
       result.1.val.val.2.reverseTrace.length = session.val.val.2.reverseTrace.length + 1 := by
   have original : (result.1.val, result.2) ∈
-      ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val (selection session.val session.property)).costed ()).support := by
+      ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val
+          (selection session.val session.property)).costed ()).support := by
     rw [← Procedure.certify_costed
-      (round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val (selection session.val session.property))
-      policy.admitted (fun _ output ho => policy.closed session output ho) (), PMF.mem_support_map_iff]
+      (round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val
+        (selection session.val session.property))
+      policy.admitted (fun _ output ho => policy.closed session output ho) (),
+        PMF.mem_support_map_iff]
     exact ⟨result, hs, rfl⟩
   exact round_progress session.val session.property result.1.val
-    ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val (selection session.val session.property)).result_support () _ original)
+    ((round oracle (Nat.zero_lt_succ 0) callerCode oracle session.val
+        (selection session.val session.property)).result_support () _ original)
 
 theorem halt_persists (session : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy)
     (count : Nat) (result : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
-    (hs : result ∈ (execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count session).outcome.support)
+    (hs : result ∈ (execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count
+        session).outcome.support)
     (halted : Halted session.val) : Halted result.1.val := by
-  have reached := execution_reachable oracle (Nat.zero_lt_succ 0) callerCode oracle policy count session result hs
+  have reached := execution_reachable oracle (Nat.zero_lt_succ 0) callerCode oracle policy
+    count session result hs
   change embed result.1.val ∈ (eval runtime result.2 (embed session.val)).support at reached
   rw [Block.eval_of_absorbing _ (halted_absorbing oracle callerCode oracle session.val halted),
     PMF.mem_support_pure_iff] at reached
@@ -271,9 +307,11 @@ theorem halt_persists (session : Valid oracle (Nat.zero_lt_succ 0) callerCode or
 
 /-- If execution has not halted, every completed round must have made an
 additional query. This is a progress argument about the physical transcript. -/
-theorem trace_progress (count : Nat) (session : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy)
+theorem trace_progress (count : Nat) (session : Valid oracle
+    (Nat.zero_lt_succ 0) callerCode oracle policy)
     (result : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
-    (hs : result ∈ (execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count session).outcome.support)
+    (hs : result ∈ (execution oracle (Nat.zero_lt_succ 0) callerCode oracle policy count
+        session).outcome.support)
     (active : ¬Halted result.1.val) :
     session.val.val.2.reverseTrace.length + count ≤ result.1.val.val.2.reverseTrace.length := by
   induction count generalizing session result with
@@ -297,7 +335,8 @@ theorem trace_progress (count : Nat) (session : Valid oracle (Nat.zero_lt_succ 0
 
 /-- The initial caller can make only two queries; its third round is the
 post-response computation and genuine native halt. No stopping premise remains. -/
-theorem three_rounds_stop (result : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
+theorem three_rounds_stop (result : Valid oracle
+    (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
     (hs : result ∈ (run 3).outcome.support) : Halted result.1.val := by
   by_contra h
   have progress := trace_progress 3 start result hs h
@@ -310,11 +349,13 @@ actual elapsed time is retained in the execution distribution. -/
 theorem certified_execution (horizon : Nat) (enough : 477 ≤ horizon) :
     eval runtime horizon initial = (run 3).outcome.map
       (fun result => physical oracle (Nat.zero_lt_succ 0) callerCode oracle policy result.1) := by
-  exact execution_final oracle (Nat.zero_lt_succ 0) callerCode oracle policy 3 start three_rounds_stop horizon enough
+  exact execution_final oracle (Nat.zero_lt_succ 0) callerCode oracle policy 3 start
+    three_rounds_stop horizon enough
 
 theorem certified_correct (final : Physical)
     (hs : final ∈ ((run 3).outcome.map
-      (fun result => physical oracle (Nat.zero_lt_succ 0) callerCode oracle policy result.1)).support) :
+      (fun result => physical oracle (Nat.zero_lt_succ 0) callerCode oracle
+            policy result.1)).support) :
     stopped final = true ∧ correctResult final = true := by
   rw [← certified_execution 477 (Nat.le_refl _)] at hs
   exact whole_run_correct 477 (by decide) final hs
@@ -325,12 +366,14 @@ three-round result halts, has the correct physical tapes and costs at most
 theorem certified_result (result : Valid oracle (Nat.zero_lt_succ 0) callerCode oracle policy × Nat)
     (hs : result ∈ (run 3).outcome.support) :
     Halted result.1.val ∧
-      correctResult (physical oracle (Nat.zero_lt_succ 0) callerCode oracle policy result.1) = true ∧
+      correctResult (physical oracle (Nat.zero_lt_succ 0) callerCode oracle
+        policy result.1) = true ∧
       result.2 ≤ 477 := by
   refine ⟨three_rounds_stop result hs, ?_, ?_⟩
   · apply (certified_correct _ ?_).2
     rw [PMF.mem_support_map_iff]
     exact ⟨result, hs, rfl⟩
-  · exact execution_cost_bound oracle (Nat.zero_lt_succ 0) callerCode oracle policy 3 start result hs
+  · exact execution_cost_bound oracle (Nat.zero_lt_succ 0) callerCode oracle
+      policy 3 start result hs
 
 end Foundation.Hash.Native.NativeOracleExecution.Examples.Certified

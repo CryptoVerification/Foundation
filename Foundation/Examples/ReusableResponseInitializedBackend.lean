@@ -1,16 +1,24 @@
-import Foundation.Examples.ReusableResponseInitializedTwoQueries
-import Foundation.Examples.ReusableResponseContractBackend
+module
 
-/-! Register actual private key generation and both adaptive calls through
+public import Foundation.Examples.ReusableResponseContractBackend
+public import Foundation.Examples.ReusableResponseInitializedTwoQueries
+
+/-!
+# Registering a response service with private key generation
+
+Register actual private key generation and both adaptive calls through
 the common completed-contract backend. This registers the true operational
 clock, including the two charged store-alignment moves. Peak encoding bounds
-for the extra initialization phases are a separate obligation. -/
+for the extra initialization phases are a separate obligation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ReusableResponseInitializedBackend
 open Machine Foundation.Probability TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General ContractObservedBackend
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure Context (State : Type v) where
   oracle : BitOracle State
@@ -23,10 +31,12 @@ noncomputable def runtime (State : Type v) : Runtime Backends.system .interactiv
   Context := Context State
   State := ReusableResponseInitialization.Control ResponseHandoff.Control State
   step := fun code c => ReusableResponseInitialization.step
-    ReusableResponseInitializedTwoQueries.componentStep ReusableResponse.begin ReusableResponseInitializedTwoQueries.ready
+    ReusableResponseInitializedTwoQueries.componentStep ReusableResponse.begin
+      ReusableResponseInitializedTwoQueries.ready
     OneTimePad.keygen ReusableResponseTwoQueries.native code c.oracle
     (ReusableResponseInitializedTwoQueries.callerFrame c.state c.trace c.request)
-  initial := fun _ c => .initializing (.generating (Machine.Configuration.initial (List.replicate c.width true)))
+  initial := fun _ c => .initializing (.generating (Machine.Configuration.initial
+      (List.replicate c.width true)))
   terminal := fun _ _ target => match target with
     | .active source => ReusableResponseContractBackend.terminal source
     | _ => False
@@ -39,8 +49,10 @@ noncomputable def runtime (State : Type v) : Runtime Backends.system .interactiv
         change (ReusableResponse.step ReusableResponseTwoQueries.native code c.oracle source).map
           ReusableResponseInitialization.Control.active = _
         have ha := (ReusableResponseContractBackend.runtime State).absorb code
-          (⟨c.oracle, [], c.state, c.trace, c.request⟩ : ReusableResponseContractBackend.Context State) source h
-        change ReusableResponse.step ReusableResponseTwoQueries.native code c.oracle source = PMF.pure source at ha
+          (⟨c.oracle, [], c.state, c.trace,
+              c.request⟩ : ReusableResponseContractBackend.Context State) source h
+        change ReusableResponse.step ReusableResponseTwoQueries.native code c.oracle source =
+          PMF.pure source at ha
         rw [ha, PMF.pure_map]
   observe := fun _ _ target => match target with
     | .active source => ReusableResponseContractBackend.observe source
@@ -59,7 +71,8 @@ noncomputable def completion : Completion
       rw [ReusableResponseInitializedTwoQueries.semantics, PMF.mem_support_map_iff] at h
       obtain ⟨key, _, rfl⟩ := h
       rw [ReusableResponseInitializedTwoQueries.exit]
-      change Reification.terminal (.running (ReusableResponseTwoQueries.finalCaller c.request)) = true
+      change Reification.terminal (.running
+        (ReusableResponseTwoQueries.finalCaller c.request)) = true
       rfl)
 
 noncomputable def profile (P : CryptoGoal.{u}) : Profile P (runtime State) where
@@ -69,16 +82,20 @@ noncomputable def profile (P : CryptoGoal.{u}) : Profile P (runtime State) where
 
 variable {P : CryptoGoal.{u}} (F : InstanceFamily P)
 
-theorem executes : (profile c P).ExecutesWithin (runtime State) F ReusableResponseTwoQueries.code := by
+theorem executes : (profile c P).ExecutesWithin
+    (runtime State) F ReusableResponseTwoQueries.code := by
   refine ⟨PolynomiallyBounded.const _, ?_⟩
   intro n side
   refine ⟨completion c, ?_, ?_⟩
-  · change (ReusableResponseInitializedTwoQueries.whole c.oracle c.state c.trace c.request c.width).budget () ≤ _
+  · change (ReusableResponseInitializedTwoQueries.whole c.oracle c.state c.trace
+      c.request c.width).budget () ≤ _
     rw [ReusableResponseInitializedTwoQueries.budget]
     exact Nat.le_refl _
-  · rw [completion, Completion.ofProcedure_semantics, ReusableResponseInitializedTwoQueries.semantics,
+  · erw [completion, Completion.ofProcedure_semantics,
+      ReusableResponseInitializedTwoQueries.semantics,
       PMF.map_comp, PMF.map_comp]
-    change (Foundation.Probability.uniform (Foundation.Bits c.width)).map (fun _ => false) = PMF.pure false
+    change (Foundation.Probability.uniform (Foundation.Bits c.width)).map (fun _ =>
+      false) = PMF.pure false
     exact PMF.map_const _ _
 
 /-- Contexts may vary with the security parameter, public instance and
@@ -93,7 +110,8 @@ theorem family_executes (contexts : ∀ n, P.Instance n → Bool → Context Sta
     (horizon : Nat → Nat) (hTime : PolynomiallyBounded horizon)
     (hClock : ∀ n side, 24 * (contexts n (F n) side).width +
       5 * (contexts n (F n) side).request.length + 72 ≤ horizon n) :
-    (familyProfile contexts horizon).ExecutesWithin (runtime State) F ReusableResponseTwoQueries.code := by
+    (familyProfile contexts horizon).ExecutesWithin (runtime State) F
+      ReusableResponseTwoQueries.code := by
   refine ⟨hTime, ?_⟩
   intro n side
   obtain ⟨C, hb, hg⟩ := (executes (contexts n (F n) side) F).2 n side

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.ResourceGrowth
+module
 
-/-! Convert a slowly growing analysis measure into a bound on all retained
+public import Foundation.Crypto.Semantics.ResourceGrowth
+
+/-!
+# Resource envelopes from analysis measures
+
+Convert a slowly growing analysis measure into a bound on all retained
 physical data. The monotone envelope can be reused with arbitrary machines,
-resource measures and execution boundaries; it is not a memory allocator. -/
+resource measures and execution boundaries; it is not a memory allocator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth
 universe u
 variable {State : Type u}

@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Probability.FiniteMaximalKernel
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+module
 
-/-! Finite maximal couplings as existing directed game steps. The retained
-outcome is the entire supplied finite type; no final bound is a new rule. -/
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+public import Foundation.Crypto.Semantics.Probability.FiniteMaximalKernel
+
+/-!
+# Finite maximal couplings as game steps
+
+Finite maximal couplings as existing directed game steps. The retained
+outcome is the entire supplied finite type; no final bound is a new rule.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.FiniteMaximal
 open Foundation.Probability Foundation.Probability.FiniteMaximalCoupling
 open GameCoherence
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 variable {α : Type} [Fintype α]
 
@@ -22,7 +30,7 @@ def step (p q : PMF α) (event : α → Prop) : Step (game p event) (game q even
     rfl
   loss := ENNReal.ofReal (finiteVariation p q)
   bound := by
-    change eventProb (p.bind fun x => (kernel p q x).map fun y => (x,y)) _ ≤ _
+    change eventProb (p.bind fun x => (kernel p q x).map fun y => (x, y)) _ ≤ _
     rw [kernel_joint, mismatch_probability]
 
 theorem joint_eq (p q : PMF α) (event : α → Prop) :

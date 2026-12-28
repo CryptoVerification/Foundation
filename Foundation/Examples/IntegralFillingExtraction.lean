@@ -1,13 +1,25 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
 
-/-! Integer filling certificates and an explicit cache-aware trace map.
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.BigOperators
+
+import Mathlib.Tactic.Ring
+
+/-!
+# Extracting an integer filling certificate
+
+Integer filling certificates and an explicit cache-aware trace map.
 
 The fan boundary below is an algebraic cellular boundary model. The proof does
 not assume that every successful cryptographic extractor collects every label:
 that computational bridge still requires the separate DL reduction.
-No claim of novelty or necessity of an infinity-category is made here. -/
+No claim of novelty or necessity of an infinity-category is made here.
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.IntegralFillingExtraction
 

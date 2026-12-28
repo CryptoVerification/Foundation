@@ -3,63 +3,50 @@
 This discharges the 37/128 observer bound for adjacent experiments and linked
 native callers. Sharp witnesses include a simple private-key-only predicate.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
-MODULE = 'Foundation.Crypto.Semantics.Machine.NativeEightBitKeyWitness'
-THEOREMS = ['Foundation.Probability.sum_real_mass', 'Foundation.Probability.centered_weight_bound', 'Foundation.Probability.event_bind_real', 'Foundation.Probability.probabilistic_event_real_bound', 'Foundation.Probability.probabilityGap_eq_ofReal_abs', 'Foundation.Probability.probabilistic_event_bound', 'Foundation.Probability.all_observers_bound', 'Foundation.Probability.finiteVariation_nonneg', 'Foundation.Probability.positive_sum_eq_half_abs', 'Foundation.Probability.event_real_sum', 'Foundation.Probability.positiveTest_real_difference', 'Foundation.Probability.positiveTest_attains', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.tableEightBitLaw_mass', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_finiteVariation_eq', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_probabilistic_event_edge_bound', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_all_observers_edge_bound', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_atom_real_count', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.positiveTest_eq_countTest', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.event_real_count', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_counts_first', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_counts_second', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_probability_first', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_probability_second', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_gap', 'Machine.NativeEightBitObserverSecurity.formatted_edge_bound', 'Machine.NativeEightBitObserverSecurity.initial_edge_bound', 'Machine.NativeEightBitObserverSecurity.toggle_initial_edge_bound', 'Machine.NativeEightBitSharpObservation.observe_equivalent', 'Machine.NativeEightBitSharpObservation.observed_run', 'Machine.NativeEightBitSharpObservation.gap_attained', 'Machine.NativeEightBitSharpObservation.actual_edge_and_gap', 'Machine.NativeEightBitKeyWitness.observe_equivalent', 'Machine.NativeEightBitKeyWitness.observed_run', 'Machine.NativeEightBitKeyWitness.first_acceptance', 'Machine.NativeEightBitKeyWitness.second_acceptance', 'Machine.NativeEightBitKeyWitness.gap_attained']
+from lean_support import ROOT, verify
 
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
+MODULE = 'Foundation.Machine.Native.EightBitKeyWitness'
+DECLARATIONS = [
+    'Foundation.Probability.sum_real_mass', 'Foundation.Probability.centered_weight_bound',
+    'Foundation.Probability.event_bind_real',
+    'Foundation.Probability.probabilistic_event_real_bound',
+    'Foundation.Probability.probabilityGap_eq_ofReal_abs',
+    'Foundation.Probability.probabilistic_event_bound',
+    'Foundation.Probability.all_observers_bound', 'Foundation.Probability.finiteVariation_nonneg',
+    'Foundation.Probability.positive_sum_eq_half_abs', 'Foundation.Probability.event_real_sum',
+    'Foundation.Probability.positiveTest_real_difference',
+    'Foundation.Probability.positiveTest_attains',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.tableEightBitLaw_mass',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_finiteVariation_eq',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_probabilistic_event_edge_bound',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_all_observers_edge_bound',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.table_atom_real_count',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.positiveTest_eq_countTest',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.event_real_count',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_counts_first',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_counts_second',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_probability_first',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_probability_second',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.keyPair_gap',
+    'Machine.NativeEightBitObserverSecurity.formatted_edge_bound',
+    'Machine.NativeEightBitObserverSecurity.initial_edge_bound',
+    'Machine.NativeEightBitObserverSecurity.toggle_initial_edge_bound',
+    'Machine.NativeEightBitSharpObservation.observe_equivalent',
+    'Machine.NativeEightBitSharpObservation.observed_run',
+    'Machine.NativeEightBitSharpObservation.gap_attained',
+    'Machine.NativeEightBitSharpObservation.actual_edge_and_gap',
+    'Machine.NativeEightBitKeyWitness.observe_equivalent',
+    'Machine.NativeEightBitKeyWitness.observed_run',
+    'Machine.NativeEightBitKeyWitness.first_acceptance',
+    'Machine.NativeEightBitKeyWitness.second_acceptance',
+    'Machine.NativeEightBitKeyWitness.gap_attained',
+]
 
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -87,8 +74,7 @@ def main():
         'newness_of_standard_variation_contraction_claimed': False,
         'newness_established': False,
         'infinity_categories_shown_necessary': False,
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 

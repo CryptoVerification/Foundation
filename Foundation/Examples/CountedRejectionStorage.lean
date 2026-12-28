@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Oracle.ControllerExtentExecution
-import Foundation.Examples.CountedRejectionExperiment
+module
 
-/-! Polynomial peak storage for the real generated-key counted experiment.
+public import Foundation.Examples.CountedRejectionExperiment
+public import Foundation.Oracle.ControllerExtentExecution
+
+/-!
+# Peak storage in a counted rejection experiment
+
+Polynomial peak storage for the real generated-key counted experiment.
 This instance uses unit external state, empty initial transcript and marker
 history, and an empty-response external oracle. All private controller data
-and temporary copies are included; native code and address encodings are not. -/
+and temporary copies are included; native code and address encodings are not.
+-/
+
+@[expose] public section
+
 namespace Foundation.CountedRejectionStorageExamples
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 universe u
@@ -32,20 +41,23 @@ theorem memoryBound_eq (width : Nat) (markers : List Bool) (hWidth : 1 ≤ width
   ring
 
 theorem caller_extent {width : Nat} (markers : List Bool) (message : Bits width) :
-    ControllerExtent.frameExtent (fun _ : Unit => 0) (caller markers message) ≤ markers.length + width + 4 := by
+    ControllerExtent.frameExtent (fun _ : Unit => 0) (caller markers message) ≤
+      markers.length + width + 4 := by
   cases markers <;> simp [caller, CountedRejectionExperimentExamples.caller,
     CountedRejectionThenEncryptExamples.start, CountedRejectionIteration.frame,
     ControllerExtent.frameExtent, ControllerExtent.controlExtent, ControllerExtent.traceExtent,
-    CountedCaller.waiting, Machine.ControllerExtent.machine, RequestExport.packetTape,
-    ResponseLoading.loaded, ResponseLoading.fromCells, Machine.Tape.cells] <;> omega
+    CountedCaller.waiting, Machine.ControllerExtent.machine, Machine.Tape.ofPacket,
+      Machine.Tape.ofCells, Machine.Tape.cells] <;> omega
 
 theorem initial_extent {width : Nat} (markers : List Bool) (message : Bits width) :
-    ControllerExtent.initializationExtent (fun _ : Unit => 0) (caller markers message) (initial width) ≤
+    ControllerExtent.initializationExtent (fun _ : Unit =>
+      0) (caller markers message) (initial width) ≤
       markers.length + width + 4 := by
   have hc := caller_extent markers message
   have hg := Machine.Tape.cells_ofBits_le (List.replicate width true)
   simp only [List.length_replicate, Machine.Tape.cells] at hg
-  simp only [initial, ControllerExtent.initializationExtent, Machine.ControllerExtent.initialization,
+  simp only [initial, ControllerExtent.initializationExtent,
+    Machine.ControllerExtent.initialization,
     Machine.ControllerExtent.machine, Machine.Configuration.initial]
   simp only [Machine.Tape.cells, List.length_nil]
   omega
@@ -56,9 +68,11 @@ theorem peak {width : Nat} (markers : List Bool) (message : Bits width)
     (elapsed : Nat) (hElapsed : elapsed ≤ horizon width markers)
     (intermediate : OneUseInitialization.Control Unit)
     (h : intermediate ∈ (TimedExecution.eval
-      (OneUseInitialization.step Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code
+      (OneUseInitialization.step Machine.OneTimePad.keygen
+        Machine.OneTimePad.Prepared.listProcedure.code
         CountedCaller.code emptyOracle (caller markers message)) elapsed (initial width)).support) :
-    ControllerStorage.initializationCells (fun _ : Unit => 0) (caller markers message) intermediate ≤
+    ControllerStorage.initializationCells (fun _ : Unit =>
+      0) (caller markers message) intermediate ≤
       memoryBound width markers := by
   have hp := ControllerExtent.initialization_peak (fun _ : Unit => 0)
     Machine.OneTimePad.keygen Machine.OneTimePad.Prepared.listProcedure.code CountedCaller.code
@@ -69,8 +83,10 @@ theorem peak {width : Nat} (markers : List Bool) (message : Bits width)
       simp)
     (horizon width markers) elapsed hElapsed (initial width) intermediate h
   have hi := initial_extent markers message
-  have he : ControllerExtent.initializationExtent (fun _ : Unit => 0) (caller markers message) (initial width) +
-      horizon width markers * (0 + 0 + 2) ≤ markers.length + width + 4 + 2 * horizon width markers := by omega
+  have he : ControllerExtent.initializationExtent (fun _ : Unit =>
+    0) (caller markers message) (initial width) +
+      horizon width markers * (0 + 0 + 2) ≤ markers.length + width + 4 + 2 *
+        horizon width markers := by omega
   have hq := Nat.pow_le_pow_left he 2
   unfold memoryBound
   nlinarith

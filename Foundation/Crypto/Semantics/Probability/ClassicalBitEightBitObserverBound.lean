@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitCertifiedComparison
+module
 
-/-! The checked finite edge distance bounds every probabilistic observation of
-the key/ciphertext pair. Keys are included, so this is not a key-hidden claim. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitCertifiedComparison
+public import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+
+/-!
+# Finite observer bounds for eight-bit experiments
+
+The checked finite edge distance bounds every probabilistic observation of
+the key/ciphertext pair. Keys are included, so this is not a key-hidden claim.
+-/
+
+public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open Foundation.Probability
 open scoped BigOperators ENNReal
@@ -29,7 +38,8 @@ theorem table_probabilistic_event_edge_bound {α : Type} (u v : OrderedGridVerte
     (next : (Fin 5 × Bool) → PMF α) (event : α → Prop) :
     probabilityGap (eventProb ((tableEightBitLaw u message).bind next) event)
       (eventProb ((tableEightBitLaw v message).bind next) event) ≤ (37 / 128 : ℝ≥0∞) := by
-  have h := probabilistic_event_bound (tableEightBitLaw u message) (tableEightBitLaw v message) next event
+  have h := probabilistic_event_bound (tableEightBitLaw u message)
+    (tableEightBitLaw v message) next event
   rw [table_finiteVariation_eq] at h
   have hu := ENNReal.ofReal_le_ofReal (table_experiment_edge_upper u v he message)
   have hcast : ENNReal.ofReal (37 / 128 : ℝ) = (37 / 128 : ℝ≥0∞) := by

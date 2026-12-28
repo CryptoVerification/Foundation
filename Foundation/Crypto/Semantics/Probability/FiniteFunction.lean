@@ -1,12 +1,20 @@
-import Foundation.Probability.Events
-import Mathlib.Logic.Equiv.Prod
+module
 
-/-! Exposing one independent coordinate of a finite uniform function.
+public import Foundation.Probability.Events
+public import Mathlib.Logic.Equiv.Prod
+
+/-!
+# Exposing one coordinate of a random function
+
+Exposing one independent coordinate of a finite uniform function.
 Refreshing a coordinate here is a distribution identity, not an operation
-available to a random-oracle adversary. -/
+available to a random-oracle adversary.
+-/
+
+public section
+
 namespace Foundation.Probability
 
-set_option backward.isDefEq.respectTransparency false
 
 variable {Domain Range Result : Type} [Fintype Domain] [DecidableEq Domain]
   [Fintype Range] [Nonempty Range]
