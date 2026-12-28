@@ -42,7 +42,7 @@ Diagram.Model ──→ Diagram
 
 ### 必要な定義だけを読む
 
-[IND-CCA2 の証明](ind-cca2.md) では、`Foundation.Probability.Query` が適応的な要求と乱択を表し、`Foundation.Notions` がゲームの規則を定めます。`Foundation.CHK` が方式を構成し、二つの帰着と安全性を証明します。既存のオラクルプログラムからの変換は [`Foundation.Oracle.Query.Stateless`](../Foundation/Oracle/Query/Stateless.lean) に置いています。
+[IND-CCA2 の証明](ind-cca2.md) では、`Foundation.Probability.Query` が適応的な要求と乱択を表し、`Foundation.Notions` がゲームの規則を定めます。`Foundation.CHK` が方式を構成し、二つの帰着と安全性を証明します。[`Foundation.CHK.PPT`](chk-ppt.md) が有限プログラムの実行時間を証明し、二つの帰着を `Crypto.Proof` の規則として解釈します。既存のオラクルプログラムからの変換は [`Foundation.Oracle.Query.Stateless`](../Foundation/Oracle/Query/Stateless.lean) に置いています。
 
 [PRG 暗号の定義](../Foundation/Symmetric/PRG/Encryption.lean) は `import Foundation.Symmetric.PRG.Encryption` で読めます。[方式全体](../Foundation/Symmetric/PRG.lean) を使う場合は `import Foundation.Symmetric.PRG` と書きます。実行モデルにも `Foundation.Machine.Binary`、`Foundation.Machine.Native`、`Foundation.Oracle.OneUse` などの入口があります。
 
