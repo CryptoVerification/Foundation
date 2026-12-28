@@ -9,7 +9,6 @@ namespace CryptoLogic.Polygraph.CartesianCoherence
 open Foundation.Logic.Polygraph
 open General
 universe u v a b p
-set_option linter.checkUnivs false
 variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}
   {S : Crypto.Signature.{u, v} L} {X F}

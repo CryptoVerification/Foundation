@@ -7,7 +7,6 @@ transported along the same certificate. -/
 namespace Foundation.Logic.Polygraph.Diagram
 
 universe j r
-set_option linter.checkUnivs false
 variable {T : Presentation.{j, r}}
 
 abbrev Composition (T : Presentation.{j, r}) :=

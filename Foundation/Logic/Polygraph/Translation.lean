@@ -5,7 +5,6 @@ paths for composition, substitution, identity, and composed translations. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r k s l q v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Translation

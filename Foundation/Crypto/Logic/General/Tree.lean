@@ -7,7 +7,6 @@ open Crypto (CodeSystem Language Plan Route Signature)
 namespace CryptoLogic.General
 
 universe u v a b
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 structure Claim {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L) where

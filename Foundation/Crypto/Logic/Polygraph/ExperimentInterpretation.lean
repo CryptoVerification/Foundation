@@ -10,7 +10,6 @@ namespace CryptoLogic.Polygraph.Experiment.Statistical
 open Foundation.Probability Foundation.Logic Foundation.Logic.Polygraph
 open scoped ENNReal
 universe u
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable section

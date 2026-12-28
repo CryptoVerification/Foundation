@@ -8,7 +8,6 @@ coherence theorem for the supplied four-generators has actually been proved. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r u v w
-set_option linter.checkUnivs false
 
 instance {T : Presentation.{j, r}} : CategoryTheory.Category (Logic.Context T) where
   Hom := Cell T

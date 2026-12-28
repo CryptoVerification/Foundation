@@ -8,7 +8,6 @@ take a security signature, evaluate a reduction, or assert security. -/
 namespace Crypto
 
 universe a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- Public data attached to a goal, with one pullback for each rule input. -/

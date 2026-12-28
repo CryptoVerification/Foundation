@@ -4,8 +4,9 @@ import Foundation.Crypto.Code
 namespace Crypto
 
 universe a b
-set_option linter.checkUnivs false
 
+-- Object types and rule labels can inhabit different universes.
+set_option linter.checkUnivs false in
 /-- Only names, machine indices, and pure compiler syntax live here. -/
 structure Language (K : CodeSystem) where
   Object : Type a

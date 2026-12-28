@@ -5,7 +5,6 @@ interpretation retains repeated hypothesis occurrences and all rule nodes. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 abbrev Forest {T : Presentation.{j, r}} (Γ Δ : Logic.Context T) :=

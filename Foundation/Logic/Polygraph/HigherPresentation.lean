@@ -9,7 +9,6 @@ for each registered generator, never inferred just from its boundary. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r s t v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 structure Presentation3 (T : Presentation.{j, r}) where

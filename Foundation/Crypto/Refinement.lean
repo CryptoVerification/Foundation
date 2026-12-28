@@ -11,7 +11,6 @@ open CategoryTheory
 open scoped ENNReal
 
 universe u v a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {L : Language.{a,b} K}

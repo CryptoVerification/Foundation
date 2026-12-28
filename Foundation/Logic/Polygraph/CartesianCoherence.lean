@@ -9,7 +9,6 @@ primitive copy/delete/symmetry gates: `reconstruct` remains a term schema. -/
 namespace Foundation.Logic.Polygraph.Cartesian
 
 universe j r
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 

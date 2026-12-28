@@ -9,7 +9,6 @@ open CryptoLogic
 
 open General
 universe u v a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 structure Model {K : CodeSystem} {L : Language.{a, b} K}

@@ -13,7 +13,6 @@ namespace CryptoLogic.Polygraph.Experiment
 open Foundation.Probability Foundation.Logic.Polygraph
 open scoped ENNReal
 universe u v
-set_option linter.checkUnivs false
 
 inductive Program : Type u → Type (u + 1) where
   | pure {α} : α → Program α

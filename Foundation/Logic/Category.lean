@@ -13,7 +13,6 @@ open CategoryTheory
 open Polygraph (Cell Diagram Forest)
 
 universe j r k s v w
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}} {U : Presentation.{k, s}} {Γ Δ Θ : Context T}

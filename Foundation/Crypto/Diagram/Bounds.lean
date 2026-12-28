@@ -6,7 +6,6 @@ inherited from the explicitly selected reconstructed proof tree. -/
 namespace Crypto.Diagram
 
 universe u v a b p
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}

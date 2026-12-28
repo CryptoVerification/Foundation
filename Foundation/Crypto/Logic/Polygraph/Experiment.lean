@@ -10,7 +10,6 @@ namespace CryptoLogic.Polygraph
 open General
 open scoped ENNReal
 universe u v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Experiment

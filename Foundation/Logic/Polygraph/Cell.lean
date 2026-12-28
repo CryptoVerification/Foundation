@@ -7,7 +7,6 @@ notation; `forestEquiv` identifies its homs with families of free terms. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}}

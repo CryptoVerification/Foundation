@@ -11,7 +11,6 @@ open Crypto (Compiler)
 namespace CryptoLogic.General.CertifiedPipeline.Examples
 open CryptoLogic.General.Backends
 universe u v w
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable (X : CryptoLogic.SecurityObject.{u, v, w})
 

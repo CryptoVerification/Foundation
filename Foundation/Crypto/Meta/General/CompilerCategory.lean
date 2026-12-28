@@ -12,7 +12,6 @@ open CategoryTheory
 
 universe u v a b
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
 structure MachineIndex (K : CodeSystem) where
   machine : K.Machine
@@ -35,6 +34,8 @@ def codes (K : CodeSystem) : MachineIndex K ⥤ Type where
 
 end MachineIndex
 
+-- The bundled specification keeps goals and execution resources at independent levels.
+set_option linter.checkUnivs false in
 /-- The machine is part of the object. Arrows can cross backends. -/
 structure ExecutionObject (K : CodeSystem) where
   machine : K.Machine
@@ -130,8 +131,9 @@ open CategoryTheory
 
 universe u v a b
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
+-- The underlying execution object retains both universe levels.
+set_option linter.checkUnivs false in
 /-- The stricter category uses the same objects. Its arrows certify that
 the transformation alone transports a bound on security. -/
 structure CertifiedObject (K : CodeSystem) where
@@ -248,7 +250,6 @@ namespace Crypto.Route
 
 open CryptoLogic.General CategoryTheory
 universe u v a b
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L)
   {X Y Z : L.Object}

@@ -11,7 +11,6 @@ open Crypto (CodeSystem Compiler)
 namespace CryptoLogic.General.ResourceImprovement
 
 universe u v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {K : CodeSystem} {m n k l : K.Machine}
   {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}

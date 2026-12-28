@@ -5,7 +5,6 @@ assumptions; they do not copy randomness, machine states, or executions.
 Every path below can be compared by Cartesian.coherent. -/
 namespace Foundation.Logic.Polygraph
 universe j r v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 

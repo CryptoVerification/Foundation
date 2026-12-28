@@ -6,7 +6,6 @@ rather than reconstructing and forgetting its original transformation path. -/
 namespace Foundation.Logic.Polygraph.Cartesian
 
 universe j r
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 

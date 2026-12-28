@@ -9,7 +9,6 @@ The separate Composition system is the terminating association/unit fragment. -/
 namespace Foundation.Logic.Polygraph.Diagram
 
 universe j r v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 

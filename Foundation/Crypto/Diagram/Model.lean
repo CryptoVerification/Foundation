@@ -6,7 +6,6 @@ security axiom or new interpretation of an arbitrary compiler is introduced. -/
 namespace Crypto
 
 universe u v a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Diagram
