@@ -903,7 +903,9 @@ t′(n) = t(n) × (4L(n) + 2t(n) + 9)
 
 `Machine.PrivateInitialization.Projected` は、生成器の内部結果 Result と、後続で使用する Key を写像 `Result → Key` で分けます。写像の単射性を要求しません。生成器の実際の停止配置から内部結果を読み取れることと、出力テープに取り出す鍵が載っていることを要求します。内部結果は、種や作業領域を含められます。生成中にそれらを無償で消去する遷移は導入しません。既存の実行機械が実際に出力テープを私有領域へ移す地点で、鍵だけを後続の論理的な結果として扱います。
 
-`ReusableResponseInitialization.Projected` は、この初期化と実際の二段階のヘッド移動を合成します。鍵の出力長上界を K とすると、上界は `B+K+4` です。鍵だけを出力テープから復号できればよく、鍵から内部結果を復元する条件はありません。`ProjectedGeneratedBlockMask` は任意長のマスク暗号化まで接続し、上界 `B+50W+39` と暗号文分布の一致を与えます。`ProjectedGeneratedBlockMask.PRG.Implementation` は、内部結果から鍵を取り出した分布と生成器の実分布の一致を仕様とします。`ofDirect` は以前の直接出力の実装を同じコードでこの仕様へ移します。
+`ReusableResponseInitialization.Projected` は、この初期化と実際の二段階のヘッド移動を合成します。鍵の出力長上界を K とすると、上界は `B+K+4` です。鍵だけを出力テープから復号できればよく、鍵から内部結果を復元する条件はありません。`ProjectedGeneratedBlockMask` は任意長のマスク暗号化まで接続し、上界 `B+50W+39` と暗号文分布の一致を与えます。
+
+`ProjectedGeneratedBlockMask.PRG.Implementation G Inputs` では、利用者が入力型の族 `Inputs : Nat → Type v` を指定し、実装が内部結果の型を選びます。入力を取らない場合は `fun _ => Unit` を指定します。内部結果から鍵を取り出した分布が生成器 `G` の実分布と一致することを要求します。`PhysicalImplementation G Inputs` から `projected` で移るときも入力型は変わりません。`ofDirect` は鍵を直接出力する実装のコードと入力型をそのまま使います。
 
 `ProjectedGeneratedBlockMask.PRG.advantage_le` 自体は数学的な判定関数を対象とします。`ProjectedGeneratedBlockMask.NativeObserver` と `ProjectedGeneratedBlockMask.PRG.NativeObserver` は、実際の有限な判定コードまでの実行契約と安全性評価を追加します。全体の時間上界は `B+50W+40+T` 段階です。判定コードへの入口は暗号文だけで決まります。
 
