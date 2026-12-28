@@ -60,8 +60,14 @@ example : (AdvantageBound.id.comp AdvantageBound.id).PreservesNegligible :=
 
 /-- Existing cryptographic reductions have identity advantage loss. These
 checks make no claim about preservation of their adversary classes. -/
-example : Foundation.Notions.PKE.RelationExamples.dummyReduction.loss.PreservesNegligible :=
+example : INDCCA2.cpaReduction.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
+
+/-- Embedding a CPA adversary is compatible with every choice of decryption budgets. -/
+example (before after : Nat → Nat) :
+    INDCCA2.cpaReduction.PreservesAdmissibility (AdversaryClass.all _)
+      (INDCCA2.queryClass before after) :=
+  ⟨fun family A _ => INDCCA2.admissible_cpa before after family A⟩
 
 example : Foundation.Notions.Signature.RelationExamples.dummyReduction.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible

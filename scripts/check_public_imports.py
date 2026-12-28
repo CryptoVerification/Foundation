@@ -45,6 +45,7 @@ LAYERS = {
     "Foundation.Machine": MACHINE,
     "Foundation.Oracle": ORACLE,
     "Foundation.Crypto": MODELS,
+    "Foundation.CHK": (*SEMANTICS, "Foundation.CHK"),
     "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
@@ -73,13 +74,14 @@ SUBJECTS = {
     "Foundation.Symmetric.PRG": ("Foundation.Symmetric.PRG",),
     "Foundation.Symmetric.RandomFunctionMAC": ("Foundation.Symmetric.RandomFunctionMAC",),
     "Foundation.Symmetric.SecretPrefixMAC": ("Foundation.Symmetric.SecretPrefixMAC",),
+    "Foundation.CHK": ("Foundation.CHK",),
     "Foundation.ElGamal": ("Foundation.ElGamal",),
     "Foundation.Hash": ("Foundation.Hash",),
 }
 
 OPTIONAL = (
     "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
-    "Foundation.Symmetric", "Foundation.Assumptions", "Foundation.Notions",
+    "Foundation.Symmetric", "Foundation.CHK", "Foundation.Assumptions", "Foundation.Notions",
     "Foundation.Probability.Measurable", LIBRARY,
 )
 

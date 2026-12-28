@@ -43,6 +43,7 @@ public import Foundation.Crypto.Meta.Polygraph.UniformHybrid
 public import Foundation.Crypto.Semantics.Probability.ClassicalBitFourKeyExperiment
 public import Foundation.Crypto.Semantics.Probability.Copyability
 public import Foundation.Crypto.Semantics.Probability.SelectedCouplingContext
+public import Foundation.Crypto.Semantics.Security.INDCCA2
 public import Foundation.Oracle.SelectedCoupling
 
 /-!

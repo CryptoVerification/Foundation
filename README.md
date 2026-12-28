@@ -81,6 +81,12 @@ example (p : PMF X) (q : PMF Y) (r : PMF Z) (R : X → Y → Prop) (S : Y → Z 
 mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](Foundation/Probability/Category.lean) です。
 可測空間上の Markov 核を使うときは [`Foundation.Probability.Measurable`](Foundation/Probability/Measurable.lean) を読み込みます。`Stoch.measurable` は離散空間を可測空間として扱う忠実関手です。出力型が可算なら、`Stoch.homEquiv` で二つの圏の射を相互に変換できます。
 
+## 適応的選択暗号文攻撃に対する安全性を証明する
+
+[`Foundation.CHK`](Foundation/CHK.lean) では、ID ベース暗号と強い一回限り署名を組み合わせた公開鍵暗号を扱います。`CHK.advantage_le` は、IND-CCA2 の優位性を選択的 ID-CPA の優位性と署名の偽造成功確率の和で抑えます。`CHK.secure` は、二つの帰着が許容する攻撃者クラスを保つときの漸近的安全性を導きます。
+
+[使い方と証明の範囲](docs/ind-cca2.md) では、チャレンジ暗号文の復号をゲーム側で制限する方法、優位性 0 と確率核の入力独立性の同値、追加の互換性仮定を使わない IND-CPA への含意を説明しています。[Lean の例](Foundation/Examples/PKE/CHK.lean) もあります。
+
 ## import を選ぶ
 
 ファイルの先頭に `module` と書き、使う分野を `import` します。証明に必要な論理と確率論は `import Foundation` でそろいます。具体的な機械や暗号方式もまとめて使う場合は `import Foundation.All` を選びます。
@@ -96,6 +102,7 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
 | 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
+| IND-CCA2 の合成定理と具体的な帰着 | `Foundation.CHK` |
 | 公開鍵暗号や署名の安全性定義、DDH の仮定 | `Foundation.Notions`、`Foundation.Assumptions` |
 | 実行時間と資源の上界、手続きの合成 | `Foundation.Resources` |
 | 証明図式とゲーム比較 | `Foundation.Polygraph`、`Foundation.Games` |

@@ -53,6 +53,7 @@ public import Foundation.Oracle.Packet.ResponseServiceOperational
 public import Foundation.Oracle.Query.Decode
 public import Foundation.Oracle.Query.Monitor
 public import Foundation.Oracle.Query.Reification
+public import Foundation.Oracle.Query.Stateless
 public import Foundation.Oracle.RandomOracle.FiniteCollision
 public import Foundation.Oracle.RandomOracle.Guessing
 public import Foundation.Oracle.RejectionContinuation
