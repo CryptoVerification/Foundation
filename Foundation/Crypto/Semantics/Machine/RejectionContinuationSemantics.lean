@@ -55,7 +55,6 @@ private theorem invocation (tail : Program) (before : List (Option Bool)) (width
 charged fixed-width continuation budget. Returned branches execute the
 continuation; unreturned branches retain their actual running configurations. -/
 theorem eval_after_trials (tail : Program) (encode : List Bool → List Bool) (charge : Nat) (before : List (Option Bool)) (width : Nat) (leading : List Bool)
-    (hLeading : leading ≠ []) (hWidth : (leading++[true]).length ≤ width)
     (complete : Completion tail encode charge before width leading) (trials : Nat) :
     (evalConfigWithin (program tail) (RejectionSampling.Saved.initial (List.replicate width (some true) ++ none::before)
       (leading++[true]))
@@ -101,7 +100,7 @@ theorem eval_after_trials (tail : Program) (encode : List Bool → List Bool) (c
 the retry timeout probability. This is a statement about the linked native
 (program tail), including branches which reject arbitrarily many times. -/
 theorem timeout_after_trials_le (tail : Program) (encode : List Bool → List Bool) (charge : Nat) (before : List (Option Bool)) (width : Nat) (leading : List Bool)
-    (hLeading : leading ≠ []) (hWidth : (leading++[true]).length ≤ width)
+    (hLeading : leading ≠ [])
     (complete : Completion tail encode charge before width leading) (trials : Nat) :
     ((evalConfigWithin (program tail) (RejectionSampling.Saved.initial (List.replicate width (some true) ++ none::before)
       (leading++[true]))
@@ -109,7 +108,7 @@ theorem timeout_after_trials_le (tail : Program) (encode : List Bool → List Bo
         trials*(10*(leading++[true]).length+7) + (charge))).map
         (fun c => if c.halted then some c.outputBits else none)) none ≤ (2⁻¹ : ℝ≥0∞)^trials := by
   classical
-  rw [eval_after_trials tail encode charge before width leading hLeading hWidth complete trials]
+  rw [eval_after_trials tail encode charge before width leading complete trials]
   let law := evalConfigWithin RejectionSampling.program (start before width (leading++[true]))
     (sampleSteps leading trials)
   have hTimeout : ((law.map report) none) ≤ (2⁻¹ : ℝ≥0∞)^trials :=
@@ -125,11 +124,11 @@ theorem timeout_after_trials_le (tail : Program) (encode : List Bool → List Bo
   · have member : c ∈ law.support := (PMF.mem_support_iff ..).mpr hZero
     cases hHalt : c.halted with
     | false =>
-      simp only [report, hHalt, Bool.false_eq_true, ↓reduceIte, ite_true]
+      simp only [report, hHalt, Bool.false_eq_true, ↓reduceIte]
       exact mul_le_of_le_one_right' (PMF.coe_le_one _ _)
     | true =>
       obtain ⟨finish, hStopped, _, hEval⟩ := complete trials c member hHalt
-      simp only [hHalt, ↓reduceIte]
+      simp only [↓reduceIte]
       rw [show charge = charge+0 by omega, hEval 0, PMF.pure_map]
       simp [report, hHalt, hStopped, PMF.pure_apply]
 
@@ -137,7 +136,7 @@ theorem timeout_after_trials_le (tail : Program) (encode : List Bool → List Bo
 full probability, in the native fixed-width output law after the charged
 continuation. Timeout branches are retained rather than renormalized. -/
 theorem accepted_output_after_trials_le (tail : Program) (encode : List Bool → List Bool) (charge : Nat) (before : List (Option Bool)) (width : Nat) (leading : List Bool)
-    (hLeading : leading ≠ []) (hWidth : (leading++[true]).length ≤ width)
+    (hLeading : leading ≠ [])
     (complete : Completion tail encode charge before width leading)
     (trials : Nat) (output : List Bool) :
     ((RejectionSampling.trialWeights (leading++[true]) trials).map
@@ -148,7 +147,7 @@ theorem accepted_output_after_trials_le (tail : Program) (encode : List Bool →
         trials*(10*(leading++[true]).length+7)+(charge))).map
         (fun c => if c.halted then some c.outputBits else none)) (some output) := by
   classical
-  rw [eval_after_trials tail encode charge before width leading hLeading hWidth complete trials]
+  rw [eval_after_trials tail encode charge before width leading complete trials]
   rw [← RejectionSampling.Saved.eval_prepared_trials
     (List.replicate width (some true) ++ none::before) leading hLeading trials, PMF.map_comp,
     PMF.map_apply, PMF.bind_apply]
@@ -163,7 +162,7 @@ theorem accepted_output_after_trials_le (tail : Program) (encode : List Bool →
     simp only [hZeroActual, ite_self, zero_mul, le_refl]
   · have member : c ∈ law.support := (PMF.mem_support_iff ..).mpr hZero
     cases hHalt : c.halted with
-    | false => simp [Function.comp_def, hHalt]
+    | false => simp [hHalt]
     | true =>
       obtain ⟨finish, hStopped, hBits, hEval⟩ := complete trials c member hHalt
       simp only [Function.comp_def, hHalt, ↓reduceIte, Option.map_some]
@@ -187,7 +186,7 @@ theorem expectedSteps_le (tail : Program) (encode : List Bool → List Bool) (ch
   have h := expectedStepsFrom_le_of_timeout_blocks_after
     (p := (program tail)) (start := start before width bits) preparation block (2⁻¹)
     (fun trials => by
-      have bound := timeout_after_trials_le tail encode charge before width leading hLeading hWidth complete trials
+      have bound := timeout_after_trials_le tail encode charge before width leading hLeading complete trials
       have budget : preparation+trials*block =
           RejectionSampling.preparationSteps bits+trials*(10*bits.length+7)+(charge) := by
         dsimp [preparation, block]; omega

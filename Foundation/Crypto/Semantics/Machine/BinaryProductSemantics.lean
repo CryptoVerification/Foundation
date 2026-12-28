@@ -139,7 +139,6 @@ remain unchanged, and the selected bit is removed from the pending suffix. -/
 theorem outputs_value (columns : List Column) (bit : Bool)
     (doubleBits addBits : List Bool)
     (hDoubleLength : doubleBits.length = columns.length)
-    (hAddLength : addBits.length = columns.length)
     (hDouble : evalWithin BinaryDoubleReduction.program
       (BinaryProductPhase.doubleRequest (consume columns.reverse).reverse)
       (18 * columns.length + 15) = PMF.pure (some doubleBits))
@@ -257,7 +256,7 @@ theorem iteration_correct (columns : List Column) (saved : List (Option Bool)) (
   · rw [remMap]
     exact consumed_remaining columns bit hSelected
   · rw [accMap]
-    exact outputs_value columns bit doubleBits addBits hDoubleLength hAddLength hDouble hAdd
+    exact outputs_value columns bit doubleBits addBits hDoubleLength hDouble hAdd
       hResidue hOperand hRoom
 
 /-- Complete numerical correctness follows the same physical program trace
@@ -402,7 +401,7 @@ theorem eval_product_encoded (columns : List BinaryModularAddition.Column)
   have hOp : initial.map Column.operand = columns.map fun c => c.1.1 := by
     simp [initial, initialColumns, List.map_map, Function.comp_def]
   have hRemaining : remainingBits initial = columns.map fun c => c.1.2 := by
-    simp [remainingBits, initial, initialColumns, List.filterMap_map, Function.comp_def]
+    simp [remainingBits, initial, initialColumns, List.filterMap_map]
   obtain ⟨finalColumns, finalSaved, loopTarget, loopSteps, hFinalWidth, hLoopBound,
     loopRun, hLoopHalt, hLoopInput, hLoopOutput, hValue⟩ := runs_correct initial (input.reverse.map some)
       (by rw [hAcc, hMod]; omega) (by simpa only [hOp, hMod] using hOperand)

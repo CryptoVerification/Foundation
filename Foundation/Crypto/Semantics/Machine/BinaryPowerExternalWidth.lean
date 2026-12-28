@@ -116,10 +116,7 @@ theorem haltsWithin (bits : List Bool) :
 has exactly the external width, even when the internal power used a
 larger working width. -/
 theorem eval_power (columns : List BinaryModularAddition.Column)
-    (hNonempty : columns ≠ [])
     (hOne : 1 < Binary.value (columns.map Prod.snd))
-    (hOperand : Binary.value (columns.map fun c => c.1.1) <
-      Binary.value (columns.map Prod.snd))
     (hModWidth : Binary.value (columns.map Prod.snd) < 2 ^ columns.length) :
     let raw := BinaryModularAddition.interleave columns
     evalWithin program raw (budget raw.length) =
@@ -138,7 +135,7 @@ theorem eval_power (columns : List BinaryModularAddition.Column)
   have hPadded : BinaryModularAddition.interleave
       (BinaryWorkspacePadding.pad columns) = raw ++ [false, false, false] := by
     simp [raw]
-  have hCore := BinaryWorkspacePadding.eval_power_padded columns hNonempty hOne hOperand hModWidth
+  have hCore := BinaryWorkspacePadding.eval_power_padded columns hOne hModWidth
   rw [hPadded] at hCore
   have hLen : (raw ++ [false, false, false]).length = raw.length + 3 := by simp
   rw [hLen] at hCore
@@ -176,29 +173,13 @@ theorem eval_numbers (width modulus first exponent : Nat)
   let columns := BinaryProductExternalWidth.numberColumns width modulus first exponent
   obtain ⟨hLength, hA, hExponentBits, hP⟩ :=
     BinaryProductExternalWidth.numberColumns_components width modulus first exponent
-  have hNonempty : columns ≠ [] := by
-    intro hNil
-    have hPositive : 0 < width := by
-      by_contra h
-      have hz : width = 0 := by omega
-      simp [hz] at hModulus
-      omega
-    have hLen : columns.length = width := hLength
-    rw [hNil] at hLen
-    simp at hLen
-    omega
   have hOneBits : 1 < Binary.value (columns.map Prod.snd) := by
     rw [hP, Binary.value_encode hModulus]
     exact hOne
-  have hOperand : Binary.value (columns.map fun c => c.1.1) <
-      Binary.value (columns.map Prod.snd) := by
-    rw [hA, hP, Binary.value_encode (hFirst.trans hModulus),
-      Binary.value_encode hModulus]
-    exact hFirst
   have hWidth : Binary.value (columns.map Prod.snd) < 2 ^ columns.length := by
     rw [hP, Binary.value_encode hModulus, hLength]
     exact hModulus
-  have h := eval_power columns hNonempty hOneBits hOperand hWidth
+  have h := eval_power columns hOneBits hWidth
   simpa only [hA, hExponentBits, hP, hLength,
     Binary.value_encode (hFirst.trans hModulus),
     Binary.value_encode hExponent, Binary.value_encode hModulus, columns] using h

@@ -17,7 +17,7 @@ def rangeBudget (L : Nat) : Nat :=
 
 theorem runs_second (n : Nat) (p q g a b state : List Bool)
     (hp : p.length = n+3) (hq : q.length = p.length)
-    (hg : g.length = p.length) (ha : a.length = p.length) (hb : b.length = p.length) :
+    (hg : g.length = p.length) (hb : b.length = p.length) :
     let raw := encodeSecurityParameter n ++ frame (p++q++g) ++
       frame (canonicalMessageBits a b state)
     ∃ target used, used ≤ secondBudget raw.length ∧
@@ -87,7 +87,7 @@ theorem runs_first (n : Nat) (p q g a b state : List Bool)
             omega
           omega, by simpa only [hStatus, Bool.false_eq_true, ↓reduceIte] using run, hHalt⟩
     | true =>
-      obtain ⟨next, used, hUsed, run, hHalt⟩ := runs_second n p q g a b state hp hq hg ha hb
+      obtain ⟨next, used, hUsed, run, hHalt⟩ := runs_second n p q g a b state hp hq hg hb
       exact ⟨next, used, by change used ≤ secondBudget raw.length at hUsed; omega, by simpa only [hStatus, Bool.false_eq_true, ↓reduceIte] using run, hHalt⟩
   obtain ⟨next, nextUsed, hNextUsed, nextRun, nextHalt⟩ := hNext
   obtain ⟨target, used, hu, run, hHalt, _⟩ :=

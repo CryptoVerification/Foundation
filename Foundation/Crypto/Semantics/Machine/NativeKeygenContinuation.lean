@@ -14,7 +14,7 @@ def budget (n : Nat) : Nat := 9*powerBudget n+2000*(n+3)
 power becomes the public key. Every stage uses the same retained tapes. -/
 theorem runs_numbers (n modulus order generator scalar : Nat)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
+    (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
     let p := Binary.encode (n+3) modulus
     let q := Binary.encode (n+3) order
     let g := Binary.encode (n+3) generator
@@ -34,7 +34,7 @@ theorem runs_numbers (n modulus order generator scalar : Nat)
   let modified := encodeSecurityParameter n ++ frame (p++s++g)
   let columns := BinaryColumnSlotFill.fullSlots g s p
   obtain ⟨c, powered, u, hu, powerRun, powerHalt, _, coreBits, powerInput, powerOutput, _⟩ :=
-    ScalarGeneratorPower.runs_numbers n modulus order generator scalar hOne hModulus hOrder hScalar hGenerator
+    ScalarGeneratorPower.runs_numbers n modulus order generator scalar hOne hModulus hScalar hGenerator
   have hPowerLength : c.outputBits.length = n+3 := by rw [coreBits]; simp
   have hPowerBudget : u ≤ powerBudget n := by
     have columnsLength : columns.length = 3*(n+3) := by

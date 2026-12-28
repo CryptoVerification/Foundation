@@ -35,9 +35,8 @@ private theorem tail_no_randomBit (tape : TapeId) : Instruction.randomBit tape �
 the accepted scalar, using the actual saved request and tapes. -/
 theorem completion (n modulus order generator publicKey message : Nat) (leading : List Bool)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hGenerator : generator < modulus) (hKey : publicKey < modulus) (hMessage : message < modulus)
-    (hBits : order.bits = leading++[true]) (hLeading : leading ≠ [])
-    (hWidth : (leading++[true]).length ≤ n+3) :
+    (hGenerator : generator < modulus) (hKey : publicKey < modulus) (hMessage : message < modulus)
+    (hLeading : leading ≠ []) (hWidth : (leading++[true]).length ≤ n+3) :
     RejectionContinuation.Completion tail (encode n modulus generator publicKey message) (charge n)
       (before n modulus order generator publicKey message) (n+3) leading := by
   intro trials accepted member halted
@@ -56,7 +55,7 @@ theorem completion (n modulus order generator publicKey message : Nat) (leading 
   have sampleFit : Binary.value sample < 2^(n+3) :=
     (Binary.value_lt sample).trans_le (Nat.pow_le_pow_right (by omega) (hLength.le.trans hWidth))
   obtain ⟨keyed, b, hb, keyRun, keyHalt, keyBits⟩ := NativeEncryptionContinuation.runs_numbers
-    n modulus order generator (Binary.value sample) publicKey message hOne hModulus hOrder sampleFit hGenerator hKey hMessage
+    n modulus order generator (Binary.value sample) publicKey message hOne hModulus sampleFit hGenerator hKey hMessage
   have keyEntry : ({inputTape := {left := List.replicate (n+3) (some true) ++ none::before n modulus order generator publicKey message}, outputTape := {left := (Binary.encode (n+3) (Binary.value sample)).reverse.map some}} : Configuration).Equivalent (actualPadding.resumeAt 0) :=
     ⟨rfl, rfl, retained.symm.trans equivalent.2.2.1, paddingOutput.symm.trans equivalent.2.2.2⟩
   obtain ⟨keys, used, bound, run, keyStopped, _, output⟩ := actualRun.followedBy_equivalent keyRun keyEntry
@@ -129,9 +128,10 @@ theorem outputMass_nat (n modulus order generator publicKey message : Nat) [NeZe
     rw [Nat.size_eq_bits_len]
     exact Nat.size_le.mpr hOrder
   let : Nonempty (Fin (Binary.value (leading++[true]))) := ⟨⟨0, by rw [hValue]; omega⟩⟩
-  have complete := completion n modulus order generator publicKey message leading hOne hModulus hOrder hGenerator hKey hMessage hCanonical hLeading (hCanonical ▸ hLength)
+  have complete := completion n modulus order generator publicKey message leading
+    hOne hModulus hGenerator hKey hMessage hLeading (hCanonical ▸ hLength)
   have law := RejectionContinuation.outputMass_uniform tail (encode n modulus generator publicKey message) (charge n)
-    (before n modulus order generator publicKey message) (n+3) leading hLeading (hCanonical ▸ hLength) complete output
+    (before n modulus order generator publicKey message) (n+3) leading hLeading complete output
   have encodedLaw : ((Foundation.Probability.uniform (Fin (Binary.value (leading++[true])))).map
       (fun scalar => encode n modulus generator publicKey message (Binary.encode (leading++[true]).length scalar.val))) =
       ((Foundation.Probability.uniform (Fin (Binary.value (leading++[true])))).map
@@ -163,7 +163,8 @@ theorem expectedSteps_nat (n modulus order generator publicKey message : Nat)
   have hLength : order.bits.length ≤ n+3 := by
     rw [Nat.size_eq_bits_len]
     exact Nat.size_le.mpr hOrder
-  have complete := completion n modulus order generator publicKey message leading hOne hModulus hOrder hGenerator hKey hMessage hCanonical hLeading (hCanonical ▸ hLength)
+  have complete := completion n modulus order generator publicKey message leading
+    hOne hModulus hGenerator hKey hMessage hLeading (hCanonical ▸ hLength)
   simpa only [program, expectedBudget, ← hCanonical] using
     RejectionContinuation.expectedSteps_le tail (encode n modulus generator publicKey message) (charge n)
       (before n modulus order generator publicKey message) (n+3) leading hLeading (hCanonical ▸ hLength) complete

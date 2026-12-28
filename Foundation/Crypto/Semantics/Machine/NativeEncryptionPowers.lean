@@ -10,7 +10,7 @@ def program : Program := NativeEncryptionFirstPower.program.followedBy
 
 theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hScalar : scalar < 2^(n+3))
+    (hScalar : scalar < 2^(n+3))
     (hGenerator : generator < modulus) (hKey : publicKey < modulus) :
     let p := Binary.encode (n+3) modulus
     let q := Binary.encode (n+3) order
@@ -32,7 +32,7 @@ theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
   dsimp only
   obtain ⟨first,u,hu,firstRun,firstHalt,firstInput,firstOutput⟩ :=
     NativeEncryptionFirstPower.runs_numbers n modulus order generator scalar publicKey message
-      hOne hModulus hOrder hScalar hGenerator
+      hOne hModulus hScalar hGenerator
   obtain ⟨second,v,hv,secondRun,secondHalt,secondInput,secondOutput⟩ :=
     NativeEncryptionSharedPower.runs_numbers n modulus scalar generator publicKey message
       (Binary.encode (n+3) (generator^scalar % modulus)) (by simp)

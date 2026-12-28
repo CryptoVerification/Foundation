@@ -17,7 +17,7 @@ private theorem first_layout (first second : Program) :
       (second.asSubroutine (first.length+1) (first.length+second.length+2) ++ [.halt])
         (first.length+1) := by
   simp only [Program.followedBy, Program.withSubroutine, List.length_nil,
-    Nat.zero_add, List.nil_append, List.append_assoc]
+    List.nil_append, List.append_assoc]
 
 private theorem second_layout (first second : Program) :
     first.followedBy second = Program.withSubroutine
@@ -46,8 +46,7 @@ random sampler. Every finite source output probability is present after
 the prefix and one charged outer halt; timeout probability cannot increase.
 The prefix count is one actual trace count, independent of retry branches. -/
 theorem finite_law_from_frame (n : Nat) (modulus generator publicKey message : Nat) (q : Nat)
-    (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hGenerator : generator < modulus) (hKey : publicKey < modulus) (hMessage : message < modulus) (hPositive : q ≠ 0) (hFit : q < 2^(n+3)) :
+    (hPositive : q ≠ 0) (hFit : q < 2^(n+3)) :
     ∃ used : Nat, used ≤ SavedFramedScalarInput.validBudget n (Binary.encode (n+3) modulus) (Binary.encode (n+3) generator ++ Binary.encode (n+3) publicKey ++ Binary.encode (n+3) message) ∧
       ∀ steps : Nat,
         timeoutProbabilityFrom program (Configuration.initial (request n modulus generator q publicKey message))
@@ -130,7 +129,7 @@ theorem outputMass_from_frame (n : Nat) (modulus generator publicKey message : N
     (bits : List Bool) :
     outputMassFrom program (Configuration.initial (request n modulus generator q publicKey message)) bits =
       ideal n modulus q generator publicKey message bits := by
-  obtain ⟨used, _, finite⟩ := finite_law_from_frame n modulus generator publicKey message q hOne hModulus hGenerator hKey hMessage (by omega) hFit
+  obtain ⟨used, _, finite⟩ := finite_law_from_frame n modulus generator publicKey message q (by omega) hFit
   apply outputMassFrom_eq_of_dominates
   intro output
   unfold ideal
@@ -150,7 +149,7 @@ theorem expectedSteps_from_frame (n : Nat) (modulus generator publicKey message 
     (hGenerator : generator < modulus) (hKey : publicKey < modulus) (hMessage : message < modulus) (hTwo : 2 ≤ q) (hFit : q < 2^(n+3)) :
     expectedSteps program (request n modulus generator q publicKey message) ≤
       ((SavedFramedScalarInput.validBudget n (Binary.encode (n+3) modulus) (Binary.encode (n+3) generator ++ Binary.encode (n+3) publicKey ++ Binary.encode (n+3) message) + 1 + NativeEncryptionSample.expectedBudget n : Nat) : ℝ≥0∞) := by
-  obtain ⟨used, hUsed, finite⟩ := finite_law_from_frame n modulus generator publicKey message q hOne hModulus hGenerator hKey hMessage (by omega) hFit
+  obtain ⟨used, hUsed, finite⟩ := finite_law_from_frame n modulus generator publicKey message q (by omega) hFit
   rw [← expectedStepsFrom_initial]
   have tailBound : (∑' steps : Nat, timeoutProbabilityFrom program
       (Configuration.initial (request n modulus generator q publicKey message)) (steps+(used+1))) ≤

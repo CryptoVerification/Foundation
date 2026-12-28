@@ -10,7 +10,7 @@ def program : Program := ScalarGeneratorPowerRequest.program.followedBy FramedGe
 
 theorem runs_numbers (n modulus order generator scalar : Nat) (following : List Bool)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
+    (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
     let p := Binary.encode (n+3) modulus
     let q := Binary.encode (n+3) order
     let g := Binary.encode (n+3) generator

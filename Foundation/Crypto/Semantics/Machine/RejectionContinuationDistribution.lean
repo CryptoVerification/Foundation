@@ -39,7 +39,7 @@ caller halt together realize the exact uniform fixed-width residue law.
 This compares unrenormalized eventual output probabilities of the linked
 code; no mathematical post-decoder replaces the padding instructions. -/
 theorem outputMass_uniform (tail : Program) (encode : List Bool → List Bool) (charge : Nat) (before : List (Option Bool)) (width : Nat) (leading : List Bool)
-    (hLeading : leading ≠ []) (hWidth : (leading++[true]).length ≤ width)
+    (hLeading : leading ≠ [])
     (complete : Completion tail encode charge before width leading)
     [Nonempty (Fin (Binary.value (leading++[true])))] (output : List Bool) :
     outputMassFrom (program tail)
@@ -81,7 +81,7 @@ theorem outputMass_uniform (tail : Program) (encode : List Bool → List Bool) (
         intro trials
         rw [show pad = (encode) from rfl,
           partial_sum encode bits out trials]
-        apply (accepted_output_after_trials_le tail encode charge before width leading hLeading hWidth complete trials out).trans
+        apply (accepted_output_after_trials_le tail encode charge before width leading hLeading complete trials out).trans
         unfold outputMassFrom
         exact le_iSup (fun steps => ((evalConfigWithin (program tail)
           (RejectionSampling.Saved.initial (List.replicate width (some true) ++ none::before) bits) steps).map
