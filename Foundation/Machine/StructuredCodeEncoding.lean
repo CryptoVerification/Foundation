@@ -101,7 +101,7 @@ theorem branch_length (t : TapeId) (b z o : Nat) :
 theorem instruction_length_le (i : Instruction) :
     (instruction.encode i).length ≤ 5 * i.addressCap + 23 := by
   rw [instruction_length]
-  cases i <;> simp [instructionLength, pack, Instruction.addressCap] <;> omega
+  cases i <;> simp only [instructionLength, pack, Instruction.addressCap] <;> omega
 
 /-- Each encoded instruction is delimited. The final bit terminates the list. -/
 theorem program_length (code : Program) :
