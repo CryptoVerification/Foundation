@@ -93,7 +93,8 @@ private theorem scan (done remaining : List Bool) :
   | nil => simpa using scanEnd done
   | cons bit rest ih =>
       have run := (scanBit done rest bit).trans (ih (done ++ [bit]))
-      convert run using 1 <;> simp [List.append_assoc] <;> omega
+      convert run using 1 <;> simp [List.append_assoc]
+      omega
 
 /-- Exact native trace on every finite raw bitstring. -/
 theorem runs (bits : List Bool) :

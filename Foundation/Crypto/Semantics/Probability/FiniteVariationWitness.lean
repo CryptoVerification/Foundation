@@ -28,9 +28,9 @@ theorem event_real_sum {α : Type} [Fintype α] (p : PMF α) (event : α → Pro
   rw [eventProb, PMF.toOuterMeasure_apply_fintype, ENNReal.toReal_sum]
   · apply Finset.sum_congr rfl
     intro a _
-    by_cases h : event a <;> simp [Set.indicator_apply, h]
+    by_cases h : event a <;> simp [h]
   · intro a _
-    by_cases h : event a <;> simp [Set.indicator_apply, h, p.apply_ne_top a]
+    by_cases h : event a <;> simp [h, p.apply_ne_top a]
 
 noncomputable def positiveTest {α : Type} (p q : PMF α) (a : α) : Bool := by
   classical

@@ -311,9 +311,10 @@ private theorem consume_valid (before : List (Option Bool)) (erased : Nat) (bits
     have hRun := (consume_one before rest.length erased bit rest).trans
       (ih (some bit::before) (erased+1))
     have hFinish : accepted (some bit::before) (erased+1) rest = accepted before erased (bit::rest) := by
-      simp [accepted, List.reverse_cons, List.append_assoc, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+      simp [accepted, List.reverse_cons, List.append_assoc, Nat.add_comm, Nat.add_left_comm]
     rw [hFinish] at hRun
-    convert hRun using 1 <;> simp only [List.length_cons] <;> omega
+    convert hRun using 1 <;> simp only [List.length_cons]
+    omega
 
 private theorem header_prefix (before : List (Option Bool)) (count added : Nat)
     (bits : List Bool) :

@@ -30,7 +30,8 @@ theorem preparation_decreases (code : Program) (control : Control)
   cases control with
   | loading remaining tape =>
       cases remaining <;> simp only [step, PMF.mem_support_pure_iff] at hn <;>
-        subst next <;> simp [preparationRemaining, Tape.write] <;> omega
+        subst next <;> simp [preparationRemaining, Tape.write]
+      omega
   | advancing remaining tape =>
       simp only [step, PMF.mem_support_pure_iff] at hn
       subst next

@@ -41,7 +41,7 @@ theorem responder_extent_step (program : Program) (start target : ResponseHandof
         omega
       · omega
   | authenticating key machine =>
-      simp only [ResponseHandoffProgram.step, ResponseHandoff.step, PMF.mem_support_map_iff] at h
+      simp only [ResponseHandoffProgram.step, PMF.mem_support_map_iff] at h
       obtain ⟨native, hn, he⟩ := h
       subst target
       have hb := Machine.ControllerExtent.native_bound program machine native hn

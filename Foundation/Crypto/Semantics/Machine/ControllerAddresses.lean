@@ -13,7 +13,7 @@ theorem export_pc_step (code : Program) (start next : ResponseExport.Control)
   | running machine =>
       cases hh : machine.halted with
       | true =>
-          simp [ResponseExport.step, hh, PMF.mem_support_pure_iff] at h
+          simp [ResponseExport.step, hh] at h
           subst next
           simp [exportPc]
       | false =>
@@ -21,16 +21,16 @@ theorem export_pc_step (code : Program) (start next : ResponseExport.Control)
           obtain ⟨target, hTarget, rfl⟩ := h
           exact Machine.pc_le_of_support code machine target hTarget
   | rewinding tape =>
-      cases ht : tape.left <;> simp [ResponseExport.step, ht, PMF.mem_support_pure_iff] at h <;>
+      cases ht : tape.left <;> simp [ResponseExport.step, ht] at h <;>
         subst next <;> simp [exportPc]
   | collecting tape reversed =>
-      cases hc : tape.current <;> simp [ResponseExport.step, hc, PMF.mem_support_pure_iff] at h <;>
+      cases hc : tape.current <;> simp [ResponseExport.step, hc] at h <;>
         subst next <;> simp [exportPc]
   | reversing remaining packet =>
-      cases remaining <;> simp [ResponseExport.step, PMF.mem_support_pure_iff] at h <;>
+      cases remaining <;> simp [ResponseExport.step] at h <;>
         subst next <;> simp [exportPc]
   | returned packet =>
-      simp [ResponseExport.step, PMF.mem_support_pure_iff] at h
+      simp [ResponseExport.step] at h
       subst next
       simp [exportPc]
 
@@ -41,7 +41,7 @@ theorem initialization_pc_step (code : Program) (start next : PrivateInitializat
   | generating machine =>
       cases hh : machine.halted with
       | true =>
-          simp [PrivateInitialization.step, hh, PMF.mem_support_pure_iff] at h
+          simp [PrivateInitialization.step, hh] at h
           subst next
           simp [initializationPc]
       | false =>
@@ -49,10 +49,10 @@ theorem initialization_pc_step (code : Program) (start next : PrivateInitializat
           obtain ⟨target, hTarget, rfl⟩ := h
           exact Machine.pc_le_of_support code machine target hTarget
   | rewinding tape =>
-      cases ht : tape.left <;> simp [PrivateInitialization.step, ht, PMF.mem_support_pure_iff] at h <;>
+      cases ht : tape.left <;> simp [PrivateInitialization.step, ht] at h <;>
         subst next <;> simp [initializationPc]
   | ready tape =>
-      simp [PrivateInitialization.step, PMF.mem_support_pure_iff] at h
+      simp [PrivateInitialization.step] at h
       subst next
       simp [initializationPc]
 

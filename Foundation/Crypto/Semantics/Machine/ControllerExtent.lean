@@ -112,13 +112,14 @@ theorem packet_bound (start next : ResponsePacket.Control)
     (h : next ∈ (ResponsePacket.step start).support) : packet next ≤ packet start + 1 := by
   cases start with
   | start response =>
-      cases response <;> simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h <;> subst next <;>
+      cases response <;> simp [ResponsePacket.step] at h <;> subst next <;>
         simp [packet, Tape.cells, Tape.write]
   | writing remaining tape =>
-      cases remaining <;> simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h <;> subst next <;>
-        simp [packet, Tape.cells_write] <;> omega
+      cases remaining <;> simp [ResponsePacket.step] at h <;> subst next <;>
+        simp [packet, Tape.cells_write]
+      omega
   | advancing remaining tape =>
-      simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h
+      simp [ResponsePacket.step] at h
       subst next
       have hb := Tape.cells_moveRight_le tape
       simp only [packet]
@@ -181,7 +182,8 @@ theorem export_bound (code : Program) (start next : ResponseExport.Control)
         simp only [exportExtent, List.length_cons]
         omega
   | reversing remaining response =>
-      cases remaining <;> simp [ResponseExport.step] at h <;> subst next <;> simp [exportExtent] <;> omega
+      cases remaining <;> simp [ResponseExport.step] at h <;> subst next <;> simp [exportExtent]
+      omega
   | returned response => simp [ResponseExport.step] at h; subst next; omega
 
 theorem initialization_bound (code : Program) (start next : PrivateInitialization.Control)

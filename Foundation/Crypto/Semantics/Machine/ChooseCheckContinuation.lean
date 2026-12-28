@@ -47,7 +47,8 @@ private def bodySuffix (accept reject : Program) (status : Bool) : Program :=
 private theorem resetPrefix_length (accept reject : Program) (status : Bool) :
     (resetPrefix accept reject status).length = resetEntry accept status := by
   cases status <;> simp [resetPrefix, resetEntry, selector, ChoosePowerDispatch.dispatch,
-    acceptReset, rejectReset, acceptBody, Program.asSubroutine_length] <;> omega
+    acceptReset, rejectReset, acceptBody, Program.asSubroutine_length]
+  omega
 
 private theorem bodyPrefix_length (accept reject : Program) (status : Bool) :
     (bodyPrefix accept reject status).length = bodyEntry accept status := by

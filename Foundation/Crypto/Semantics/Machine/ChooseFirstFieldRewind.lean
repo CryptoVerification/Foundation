@@ -100,7 +100,7 @@ theorem loop_any (input output : Tape) :
           rw [hBudget, evalConfigWithin_add, hCycle, PMF.pure_bind]
           exact hEval
 termination_by output.left.length
-decreasing_by simp [nextOutput, Tape.moveLeft, hLeft]
+decreasing_by simp [Tape.moveLeft, hLeft]
 
 theorem runs_any (input output : Tape) :
     ∃ final used, used ≤ 7 * output.left.length + 5 ∧

@@ -52,7 +52,8 @@ private theorem body_length (base : Nat) (bit : Bool) : (body base bit).length =
   simp [body, bodyLength, Nat.add_assoc]; omega
 private theorem beforeBody_length (bit : Bool) : (beforeBody bit).length = bodyBase bit := by
   cases bit <;> simp [beforeBody, selectCode, header, bodyBase, body_length,
-    show BinaryProductSelection.program.length = 19 from rfl] <;> omega
+    show BinaryProductSelection.program.length = 19 from rfl]
+  omega
 private theorem beforeDouble_length (bit : Bool) :
     (beforeDouble bit).length = bodyBase bit + 1 := by
   simp [beforeDouble, beforeBody_length]

@@ -58,7 +58,7 @@ private theorem prefix_length (selection head first : Program) (bit : Bool)
     (hSelection : selection.length = 20) (hHead : head.length = 2) :
     (selection ++ head ++ if bit then first else []).length =
       if bit then 22 + first.length else 22 := by
-  cases bit <;> simp only [Bool.false_eq_true, Bool.true_eq, ite_false, ite_true,
+  cases bit <;> simp only [Bool.false_eq_true, ite_false, ite_true,
     List.length_append, List.length_nil, Nat.add_zero, hSelection, hHead]
 
 private theorem beforeBody_length (bit : Bool) : (beforeBody bit).length = bodyBase bit := by

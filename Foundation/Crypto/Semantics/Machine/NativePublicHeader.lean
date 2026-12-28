@@ -28,7 +28,7 @@ theorem iteration (input : Input) :
     evalConfigWithin code (initial {input with count := input.count + 1}) 4 =
       PMF.pure (initial {input with consumed := input.consumed + 1}) := by
   cases h : input.count <;>
-    simp [code, initial, h, NativeDelimitedTransfer.source, List.replicate_succ, evalConfigWithin,
+    simp [code, initial, NativeDelimitedTransfer.source, List.replicate_succ, evalConfigWithin,
       stepPMF, next, Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.ofBits, Tape.write, Tape.moveRight, List.replicate_succ]
 
@@ -46,7 +46,7 @@ theorem run (input : Input) :
         4 + (4 * count + 4) by simp; omega,
         evalConfigWithin_add, iteration ⟨count, suffix, other, consumed⟩, PMF.pure_bind, ih]
       congr 1
-      simp [finish, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+      simp [finish, Nat.add_comm, Nat.add_left_comm]
 
 noncomputable def component : NativeComponent Input Configuration :=
   NativeComponent.ofFixed code initial (fun _ output => output) (fun input => PMF.pure (finish input))

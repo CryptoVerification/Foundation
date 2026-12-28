@@ -55,7 +55,7 @@ theorem iteration (keepFlags : Bool) (input : Input) (bit : Bool) (rest : List B
   cases keepFlags <;> cases bit <;> cases rest <;>
     simp [code, initial, nextInput, source, destination, FiniteBitEncoding.delimit, evalConfigWithin,
       stepPMF, next, Instruction.next, Configuration.tape, Configuration.updateTape, Configuration.advance,
-      Tape.ofBits, Tape.write, Tape.moveRight, List.reverse_append, List.replicate_succ, Nat.add_assoc]
+      Tape.ofBits, Tape.write, Tape.moveRight, List.reverse_append, List.replicate_succ]
 
 theorem run (keepFlags : Bool) (input : Input) :
     evalConfigWithin (code keepFlags) (initial input) (12 * input.data.length + 6) =
@@ -72,13 +72,13 @@ theorem run (keepFlags : Bool) (input : Input) :
       rw [show 12 * ({consumed := consumed, prefixBits := prefixBits, data := bit :: rest, suffix := suffix} : Input).data.length + 6 =
         12 + (12 * rest.length + 6) by simp; omega,
         evalConfigWithin_add, iteration keepFlags ⟨consumed, prefixBits, rest, suffix⟩ bit rest, PMF.pure_bind]
-      change evalConfigWithin (code keepFlags) (initial (nextInput keepFlags ⟨consumed, prefixBits, rest, suffix⟩ bit rest))
-        (12 * rest.length + 6) = _
       rw [show nextInput keepFlags ⟨consumed, prefixBits, rest, suffix⟩ bit rest =
         ⟨consumed + 2, prefixBits ++ (if keepFlags then [true, bit] else [bit]), rest, suffix⟩ from rfl, ih]
       congr 1
       cases keepFlags <;> simp [finish, emit, FiniteBitEncoding.delimit, List.append_assoc]
-      all_goals congr 1 <;> omega
+      all_goals
+        congr 1
+        omega
 
 noncomputable def component (keepFlags : Bool) : NativeComponent Input Configuration :=
   NativeComponent.ofFixed (code keepFlags) initial (fun _ output => output)

@@ -38,7 +38,7 @@ theorem writing_run (published : List (List Bool × List Bool)) (retained : Save
         Reification.terminal, Bool.false_eq_true, ↓reduceIte, Reification.perform,
         Reification.action, transition, PMF.pure_map, PMF.pure_bind]
       rw [TimedExecution.eval]
-      simp only [outerStep, ReusableResponseSource.step, NativeCallback.step, Reification.timedStep,
+      simp only [ReusableResponseSource.step, NativeCallback.step, Reification.timedStep,
         Reification.terminal, Bool.false_eq_true, ↓reduceIte, Reification.perform,
         Reification.action, transition, PMF.pure_map, PMF.pure_bind]
       simpa [embedLoader, Machine.Tape.write, Machine.Tape.moveRight, List.reverse_append,

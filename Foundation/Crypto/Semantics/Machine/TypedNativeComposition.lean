@@ -130,8 +130,8 @@ theorem semantics (input : Input) : L.native.execution.semantics input =
   simp only [TimedExecution.Procedure.physical, TimedExecution.Procedure.seq, body, first_semantics,
     second, TimedExecution.Procedure.transport, TimedExecution.Procedure.reindex,
     SubroutineContract.call, TimedExecution.Procedure.liftBoundary, SubroutineContract.stopped,
-    TimedExecution.Procedure.ofFixed, halt, PMF.map_bind, PMF.bind_map, PMF.map_comp,
-    Function.comp_def, PMF.pure_map, id_eq, PMF.map, PMF.bind_bind, PMF.pure_bind,
+    TimedExecution.Procedure.ofFixed, halt,
+    Function.comp_def, id_eq, PMF.map, PMF.bind_bind, PMF.pure_bind,
     Configuration.resumeAt]
 
 /-- Physical outputs and actual first-arrival costs stay correlated. -/
@@ -140,7 +140,7 @@ theorem costed (input : Input) : L.native.execution.costed input =
       ({second.1.resumeAt L.finalPc with halted := true}, first.2 + second.2 + 1))) := by
   simp only [native, execution, body, TimedExecution.Procedure.physical, TimedExecution.Procedure.seq,
     TimedExecution.Procedure.reindex, halt, TimedExecution.Procedure.ofFixed,
-    PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, PMF.pure_map]
+    PMF.map_bind, Function.comp_def, PMF.pure_map]
   simp only [PMF.map, Function.comp_def, PMF.bind_bind, PMF.pure_bind, Nat.add_assoc]
 
 theorem halted (input : Input) (machine : Configuration)

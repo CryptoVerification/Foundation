@@ -71,14 +71,17 @@ private theorem loop_runs (input : Tape) (low : List Bool) (before : List (Optio
       cases zeros <;>
         simp [Step, successors, next, program, start, selected, erased, moved, state,
           Instruction.next, Tape.write, Tape.moveLeft, List.replicate_succ,
-          List.reverse_append, List.replicate_succ']
+          List.reverse_append]
     have run := ((((RunsFor.zero _).succ r₁).succ r₂).succ r₃).succ r₄
     have result := run.trans (ih (blanks+1) (by omega))
     have hFinish : trimFinish input low before (zeros+(blanks+1)) =
-        trimFinish input low before ((zeros+1)+blanks) := by congr 1 <;> omega
+        trimFinish input low before ((zeros+1)+blanks) := by
+      congr 1
+      omega
     rw [hFinish] at result
     change RunsFor program (state input low before (zeros+1) blanks) _ _ at result
-    convert result using 1 <;> omega
+    convert result using 1
+    omega
 
 /-- A fixed-width positive binary field is shortened by erasing high zeros,
 while the retained bits and the other physical tape are unchanged. -/
@@ -105,7 +108,8 @@ theorem runs_padded_before (input : Tape) (low : List Bool) (before : List (Opti
   have result := ((RunsFor.zero _).succ first).trans (loop_runs input low before zeros 1 (by omega))
   simp only [trimFinish, Nat.add_sub_cancel] at result
   change RunsFor program start _ _ at result
-  convert result using 1 <;> omega
+  convert result using 1
+  omega
 
 /-- Convert a positive fixed-width modulus to the canonical binary input
 required by the exact rejection sampler. The other tape is retained verbatim. -/

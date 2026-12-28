@@ -10,7 +10,6 @@ open Foundation.Probability
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 /-- Stop immediately after the native halt, retaining its output packet.
 The old finished-bit controller is also terminal. -/
@@ -106,15 +105,15 @@ theorem program_run {State : Type u} (code : Code) (oracle : BitOracle State)
       · simp only [program, eval, h, Bool.false_eq_true, if_false, step_eq_perform, perform]
         cases ha : action code c.control with
         | deterministic next =>
-            simp only [ha, PMF.pure_bind]
+            simp only [PMF.pure_bind]
             exact ih { c with control := next.control }
         | random zero one =>
-            simp only [ha, CryptoOracle.Program.run, PMF.map_bind, PMF.bind_map, Function.comp_def]
+            simp only [CryptoOracle.Program.run, PMF.map_bind, PMF.bind_map, Function.comp_def]
             congr 1
             funext bit
             exact ih { c with control := if bit then one.control else zero.control }
         | oracleCall machine request =>
-            simp only [ha, CryptoOracle.Program.run, PMF.map_bind, PMF.bind_map, Function.comp_def]
+            simp only [CryptoOracle.Program.run, PMF.map_bind, PMF.bind_map, Function.comp_def]
             congr 1
             funext response
             rw [← ih ⟨response.1, .loading machine response.2 {}, (request, response.2) :: c.reverseTrace⟩]
@@ -218,7 +217,7 @@ theorem decoded_program_run {Result : Type*} {State : Type u} (decode : Control 
       (eval code oracle fuel ⟨state, control, []⟩).map (observe decode) := by
   rw [← program_run code oracle fuel ⟨state, control, []⟩]
   simp [CryptoOracle.Program.mapResult_run, PMF.map_comp, Function.comp_def,
-    assemble, observe, CryptoOracle.Program.decodeOutcome]
+    assemble, observe]
   rfl
 
 def packetProgram (code : Code) (fuel : Nat) (control : Control) :

@@ -79,7 +79,7 @@ theorem service_semantics :
       (H.execution.semantics ()).map (fun output =>
         (output.1, NativeCallback.resumed caller state trace request output.2)) := by
   simp only [service, whole, body, transfer, Procedure.observe, Procedure.seq, Procedure.liftBoundary,
-    Procedure.ofFixed, PMF.map_bind, PMF.pure_map, PMF.pure_bind]
+    Procedure.ofFixed, PMF.map_bind, PMF.pure_map]
   rfl
 
 /-- The body records the actual first ready time, removing only absorbing
@@ -90,7 +90,7 @@ theorem service_costed :
         (fun result => ((result.1.1, NativeCallback.resumed caller state trace request result.1.2),
           result.2 + (3 * result.1.2.length + 4))) := by
   simp only [service, whole, transfer, Procedure.observe, Procedure.seq, Procedure.ofFixed,
-    PMF.map_bind, PMF.pure_map, PMF.pure_bind, PMF.map_comp, Function.comp_def]
+    PMF.map_bind, PMF.pure_map]
   rfl
 
 /-- The caller continues after the actual service duration. An arbitrary

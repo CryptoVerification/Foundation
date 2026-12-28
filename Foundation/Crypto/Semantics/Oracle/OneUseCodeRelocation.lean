@@ -43,13 +43,11 @@ theorem checked_step {State : Type u} (before code : Code) (native : Machine.Pro
       cases preparation with
       | preparing preparation =>
           cases preparation <;> simp only [checked, CheckedCallback.step, PMF.pure_map, PMF.map_comp, Function.comp_def]
-          all_goals rfl
       | failure recovery =>
           cases recovery <;> simp only [checked, CheckedCallback.step, PMF.pure_map, PMF.map_comp, Function.comp_def]
           all_goals rfl
   | computing first second component =>
       cases component <;> simp only [checked, CheckedCallback.step, PMF.pure_map, PMF.map_comp, Function.comp_def]
-      all_goals rfl
   | tagging first second packet =>
       cases packet <;> simp only [checked, CheckedCallback.step, PMF.pure_map, PMF.map_comp, Function.comp_def]
       all_goals rfl

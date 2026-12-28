@@ -53,8 +53,9 @@ theorem runs (previous : Option Bool) (saved : List (Option Bool))
               {pc := 6,inputTape := (Tape.moveRight^[cs.length]) input, outputTape := {left := (BinaryModularAddition.interleave cs).reverse.map some ++ before},halted := true} := by
         induction cs generalizing input before with
         | nil =>
-          cases input <;> simp [evalConfigWithin,stepPMF,next,OneFieldColumnSkip.program,Instruction.next,
-            Configuration.tape,Configuration.advance,PMF.pure_bind,BinaryModularAddition.interleave,Tape.ofBits]
+          cases input
+          simp [evalConfigWithin,stepPMF,next,OneFieldColumnSkip.program,Instruction.next,
+            Configuration.tape,PMF.pure_bind,BinaryModularAddition.interleave,Tape.ofBits]
         | cons col cs ih =>
           rcases col with ⟨⟨x,y⟩,p⟩
           have step : evalConfigWithin OneFieldColumnSkip.program

@@ -88,7 +88,7 @@ theorem eval_any (input output : Tape) :
           cases hRight : input.right with
           | nil => simp [Tape.moveRight, hRight] at hPayload
           | cons cell rest =>
-              cases rest <;> simp [nextInput, Tape.moveRight, hRight] <;> omega
+              cases rest <;> simp [nextInput, Tape.moveRight, hRight]
         have hUsed : 10 + (10 * (nextInput.right.length + 1) + 4) ≤
             10 * (input.right.length + 1) + 4 := by omega
         have hBudget : 10 * (input.right.length + 1) + 4 =
@@ -111,7 +111,7 @@ decreasing_by
   cases hRight : input.right with
   | nil => simp [Tape.moveRight, hRight] at hPayload
   | cons cell rest =>
-      cases rest <;> simp [nextInput, Tape.moveRight, hRight] <;> omega
+      cases rest <;> simp [Tape.moveRight, hRight]
 
 theorem no_randomBit (tape : TapeId) :
     Instruction.randomBit tape ∉ program := by

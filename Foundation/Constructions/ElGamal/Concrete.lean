@@ -39,7 +39,6 @@ structure FiniteAlgebra (params : DDHParameters) where
     params.power (params.power params.generator x) y =
       params.power params.generator (params.mulScalar x y)
 
-set_option linter.style.haveILetI false in
 /-- Multiplying a uniform DDH mask by any fixed message preserves its
 distribution. The proof uses the two explicit finite permutations; it does
 not assume challenge-bit independence. -/
@@ -50,10 +49,10 @@ theorem randomMask_distribution (params : DDHParameters) (L : FiniteAlgebra para
     (L.sampling.sampleScalar).map
       (fun z => params.power params.generator z) := by
   classical
-  letI := L.sampling.scalarFintype
-  letI := L.sampling.scalarNonempty
-  letI : Fintype params.Element := Fintype.ofEquiv params.Scalar L.powerEquiv
-  letI : Nonempty params.Element := ⟨L.powerEquiv (Classical.choice L.sampling.scalarNonempty)⟩
+  let _ := L.sampling.scalarFintype
+  let _ := L.sampling.scalarNonempty
+  let _ : Fintype params.Element := Fintype.ofEquiv params.Scalar L.powerEquiv
+  let _ : Nonempty params.Element := ⟨L.powerEquiv (Classical.choice L.sampling.scalarNonempty)⟩
   have hleft := uniform_map_equiv (L.powerEquiv.trans (L.mulLeftEquiv m))
   have hright := uniform_map_equiv L.powerEquiv
   change (PMF.uniformOfFintype params.Scalar).map

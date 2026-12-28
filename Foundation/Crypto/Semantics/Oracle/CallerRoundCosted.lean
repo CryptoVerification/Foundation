@@ -35,7 +35,7 @@ theorem response_costed (retained : Saved) (frame : Configuration State) :
   rcases frame with ⟨state, control, trace⟩
   cases control <;>
     simp only [response, selected, Procedure.observe, Procedure.seq, transfer,
-      Procedure.ofFixed, PMF.pure_bind, PMF.map_bind, PMF.pure_map, PMF.map_comp, Function.comp_def]
+      Procedure.ofFixed, PMF.pure_bind, PMF.pure_map, PMF.map_comp, Function.comp_def]
 
 /-- First selection and response costs are added on each actual branch. -/
 theorem roundAt_costed (retained : Saved) (input : SourcePrefix.Input code oracle) (cap : Nat)

@@ -45,7 +45,7 @@ theorem runs (n : Nat) (modulus scalar generator publicKey : List Bool)
         have empty : instanceBits = [] := List.length_eq_zero_iff.mp h
         simp only [empty, List.map_nil, List.nil_append, frame, List.length_nil, List.replicate_zero, List.nil_append, List.map_cons, List.map_nil, List.cons_append]
         rw [skipUnaryCellsFinish_layout]
-        simp [instancePrefix, encodeSecurityParameter, List.map_replicate, List.reverse_replicate, List.append_assoc, Tape.moveRight]
+        simp [instancePrefix, encodeSecurityParameter, List.map_replicate, List.reverse_replicate, Tape.moveRight]
       | succ count =>
         simp only [frame, h, List.replicate_succ, List.map_append, List.map_cons, List.map_replicate, List.cons_append]
         rw [skipUnaryCellsFinish_layout]
@@ -61,7 +61,7 @@ theorem runs (n : Nat) (modulus scalar generator publicKey : List Bool)
     | nil =>
       simp only [List.map_nil, List.nil_append]
       rw [skipUnaryCellsFinish_layout]
-      simp [payloadInput, atCells, payloadPrefix, hInstance, encodeSecurityParameter, Tape.moveRight, List.map_replicate]
+      simp [payloadInput, atCells, payloadPrefix, hInstance, encodeSecurityParameter, Tape.moveRight]
       exact Tape.Equivalent.refl _
     | cons bit rest =>
       simp only [List.map_cons, List.cons_append]

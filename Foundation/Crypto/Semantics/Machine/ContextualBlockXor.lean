@@ -11,7 +11,6 @@ open Foundation (Bits)
 open Foundation.Probability
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 private def reversePrefix : List Bool → List (Option Bool)
@@ -147,7 +146,7 @@ private theorem start_xor (past key message : List Bool)
         [] key [] message inputSuffix outputSuffix) := by
   cases key <;> cases message <;>
     simp [evalConfigWithin, stepPMF, next, code, scanning, xoring, OneTimePad.delimitedTape, request,
-      messagePrefix, reversePrefix, Instruction.next, Configuration.tape, Configuration.updateTape,
+      messagePrefix, Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.moveRight, PMF.pure_bind]
 
 private theorem xor_bit (before : List (Option Bool)) (pastKey pastCipher : List Bool)
@@ -178,7 +177,7 @@ private theorem xor_run (before : List (Option Bool)) (pastKey pastCipher key me
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, xorFinish, OneTimePad.delimitedTape,
-        Instruction.next, Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
+        Instruction.next, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
@@ -198,7 +197,7 @@ private theorem xor_run_before_halt (before : List (Option Bool)) (pastKey pastC
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, xorFinish, OneTimePad.delimitedTape,
-        Instruction.next, Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
+        Instruction.next, Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength

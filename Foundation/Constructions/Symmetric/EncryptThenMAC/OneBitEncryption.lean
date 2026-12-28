@@ -37,7 +37,6 @@ namespace Native
 open Machine
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 
 def keygenCode : Program := [.randomBit .output, .halt]
 
@@ -69,7 +68,7 @@ theorem keygen_correct (raw : List Bool) :
 theorem keygen_halts (raw : List Bool) : HaltsWithin keygenCode raw 2 := by
   apply haltsWithin_of_no_timeout_support
   rw [keygen_correct]
-  simp [PMF.mem_support_map_iff]
+  simp
 
 def keygenProgram : CryptoLogic.BoundedProgram where
   program := keygenCode

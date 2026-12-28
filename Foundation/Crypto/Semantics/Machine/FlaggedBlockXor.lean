@@ -8,7 +8,6 @@ open Foundation (Bits)
 open Foundation.Probability
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 def code : Program :=
@@ -133,7 +132,7 @@ private theorem start_xor (past key message : List Bool) :
       PMF.pure (xoring (some false :: reversePrefix past ++ [none]) [] key [] message) := by
   cases key <;>
     simp [evalConfigWithin, stepPMF, next, code, scanning, xoring, cells, request, messagePrefix,
-      reversePrefix, Instruction.next, Configuration.tape, Configuration.updateTape,
+      Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.moveRight, PMF.pure_bind]
 
 private theorem xor_bit (before : List (Option Bool)) (pastKey pastCipher : List Bool)
@@ -158,7 +157,7 @@ theorem xor_run (before : List (Option Bool)) (pastKey pastCipher key message : 
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, finish, cells, Instruction.next,
-        Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
+        Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength
@@ -177,7 +176,7 @@ private theorem xor_run_before_halt (before : List (Option Bool)) (pastKey pastC
       have hm : message = [] := List.length_eq_zero_iff.mp hLength.symm
       subst message
       simp [evalConfigWithin, stepPMF, next, code, xoring, finish, cells, Instruction.next,
-        Configuration.advance, Configuration.tape, Bits.xorList, PMF.pure_bind]
+        Configuration.tape, Bits.xorList, PMF.pure_bind]
   | cons bit rest ih =>
       cases message with
       | nil => simp at hLength

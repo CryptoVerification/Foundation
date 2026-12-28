@@ -41,7 +41,8 @@ theorem step_extent (code : Program) (start next : Control)
         omega
   | reversing remaining response =>
       cases remaining <;> simp [CellResponseExport.step] at h <;> subst next <;>
-        simp [extent, ControllerExtent.exportExtent] <;> omega
+        simp [extent, ControllerExtent.exportExtent]
+      omega
   | returned response => simp [CellResponseExport.step] at h; subst next; omega
 
 theorem step_pc (code : Program) (start next : Control)

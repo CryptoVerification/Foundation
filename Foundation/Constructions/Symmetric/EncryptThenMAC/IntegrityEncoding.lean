@@ -86,19 +86,19 @@ theorem control_length (c : IntegrityMachine.Control) :
       have h_s := CryptoOracle.Interactive.ConfigurationEncoding.control_length_le s
       have h_g := Machine.ConfigurationEncoding.configuration_length_le g
       simp only [control, FiniteBitEncoding.retract_encode_length, controlPack, controlFields,
-        FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
-        FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
-        bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        FiniteBitEncoding.sum_encode_inl_length,
+        FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring,
+        bit, Machine.ConfigurationEncoding.bit,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | source key used s =>
       have h_s := CryptoOracle.Interactive.ConfigurationEncoding.control_length_le s
       simp only [control, FiniteBitEncoding.retract_encode_length, controlPack, controlFields,
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
-        FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
+        FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | encrypting key used c request p =>
@@ -108,7 +108,7 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | failure key c request =>
@@ -117,7 +117,7 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | header key c request ciphertext tag phase t =>
@@ -137,7 +137,7 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | advancing key c request rest t =>
@@ -147,7 +147,7 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | rewinding key c request t =>
@@ -157,7 +157,7 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | collecting key c request t acc =>
@@ -167,16 +167,16 @@ theorem control_length (c : IntegrityMachine.Control) :
         FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
   | reversing key c request rest response =>
       have h_c := Machine.ConfigurationEncoding.configuration_length_le c
       simp only [control, FiniteBitEncoding.retract_encode_length, controlPack, controlFields,
-        FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
+        FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         bit, Machine.ConfigurationEncoding.bit, List.length_singleton,
-        number, Machine.ConfigurationEncoding.unary, List.length_replicate,
+        number, Machine.ConfigurationEncoding.unary,
         tape, native, source, scalar, IntegrityStorage.controlCells]
       omega
 
@@ -191,7 +191,7 @@ theorem signing_length (history : List (Bool × List Bool)) :
       rcases entry with ⟨b, tag⟩
       simp only [signingTrace, FiniteBitEncoding.list_encode_cons_length,
         FiniteBitEncoding.prod_encode_length, bit, Machine.ConfigurationEncoding.bit,
-        bits, FiniteBitEncoding.bitstring, id_eq, List.length_singleton,
+        bits, FiniteBitEncoding.bitstring, id_eq,
         IntegrityStorage.signingTrace, List.map_cons, SourceStorage.traceCells, List.length_cons] at *
       omega
 

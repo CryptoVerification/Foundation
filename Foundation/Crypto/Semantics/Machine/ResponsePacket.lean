@@ -82,7 +82,8 @@ theorem written_decode (response : Option (List Bool)) :
 theorem final_cells (response : Option (List Bool)) :
     (ResponseExport.endTape (codec.encode response)).cells = (response.getD []).length + 2 := by
   cases response <;> simp [ResponseExport.endTape, Tape.cells, codec,
-    Foundation.Encoding.optionBits, Foundation.Encoding.identity, Nat.add_comm] <;> omega
+    Foundation.Encoding.optionBits, Foundation.Encoding.identity, Nat.add_comm]
+  omega
 
 /-- Retaining a private store is an entry condition; no copy is hidden here. -/
 theorem saved_run {Saved : Type*} (response : Option (List Bool)) (saved : Saved) :

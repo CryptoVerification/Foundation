@@ -72,7 +72,7 @@ theorem multiply_runs (columns : List Column) (saved : List (Option Bool)) :
         show (BinaryProductGather.addTriplesProgram true).length = 46 from rfl] using hGather)
   refine ⟨bits, target, used, retained, hLength', ?_, native, hHalt, hInput, hOutput, hEval⟩
   have hRequest : (multiplyRequest columns).length = 3 * columns.length := by
-    simp only [multiplyRequest, BinaryProductPhase.addRequest, Bool.true_eq, ↓reduceIte,
+    simp only [multiplyRequest, BinaryProductPhase.addRequest, ↓reduceIte,
       BinaryProductSemantics.interleave_length, List.length_map]
   simpa only [hRequest, multiplyBudget] using hUsed
 

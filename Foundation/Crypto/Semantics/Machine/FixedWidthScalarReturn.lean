@@ -52,8 +52,7 @@ theorem left_bits (before rest : List (Option Bool)) (bits : List Bool) (hRest :
         atCells (bits.reverse.map some ++ before) (some bit::rest) := by
       cases rest with
       | nil => exact False.elim (hRest rfl)
-      | cons cell tail => simp [atCells, Tape.moveLeft, Tape.moveRight, List.reverse_append,
-        List.map_append, List.append_assoc]
+      | cons cell tail => simp [atCells, Tape.moveLeft, Tape.moveRight, List.reverse_append]
     rw [moved, ih _ (by simp)]
     simp [List.map_append, List.append_assoc]
 
@@ -148,7 +147,7 @@ theorem runs (previous : Option Bool) (saved : List (Option Bool))
   have scanOutput : scan.outputTape.Equivalent (Tape.ofBits (frame publicKey)) := by
     have same : scan.outputTape = atCells [] ((frame publicKey).map some ++ [none]) := by
       simp [scan, skipUnaryCellsStart_layout, Configuration.swapTapes, atCells, frame,
-        encodeSecurityParameter, List.map_append, List.map_replicate, List.append_assoc]
+        List.map_append, List.map_replicate, List.append_assoc]
     rw [same]
     cases h : frame publicKey <;> simpa [h, Tape.ofBits] using padded_bits [] (frame publicKey)
   have scanEntry : scan.Equivalent (b.resumeAt 0) :=
@@ -211,7 +210,7 @@ theorem runs (previous : Option Bool) (saved : List (Option Bool))
       omega
     · change target.outputTape.bits = _
       rw [tout.bits.symm]
-      simp [writeFrameContextFinish, writeFrameContextPaddedFinish, Configuration.outputBits,
+      simp [writeFrameContextFinish,
         Tape.bits, List.filterMap_append, List.reverse_append, List.map_append]
 
 /-- Entry variant used after exponentiation has framed the public key. -/

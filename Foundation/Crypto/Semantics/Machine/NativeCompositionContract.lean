@@ -132,8 +132,8 @@ theorem semantics (input : Input) :
   simp only [native, execution, TimedExecution.Procedure.physical, TimedExecution.Procedure.seq,
     body, first, second, TimedExecution.Procedure.transport, SubroutineContract.call,
     TimedExecution.Procedure.liftBoundary, SubroutineContract.stopped, TimedExecution.Procedure.ofFixed,
-    TimedExecution.Procedure.reindex, halt, PMF.map_bind, PMF.bind_map, PMF.map_comp,
-    Function.comp_def, PMF.pure_map, id_eq, PMF.map, PMF.bind_bind, PMF.pure_bind,
+    TimedExecution.Procedure.reindex, halt,
+    Function.comp_def, id_eq, PMF.map, PMF.bind_bind, PMF.pure_bind,
     Configuration.resumeAt]
 
 /-- Full physical outcomes and actual source costs remain correlated. -/
@@ -144,7 +144,7 @@ theorem costed (input : Input) :
           ({second.1.resumeAt (finalPc P Q) with halted := true}, first.2 + second.2 + 1))) := by
   simp only [native, execution, body, TimedExecution.Procedure.physical, TimedExecution.Procedure.seq,
     TimedExecution.Procedure.reindex, halt, TimedExecution.Procedure.ofFixed,
-    PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, PMF.pure_map]
+    PMF.map_bind, Function.comp_def, PMF.pure_map]
   simp only [PMF.map, Function.comp_def, PMF.bind_bind, PMF.pure_bind, Nat.add_assoc]
 
 include hPClosed hPEntry hPActive hPHalt hQClosed hQEntry hQNonempty hQHalt hCap in

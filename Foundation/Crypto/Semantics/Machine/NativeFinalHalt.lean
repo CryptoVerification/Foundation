@@ -77,10 +77,10 @@ theorem Program.timeout_after_closed_call_le (pre source : Program)
   intro c
   cases hh : c.halted with
   | false =>
-    simp only [report, hh, Bool.false_eq_true, ↓reduceIte, ite_true]
+    simp only [report, hh, Bool.false_eq_true, ↓reduceIte]
     exact mul_le_of_le_one_right' (PMF.coe_le_one _ _)
   | true =>
-    simp only [hh, ↓reduceIte]
+    simp only [↓reduceIte]
     rw [show (1 : Nat) = 1+0 by rfl,
       halt_at_return pre source (c.resumeAt _) rfl 0, PMF.pure_map]
     simp [report, hh]
@@ -101,7 +101,7 @@ theorem Program.output_after_closed_call_le (pre source : Program)
   cases hh : c.halted with
   | false => simp [report, hh]
   | true =>
-    simp only [hh, ↓reduceIte]
+    simp only [↓reduceIte]
     rw [show (1 : Nat) = 1+0 by rfl,
       halt_at_return pre source (c.resumeAt _) rfl 0, PMF.pure_map]
     simp [report, hh, Configuration.resumeAt, Configuration.outputBits]

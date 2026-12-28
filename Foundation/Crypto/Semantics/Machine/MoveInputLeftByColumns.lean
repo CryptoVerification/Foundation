@@ -66,8 +66,8 @@ theorem eval_columns (columns : List BinaryModularAddition.Column) (input : Tape
     have time : 6*(((a,b),p)::rest).length+2 = 6+(6*rest.length+2) := by simp; omega
     rw [time,evalConfigWithin_add]
     simp only [eval_step _ _ current,PMF.pure_bind,outStep]
-    convert ih input.moveLeft ([some p,some b,some a]++beforeOutput) using 1 <;>
-      simp [BinaryModularAddition.interleave,List.reverse_cons,List.map_append,List.append_assoc,Function.iterate_succ_apply]
+    convert ih input.moveLeft ([some p,some b,some a]++beforeOutput) using 1
+    simp [BinaryModularAddition.interleave,List.reverse_cons,List.map_append,List.append_assoc,Function.iterate_succ_apply]
 
 theorem runs (columns : List BinaryModularAddition.Column) (input : Tape) :
     ∃ used, used ≤ 6*columns.length+2 ∧

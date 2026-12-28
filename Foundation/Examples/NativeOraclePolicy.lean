@@ -9,7 +9,6 @@ open SimulatorQueryRound
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000
-set_option cbv.warning false
 
 noncomputable abbrev runtime := SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle
 
@@ -107,7 +106,7 @@ def sourceCertificate (control : Physical) : Bool := match control with
         (final.reverseTrace == frame.reverseTrace))
   | _ => true
 
-theorem checked_sources : (visited 224 initial).all sourceCertificate = true := by decide_cbv
+theorem checked_sources : (visited 224 initial).all sourceCertificate = true := by decide +kernel
 
 theorem source_facts (session : Session 1 1 Unit Unit) (hr : Reachable (embed session)) :
     session.val.2.reverseTrace.length ≤ 2 ∧

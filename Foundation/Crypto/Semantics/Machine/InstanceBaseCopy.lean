@@ -21,8 +21,7 @@ private theorem prefix_eval (before : List (Option Bool)) (bits : List Bool) (ou
     evalConfigWithin program (entry before bits output) 1 =
       PMF.pure ((payload before bits output).rebasePc 1) := by
   simp [evalConfigWithin, stepPMF, next, program, pre, Program.withSubroutine,
-    entry, payload, Configuration.rebasePc, Instruction.next, Configuration.advance,
-    Configuration.updateTape, PMF.pure_bind]
+    entry, payload, Configuration.rebasePc, Instruction.next, PMF.pure_bind]
 
 private theorem wrap_run (before : List (Option Bool)) (bits : List Bool) (output : Tape)
     (target : Configuration) (used : Nat)

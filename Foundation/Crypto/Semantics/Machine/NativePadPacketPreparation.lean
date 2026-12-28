@@ -90,7 +90,7 @@ noncomputable def link : TypedNativeComposition.Link secondLink.native NativeBit
       subst output
       change ((NativeBitstringRewind.initial (rewindInput input)).swapTapes).rebasePc 56 =
         (secondFinish input).resumeAt 56
-      simp [NativeBitstringRewind.outputComponent, NativeBitstringRewind.initial, NativeDelimitedTransfer.finish,
+      simp [NativeBitstringRewind.initial, NativeDelimitedTransfer.finish,
         NativeDelimitedTransfer.destination, NativeDelimitedTransfer.emit, padInput, secondFinish, rewindInput,
         Configuration.resumeAt, Configuration.rebasePc, Configuration.swapTapes])
     (fun input => 6 * input.2.message.length + 6) (by
@@ -134,7 +134,7 @@ theorem entry (input : Input) : link.native.execution.entry input = Configuratio
   rw [link.native_entry, secondLink.native_entry, firstLink.native_entry]
   change NativePublicHeader.initial (headerInput input) = Configuration.initial (rawInput input)
   simp [NativePublicHeader.initial, headerInput, NativeDelimitedTransfer.source, Configuration.initial, rawInput]
-  cases h : input.1 <;> simp [h, List.replicate_succ, Tape.ofBits]
+  cases h : input.1 <;> simp [List.replicate_succ, Tape.ofBits]
 
 theorem run (input : Input) (horizon : Nat) (hTime : timeBound input ≤ horizon) :
     evalConfigWithin fixedCode (Configuration.initial (rawInput input)) horizon = PMF.pure (finish input) := by

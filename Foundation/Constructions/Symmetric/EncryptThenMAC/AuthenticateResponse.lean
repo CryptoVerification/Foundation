@@ -11,7 +11,6 @@ open Foundation.Probability Machine
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 
 -- Only addresses in this preamble are absolute caller addresses.
 def preamble : Program :=
@@ -55,7 +54,7 @@ theorem success_run {width : Nat} (key : TableMAC.Key width) (ciphertext : Bool)
     subst finish
     rfl
   have hCall := Program.evalConfigWithin_withSubroutine_final_halt preamble TableMAC.Native.signCode
-    start (by simp [start, beforeSign, Machine.OneTimePad.state, TableMAC.Native.signCode])
+    start (by simp [start, Machine.OneTimePad.state, TableMAC.Native.signCode])
     rfl (8 * width + 4) hHalts
   rw [evalWithin, show 8 * width + 14 = 9 + ((8 * width + 4) + 1) by omega,
     evalConfigWithin_add, success_prefix, PMF.pure_bind]
@@ -107,7 +106,7 @@ theorem all_success_run (ciphertext : Bool) (rows : List Bool) :
     subst finish
     rfl
   have hCall := Program.evalConfigWithin_withSubroutine_final_halt preamble TableMAC.Native.signCode
-    start (by simp [start, beforeSign, Machine.OneTimePad.state, TableMAC.Native.signCode])
+    start (by simp [start, Machine.OneTimePad.state, TableMAC.Native.signCode])
     rfl (4 * rows.length + 6) hHalts
   rw [evalWithin, show 4 * rows.length + 16 = 9 + ((4 * rows.length + 6) + 1) by omega,
     evalConfigWithin_add, success_prefix, PMF.pure_bind]

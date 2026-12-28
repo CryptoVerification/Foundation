@@ -11,7 +11,8 @@ universe u
 set_option backward.isDefEq.respectTransparency false
 
 private theorem retained_cells (key : List Bool) : (retainedKey key).cells = key.length + 2 := by
-  cases key <;> simp [retainedKey, Machine.RetainedCopy.restored, Tape.cells] <;> omega
+  cases key <;> simp [retainedKey, Machine.RetainedCopy.restored, Tape.cells]
+  omega
 
 variable {State : Type u} (stateSize : State → Nat) (caller : Machine.Configuration)
     (state : State) (trace : List (List Bool × List Bool)) (request key payload : List Bool)

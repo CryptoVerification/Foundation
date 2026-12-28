@@ -122,12 +122,12 @@ theorem timeout_after_trials_le (before : List (Option Bool)) (width : Nat) (lea
   · have member : c ∈ law.support := (PMF.mem_support_iff ..).mpr hZero
     cases hHalt : c.halted with
     | false =>
-      simp only [report, hHalt, Bool.false_eq_true, ↓reduceIte, ite_true]
+      simp only [report, hHalt, Bool.false_eq_true, ↓reduceIte]
       exact mul_le_of_le_one_right' (PMF.coe_le_one _ _)
     | true =>
       obtain ⟨finish, hStopped, _, hEval⟩ := accepted_continuation before width leading hLeading hWidth
         trials c member hHalt
-      simp only [hHalt, ↓reduceIte]
+      simp only [↓reduceIte]
       rw [show 13*width+18 = 13*width+18+0 by omega, hEval 0, PMF.pure_map]
       simp [report, hHalt, hStopped, PMF.pure_apply]
 
@@ -160,7 +160,7 @@ theorem accepted_output_after_trials_le (before : List (Option Bool)) (width : N
     simp only [hZeroActual, ite_self, zero_mul, le_refl]
   · have member : c ∈ law.support := (PMF.mem_support_iff ..).mpr hZero
     cases hHalt : c.halted with
-    | false => simp [Function.comp_def, hHalt]
+    | false => simp [hHalt]
     | true =>
       obtain ⟨finish, hStopped, hBits, hEval⟩ := accepted_continuation before width leading hLeading hWidth
         trials c member hHalt

@@ -102,8 +102,8 @@ noncomputable def exactClock : ExactBoundaryClock (stepPMF code) Configuration.h
           simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
         subst target
         constructor
-        · simp [clockValid, writingPc, hasBit, Configuration.advance, Configuration.updateTape, hPc, hCurrent]
-        · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc, hCurrent]; omega
+        · simp [clockValid, writingPc, hasBit, hCurrent]
+        · simp [clockRemaining, hActive, hPc, hCurrent]; omega
       · have hEq : target = (state.updateTape .output (fun tape => tape.write (some true))).advance := by
           simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
         subst target
@@ -126,14 +126,14 @@ noncomputable def exactClock : ExactBoundaryClock (stepPMF code) Configuration.h
           simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
         subst target
         constructor
-        · simp [clockValid, writingPc, hasBit, Configuration.advance, Configuration.updateTape, hPc, hCurrent]
-        · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc, hCurrent]; omega
+        · simp [clockValid, writingPc, hasBit, hCurrent]
+        · simp [clockRemaining, hActive, hPc, hCurrent]; omega
       · have hEq : target = (state.updateTape .input Tape.moveRight).advance := by
           simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
         subst target
         constructor
-        · simp [clockValid, writingPc, hasBit, Configuration.advance, Configuration.updateTape, hPc, hCurrent]
-        · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc, hCurrent]
+        · simp [clockValid, writingPc, hasBit, Configuration.advance, Configuration.updateTape, hPc]
+        · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc]
     · have hEq : target = (state.updateTape .output Tape.moveRight).advance := by
         simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
       subst target
@@ -144,8 +144,8 @@ noncomputable def exactClock : ExactBoundaryClock (stepPMF code) Configuration.h
         simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
       subst target
       constructor
-      · simp [clockValid, Configuration.advance, Configuration.updateTape, hPc]
-      · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc]
+      · simp [clockValid]
+      · simp [clockRemaining, hActive, hPc]
     · have hEq : target = (state.updateTape .output (fun tape => tape.write (some false))).advance := by
         simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
       subst target
@@ -162,8 +162,8 @@ noncomputable def exactClock : ExactBoundaryClock (stepPMF code) Configuration.h
         simpa [stepPMF, Machine.next, code, hActive, hPc, Instruction.next] using hTarget
       subst target
       constructor
-      · simp [clockValid, Configuration.advance, Configuration.updateTape, hPc]
-      · simp [clockRemaining, Configuration.advance, Configuration.updateTape, hActive, hPc]
+      · simp [clockValid, hPc]
+      · simp [clockRemaining, hActive, hPc]
 
 theorem initial_clock_valid (input : NativeBitstringContext) : exactClock.valid (initial input) := by
   right; left; rfl

@@ -8,7 +8,7 @@ namespace Machine
 /-- Every active successor of this instruction lies inside the given code. -/
 def Instruction.ControlClosedAt (size pc : Nat) : Instruction → Prop
   | .halt => True
-  | .branch _ blank zero one => blank < size ∧ zero < size ∧ one < size
+  | .branch _ blank onZero onOne => blank < size ∧ onZero < size ∧ onOne < size
   | .jump target => target < size
   | _ => pc + 1 < size
 
@@ -48,7 +48,7 @@ theorem Program.controlClosed_step {code : Program} (hClosed : code.ControlClose
   · subst target
     cases h : (start.tape _).current with
     | none => simpa [h] using hc.1
-    | some bit => cases bit <;> simp [h, hc.2.1, hc.2.2]
+    | some bit => cases bit <;> simp [hc.2.1, hc.2.2]
   · subst target; simpa [Configuration.advance, updatePc] using hc
   · rcases hs with rfl | rfl <;> simpa [Configuration.advance, updatePc] using hc
 

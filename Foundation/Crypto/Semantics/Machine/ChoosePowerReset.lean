@@ -275,7 +275,8 @@ theorem haltsWithin (raw : List Bool) :
       Configuration.initial raw := rfl
   rw [hInitial] at run
   have hCells : (Tape.ofBits raw).cells ≤ raw.length + 1 := by
-    cases raw <;> simp [Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [Tape.ofBits, Tape.cells]
+    omega
   have hEmpty : ({} : Tape).cells = 1 := rfl
   exact run.haltsFrom_of_no_randomBit hHalt no_randomBit (by omega)
 

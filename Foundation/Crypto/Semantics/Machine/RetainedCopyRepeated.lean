@@ -5,7 +5,6 @@ by a preceding call remain represented throughout the next call. -/
 namespace Machine.RetainedCopy
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
-set_option linter.unusedSimpArgs false
 
 def copyingRetained (before remaining : List Bool) (outputBefore : List (Option Bool)) : Configuration :=
   { inputTape := { restored (remaining.map some ++ [none]) with

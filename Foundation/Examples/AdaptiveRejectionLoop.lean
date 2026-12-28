@@ -68,7 +68,7 @@ theorem call_pc (descriptor : SelectedRejection.Call State code width) : descrip
     have he : code[descriptor.machine.pc]? = none := List.getElem?_eq_none (by simp [code]; omega)
     rw [he] at h
     contradiction
-  interval_cases hp : descriptor.machine.pc <;> simp [code, hp] at h ⊢
+  interval_cases hp : descriptor.machine.pc <;> simp [code] at h ⊢
 
 theorem next_frame (descriptor : SelectedRejection.Call State code width) :
     frame (next descriptor) = SelectedRejection.returned descriptor := by

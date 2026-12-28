@@ -11,7 +11,6 @@ open Foundation (Bits)
 open Foundation.Probability
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
 def keygen : Program :=
@@ -59,15 +58,13 @@ theorem keygen_iteration (pastInput pastKey rest : List Bool) (marker : Bool) :
     simp [evalConfigWithin, stepPMF, next, keygen, state, Tape.ofBits,
       Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.write, Tape.moveRight, PMF.bind_map,
-      PMF.map_comp, Function.comp_def, List.reverse_append]
+      Function.comp_def, List.reverse_append]
   all_goals
     change sampleBit.bind _ = sampleBit.map _
     rw [PMF.map]
     congr 1
     funext bit
-    cases bit <;> simp [stepPMF, next, keygen, state, Tape.ofBits, Instruction.next,
-      Configuration.tape, Configuration.updateTape, Configuration.advance,
-      Tape.write, Tape.moveRight, List.reverse_append]
+    cases bit <;> simp [stepPMF, next, Instruction.next]
 
 /-- Exact joint tape law of the key-generation program. -/
 theorem keygen_run (pastInput pastKey remaining : List Bool) :
@@ -119,7 +116,7 @@ theorem xor_run (pastInput pastOutput key message : List Bool)
           rw [show 8 * (bit :: keys).length + 2 = 8 + (8 * keys.length + 2) by simp; omega,
             pairInput, evalConfigWithin_add, xor_iteration, PMF.pure_bind,
             ih _ _ messages (by simpa using h)]
-          simp [pairInput, Bits.xorList, List.append_assoc]
+          simp [Bits.xorList, List.append_assoc]
 
 theorem fresh_iteration (pastKey pastCipher rest : List Bool) (message : Bool) :
     evalConfigWithin freshCode (state pastKey pastCipher (message :: rest)) 8 =
@@ -129,15 +126,13 @@ theorem fresh_iteration (pastKey pastCipher rest : List Bool) (message : Bool) :
     simp [evalConfigWithin, stepPMF, next, freshCode, state, Tape.ofBits,
       Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.write, Tape.moveRight, PMF.bind_map,
-      PMF.map_comp, Function.comp_def, List.reverse_append]
+      Function.comp_def, List.reverse_append]
   all_goals
     change sampleBit.bind _ = sampleBit.map _
     rw [PMF.map]
     congr 1
     funext bit
-    cases bit <;> simp [stepPMF, next, freshCode, state, Tape.ofBits, Instruction.next,
-      Configuration.tape, Configuration.updateTape, Configuration.advance,
-      Tape.write, Tape.moveRight, List.reverse_append]
+    cases bit <;> simp [stepPMF, next, Instruction.next]
 
 /-- The key and ciphertext are jointly realized by the same native run. -/
 theorem fresh_run (pastKey pastCipher message : List Bool) :
@@ -174,7 +169,7 @@ theorem keygen_typed_run (width : Nat) (pastInput pastKey : List Bool) :
       simp only [Function.comp_def, ih]
       rw [← uniform_bits_cons]
       simp [PMF.map_bind, PMF.map_comp, Function.comp_def, Bits.toList,
-        List.ofFn_succ, List.replicate_succ, List.append_assoc]
+        List.ofFn_succ, List.append_assoc]
 
 theorem fresh_typed_run {width : Nat} (message : Bits width) (pastKey pastCipher : List Bool) :
     evalConfigWithin freshCode (state pastKey pastCipher message.toList) (8 * width + 2) =
@@ -198,7 +193,7 @@ theorem fresh_typed_run {width : Nat} (message : Bits width) (pastKey pastCipher
       funext bit
       congr 1
       funext key
-      simp [Bits.xor, Bool.xor_comm]
+      simp [Bool.xor_comm]
       rfl
 
 @[simp] theorem finish_halted (pc : Nat) (pastInput pastOutput : List Bool) :
@@ -229,7 +224,7 @@ theorem fresh_output {length : Nat} (message : Bits length) :
 theorem keygen_halts (input : List Bool) : HaltsWithin keygen input (5 * input.length + 2) := by
   apply haltsWithin_of_no_timeout_support
   rw [keygen_output]
-  simp [PMF.mem_support_map_iff]
+  simp
 
 theorem xor_halts {length : Nat} (key message : Bits length) :
     HaltsWithin xorCode (pairInput key.toList message.toList) (8 * length + 2) := by
@@ -240,7 +235,7 @@ theorem xor_halts {length : Nat} (key message : Bits length) :
 theorem fresh_halts (input : List Bool) : HaltsWithin freshCode input (8 * input.length + 2) := by
   apply haltsWithin_of_no_timeout_support
   rw [evalWithin, ← state_initial, fresh_run]
-  simp [PMF.map_comp, Function.comp_def, PMF.mem_support_map_iff]
+  simp [PMF.map_comp, Function.comp_def]
 
 /-- Total parsing semantics on arbitrary packets: an unpaired final bit
 is ignored. Cryptographic requests always contain complete pairs. -/

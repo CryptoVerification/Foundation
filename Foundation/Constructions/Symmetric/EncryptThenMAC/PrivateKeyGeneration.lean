@@ -8,7 +8,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.PrivateKeyGeneration
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 inductive Control where
   | generating : Configuration → Control
@@ -52,15 +51,13 @@ theorem generating_iteration (pastInput pastKey rest : List Bool) (marker : Bool
     simp [eval, step, stepPMF, next, OneTimePad.Native.keygenCode, Machine.OneTimePad.keygen,
       Machine.OneTimePad.state, Tape.ofBits, Instruction.next, Configuration.tape,
       Configuration.updateTape, Configuration.advance, Tape.write, Tape.moveRight,
-      PMF.bind_map, PMF.map_bind, PMF.map_comp, PMF.pure_map, Function.comp_def, List.reverse_append]
+      PMF.bind_map, PMF.map_comp, PMF.pure_map, Function.comp_def, List.reverse_append]
   all_goals
     rw [PMF.map]
     congr 1
     funext bit
     cases bit <;>
-      simp [eval, step, stepPMF, next, OneTimePad.Native.keygenCode, Machine.OneTimePad.keygen,
-        Machine.OneTimePad.state, Tape.ofBits, Instruction.next, Configuration.tape,
-        Configuration.updateTape, Configuration.advance, Tape.write, Tape.moveRight, PMF.pure_map, List.reverse_append]
+      simp [PMF.pure_map]
 
 /-- Joint distribution of both physical tapes at the actual native halt.
 The controller has not yet exposed or transferred the generated key. -/
@@ -73,9 +70,8 @@ theorem generating_run (pastInput pastKey remaining : List Bool) :
   | nil =>
       simp [eval, step, stepPMF, next, OneTimePad.Native.keygenCode, Machine.OneTimePad.keygen,
         Machine.OneTimePad.state, Machine.OneTimePad.finish, Tape.ofBits, Instruction.next,
-        Configuration.tape, Bits.toList, PMF.map_const, PMF.pure_map]
-      simpa [Function.const_def, Machine.OneTimePad.finish, Machine.OneTimePad.state, Tape.ofBits] using
-        (PMF.map_const (uniform (Bits 0)) (Control.generating (Machine.OneTimePad.finish 5 pastInput pastKey))).symm
+        Configuration.tape, Bits.toList, PMF.pure_map]
+      simp [Function.const_def]
   | cons marker rest ih =>
       rw [show 5 * (marker :: rest).length + 2 = 5 + (5 * rest.length + 2) by simp; omega,
         eval_add, generating_iteration, PMF.bind_map]
@@ -88,7 +84,7 @@ theorem rewind_run (left : List Bool) (current : Option Bool) (right : List (Opt
     eval (left.length + 1) (.rewinding ⟨left.map some, current, right⟩) =
       PMF.pure (.ready (ResponseHandoff.fromCells (left.reverse.map some ++ current :: right))) := by
   induction left generalizing current right with
-  | nil => simp [eval, step, ResponseHandoff.fromCells, PMF.pure_bind]
+  | nil => simp [eval, step, ResponseHandoff.fromCells]
   | cons bit left ih =>
       rw [show (bit :: left).length + 1 = (left.length + 1) + 1 by rfl, eval]
       simp only [step, List.map_cons, Tape.moveLeft, PMF.pure_bind]
@@ -160,16 +156,15 @@ theorem generating_typed_run (width : Nat) (pastInput pastKey : List Bool) :
   | zero =>
       simp [eval, step, stepPMF, next, OneTimePad.Native.keygenCode, Machine.OneTimePad.keygen,
         Machine.OneTimePad.state, Machine.OneTimePad.finish, Tape.ofBits, Instruction.next,
-        Configuration.tape, Bits.toList, PMF.map_const, PMF.pure_map]
-      simpa [Function.const_def, Machine.OneTimePad.finish, Machine.OneTimePad.state, Tape.ofBits] using
-        (PMF.map_const (uniform (Bits 0)) (Control.generating (Machine.OneTimePad.finish 5 pastInput pastKey))).symm
+        Configuration.tape, Bits.toList, PMF.pure_map]
+      simp [Function.const_def]
   | succ width ih =>
       rw [List.replicate_succ, show 5 * (width + 1) + 2 = 5 + (5 * width + 2) by omega,
         eval_add, generating_iteration, PMF.bind_map]
       simp only [Function.comp_def, ih]
       rw [← uniform_bits_cons]
       simp [PMF.map_bind, PMF.map_comp, Function.comp_def,
-        Bits.toList, List.ofFn_succ, List.replicate_succ, List.append_assoc]
+        Bits.toList, List.ofFn_succ, List.append_assoc]
 
 theorem typed_full_run (width : Nat) :
     eval (6 * width + 4) (initial (List.replicate width true)) =
@@ -297,7 +292,7 @@ theorem simulate_mem_support (coin : Bool) (fuel : Nat) (start : Control) :
         | generating _ => simp [readyStore] at h
         | rewinding _ => simp [readyStore] at h
         | ready tape => rw [eval_ready]; simp [simulate, readyStore]
-      · simp only [simulate, h, ↓reduceIte, eval, PMF.mem_support_bind_iff]
+      · simp only [simulate, h, eval, PMF.mem_support_bind_iff]
         exact ⟨simulateStep coin start, simulateStep_mem_support coin start, ih _⟩
 
 theorem profile_polynomial {width : Nat → Nat} (h : PolynomiallyBounded width) :

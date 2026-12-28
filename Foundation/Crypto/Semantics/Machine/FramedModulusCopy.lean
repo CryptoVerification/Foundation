@@ -174,7 +174,8 @@ theorem runs (bits : List Bool) :
   have hStorage := GuardedCompiler.sourceStorage_le_of_run r1
   have hInitial : (Configuration.initial bits).inputTape.cells +
       (Configuration.initial bits).outputTape.cells ≤ bits.length + 2 := by
-    cases bits <;> simp [Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases bits <;> simp [Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   have hAfter : after.inputTape.cells + after.outputTape.cells ≤
       bits.length + 2 + v1 := by
     simpa [GuardedCompiler.sourceStorage, Configuration.rebasePc]

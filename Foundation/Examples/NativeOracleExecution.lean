@@ -8,7 +8,6 @@ namespace Foundation.Hash.Native.NativeOracleExecution.Examples
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
-set_option cbv.warning false
 set_option maxHeartbeats 3000000
 
 inductive Choice (α : Type) where
@@ -239,9 +238,9 @@ def correctResult (control : Physical) : Bool :=
   | _ => false
 
 theorem checked_paths : (paths 224 initial).all (fun result =>
-    stopped result.1 && (result.2 == 224) && correctResult result.1) = true := by decide_cbv
+    stopped result.1 && (result.2 == 224) && correctResult result.1) = true := by decide +kernel
 
-theorem checked_before : (paths 223 initial).all (fun result => !stopped result.1) = true := by decide_cbv
+theorem checked_before : (paths 223 initial).all (fun result => !stopped result.1) = true := by decide +kernel
 
 theorem first_halt_exact (result : Physical × Nat)
     (hs : result ∈ (runToBoundary (SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle)

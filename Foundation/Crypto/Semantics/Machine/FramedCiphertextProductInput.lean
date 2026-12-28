@@ -131,7 +131,7 @@ theorem runs_valid (n : Nat) (modulus scalar generator publicKey message firstCo
   have seek := seekBitstringNext_runs b6 [] [] {left := none::columns.reverse.map some}
   have seekEq : seekBitstringNextStart b6 [] [] {left := none::columns.reverse.map some} =
       positioned {left := b6} {left := none::columns.reverse.map some} := by
-    simp [seekBitstringNextStart_layout,Tape.ofBits,Tape.moveRight,positioned]
+    simp [seekBitstringNextStart_layout,Tape.moveRight,positioned]
   rw [seekEq] at seek
   obtain ⟨v8,t8,ht8,run8,halt8,in8,out8⟩ := append run7 seek rfl rfl halt7
     (by simpa [b6,Tape.ofBits] using in7) out7 rfl (Tape.Equivalent.refl _) (Tape.Equivalent.refl _)
@@ -146,7 +146,7 @@ theorem runs_valid (n : Nat) (modulus scalar generator publicKey message firstCo
   refine ⟨target,used,?_,?_,halt,?_,out⟩
   · rw [templateEq,templateLength,tracksLength] at hc hd he
     rw [firstEq,firstLength,firstTracksLength] at hk
-    simp only [List.length_append,hScalar,hGenerator,hKey,hMessage,hFirst,hShared,hModulus] at ha hf hl
+    simp only [List.length_append,hScalar,hGenerator,hKey,hMessage,hShared,hModulus] at ha hf hl
     change b ≤ 2*template.length+9 at hb
     change j ≤ 2*firstBits.length+4 at hj
     change z ≤ 2*columns.length+7 at hz

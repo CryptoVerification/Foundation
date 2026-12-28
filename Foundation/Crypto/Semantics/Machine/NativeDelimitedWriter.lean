@@ -11,7 +11,6 @@ namespace Machine.NativeDelimitedWriter
 open Foundation.Probability TimedExecution
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 private def state (pastInput pastOutput remaining : List Bool)
     (inputSuffix outputSuffix : List (Option Bool)) : Configuration :=
@@ -35,7 +34,7 @@ private theorem iteration (pastInput pastOutput rest : List Bool) (bit : Bool)
     simp [state, NativeFlaggedRequest.code, evalConfigWithin, stepPMF, next, Instruction.next,
       Configuration.tape, Configuration.updateTape, Configuration.advance,
       OneTimePad.delimitedTape, Tape.write, Tape.moveRight, List.reverse_append, List.replicate_succ,
-      Nat.mul_add, Nat.mul_succ, Nat.add_assoc]
+      Nat.mul_succ, Nat.add_assoc]
 
 private theorem run_state (pastInput pastOutput remaining : List Bool)
     (inputSuffix outputSuffix : List (Option Bool)) (halted : Bool) :
@@ -88,7 +87,7 @@ theorem run (input : Input) :
   unfold initial
   rw [evalConfigWithin_frameLeft NativeFlaggedRequest.code _ (by intro tape; cases tape <;> decide)]
   have h := run_state [] [] input.data input.inputSuffix input.outputSuffix true
-  simp only [Bool.true_eq, ↓reduceIte, List.nil_append] at h
+  simp only [↓reduceIte, List.nil_append] at h
   rw [h, PMF.pure_map]
   rfl
 

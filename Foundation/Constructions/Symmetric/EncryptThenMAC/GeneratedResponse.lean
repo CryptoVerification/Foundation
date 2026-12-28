@@ -7,7 +7,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.GeneratedResponse
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 def copying (before remaining : List Bool) (outputBefore : List (Option Bool)) : Configuration :=
   { inputTape := { ResponseHandoff.fromCells (remaining.map some ++ [none]) with left := before.reverse.map some },

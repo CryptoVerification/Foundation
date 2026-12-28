@@ -87,7 +87,8 @@ theorem initial_cells (n : Nat) (message challenge : Bits (G.outputLength n)) :
     (Configuration.initial (rawInput n message challenge)).tapeCells ≤ n + 4 * G.outputLength n + 5 := by
   have h : ∀ raw : List Bool, (Configuration.initial raw).tapeCells ≤ raw.length + 2 := by
     intro raw
-    cases raw <;> simp [Configuration.initial, Tape.ofBits, Configuration.tapeCells, Tape.cells] <;> omega
+    cases raw <;> simp [Configuration.initial, Tape.ofBits, Configuration.tapeCells, Tape.cells]
+    omega
   simpa only [rawInput_length] using h (rawInput n message challenge)
 
 def bitBound (n : Nat) : Nat := StructuredCodeEncoding.bound (fixedCode P O) 0

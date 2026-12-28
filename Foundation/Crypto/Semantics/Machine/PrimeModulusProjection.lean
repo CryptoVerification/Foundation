@@ -381,7 +381,7 @@ private theorem header_exit_one (input output : Tape)
       { headerAnyState input.moveLeft output with pc := 16 } := by
     cases hc : input.moveLeft.current with
     | none =>
-        simp [Step, successors, next, program, start, c9, c10,
+        simp [Step, successors, next, program, start, c10,
           headerAnyState, hc, Instruction.next, Configuration.tape]
     | some bit =>
         cases bit <;>
@@ -408,17 +408,17 @@ private theorem header_exit_two (input output : Tape)
     simp [Step, successors, next, program, start, c9, c10, headerAnyState,
       Instruction.next, Configuration.updateTape, Configuration.advance]
   have s10 : Step program c10 c11 := by
-    simp [Step, successors, next, program, start, c9, c10, c11,
+    simp [Step, successors, next, program, start, c10, c11,
       headerAnyState, h1, Instruction.next, Configuration.tape]
   have s11 : Step program c11 c12 := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12,
+    simp [Step, successors, next, program, start, c11, c12,
       headerAnyState, Instruction.next, Configuration.updateTape,
       Configuration.advance]
   have s12 : Step program c12
       { headerAnyState input.moveLeft.moveLeft output with pc := 16 } := by
     cases hc : input.moveLeft.moveLeft.current with
     | none =>
-        simp [Step, successors, next, program, start, c9, c10, c11, c12,
+        simp [Step, successors, next, program, start, c12,
           headerAnyState, hc, Instruction.next, Configuration.tape]
     | some bit =>
         cases bit <;>
@@ -451,26 +451,26 @@ private theorem header_continue (input output : Tape)
     simp [Step, successors, next, program, start, c9, c10, headerAnyState,
       Instruction.next, Configuration.updateTape, Configuration.advance]
   have s10 : Step program c10 c11 := by
-    simp [Step, successors, next, program, start, c9, c10, c11,
+    simp [Step, successors, next, program, start, c10, c11,
       headerAnyState, h1, Instruction.next, Configuration.tape]
   have s11 : Step program c11 c12 := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12,
+    simp [Step, successors, next, program, start, c11, c12,
       headerAnyState, Instruction.next, Configuration.updateTape,
       Configuration.advance]
   have s12 : Step program c12 c13 := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12, c13,
+    simp [Step, successors, next, program, start, c12, c13,
       headerAnyState, h2, Instruction.next, Configuration.tape]
   have s13 : Step program c13 c14 := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12, c13, c14,
+    simp [Step, successors, next, program, start, c13, c14,
       headerAnyState, Instruction.next, Configuration.updateTape,
       Configuration.advance]
   have s14 : Step program c14 c15 := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12, c13, c14, c15,
+    simp [Step, successors, next, program, start, c14, c15,
       headerAnyState, Instruction.next, Configuration.updateTape,
       Configuration.advance]
   have s15 : Step program c15
       (headerAnyState input.moveLeft.moveLeft.moveLeft output.moveRight) := by
-    simp [Step, successors, next, program, start, c9, c10, c11, c12, c13, c14, c15,
+    simp [Step, successors, next, program, start, c14, c15,
       headerAnyState, Instruction.next]
   exact ((((((((RunsFor.zero _).succ s8).succ s9).succ s10).succ s11).succ s12)
     |>.succ s13).succ s14).succ s15
@@ -494,7 +494,8 @@ private theorem header_any (input output : Tape) :
               cases hRest : rest with
               | nil => simp [Tape.moveLeft, hLeft, hRest] at h2
               | cons second tail =>
-                  cases tail <;> simp [Tape.moveLeft, hLeft, hRest] <;> omega
+                  cases tail <;> simp [Tape.moveLeft, hLeft, hRest]
+                  omega
         obtain ⟨finalInput, finalOutput, used, hUsed, run⟩ :=
           header_any input.moveLeft.moveLeft.moveLeft output.moveRight
         refine ⟨finalInput, finalOutput, 8 + used, ?_, first.trans run⟩
@@ -895,8 +896,6 @@ theorem runs_any (input output : Tape) :
   have s2 := GuardedCompiler.sourceStorage_le_of_run r2
   have s3 := GuardedCompiler.sourceStorage_le_of_run r3
   refine ⟨finish, 3 + u1 + 1 + u2 + 1 + u3 + u4, ?_, r4, hHalt⟩
-  change 3 + u1 + 1 + u2 + 1 + u3 + u4 ≤
-    10000 * (input.cells + output.cells + 1)
   have hRewind : output.moveLeft.left.length ≤ output.cells + 1 := by
     have ho := Tape.cells_moveLeft_le output
     simp [Tape.cells] at *

@@ -35,12 +35,16 @@ theorem step_bound (stateSize : State → Nat) (native : Machine.Program) (code 
            have hb := SourceAllocation.step_bound stateSize code oracle stateIncrement responseCap hOracle _ value hv
            simp only [ControllerStorage.sourceCells, allowance, SourceAllocation.allowance] at *
            omega)
-        | (cases used <;> try simp only [Bool.false_eq_true, ↓reduceIte] at h
-           <;> rw [PMF.mem_support_pure_iff] at h <;> subst next
-           <;> simp [ControllerStorage.sourceCells, ControllerStorage.checkedCells,
-             Machine.ControllerStorage.checkCells, Machine.ControllerStorage.pairCells,
-             Machine.ControllerStorage.packetCells, SourceStorage.cells, SourceStorage.controlCells,
-             Machine.Tape.cells, allowance] <;> omega)
+        | (cases used
+           all_goals
+             try simp only [Bool.false_eq_true, ↓reduceIte] at h
+             rw [PMF.mem_support_pure_iff] at h
+             subst next
+             simp [ControllerStorage.sourceCells, ControllerStorage.checkedCells,
+               Machine.ControllerStorage.checkCells, Machine.ControllerStorage.pairCells,
+               Machine.ControllerStorage.packetCells, SourceStorage.cells, SourceStorage.controlCells,
+               Machine.Tape.cells, allowance]
+             omega)
   | handling used saved state trace request handler =>
       cases handler with
       | preparing preparation =>

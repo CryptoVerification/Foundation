@@ -65,19 +65,20 @@ theorem packet_local (start next : ResponsePacket.Control)
     (h : next ∈ (ResponsePacket.step start).support) : packetCells next ≤ packetCells start + 1 := by
   cases start with
   | start response =>
-      cases response <;> simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h <;> subst next <;>
+      cases response <;> simp [ResponsePacket.step] at h <;> subst next <;>
         simp [packetCells, Tape.cells, Tape.write]
   | writing remaining tape =>
-      cases remaining <;> simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h <;> subst next <;>
-        simp [packetCells, Tape.cells_write] <;> omega
+      cases remaining <;> simp [ResponsePacket.step] at h <;> subst next <;>
+        simp [packetCells, Tape.cells_write]
+      omega
   | advancing remaining tape =>
-      simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h
+      simp [ResponsePacket.step] at h
       subst next
       have hb := Tape.cells_moveRight_le tape
       simp only [packetCells]
       omega
   | returned tape =>
-      simp [ResponsePacket.step, PMF.mem_support_pure_iff] at h
+      simp [ResponsePacket.step] at h
       subst next
       omega
 
@@ -85,7 +86,7 @@ theorem failure_local (start next : PreparationFailure.Control)
     (h : next ∈ (PreparationFailure.step start).support) : failureCells next ≤ failureCells start + 1 := by
   cases start with
   | detected a b c =>
-      simp [PreparationFailure.step, PMF.mem_support_pure_iff] at h
+      simp [PreparationFailure.step] at h
       subst next
       simp [failureCells, pairCells]
   | restoring preparation =>
@@ -96,7 +97,8 @@ theorem failure_local (start next : PreparationFailure.Control)
            subst next
            exact pair_local _ value hv)
         | (rw [PMF.mem_support_pure_iff] at h; subst next
-           simp [failureCells, pairCells, packetCells] <;> omega)
+           simp [failureCells, pairCells, packetCells]
+           omega)
   | writing a b packet =>
       cases packet <;> simp only [PreparationFailure.step] at h
       all_goals first
@@ -109,7 +111,7 @@ theorem failure_local (start next : PreparationFailure.Control)
         | (rw [PMF.mem_support_pure_iff] at h; subst next
            simp [failureCells, packetCells])
   | returned a b c =>
-      simp [PreparationFailure.step, PMF.mem_support_pure_iff] at h
+      simp [PreparationFailure.step] at h
       subst next
       omega
 
@@ -136,9 +138,10 @@ theorem export_local (code : Program) (start next : ResponseExport.Control)
   cases start with
   | running machine =>
       by_cases hh : machine.halted = true
-      · simp [ResponseExport.step, hh, PMF.mem_support_pure_iff] at h
+      · simp [ResponseExport.step, hh] at h
         subst next
-        simp [exportCells, Configuration.tapeCells] <;> omega
+        simp [exportCells, Configuration.tapeCells]
+        omega
       · simp only [ResponseExport.step, hh, Bool.false_eq_true, ↓reduceIte, PMF.mem_support_map_iff] at h
         obtain ⟨value, hv, he⟩ := h
         subst next
@@ -146,22 +149,24 @@ theorem export_local (code : Program) (start next : ResponseExport.Control)
         simp only [exportCells]
         omega
   | rewinding tape =>
-      cases hl : tape.left <;> simp [ResponseExport.step, hl, PMF.mem_support_pure_iff] at h <;> subst next
-      · simp [exportCells] <;> omega
+      cases hl : tape.left <;> simp [ResponseExport.step, hl] at h <;> subst next
+      · simp [exportCells]
       · have hb := Tape.cells_moveLeft_le tape
         simp only [exportCells]
         omega
   | collecting tape reversed =>
-      cases hc : tape.current <;> simp [ResponseExport.step, hc, PMF.mem_support_pure_iff] at h <;> subst next
-      · simp [exportCells] <;> omega
+      cases hc : tape.current <;> simp [ResponseExport.step, hc] at h <;> subst next
+      · simp [exportCells]
+        omega
       · have hb := Tape.cells_moveRight_le tape
         simp only [exportCells, List.length_cons]
         omega
   | reversing remaining packet =>
-      cases remaining <;> simp [ResponseExport.step, PMF.mem_support_pure_iff] at h <;> subst next <;>
-        simp [exportCells] <;> omega
+      cases remaining <;> simp [ResponseExport.step] at h <;> subst next <;>
+        simp [exportCells]
+      omega
   | returned packet =>
-      simp [ResponseExport.step, PMF.mem_support_pure_iff] at h
+      simp [ResponseExport.step] at h
       subst next
       omega
 
@@ -188,20 +193,21 @@ theorem initialization_local (code : Program) (start next : PrivateInitializatio
   cases start with
   | generating machine =>
       by_cases hh : machine.halted = true
-      · simp [PrivateInitialization.step, hh, PMF.mem_support_pure_iff] at h
+      · simp [PrivateInitialization.step, hh] at h
         subst next
-        simp [initializationCells, Configuration.tapeCells] <;> omega
+        simp [initializationCells, Configuration.tapeCells]
+        omega
       · simp only [PrivateInitialization.step, hh, Bool.false_eq_true, ↓reduceIte,
           PMF.mem_support_map_iff] at h
         obtain ⟨value, hv, he⟩ := h
         subst next
         exact tapeCells_le_of_support code machine value hv
   | rewinding tape =>
-      cases hl : tape.left <;> simp [PrivateInitialization.step, hl, PMF.mem_support_pure_iff] at h <;> subst next
+      cases hl : tape.left <;> simp [PrivateInitialization.step, hl] at h <;> subst next
       · simp [initializationCells]
       · exact Tape.cells_moveLeft_le tape
   | ready tape =>
-      simp [PrivateInitialization.step, PMF.mem_support_pure_iff] at h
+      simp [PrivateInitialization.step] at h
       subst next
       omega
 

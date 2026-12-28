@@ -46,20 +46,21 @@ theorem step_extent (code : Program) (start next : Control)
     (h : next ∈ (step code start).support) : extent next ≤ extent start + 1 := by
   cases start with
   | loading rest tape =>
-      cases rest <;> simp [step, PMF.mem_support_pure_iff] at h <;> subst next <;>
-        simp [extent, Tape.cells_write] <;> omega
+      cases rest <;> simp [step] at h <;> subst next <;>
+        simp [extent, Tape.cells_write]
+      omega
   | advancing rest tape =>
-      simp [step, PMF.mem_support_pure_iff] at h
+      simp [step] at h
       subst next
       have ht := Tape.cells_moveRight_le tape
       simp only [extent]
       omega
   | rewinding tape =>
-      cases hl : tape.left <;> simp [step, hl, PMF.mem_support_pure_iff] at h <;> subst next
+      cases hl : tape.left <;> simp [step, hl] at h <;> subst next
       · simp only [extent, ControllerExtent.machine, Tape.cells, List.length_nil]
         omega
       · exact Tape.cells_moveLeft_le tape
-  | prepared machine => simp [step, PMF.mem_support_pure_iff] at h; subst next; simp [extent, ControllerExtent.exportExtent]
+  | prepared machine => simp [step] at h; subst next; simp [extent, ControllerExtent.exportExtent]
   | executing component =>
       simp only [step, PMF.mem_support_map_iff] at h
       obtain ⟨after, ha, rfl⟩ := h
@@ -68,10 +69,10 @@ theorem step_extent (code : Program) (start next : Control)
 theorem step_pc (code : Program) (start next : Control)
     (h : next ∈ (step code start).support) : pc next ≤ pc start + (code.addressCap + 1) := by
   cases start with
-  | loading rest tape => cases rest <;> simp [step, PMF.mem_support_pure_iff] at h <;> subst next <;> simp [pc]
-  | advancing rest tape => simp [step, PMF.mem_support_pure_iff] at h; subst next; simp [pc]
-  | rewinding tape => cases hl : tape.left <;> simp [step, hl, PMF.mem_support_pure_iff] at h <;> subst next <;> simp [pc]
-  | prepared machine => simp [step, PMF.mem_support_pure_iff] at h; subst next; simp [pc, ControllerEncoding.exportPc]
+  | loading rest tape => cases rest <;> simp [step] at h <;> subst next <;> simp [pc]
+  | advancing rest tape => simp [step] at h; subst next; simp [pc]
+  | rewinding tape => cases hl : tape.left <;> simp [step, hl] at h <;> subst next <;> simp [pc]
+  | prepared machine => simp [step] at h; subst next; simp [pc, ControllerEncoding.exportPc]
   | executing component =>
       simp only [step, PMF.mem_support_map_iff] at h
       obtain ⟨after, ha, rfl⟩ := h

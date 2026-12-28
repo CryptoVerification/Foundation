@@ -92,8 +92,7 @@ private theorem append_blank (bits : List Bool) (blanks : Nat) (saved : List (Op
   | nil =>
       refine ⟨rfl, fun _ => rfl, ?_⟩
       intro i
-      simpa [Tape.moveRight, Tape.ofBits, List.replicate_succ] using
-        (Tape.blank_padding_equivalent (none :: saved) blanks).2.2 i
+      simp [Tape.moveRight, Tape.ofBits, List.replicate_succ]
   | cons bit rest =>
       refine ⟨rfl, fun _ => rfl, ?_⟩
       intro i

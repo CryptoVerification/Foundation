@@ -12,7 +12,8 @@ theorem initial_extent (input : List Bool) :
   cases input <;> simp [IntegrityStorage.extent, IntegrityStorage.controlExtent,
     IntegrityMachine.initial, Interactive.ControllerExtent.controlExtent,
     Machine.ControllerExtent.machine, Configuration.initial, Tape.ofBits, Tape.cells,
-    Interactive.ControllerExtent.traceExtent, IntegrityStorage.signingTrace] <;> omega
+    Interactive.ControllerExtent.traceExtent, IntegrityStorage.signingTrace]
+  omega
 
 def memoryBudget (width inputLength count : Nat) : Nat :=
   IntegrityStorage.bound (inputLength + 1 + IntegrityMachine.executionBudget width count * (width + 2))

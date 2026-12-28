@@ -229,7 +229,6 @@ theorem runs_fields_bounded (n : Nat) (modulusBits exponentBits generatorBits ca
     let instanceBits := modulusBits ++ exponentBits ++ generatorBits
     let reply := false :: FiniteBitEncoding.delimit candidateBits ++ tail
     let request := encodeSecurityParameter n ++ frame instanceBits ++ frame reply
-    let columns := BinaryColumnSlotFill.fullSlots candidateBits exponentBits modulusBits
     ∃ target used,
       used ≤ budget request.length ∧
       RunsFor program (Configuration.initial request) target used ∧ target.halted = true := by
@@ -244,7 +243,8 @@ theorem runs_fields_bounded (n : Nat) (modulusBits exponentBits generatorBits ca
   have hSizes : candidateBits.length ≤ request.length ∧ tail.length ≤ request.length ∧
       columns.length ≤ request.length := by
     simp [request, columns, BinaryColumnSlotFill.fullSlots_length,
-      encodeSecurityParameter, frame, hCandidate, hExponent, hGenerator, hModulus] <;> omega
+      encodeSecurityParameter, frame, hCandidate, hExponent, hGenerator, hModulus]
+    omega
   have hTrace := GuardedCompiler.rawTraceBudget_monotone
     BinaryPowerIsOne.budget_monotone hSizes.2.2
   refine ⟨target, used, ?_, run, hHalt⟩
@@ -300,7 +300,8 @@ theorem runs_fields_decision_bounded (n : Nat) (modulusBits exponentBits generat
   have hSizes : candidateBits.length ≤ request.length ∧ tail.length ≤ request.length ∧
       columns.length ≤ request.length := by
     simp [request, columns, BinaryColumnSlotFill.fullSlots_length,
-      encodeSecurityParameter, frame, hCandidate, hExponent, hGenerator, hModulus] <;> omega
+      encodeSecurityParameter, frame, hCandidate, hExponent, hGenerator, hModulus]
+    omega
   have hTrace := GuardedCompiler.rawTraceBudget_monotone
     BinaryPowerIsOne.budget_monotone hSizes.2.2
   refine ⟨c, target, used, status, ?_, run, hHalt, hBits, ?_⟩
@@ -397,8 +398,8 @@ theorem runs_numbers_bounded (n modulus exponent generator candidate : Nat)
       columns.length ≤ request.length := by
     simp [request, candidateBits, modulusBits, exponentBits, generatorBits,
       columns, BinaryColumnSlotFill.fullSlots_length,
-      encodeSecurityParameter, frame,
-      ] <;> omega
+      encodeSecurityParameter, frame]
+    omega
   have hTrace := GuardedCompiler.rawTraceBudget_monotone
     BinaryPowerIsOne.budget_monotone hSizes.2.2
   refine ⟨c, target, used, ?_, run, hHalt, hCoreHalt, hBits, ?_⟩

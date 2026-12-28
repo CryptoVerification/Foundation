@@ -198,10 +198,7 @@ private theorem split_instance (width : Nat) (bits : List Bool)
     simp [g, List.length_drop, hTail]
     omega
   have hBits : bits = modulus ++ q ++ g := by
-    have hFirst := List.take_append_drop width bits
-    have hSecond := List.take_append_drop width tail
-    simpa [modulus, tail, q, g, List.append_assoc] using hFirst.symm.trans
-      (congrArg (modulus ++ ·) hSecond.symm)
+    simp [modulus, tail, q, g, List.append_assoc]
   exact ⟨modulus, q, g, hBits, hModulus, hQ, hG⟩
 
 /-- Common budget for every raw input, including malformed outer frames. -/

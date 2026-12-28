@@ -59,7 +59,9 @@ theorem runs (beforeInput beforeOutput : List (Option Bool))
         simp [finish, List.reverse_cons, List.map_append, List.append_assoc]
       have result := joined.trans (ih _ _ _ lengths)
       rw [same] at result
-      convert result using 1 <;> simp only [List.length_cons] <;> omega
+      convert result using 1
+      simp only [List.length_cons]
+      omega
 
 def startAny (input : Tape) (before : List (Option Bool)) (counter : List Bool) : Configuration :=
   {inputTape := input, outputTape := {Tape.ofBits counter with left := before}}
@@ -97,7 +99,9 @@ theorem runs_any (input : Tape) (before : List (Option Bool)) (counter : List Bo
       simp [finishAny, Function.iterate_succ_apply, List.reverse_cons, List.map_append, List.append_assoc]
     have result := prefixRun.trans (ih input.moveRight (some bit::before))
     rw [same] at result
-    convert result using 1 <;> simp only [List.length_cons] <;> omega
+    convert result using 1
+    simp only [List.length_cons]
+    omega
 
 private def cellsAt (before rest : List (Option Bool)) : Tape :=
   {({right := rest} : Tape).moveRight with left := before}

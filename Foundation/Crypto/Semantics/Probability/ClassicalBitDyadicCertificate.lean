@@ -114,7 +114,7 @@ theorem gridVertexPosition_numerator (n : ℕ) (hn : 0 < n) (v : OrderedGridVert
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   fin_cases k <;> dsimp [gridVertexPosition, simplexOfOrderedCoordinates,
     gridParameterNumerator, gridVertexCoordinate] <;> push_cast <;>
-    field_simp [ne_of_gt hN] <;> ring
+    field_simp [ne_of_gt hN]
 
 theorem sharpAffine_grid_numerator (n : ℕ) (hn : 0 < n) (v : OrderedGridVertex n) (k : Fin 4) :
     sharpAffine (gridVertexPosition n hn v) k = (gridSharpNumerator n v k : ℝ)/(6*n) := by
@@ -123,7 +123,8 @@ theorem sharpAffine_grid_numerator (n : ℕ) (hn : 0 < n) (v : OrderedGridVertex
   rw [gridVertexPosition_numerator]
   dsimp [gridSharpNumerator]
   push_cast
-  field_simp [ne_of_gt hN] <;> ring
+  field_simp [ne_of_gt hN]
+  ring
 
 theorem normalizeSigned_grid_numerator (n : ℕ) (hn : 0 < n) (v : OrderedGridVertex n) :
     normalizeSigned (sharpAffine (gridVertexPosition n hn v)) =
