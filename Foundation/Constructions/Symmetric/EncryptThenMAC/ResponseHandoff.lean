@@ -12,7 +12,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.ResponseHandoff
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 inductive Control where
   | headerWriting : Tape → List Bool → Tape → Control
@@ -85,7 +84,7 @@ theorem rewind_eval (left : List Bool) (current : Option Bool) (right : List (Op
     eval (left.length + 1) (.rewinding key ⟨left.map some, current, right⟩) =
       PMF.pure (.authenticating key { inputTape := fromCells (left.reverse.map some ++ current :: right) }) := by
   induction left generalizing current right with
-  | nil => simp [eval, step, fromCells, PMF.pure_bind]
+  | nil => simp [eval, step, fromCells]
   | cons bit left ih =>
       rw [show (bit :: left).length + 1 = (left.length + 1) + 1 by rfl, eval]
       simp only [step, List.map_cons, Tape.moveLeft, PMF.pure_bind]
@@ -321,14 +320,14 @@ theorem simulate_mem_support (fuel : Nat) (start : Control) :
       by_cases h : (publicPacket start).isSome = true
       · rw [eval_terminal (fuel + 1) start h]
         simp [simulate, h]
-      · simp only [simulate, h, ↓reduceIte, eval, PMF.mem_support_bind_iff]
+      · simp only [simulate, h, eval, PMF.mem_support_bind_iff]
         exact ⟨simulateStep start, simulateStep_mem_support start, ih _⟩
 
 theorem header_eval (key : Tape) (remaining : List Bool) (before : List (Option Bool)) :
     eval (2 * remaining.length + 1) (.headerWriting key remaining { left := before }) =
       PMF.pure (.copying { inputTape := key, outputTape := { left := remaining.reverse.map some ++ before } }) := by
   induction remaining generalizing before with
-  | nil => simp [eval, step, PMF.pure_bind]
+  | nil => simp [eval, step]
   | cons bit remaining ih =>
       rw [show 2 * (bit :: remaining).length + 1 = ((2 * remaining.length + 1) + 1) + 1 by simp; omega, eval]
       simp only [step, Tape.write, PMF.pure_bind]

@@ -50,7 +50,6 @@ namespace Native
 open Machine
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 
 /-- The first input cell chooses a row. The remaining cells are interleaved
 row pairs. Every bit read, write, movement, branch, and jump is an instruction. -/
@@ -105,7 +104,7 @@ theorem rows_run (side : Bool) (pastInput pastOutput first second : List Bool)
           rw [show 8 * (bit :: first).length + 2 = 8 + (8 * first.length + 2) by simp; omega,
             Machine.OneTimePad.pairInput, evalConfigWithin_add, iteration, PMF.pure_bind,
             ih _ _ second (by simpa using h)]
-          cases side <;> simp [Machine.OneTimePad.pairInput, List.append_assoc]
+          cases side <;> simp [List.append_assoc]
 
 theorem initialization_steps (side : Bool) (rows : List Bool) :
     evalConfigWithin signCode (Configuration.initial (side :: rows)) 2 =

@@ -7,7 +7,6 @@ is not completeness for cryptographic truth in one intended model. -/
 namespace Foundation.Logic.Audit
 
 universe j r
-set_option linter.checkUnivs false
 
 variable {T : Presentation.{j, r}} {Γ : Context T}
 
@@ -51,7 +50,6 @@ namespace Crypto.Audit
 open CryptoLogic
 
 universe a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- The current cryptographic instance contains no unconditional security

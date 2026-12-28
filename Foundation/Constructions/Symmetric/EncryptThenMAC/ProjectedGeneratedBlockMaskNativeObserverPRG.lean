@@ -70,9 +70,10 @@ theorem advantage_le_sum (messages : G.Messages n) (leftTime rightTime : Nat)
     messages leftTime rightTime hLeft hRight).trans (add_le_add hLeftBound hRightBound)
 
 namespace Implementation
-variable {G : Generator} (I : PRG.Implementation.{v,w} G)
+variable {G : Generator} {Inputs : Nat → Type v}
+    (I : PRG.Implementation.{v,w} G Inputs)
 
-theorem time_polynomial (samples : ∀ n, I.Input n)
+theorem time_polynomial (samples : ∀ n, Inputs n)
     (hGeneration : PolynomiallyBounded (fun n => (I.execution n).budget (samples n)))
     (hWidth : PolynomiallyBounded G.outputLength) {observerCap : Nat → Nat}
     (hObserver : PolynomiallyBounded observerCap) :
@@ -82,7 +83,7 @@ theorem time_polynomial (samples : ∀ n, I.Input n)
 /-- The generator and observer codes are fixed throughout the parameter
 family. Only genuine executions on the physical parameter-dependent tapes
 are used; no parameter-dependent native code compiler is assumed. -/
-theorem negligible (samples : ∀ n, I.Input n) (oracle : BitOracle State) (state : State)
+theorem negligible (samples : ∀ n, Inputs n) (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (messages : ∀ n, G.Messages n)
     (Q : Machine.Procedure Machine.Configuration Output)
     (hEntry : ∀ machine, Q.execution.entry machine = machine.resumeAt 0)

@@ -64,7 +64,8 @@ theorem runs_numbers (n modulus scalar generator publicKey message : Nat)
   refine ⟨target, used, ?_, run, halt, ?_, output.symm.trans joinOutput⟩
   · have storage := NativeKeygenReturn.source_cells_le_of_run columns raw c powerRun powerOutput
     have startCells : (Configuration.initial raw).inputTape.cells+(Configuration.initial raw).outputTape.cells ≤ raw.length+2 := by
-      cases raw <;> simp [Configuration.initial,Tape.ofBits,Tape.cells] <;> omega
+      cases raw <;> simp [Configuration.initial,Tape.ofBits,Tape.cells]
+      omega
     have storageBound := storage.trans (Nat.add_le_add_right startCells u)
     rw [rawLength] at storageBound
     have returnBudget := ReturnJoinedPower.budget_le columns raw c

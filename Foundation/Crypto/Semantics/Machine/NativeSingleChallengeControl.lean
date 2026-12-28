@@ -69,9 +69,9 @@ theorem query_step (start result : Control) (h : result ∈ (step distribution c
   | loading loader =>
       cases loader <;>
         simp only [step, PMF.mem_support_map_iff, PMF.mem_support_pure_iff] at h
-      all_goals first
-        | (obtain ⟨_, _, rfl⟩ := h; rfl)
-        | (subst result; rfl)
+      all_goals
+        obtain ⟨_, _, rfl⟩ := h
+        rfl
   | rewinding machine =>
       by_cases hHalt : machine.halted = true
       · simp only [step, hHalt, ↓reduceIte, PMF.mem_support_pure_iff] at h

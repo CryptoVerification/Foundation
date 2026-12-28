@@ -12,7 +12,7 @@ example : evalWithin BinaryPowerProgram.program (BinaryModularAddition.interleav
     PMF.pure (some [true, false, true, false]) := by
   simpa [columns, Binary.value, Binary.encode] using
     BinaryPowerProgramSemantics.eval_power_encoded columns (by decide)
-      (by decide) (by decide) (by decide)
+      (by decide) (by decide)
 
 /-- Raw malformed inputs also terminate; the numerical identity above is
 claimed only under its explicit modulus and workspace hypotheses. -/

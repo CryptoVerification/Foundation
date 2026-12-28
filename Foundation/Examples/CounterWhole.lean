@@ -7,7 +7,6 @@ open Foundation.Probability CounterMasking CounterMasking.Whole
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
-set_option linter.unusedSimpArgs false
 
 /-- A native attack remains valid and terminates for either pad bit. Its
 input is arbitrary; the finite code reads only the ciphertext output tape. -/
@@ -21,19 +20,15 @@ theorem one_safe (input : List Bool) (side bit : Bool) (pad : List Bool → List
       constructor
       case left =>
         simp [WellFormed, initial, Interactive.Configuration.initial,
-          Interactive.transition, CounterMaskingExamples.attack, compile,
-          Machine.Configuration.initial, Machine.Instruction.next,
-          Machine.Configuration.updateTape, Machine.Configuration.advance,
-          Machine.Configuration.tape, Machine.Tape.write, Machine.Tape.moveRight,
-          Machine.Tape.moveLeft, fail, succeed, selectList, Bits.xorList, hp]
+          Machine.Configuration.initial, hp]
         first | exact ⟨[false], [true], rfl, rfl, rfl⟩ | skip
       intro next hn
       simp [sourceStep, Interactive.transition, CounterMaskingExamples.attack, compile,
           initial, Interactive.Configuration.initial, Machine.Configuration.initial,
           Machine.Instruction.next, Machine.Configuration.updateTape,
-          Machine.Configuration.advance, Machine.Configuration.tape,
+          Machine.Configuration.advance,
           Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-          fail, succeed, selectList, Bits.xorList, hp] at hn
+          succeed, selectList, Bits.xorList, hp] at hn
       subst next)
     all_goals simp [Safe, complete, Interactive.Configuration.complete]
 
@@ -56,9 +51,9 @@ theorem one_run (input : List Bool) (side bit : Bool) (pad : List Bool → List 
       simp [sourceStep, Interactive.transition, CounterMaskingExamples.attack, compile,
         initial, Interactive.Configuration.initial, Machine.Configuration.initial,
         Machine.Instruction.next, Machine.Configuration.updateTape,
-        Machine.Configuration.advance, Machine.Configuration.tape,
+        Machine.Configuration.advance,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, Bits.xorList, hp, PMF.pure_bind])
+        succeed, selectList, Bits.xorList, hp, PMF.pure_bind])
     rfl
 
 open Foundation.Symmetric Foundation.Symmetric.PRFCounter
@@ -114,7 +109,7 @@ theorem sourceRealization : SourceRealization scheme time allowance
       (runTable typedAttack side table).map some
     rw [one_run _ side _ _ (pad_zero n table)]
     simp [PMF.pure_map, result, final, runTable, typedAttack, Program.run,
-      oracle, encrypt, selected, Bits.xor, scheme, Interactive.Configuration.result]
+      oracle, encrypt, selected, Bits.xor, Interactive.Configuration.result]
     cases side <;> simp [Bool.xor_comm]
   typedQueries := fun _ => .query _ _ 0 (fun _ => .done _ 0)
 
@@ -222,11 +217,7 @@ theorem adaptive_safe (input : List Bool) (side bit₀ bit₁ : Bool)
       constructor
       case left =>
         simp [WellFormed, initial, Interactive.Configuration.initial,
-          Interactive.transition, adaptiveNative, compile,
-          Machine.Configuration.initial, Machine.Instruction.next,
-          Machine.Configuration.updateTape, Machine.Configuration.advance,
-          Machine.Configuration.tape, Machine.Tape.write, Machine.Tape.moveRight,
-          Machine.Tape.moveLeft, fail, succeed, selectList, Bits.xorList, h₀, h₁]
+          Machine.Configuration.initial, h₀, h₁]
         first
         | exact ⟨[false], [true], rfl, rfl, rfl⟩
         | exact ⟨[false], [false], rfl, rfl, rfl⟩
@@ -236,9 +227,9 @@ theorem adaptive_safe (input : List Bool) (side bit₀ bit₁ : Bool)
       simp [sourceStep, Interactive.transition, adaptiveNative, compile,
         initial, Interactive.Configuration.initial, Machine.Configuration.initial,
         Machine.Instruction.next, Machine.Configuration.updateTape,
-        Machine.Configuration.advance, Machine.Configuration.tape,
+        Machine.Configuration.advance,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, Bits.xorList, h₀, h₁] at hn
+        succeed, selectList, Bits.xorList, h₀, h₁] at hn
       subst next)
     all_goals simp [Safe, complete, Interactive.Configuration.complete]
 
@@ -263,9 +254,9 @@ theorem adaptive_run (input : List Bool) (side bit₀ bit₁ : Bool)
       simp [sourceStep, Interactive.transition, adaptiveNative, compile,
         initial, Interactive.Configuration.initial, Machine.Configuration.initial,
         Machine.Instruction.next, Machine.Configuration.updateTape,
-        Machine.Configuration.advance, Machine.Configuration.tape,
+        Machine.Configuration.advance,
         Machine.Tape.write, Machine.Tape.moveRight, Machine.Tape.moveLeft,
-        fail, succeed, selectList, Bits.xorList, h₀, h₁, PMF.pure_bind])
+        succeed, selectList, Bits.xorList, h₀, h₁, PMF.pure_bind])
     rfl
 
 /-- The full target law, including both traces, follows from source safety. -/

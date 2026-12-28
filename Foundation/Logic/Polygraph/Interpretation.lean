@@ -5,7 +5,6 @@ Every existing rule model supplies an interpretation of logical diagrams. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 abbrev Environment {T : Presentation.{j, r}} (M : Model.{j, r, v} T)

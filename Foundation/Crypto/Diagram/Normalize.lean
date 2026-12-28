@@ -8,7 +8,6 @@ This is stronger than comparing final safety propositions or output laws. -/
 namespace Crypto.Diagram
 
 universe u v a b p
-set_option linter.checkUnivs false
 variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}
   {S : Crypto.Signature.{u, v} L} {X F}

@@ -61,7 +61,8 @@ theorem stops (actions : List Action) : StopsEverywhere (code actions) (3 * acti
   | cons a rest ih =>
     have h := NativeUniformSequence.stops (atom a) (code rest) 2
       (3 * rest.length + 1) (atom_stops a) ih
-    convert h using 1 <;> simp [code] <;> omega
+    convert h using 1 <;> simp [code]
+    omega
 
 theorem run (actions : List Action) (input output : Tape) :
     evalConfigWithin (code actions) (NativeBitChoice.start input output)

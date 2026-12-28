@@ -28,8 +28,6 @@ noncomputable def choose : Procedure (OneUseSource.step native SourcePrefixExamp
       ⟨state, .running (SourcePrefixExamples.selectedMachine rest tail bit), trace⟩)
     (fun _ => sampleBit) (fun _ => 1) (fun _ => by
       simp only [TimedExecution.eval, OneUseSource.step, PMF.bind_pure]
-      change (Reification.timedStep SourcePrefixExamples.code oracle
-        ⟨state, .running (SourcePrefixExamples.initialMachine rest tail), trace⟩).map _ = _
       have h := SourcePrefixExamples.choose_run oracle state trace rest tail
       change Reification.timedStep SourcePrefixExamples.code oracle
         ⟨state, .running (SourcePrefixExamples.initialMachine rest tail), trace⟩ = _ at h

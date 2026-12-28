@@ -61,7 +61,7 @@ private theorem scan_runs (beforeInput beforeOutput : List (Option Bool))
         cases width <;> cases rest <;>
           simp [Step, successors, next, program, start, selected, movedInput, movedOutput,
             scanStart, Instruction.next, Tape.ofBits, Tape.moveRight,
-            List.replicate_succ, Configuration.advance]
+            List.replicate_succ]
       have hRest : rest.length ≤ width := by simp only [List.length_cons] at hWidth; omega
       have run := ((((RunsFor.zero _).succ r₁).succ r₂).succ r₃).succ r₄
       have hFinish : scanFinish (some true::beforeInput) (some bit::beforeOutput) width rest =
@@ -70,7 +70,9 @@ private theorem scan_runs (beforeInput beforeOutput : List (Option Bool))
           List.replicate_succ, Nat.add_sub_add_right, replicate_cons_append]
       have result := run.trans (ih _ _ width hRest)
       rw [hFinish] at result
-      convert result using 1 <;> simp only [start, List.length_cons] <;> omega
+      convert result using 1
+      simp only [List.length_cons]
+      omega
 
 private def fillStart (beforeInput beforeOutput : List (Option Bool)) (width : Nat) : Configuration :=
   { pc := 4,
@@ -119,7 +121,7 @@ private theorem fill_runs (beforeInput beforeOutput : List (Option Bool)) (width
       cases width <;>
         simp [Step, successors, next, program, start, selected, written, movedInput, movedOutput,
           fillStart, Tape.ofBits, Tape.moveRight, Tape.write, List.replicate_succ,
-          Instruction.next, Configuration.advance]
+          Instruction.next]
     have hFinish : fillFinish (some true::beforeInput) (some false::beforeOutput) width =
         fillFinish beforeInput beforeOutput (width+1) := by
       simp [fillFinish, List.replicate_succ, replicate_cons_append]
@@ -127,7 +129,8 @@ private theorem fill_runs (beforeInput beforeOutput : List (Option Bool)) (width
     have result := run.trans (ih _ _)
     rw [hFinish] at result
     change RunsFor program (fillStart beforeInput beforeOutput (width+1)) _ _ at result
-    convert result using 1 <;> omega
+    convert result using 1
+    omega
 
 /-- The sampled bits are preserved and only high zeros are appended by actual
 transitions. A unary counter fixes the full output width. -/
@@ -206,7 +209,7 @@ theorem runs_encoded_saved_layout (before : List (Option Bool)) (width : Nat) (b
   rw [start] at run
   refine ⟨_, 4*bits.length+1+(5*(width-bits.length)+2), by omega, run, rfl, ?_, ?_⟩
   · have count : width-bits.length+bits.length = width := by omega
-    simp [fillFinish, ← List.append_assoc, ← List.replicate_add, count]
+    simp [fillFinish, ← List.append_assoc, count]
   · constructor
     · simpa [fillFinish, Configuration.outputBits, Tape.bits, List.reverse_append,
         List.filterMap_append] using output_eq_encode width bits hWidth

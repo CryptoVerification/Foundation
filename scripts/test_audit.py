@@ -9,7 +9,7 @@ import unittest
 from audit_axioms import (ROOT, analyse, analyse_modules, check_file, check_probe,
                           cross_duplicates, module_probe, read_manifest)
 from check_public_imports import EXAMPLES, LIBRARY, check, local_graph, mathlib_roots
-from verify import check_version, readme_examples, verification_table
+from verify import LAKE_BUILD, check_version, readme_examples, verification_table
 
 
 def info(text):
@@ -122,6 +122,32 @@ class AuditTests(unittest.TestCase):
         for empty in ["no examples", "```lean\n\n```"]:
             with self.assertRaisesRegex(ValueError, "nonempty Lean example"):
                 readme_examples(empty)
+
+    def test_build_warnings(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "lean-toolchain").write_bytes((ROOT / "lean-toolchain").read_bytes())
+            (root / "lakefile.toml").write_text('name = "probe"\n[[lean_lib]]\nname = "Probe"\n')
+            source = root / "Probe.lean"
+
+            def build(*command):
+                return subprocess.run([*command, "Probe"], cwd=root, text=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+            # Informational output from examples is allowed.
+            source.write_text("#check Nat\n")
+            clean = build(*LAKE_BUILD)
+            self.assertEqual(clean.returncode, 0, clean.stdout)
+            source.write_text("example (unused : Nat) : True := True.intro\n")
+            fresh = build(*LAKE_BUILD)
+            self.assertIn("warning: Probe.lean", fresh.stdout)
+            self.assertNotEqual(fresh.returncode, 0, fresh.stdout)
+            # A developer's ordinary build may have cached the warning.
+            cached = build("lake", "build")
+            self.assertEqual(cached.returncode, 0, cached.stdout)
+            replay = build(*LAKE_BUILD)
+            self.assertIn("warning: Probe.lean", replay.stdout)
+            self.assertNotEqual(replay.returncode, 0, replay.stdout)
 
     def test_public_coverage(self):
         targets = [LIBRARY, EXAMPLES]

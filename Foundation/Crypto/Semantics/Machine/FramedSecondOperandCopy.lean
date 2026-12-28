@@ -265,7 +265,8 @@ theorem runs (bits : List Bool) :
   have hStorage := GuardedCompiler.sourceStorage_le_of_run run1
   have hInitial : (Configuration.initial bits).inputTape.cells +
       (Configuration.initial bits).outputTape.cells ≤ bits.length + 2 := by
-    cases bits <;> simp [Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases bits <;> simp [Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   have hCopiedLe : copied.length ≤ bits.length + 2 + u1 := by
     have hCells : afterFirst.outputTape.cells ≤ bits.length + 2 + u1 := by
       have hBound := hStorage.trans (Nat.add_le_add_right hInitial u1)

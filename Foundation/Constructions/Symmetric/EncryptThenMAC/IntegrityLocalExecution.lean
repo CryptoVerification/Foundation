@@ -8,7 +8,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.IntegrityMachine
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 variable (code : SourceCode) (oracle : State → Bool → PMF (State × List Bool))
   (key used : Bool) (machine : Configuration) (request : List Bool) (state : State)
@@ -34,7 +33,7 @@ theorem local_encryption_run :
         encryptionBudget, encrypted, IntegrityPreparation.initial, IntegrityPreparation.ready,
         IntegrityPreparation.prepareNext, IntegrityEncryption.ready, IntegrityEncryption.finish,
         IntegrityEncryption.steps, OneBitEncryption.Native.encryptionCode,
-        Instruction.next, Configuration.initial, Configuration.tape,
+        Instruction.next, Configuration.tape,
         Configuration.updateTape, Configuration.advance, Tape.ofBits,
         Tape.write, Tape.moveRight, Tape.moveLeft]
   | cons message rest =>
@@ -43,7 +42,7 @@ theorem local_encryption_run :
       encryptionBudget, encrypted, IntegrityPreparation.initial, IntegrityPreparation.ready,
       IntegrityPreparation.prepareNext, IntegrityEncryption.ready, IntegrityEncryption.finish,
       IntegrityEncryption.steps, OneBitEncryption.Native.encryptionCode,
-      Instruction.next, Configuration.initial, Configuration.tape,
+      Instruction.next, Configuration.tape,
       Configuration.updateTape, Configuration.advance, Tape.ofBits,
       Tape.write, Tape.moveRight, Tape.moveLeft]
 

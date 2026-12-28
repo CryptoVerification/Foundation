@@ -8,7 +8,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.AuthenticateResponse
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 def successFinish {width : Nat} (key : TableMAC.Key width) (ciphertext : Bool) : Configuration :=
   Machine.OneTimePad.finish (preamble.length + TableMAC.Native.signCode.length + 1)
@@ -29,7 +28,7 @@ theorem success_configuration {width : Nat} (key : TableMAC.Key width) (cipherte
     subst finish
     rfl
   have hCall := Program.evalConfigWithin_withSubroutine_final_halt preamble TableMAC.Native.signCode
-    start (by simp [start, beforeSign, Machine.OneTimePad.state, TableMAC.Native.signCode])
+    start (by simp [start, Machine.OneTimePad.state, TableMAC.Native.signCode])
     rfl (8 * width + 4) hHalts
   rw [show 8 * width + 14 = 9 + ((8 * width + 4) + 1) by omega,
     evalConfigWithin_add, success_prefix, PMF.pure_bind]

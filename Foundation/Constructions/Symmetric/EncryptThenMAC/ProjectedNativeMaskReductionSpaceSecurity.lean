@@ -13,8 +13,9 @@ open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver (public
 open scoped ENNReal
 universe u v w x
 set_option backward.isDefEq.respectTransparency false
-variable {G : Generator} (I : ProjectedGeneratedBlockMask.PRG.Implementation.{v,w} G)
-    (samples : ∀ n, I.Input n) {State : Type u} (oracle : BitOracle State) (state : State)
+variable {G : Generator} {Inputs : Nat → Type v}
+    (I : ProjectedGeneratedBlockMask.PRG.Implementation.{v,w} G Inputs)
+    (samples : ∀ n, Inputs n) {State : Type u} (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (messages : ∀ n, G.Messages n)
     {Output : Type x} (Q : Machine.Procedure Machine.Configuration Output)
     (hEntry : ∀ machine, Q.execution.entry machine = machine.resumeAt 0)

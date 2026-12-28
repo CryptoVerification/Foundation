@@ -30,7 +30,7 @@ theorem andThen_budget (P : Procedure step Input Middle) (Q : Procedure step Uni
 theorem andThen_semantics (P : Procedure step Input Middle) (Q : Procedure step Unit Output) (handoff) (input : Input) :
     (P.andThen Q handoff).semantics input = Q.semantics () := by
   change ((P.semantics input).bind (fun middle => (Q.semantics ()).map (fun output => (middle, output)))).map Prod.snd = _
-  simp only [PMF.map_bind, PMF.map_comp, Function.comp_def, PMF.map_id]
+  simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
   change ((P.semantics input).bind (fun _ => (Q.semantics ()).map id)) = _
   rw [PMF.map_id]
   exact PMF.bind_const _ _

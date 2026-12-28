@@ -19,7 +19,7 @@ theorem seeded_initial_accumulator (raw : List BinaryModularAddition.Column)
   cases raw with
   | nil => exact (hNonempty rfl).elim
   | cons column rest =>
-      simp only [initialColumns, List.map_cons, BinaryPowerSeed.seeded, Column.accumulator,
+      simp only [initialColumns, List.map_cons, BinaryPowerSeed.seeded,
         Binary.value, Bool.toNat_true]
       have hZero : Binary.value ((rest.map fun column : BinaryModularAddition.Column =>
           { accumulator := false, operand := column.1.1, modulus := column.2,
@@ -39,6 +39,6 @@ theorem seeded_initial_modulus (raw : List BinaryModularAddition.Column) :
 theorem seeded_initial_remaining (raw : List BinaryModularAddition.Column) :
     remainingBits (BinaryPowerSeed.seeded (initialColumns raw)) = raw.map fun column => column.1.2 := by
   cases raw <;> simp [remainingBits, BinaryPowerSeed.seeded, initialColumns,
-    List.filterMap_map, Function.comp_def]
+    List.filterMap_map]
 
 end Machine.BinaryPowerSeedSemantics

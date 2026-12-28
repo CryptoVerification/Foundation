@@ -11,7 +11,6 @@ namespace CryptoLogic.Polygraph.FiniteCoherence
 open General
 open Foundation.Logic.Polygraph
 universe u v a b p
-set_option linter.checkUnivs false
 
 def interpretPath {T : Foundation.Logic.Presentation} {Γ Δ : Foundation.Logic.Context T}
     {f g : Diagram.Composition T Γ Δ} (path : Composition.Finite.Three f g) :

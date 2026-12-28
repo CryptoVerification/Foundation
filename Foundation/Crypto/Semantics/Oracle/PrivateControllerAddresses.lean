@@ -19,7 +19,7 @@ theorem callback_pc_step (native : Machine.Program) (code : Code) (oracle : BitO
   | responding component =>
       cases component with
       | returned packet =>
-          simp [NativeCallback.step, PMF.mem_support_pure_iff] at h
+          simp [NativeCallback.step] at h
           subst next
           simp [callbackPc, NativeCallback.loading, ConfigurationEncoding.pc]
           omega
@@ -180,7 +180,7 @@ theorem initialization_max_pc_step (generator native : Machine.Program) (code : 
   | initializing component =>
       cases component with
       | ready key =>
-          simp [OneUseInitialization.step, PMF.mem_support_pure_iff] at h
+          simp [OneUseInitialization.step] at h
           subst next
           simp [initializationMaxPc, sourceMaxPc, ControllerEncoding.initializationPc]
       | generating machine =>

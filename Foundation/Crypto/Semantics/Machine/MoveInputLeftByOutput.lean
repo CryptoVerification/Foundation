@@ -44,7 +44,9 @@ theorem runs (input : Tape) (before : List (Option Bool)) (counter : List Bool) 
       simp [finish, Function.iterate_succ_apply, List.reverse_cons, List.map_append, List.append_assoc]
     have result := prefixRun.trans (ih input.moveLeft (some bit::before))
     rw [same] at result
-    convert result using 1 <;> simp only [List.length_cons] <;> omega
+    convert result using 1
+    simp only [List.length_cons]
+    omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by simp [program]
 

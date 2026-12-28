@@ -14,7 +14,8 @@ theorem cubeVertex_monotone_step (o : Fin 6) (s t : Fin 4) (hst : s.val ≤ t.va
     cubeVertex o s j ≤ cubeVertex o t j := by
   obtain ⟨r, hr⟩ := (cubeAxisOrder_bijective o).2 j
   rw [← hr, cubeVertex_order_coordinate, cubeVertex_order_coordinate]
-  split_ifs <;> norm_num at * <;> omega
+  split_ifs <;> norm_num at *
+  omega
 
 theorem gridChain_nat_difference (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)

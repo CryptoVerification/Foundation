@@ -12,7 +12,6 @@ open Crypto (CodeSystem Compiler)
 
 namespace CryptoLogic.General.CertifiedPipeline
 universe u v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 variable {K : CodeSystem} {m : K.Machine}
@@ -35,7 +34,6 @@ end CryptoLogic.General.CertifiedPipeline
 
 namespace CryptoLogic.General.CertifiedPipeline
 universe u v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 variable {K : CodeSystem} {machine : Nat → K.Machine}

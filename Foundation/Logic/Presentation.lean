@@ -9,8 +9,8 @@ namespace Foundation.Logic
 
 universe j r v w
 
-set_option linter.checkUnivs false
-
+-- Judgments and rule labels can inhabit different universes.
+set_option linter.checkUnivs false in
 structure Presentation where
   Judgment : Type j
   Rule : Type r

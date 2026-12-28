@@ -7,7 +7,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.IntegrityEncryption
 open Foundation.Probability Machine
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 def keyFinish (raw : List Bool) (key : Bool) : Configuration :=
   { pc := 1, inputTape := Tape.ofBits raw, outputTape := { current := some key }, halted := true }

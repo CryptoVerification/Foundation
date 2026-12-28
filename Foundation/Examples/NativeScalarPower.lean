@@ -20,7 +20,7 @@ example :
         encodeSecurityParameter 0 ++ frame (Binary.encode 3 7 ++ Binary.encode 3 1 ++ Binary.encode 3 2) ++ Binary.encode 3 2 := by
   obtain ⟨c, target, used, _, run, halted, _, _, _, _, bits⟩ :=
     ScalarGeneratorPower.runs_numbers 0 7 3 2 1 (by decide) (by decide)
-      (by decide) (by decide) (by decide)
+      (by decide) (by decide)
   exact ⟨target, used, run, halted, by simpa using bits⟩
 
 end Examples.NativeScalarPower

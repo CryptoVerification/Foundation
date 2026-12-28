@@ -10,7 +10,7 @@ def retract {α : Type u} {β : Type v} (E : FiniteBitEncoding β)
     (pack : α → β) (unpack : β → α) (h : ∀ x, unpack (pack x) = x) : FiniteBitEncoding α where
   encode := E.encode ∘ pack
   decode := fun bits => (E.decode bits).map unpack
-  decode_encode := by intro x; simp [Function.comp_def, E.decode_encode, h]
+  decode_encode := by intro x; simp [E.decode_encode, h]
 
 @[simp] theorem retract_encode_length {α : Type u} {β : Type v} (E : FiniteBitEncoding β)
     (pack : α → β) (unpack : β → α) (h : ∀ x, unpack (pack x) = x) (x : α) :

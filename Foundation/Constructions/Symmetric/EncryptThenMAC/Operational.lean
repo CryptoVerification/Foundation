@@ -11,7 +11,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.Operational
 
 open CryptoLogic.General
 universe v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- A goal-indexed backend makes the intended cryptographic goal explicit.

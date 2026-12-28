@@ -33,7 +33,7 @@ private theorem ready_growth (component : NativePacketService.Control) (retained
   cases retained
   cases component <;> simp_all [FreshMaskCallerService.ready]
   rename_i component
-  cases component <;> simp_all [FreshMaskCallerService.ready]
+  cases component <;> simp_all
   simp [componentSize, NativePacketService.Resources.size, NativePacketService.Resources.pc,
     NativePacketService.Resources.extent, ControllerExtent.exportExtent]
 

@@ -20,7 +20,8 @@ def budget (n : Nat) : Nat := 9*arithmeticBudget n+2000*(n+3)
 private theorem initial_cells_le (raw : List Bool) :
     (Configuration.initial raw).inputTape.cells +
       (Configuration.initial raw).outputTape.cells ≤ raw.length + 2 := by
-  cases raw <;> simp [Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+  cases raw <;> simp [Configuration.initial, Tape.ofBits, Tape.cells]
+  omega
 
 private theorem blank_boundary (columns : List Bool) :
     ({Tape.ofBits columns with left := [none]} : Tape).Equivalent (Tape.ofBits columns) := by

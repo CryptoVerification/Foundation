@@ -6,7 +6,6 @@ Code extraction does not require a security signature or interpretation. -/
 namespace Crypto
 
 universe a b p
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 /-- A single-output proof diagram with explicit wiring and composition. -/

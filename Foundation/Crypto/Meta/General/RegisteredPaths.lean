@@ -14,7 +14,6 @@ open CategoryTheory
 open scoped ENNReal
 universe a b u v
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem}
 
@@ -125,7 +124,6 @@ universe a b u v p
 open CategoryTheory
 open scoped ENNReal
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem} {L : Language.{a,b} K} {S : Signature.{u,v} L}
   {Γ : Context S} {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
@@ -194,7 +192,6 @@ open General General.Registered
 open scoped ENNReal
 universe a b u v p
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem} {L : Crypto.Language.{a,b} K} {P : Params.{a,b,p} L}
   {S : Crypto.Signature.{u,v} L} {Γ : Crypto.Context P} {X : L.Object} {F : P.Family X}

@@ -57,7 +57,7 @@ theorem semantics :
   simp_rw [OneUsePadInvocation.semantics]
   simp only [OneUseBitInitialization.initialization, OneUseInitialization.semantics,
     Machine.PrivateBitGeneration.native, Machine.Procedure.ofFixed, TimedExecution.Procedure.ofFixed,
-    PMF.bind_map, PMF.map_bind, PMF.pure_map, PMF.pure_bind, Function.comp_def]
+    PMF.bind_map, PMF.pure_map, Function.comp_def]
   rfl
 
 /-- The same runtime continues after the actual initialization and call costs;

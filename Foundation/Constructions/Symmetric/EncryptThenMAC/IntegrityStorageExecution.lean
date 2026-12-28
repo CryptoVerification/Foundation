@@ -140,7 +140,7 @@ theorem step_extent (stateSize : State → Nat) (code : IntegrityMachine.SourceC
   | failure key machine request =>
       simp [IntegrityMachine.step, IntegrityMachine.transition] at h
       subst target
-      simp only [extent, controlExtent, Tape.cells_write, Tape.write, Tape.cells, List.length_nil]
+      simp only [extent, controlExtent, Tape.write, Tape.cells, List.length_nil]
       omega
   | header key machine request ciphertext tag phase tape =>
       have hm := Tape.cells_moveRight_le tape

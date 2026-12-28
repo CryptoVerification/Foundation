@@ -24,7 +24,8 @@ theorem public_step (stateSize : State → Nat) (code : Code) (oracle : BitOracl
       | true =>
           simp [Reification.timedStep, Reification.terminal, hh] at h
           subst next
-          simp [frameExtent] <;> omega
+          simp [frameExtent]
+          omega
       | false =>
           cases hi : code[machine.pc]? with
           | none =>
@@ -40,7 +41,8 @@ theorem public_step (stateSize : State → Nat) (code : Code) (oracle : BitOracl
                     Reification.action, transition, hh, hi] at h
                   subst next
                   simp [frameExtent, controlExtent,
-                    Machine.Configuration.advance, Machine.ControllerExtent.machine] <;> omega
+                    Machine.Configuration.advance, Machine.ControllerExtent.machine]
+                  omega
               | native instruction =>
                   cases hn : instruction.next machine with
                   | inl target =>
@@ -208,7 +210,8 @@ theorem checked_step (stateSize : State → Nat) (native : Machine.Program) (cod
         | (rw [PMF.mem_support_pure_iff] at h
            subst next
            simp [checkedExtent, Machine.ControllerExtent.packet,
-             Machine.ControllerExtent.exportExtent] <;> omega)
+             Machine.ControllerExtent.exportExtent]
+           omega)
   | tagging first second packet =>
       cases packet <;> simp only [CheckedCallback.step] at h
       all_goals first
@@ -253,12 +256,16 @@ theorem source_step (stateSize : State → Nat) (native : Machine.Program) (code
            have hb := public_step stateSize code oracle stateIncrement responseCap hOracle _ value hv
            simp only [sourceExtent, frameExtent, controlExtent] at *
            omega)
-        | (cases used <;> try simp only [Bool.false_eq_true, ↓reduceIte] at h
-           <;> rw [PMF.mem_support_pure_iff] at h <;> subst next
-           <;> simp [sourceExtent, checkedExtent,
-             Machine.ControllerExtent.check, Machine.ControllerExtent.pair,
-             Machine.ControllerExtent.packet, frameExtent, controlExtent,
-             Machine.Tape.cells, Machine.ControllerExtent.machine, metadataExtent] <;> omega)
+        | (cases used
+           all_goals
+             try simp only [Bool.false_eq_true, ↓reduceIte] at h
+             rw [PMF.mem_support_pure_iff] at h
+             subst next
+             simp [sourceExtent, checkedExtent,
+               Machine.ControllerExtent.check, Machine.ControllerExtent.pair,
+               Machine.ControllerExtent.packet, frameExtent, controlExtent,
+               Machine.Tape.cells, Machine.ControllerExtent.machine]
+             omega)
   | handling used saved state trace request handler =>
       cases handler with
       | preparing preparation =>
@@ -277,7 +284,7 @@ theorem source_step (stateSize : State → Nat) (native : Machine.Program) (code
                    simp [sourceExtent, checkedExtent,
                      Machine.ControllerExtent.check, Machine.ControllerExtent.pair,
                      Machine.ControllerExtent.packet, Machine.ControllerExtent.exportExtent,
-                     Machine.ControllerExtent.machine, Machine.Tape.cells, metadataExtent]
+                     Machine.ControllerExtent.machine, Machine.Tape.cells]
                    omega)
           | failure recovery =>
               simp only [OneUseSource.step, PMF.mem_support_map_iff] at h
@@ -326,7 +333,7 @@ theorem source_step (stateSize : State → Nat) (native : Machine.Program) (code
                    omega)
                 | (rw [PMF.mem_support_pure_iff] at h; subst next
                    simp only [sourceExtent, checkedExtent,
-                     callbackExtent, metadataExtent]
+                     callbackExtent]
                    omega)
 
 

@@ -50,7 +50,7 @@ theorem readOutput_run (oracle : BitOracle State) (state : State)
       simp only [List.append_assoc] at hc
       rw [hc, PMF.pure_bind]
       simp only [List.map_cons, List.cons_append, FixedWidthCopy.frontier_move, Tape.write]
-      simp only [Tape.moveRight, List.append_assoc]
+      simp only [Tape.moveRight]
       have rest := ih (before ++ FixedWidthCopy.cellCodeWith true false before.length fault)
         (some bit :: beforeInput) (some bit :: beforeOutput)
       simp only [List.length_append, FixedWidthCopy.cellCodeWith_length, List.append_assoc] at rest

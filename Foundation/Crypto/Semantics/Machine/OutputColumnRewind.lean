@@ -115,9 +115,7 @@ theorem toSecond_runs_any (input output : Tape) :
   refine ⟨target, v + 2, ?_, ?_, rfl, ?_⟩
   · omega
   · convert (embedded.succ hMove).succ hFinal using 1 <;>
-      simp [toSecond, atReturn, target, afterMove,
-        Configuration.resumeAt, Configuration.rebasePc,
-        Configuration.swapTapes]
+      simp [toSecond, Configuration.rebasePc]
   · simpa [target, afterMove, atReturn,
       Configuration.resumeAt, Configuration.swapTapes] using hPreserved
 
@@ -380,7 +378,8 @@ theorem thirdBoundaryToFirst_runs_any (input output : Tape) :
         cases left with
         | nil => simp [Tape.moveLeft]
         | cons x xs =>
-            cases xs <;> simp [Tape.moveLeft] <;> omega
+            cases xs <;> simp [Tape.moveLeft]
+            omega
   refine ⟨{ rewound.swapTapes.resumeAt 7 with halted := true },
     v + 3, ?_, ?_, rfl, ?_⟩
   · omega

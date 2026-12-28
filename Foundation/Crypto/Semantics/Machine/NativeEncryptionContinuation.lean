@@ -16,7 +16,7 @@ def budget (n : Nat) : Nat := 2*NativeKeygenContinuation.budget n+1+
 
 theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hScalar : scalar < 2^(n+3))
+    (hScalar : scalar < 2^(n+3))
     (hGenerator : generator < modulus) (hKey : publicKey < modulus)
     (hMessage : message < modulus) :
     let p := Binary.encode (n+3) modulus
@@ -44,7 +44,7 @@ theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
   let secondBits := Binary.encode (n+3) (message*(publicKey^scalar % modulus) % modulus)
   obtain ⟨powers,a,ha,powersRun,powersHalt,powersInput,powersOutput⟩ :=
     NativeEncryptionPowers.runs_numbers n modulus order generator scalar publicKey message
-      hOne hModulus hOrder hScalar hGenerator hKey
+      hOne hModulus hScalar hGenerator hKey
   obtain ⟨product,b,hb,productRun,productHalt,productInput,productOutput⟩ :=
     NativeCiphertextProduct.runs_numbers n modulus scalar generator publicKey message firstBits sharedBits
       (by simp [firstBits]) (publicKey^scalar % modulus) rfl hModulus hMessage

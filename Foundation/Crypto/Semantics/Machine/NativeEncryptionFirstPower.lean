@@ -11,7 +11,7 @@ def program : Program := ScalarGeneratorPowerWithFollowing.program.followedBy Re
 
 theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
     (hOne : 1 < modulus) (hModulus : modulus < 2^(n+3))
-    (hOrder : order < 2^(n+3)) (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
+    (hScalar : scalar < 2^(n+3)) (hGenerator : generator < modulus) :
     let p := Binary.encode (n+3) modulus
     let q := Binary.encode (n+3) order
     let g := Binary.encode (n+3) generator
@@ -36,7 +36,7 @@ theorem runs_numbers (n modulus order generator scalar publicKey message : Nat)
   let columns := BinaryColumnSlotFill.fullSlots g s p
   obtain ⟨c, powered, u, hu, powerRun, powerHalt, _, coreBits, powerInput, powerOutput, _⟩ :=
     ScalarGeneratorPowerWithFollowing.runs_numbers n modulus order generator scalar following
-      hOne hModulus hOrder hScalar hGenerator
+      hOne hModulus hScalar hGenerator
   have columnsLength : columns.length = 3*(n+3) := by
     simp [columns, BinaryColumnSlotFill.fullSlots_length, p, s, g]
   have rawLength : raw.length = n+10*(n+3)+2 := by

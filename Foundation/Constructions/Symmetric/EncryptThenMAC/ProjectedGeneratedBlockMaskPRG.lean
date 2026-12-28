@@ -45,27 +45,27 @@ theorem advantage_le (messages : G.Messages n) (leftTime rightTime : Nat)
   exact G.advantage_le n messages (fun ciphertext => observer ciphertext.toList)
 
 /-- Uniform finite implementation with private outcomes distinct from keys.
+The input family is public, while each implementation chooses its own result family.
 Only exported keys must realize the PRG real distribution. -/
-structure Implementation (G : Generator) where
-  Input : Nat → Type v
+structure Implementation (G : Generator) (Inputs : Nat → Type v) where
   Result : Nat → Type w
   code : Machine.Program
-  execution : ∀ n, TimedExecution.Procedure (stepPMF code) (Input n) (Result n)
+  execution : ∀ n, TimedExecution.Procedure (stepPMF code) (Inputs n) (Result n)
   key : ∀ n, Result n → Bits (G.outputLength n)
   halt : ∀ n input result, ((execution n).exit input result).halted = true
   tape : ∀ n input result, ((execution n).exit input result).outputTape = ResponseExport.endTape (key n result).toList
-  read : ∀ n, Input n → Machine.Configuration → Result n
+  read : ∀ n, Inputs n → Machine.Configuration → Result n
   read_exit : ∀ n input result, read n input ((execution n).exit input result) = result
   implements : ∀ n input, ((execution n).semantics input).map (key n) = G.real n
 
 namespace Implementation
-variable {G : Generator} (I : Implementation.{v,w} G)
+variable {G : Generator} {Inputs : Nat → Type v} (I : Implementation.{v,w} G Inputs)
 
-def native (n : Nat) : Machine.Procedure (I.Input n) (I.Result n) := ⟨I.code, I.execution n⟩
+def native (n : Nat) : Machine.Procedure (Inputs n) (I.Result n) := ⟨I.code, I.execution n⟩
 
 theorem native_code (n : Nat) : (I.native n).code = I.code := rfl
 
-theorem ciphertext_eq (n : Nat) (input : I.Input n) (oracle : BitOracle State) (state : State)
+theorem ciphertext_eq (n : Nat) (input : Inputs n) (oracle : BitOracle State) (state : State)
     (trace : List (List Bool × List Bool)) (message : Bits (G.outputLength n)) (horizon : Nat)
     (hTime : (I.execution n).budget input + 50 * G.outputLength n + 39 ≤ horizon) :
     ProjectedGeneratedBlockMask.ciphertext (I.native n) oracle state trace message input horizon =
@@ -74,8 +74,7 @@ theorem ciphertext_eq (n : Nat) (input : I.Input n) (oracle : BitOracle State) (
     oracle state trace input (I.implements n input) message horizon hTime
 
 /-- Existing direct-output implementations are the identity-projection case. -/
-def ofDirect (I : GeneratedBlockMask.PRG.Implementation.{v} G) : Implementation G where
-  Input := I.Input
+def ofDirect (I : GeneratedBlockMask.PRG.Implementation.{v} G) : Implementation G I.Input where
   Result := fun n => Bits (G.outputLength n)
   code := I.code
   execution := I.execution

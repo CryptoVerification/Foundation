@@ -11,7 +11,6 @@ open Foundation (Bits)
 open Foundation.Probability
 set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
-set_option linter.unusedSimpArgs false
 
 /-- Represent the delimiter explicitly even for a nonempty marker block. -/
 def delimitedTape (remaining : List Bool) (suffix : List (Option Bool)) : Tape :=
@@ -37,15 +36,13 @@ theorem keygen_delimited_iteration (pastInput pastKey rest : List Bool) (marker 
     simp [evalConfigWithin, stepPMF, next, keygen, delimitedState, delimitedTape,
       Instruction.next, Configuration.tape, Configuration.updateTape,
       Configuration.advance, Tape.write, Tape.moveRight, PMF.bind_map,
-      PMF.map_comp, Function.comp_def, List.reverse_append]
+      Function.comp_def, List.reverse_append]
   all_goals
     change sampleBit.bind _ = sampleBit.map _
     rw [PMF.map]
     congr 1
     funext bit
-    cases bit <;> simp [stepPMF, next, keygen, delimitedState, delimitedTape, Instruction.next,
-      Configuration.tape, Configuration.updateTape, Configuration.advance,
-      Tape.write, Tape.moveRight, List.reverse_append]
+    cases bit <;> simp [stepPMF, next, Instruction.next]
 
 /-- Full physical exit distribution, including the unused input suffix. -/
 theorem keygen_delimited_run (pastInput pastKey remaining : List Bool) (suffix : List (Option Bool)) :

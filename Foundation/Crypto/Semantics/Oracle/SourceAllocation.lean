@@ -29,7 +29,8 @@ theorem step_bound (stateSize : State → Nat) (code : Code) (oracle : BitOracle
       | true =>
           simp [Reification.timedStep, Reification.terminal, hh] at h
           subst next
-          simp [allowance] <;> omega
+          simp [allowance]
+          omega
       | false =>
           cases hi : code[machine.pc]? with
           | none =>
@@ -45,7 +46,8 @@ theorem step_bound (stateSize : State → Nat) (code : Code) (oracle : BitOracle
                     Reification.action, transition, hh, hi] at h
                   subst next
                   simp [SourceStorage.cells, SourceStorage.controlCells, allowance,
-                    Machine.Configuration.advance, Machine.Configuration.tapeCells] <;> omega
+                    Machine.Configuration.advance, Machine.Configuration.tapeCells]
+                  omega
               | native instruction =>
                   cases hn : instruction.next machine with
                   | inl target =>
@@ -79,7 +81,8 @@ theorem step_bound (stateSize : State → Nat) (code : Code) (oracle : BitOracle
       cases remaining <;>
         simp [Reification.timedStep, Reification.terminal, Reification.perform,
           Reification.action, transition] at h <;> subst next <;>
-        simp [SourceStorage.cells, SourceStorage.controlCells, allowance] <;> omega
+        simp [SourceStorage.cells, SourceStorage.controlCells, allowance]
+      omega
   | awaiting machine request =>
       simp only [Reification.timedStep, Reification.terminal, Bool.false_eq_true, ↓reduceIte,
         Reification.perform, Reification.action, transition, PMF.mem_support_map_iff] at h
@@ -93,7 +96,8 @@ theorem step_bound (stateSize : State → Nat) (code : Code) (oracle : BitOracle
       cases remaining <;>
         simp [Reification.timedStep, Reification.terminal, Reification.perform,
           Reification.action, transition] at h <;> subst next <;>
-        simp [SourceStorage.cells, SourceStorage.controlCells, allowance, Machine.Tape.cells_write] <;> omega
+        simp [SourceStorage.cells, SourceStorage.controlCells, allowance, Machine.Tape.cells_write]
+      omega
   | advancing machine remaining tape =>
       simp [Reification.timedStep, Reification.terminal, Reification.perform,
         Reification.action, transition] at h

@@ -33,7 +33,7 @@ theorem pc_step (program : Program) (start target : ResponseHandoff.Control)
   | rewinding key buffer =>
       cases ht : buffer.left <;> simp [step, ResponseHandoff.step, ht] at h <;> subst target <;> simp [responderPc]
   | authenticating key c =>
-      simp only [step, ResponseHandoff.step, PMF.mem_support_map_iff] at h
+      simp only [step, PMF.mem_support_map_iff] at h
       obtain ⟨next, hn, he⟩ := h
       subst target
       have hp := Machine.pc_le_of_support _ c next hn

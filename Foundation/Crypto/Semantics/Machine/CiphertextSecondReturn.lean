@@ -44,8 +44,7 @@ theorem runs (before field : List (Option Bool)) (first second : List Bool)
     obtain ⟨target,used,bound,run,halt,_,out⟩ :=
       advanceRun.followedBy_equivalent returnRun returnEntry (Nat.zero_le _) rfl advanceHalt returnHalt
     refine ⟨target,used,?_,run,halt,?_⟩
-    · change used ≤ 100*first.length+150
-      rw [hWidth] at hc
+    · rw [hWidth] at hc
       change b ≤ a+(4*first.length+2)+1 at hb
       omega
     · exact out.bits.symm.trans bits

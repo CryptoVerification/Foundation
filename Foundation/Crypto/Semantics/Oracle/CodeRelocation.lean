@@ -13,7 +13,7 @@ set_option backward.isDefEq.respectTransparency false
 
 def native (base : Nat) : Machine.Instruction → Machine.Instruction
   | .jump target => .jump (base + target)
-  | .branch tape blank zero one => .branch tape (base + blank) (base + zero) (base + one)
+  | .branch tape blank onZero onOne => .branch tape (base + blank) (base + onZero) (base + onOne)
   | instruction => instruction
 
 def instruction (base : Nat) : Instruction → Instruction
@@ -67,7 +67,7 @@ theorem native_next (base : Nat) (original : Machine.Instruction) (machine : Mac
     simp [native, Machine.Instruction.next, Machine.Configuration.rebasePc,
       Machine.rebaseStepResult, Machine.Configuration.advance, Machine.Configuration.updateTape,
       Machine.Configuration.tape]
-  all_goals split <;> simp [Machine.Configuration.rebasePc, Nat.add_assoc]
+  all_goals split <;> simp [Nat.add_assoc]
 
 def control (base : Nat) : Control → Control
   | .running machine => .running (machine.rebasePc base)

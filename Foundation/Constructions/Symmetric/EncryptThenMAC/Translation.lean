@@ -12,7 +12,6 @@ namespace Foundation.Symmetric.EncryptThenMAC.Operational
 open CryptoLogic.General Foundation.Logic
 open scoped ENNReal
 universe v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {auth enc mac : K.Machine}

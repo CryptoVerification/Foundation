@@ -8,7 +8,6 @@ interaction with related input witnesses; pointwise replacement alone is
 insufficient. Structural paths can be chosen independently on both sides. -/
 namespace Foundation.Logic.Polygraph
 universe j r v w
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 

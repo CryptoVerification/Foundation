@@ -158,7 +158,8 @@ theorem runs_any (raw : List Bool) :
     (r₁.trans r₂).succ (final_step _ rfl rfl), rfl⟩
   have hs₁ := GuardedCompiler.sourceStorage_le_of_run run₁
   have hInitial : GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length + 2 := by
-    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells] <;> omega
+    cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial, Tape.ofBits, Tape.cells]
+    omega
   simp only [GuardedCompiler.sourceStorage] at hs₁ hInitial
   dsimp only [budget]
   omega

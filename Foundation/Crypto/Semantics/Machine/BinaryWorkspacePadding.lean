@@ -74,18 +74,13 @@ theorem eval_product_padded (columns : List BinaryModularAddition.Column)
 
 /-- The same padded workspace supports the full native power code. -/
 theorem eval_power_padded (columns : List BinaryModularAddition.Column)
-    (_hNonempty : columns ≠ [])
     (hOne : 1 < Binary.value (columns.map Prod.snd))
-    (hOperand : Binary.value (columns.map fun c => c.1.1) < Binary.value (columns.map Prod.snd))
     (hModWidth : Binary.value (columns.map Prod.snd) < 2 ^ columns.length) :
     evalWithin BinaryPowerProgram.program (BinaryModularAddition.interleave (pad columns))
       (BinaryPowerProgram.budget (BinaryModularAddition.interleave (pad columns)).length) =
       PMF.pure (some (Binary.encode columns.length
         (Binary.value (columns.map fun c => c.1.1) ^ Binary.value (columns.map fun c => c.1.2) %
           Binary.value (columns.map Prod.snd)) ++ [false])) := by
-  have hOperandPad : Binary.value ((pad columns).map fun c => c.1.1) <
-      Binary.value ((pad columns).map Prod.snd) := by
-    simpa only [pad_operand, pad_modulus, value_append_zero] using hOperand
   have hOnePad : 1 < Binary.value ((pad columns).map Prod.snd) := by
     simpa only [pad_modulus, value_append_zero] using hOne
   have hRoom := room columns hModWidth
@@ -94,7 +89,7 @@ theorem eval_power_padded (columns : List BinaryModularAddition.Column)
       2 ^ columns.length :=
     (Nat.mod_lt _ (by omega)).trans hModWidth
   have h := BinaryPowerProgramSemantics.eval_power_encoded (pad columns)
-    (by simp [pad]) hOnePad hOperandPad hRoom
+    (by simp [pad]) hOnePad hRoom
   simpa only [pad_length, pad_operand, pad_multiplier, pad_modulus, value_append_zero,
     encode_succ _ _ hResult] using h
 

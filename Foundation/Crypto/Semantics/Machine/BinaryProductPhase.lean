@@ -357,7 +357,7 @@ theorem runs_from_split (gather kernel : Program) (columns : List Column)
           exact Tape.Equivalent.refl _
   have hLength : leading.length ≤ 5 * columns.length := by
     have h := congrArg List.length hMatrix
-    simp [matrix, row, List.length_flatMap, Nat.mul_comm] at h
+    simp [matrix, row, List.length_flatMap] at h
     omega
   exact runs_after_rewind gather kernel columns request result saved gatherSteps kernelBudget
     _ rewound (2 * leading.length + 4) (by omega)

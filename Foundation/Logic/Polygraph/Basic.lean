@@ -6,7 +6,6 @@ expressions have not been quotiented by the laws of a strict 2-category. -/
 namespace Foundation.Logic.Polygraph
 
 universe j r
-set_option linter.checkUnivs false
 
 namespace Context
 

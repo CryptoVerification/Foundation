@@ -80,7 +80,7 @@ theorem responder_length (c : ResponseHandoff.Control) :
       have hk := Machine.ConfigurationEncoding.tape_length_le key
       have hc := Machine.ConfigurationEncoding.configuration_length_le c
       simp only [responder, FiniteBitEncoding.retract_encode_length, responderPack, responderFields,
-        FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
+        FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, tape, native, responderPc, PrivacyStorage.responderCells]
       omega
 
@@ -167,7 +167,7 @@ theorem control_length (c : PrivacyMachine.Control) :
       have hk := Machine.ConfigurationEncoding.tape_length_le key
       have hc := Machine.ConfigurationEncoding.configuration_length_le c
       simp only [control, FiniteBitEncoding.retract_encode_length, controlPack, controlFields,
-        FiniteBitEncoding.sum_encode_inl_length, FiniteBitEncoding.sum_encode_inr_length,
+        FiniteBitEncoding.sum_encode_inr_length,
         FiniteBitEncoding.prod_encode_length, bits, FiniteBitEncoding.bitstring, id_eq,
         tape, native, source, pc, PrivacyStorage.controlCells]
       omega

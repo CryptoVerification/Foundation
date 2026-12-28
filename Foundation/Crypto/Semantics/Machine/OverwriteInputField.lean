@@ -72,7 +72,9 @@ theorem runs (beforeInput beforeOutput : List (Option Bool))
         simp [finish, List.reverse_cons, List.map_append, List.append_assoc]
       have whole := prefixRun.trans (ih _ _ _ lengths)
       rw [finalEq] at whole
-      convert whole using 1 <;> simp only [first, List.length_cons] <;> omega
+      convert whole using 1
+      simp only [List.length_cons]
+      omega
 
 theorem no_randomBit (tape : TapeId) : Instruction.randomBit tape ∉ program := by simp [program]
 

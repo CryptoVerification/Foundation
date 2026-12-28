@@ -122,10 +122,7 @@ The three high zero bits are written by the preparation code, then the
 ordinary power evaluator runs on the same tape. The high output bit is
 still present and must be erased by a subsequent native strip invocation. -/
 theorem eval_power_padded (columns : List BinaryModularAddition.Column)
-    (hNonempty : columns ≠ [])
     (hOne : 1 < Binary.value (columns.map Prod.snd))
-    (hOperand : Binary.value (columns.map fun c => c.1.1) <
-      Binary.value (columns.map Prod.snd))
     (hModWidth : Binary.value (columns.map Prod.snd) < 2 ^ columns.length) :
     let raw := BinaryModularAddition.interleave columns
     evalWithin program raw (budget raw.length) =
@@ -143,7 +140,7 @@ theorem eval_power_padded (columns : List BinaryModularAddition.Column)
   have hPadded : BinaryModularAddition.interleave
       (BinaryWorkspacePadding.pad columns) = raw ++ [false, false, false] := by
     simp [raw]
-  have hCore := BinaryWorkspacePadding.eval_power_padded columns hNonempty hOne hOperand hModWidth
+  have hCore := BinaryWorkspacePadding.eval_power_padded columns hOne hModWidth
   rw [hPadded] at hCore
   have hLen : (raw ++ [false, false, false]).length = raw.length + 3 := by simp
   rw [hLen] at hCore

@@ -46,10 +46,10 @@ theorem power_value (modulus operand : Nat) (bits : List Bool) :
           _ = _ := by rw [pow_mul, pow_two]
       cases bit with
       | false =>
-          simp [power, step, ih, Binary.value, hDouble, Nat.mul_mod, Nat.mod_mod]
+          simp [power, step, ih, Binary.value, hDouble, Nat.mul_mod]
       | true =>
           simp [power, step, ih, Binary.value, pow_add, hDouble,
-            Nat.mul_mod, Nat.mod_mod]
+            Nat.mul_mod]
           congr 1
           ring
 
@@ -58,7 +58,6 @@ establish the square-and-multiply numerical update. -/
 theorem outputs_value (columns : List Column) (bit : Bool)
     (doubleBits addBits : List Bool)
     (hDoubleLength : doubleBits.length = columns.length)
-    (hAddLength : addBits.length = columns.length)
     (hDouble : evalWithin BinaryProductProgram.program
       (BinarySquareGather.request (consume columns.reverse).reverse)
       (BinaryProductProgram.budget (BinarySquareGather.request (consume columns.reverse).reverse).length) = PMF.pure (some doubleBits))
@@ -67,7 +66,6 @@ theorem outputs_value (columns : List Column) (bit : Bool)
       (BinaryPowerPhase.conditionalKernelBudget bit
         (BinaryPowerPhase.conditionalRequest bit (replaceAccumulator (consume columns.reverse).reverse doubleBits)).length) = PMF.pure (some addBits))
     (hResidue : Binary.value (columns.map Column.accumulator) < Binary.value (columns.map Column.modulus))
-    (hOperand : Binary.value (columns.map Column.operand) < Binary.value (columns.map Column.modulus))
     (hRoom : 2 * Binary.value (columns.map Column.modulus) ≤ 2 ^ columns.length) :
     Binary.value addBits = step
       (Binary.value (columns.map Column.modulus)) (Binary.value (columns.map Column.operand))
@@ -125,7 +123,6 @@ theorem outputs_value (columns : List Column) (bit : Bool)
 theorem iteration_correct (columns : List Column) (saved : List (Option Bool)) (bit : Bool)
     (hSelected : selected columns.reverse = some bit)
     (hResidue : Binary.value (columns.map Column.accumulator) < Binary.value (columns.map Column.modulus))
-    (hOperand : Binary.value (columns.map Column.operand) < Binary.value (columns.map Column.modulus))
     (hRoom : 2 * Binary.value (columns.map Column.modulus) ≤ 2 ^ columns.length) :
     ∃ (nextColumns : List Column) (nextSaved : List (Option Bool))
       (target : Configuration) (used : Nat),
@@ -165,15 +162,14 @@ theorem iteration_correct (columns : List Column) (saved : List (Option Bool)) (
   · rw [remMap]
     exact consumed_remaining columns bit hSelected
   · rw [accMap]
-    exact outputs_value columns bit doubleBits addBits hDoubleLength hAddLength hDouble hAdd
-      hResidue hOperand hRoom
+    exact outputs_value columns bit doubleBits addBits hDoubleLength hDouble hAdd
+      hResidue hRoom
 
 /-- Complete numerical correctness follows the same physical program trace
 as the all-input stopping proof. The mathematical induction consumes the
 stored pending flags; it introduces no extra arithmetic machine instruction. -/
 theorem runs_correct (columns : List Column) (saved : List (Option Bool))
     (hResidue : Binary.value (columns.map Column.accumulator) < Binary.value (columns.map Column.modulus))
-    (hOperand : Binary.value (columns.map Column.operand) < Binary.value (columns.map Column.modulus))
     (hRoom : 2 * Binary.value (columns.map Column.modulus) ≤ 2 ^ columns.length) :
     ∃ (finalColumns : List Column) (finalSaved : List (Option Bool))
       (target : Configuration) (used : Nat),
@@ -189,7 +185,6 @@ theorem runs_correct (columns : List Column) (saved : List (Option Bool))
   have main (count : Nat) : ∀ (columns : List Column) (saved : List (Option Bool)),
       pendingCount columns = count →
       Binary.value (columns.map Column.accumulator) < Binary.value (columns.map Column.modulus) →
-      Binary.value (columns.map Column.operand) < Binary.value (columns.map Column.modulus) →
       2 * Binary.value (columns.map Column.modulus) ≤ 2 ^ columns.length →
       ∃ (finalColumns : List Column) (finalSaved : List (Option Bool))
         (target : Configuration) (used : Nat),
@@ -204,7 +199,7 @@ theorem runs_correct (columns : List Column) (saved : List (Option Bool))
           (Binary.value (columns.map Column.accumulator)) (remainingBits columns) := by
     induction count using Nat.strong_induction_on with
     | h count ih =>
-        intro columns saved hCount hResidue hOperand hRoom
+        intro columns saved hCount hResidue hRoom
         cases hSelected : selected columns.reverse with
         | none =>
             have hZero : pendingCount columns = 0 := by
@@ -227,16 +222,15 @@ theorem runs_correct (columns : List Column) (saved : List (Option Bool))
               simp [hSelected] at hNone
             obtain ⟨nextColumns, nextSaved, middle, firstTime, hWidth, hPending, hFirst,
               firstRun, middleLayout, hMod, hOp, hRemaining, hAcc⟩ :=
-              iteration_correct columns saved bit hSelected hResidue hOperand hRoom
+              iteration_correct columns saved bit hSelected hResidue hRoom
             have hLess : pendingCount nextColumns < count := by omega
             have hNextResidue : Binary.value (nextColumns.map Column.accumulator) <
                 Binary.value (nextColumns.map Column.modulus) := by
               rw [hMod, hAcc]
-              cases bit <;> simp only [step, Bool.false_eq_true, Bool.true_eq, ite_false, ite_true] <;> exact Nat.mod_lt _ (by omega)
+              cases bit <;> simp only [step, Bool.false_eq_true, ite_false, ite_true] <;> exact Nat.mod_lt _ (by omega)
             obtain ⟨finalColumns, finalSaved, canonical, lastTime, hFinalWidth,
               hLast, lastRun, hHalt, hInput, hOutput, hValue⟩ := ih _ hLess nextColumns nextSaved rfl
-                hNextResidue (by simpa only [hMod, hOp] using hOperand)
-                (by simpa only [hMod, hWidth] using hRoom)
+                hNextResidue (by simpa only [hMod, hWidth] using hRoom)
             obtain ⟨target, actualLast, targetLayout⟩ := lastRun.exists_equivalent middleLayout.symm
             refine ⟨finalColumns, finalSaved, target, firstTime + lastTime,
               hFinalWidth.trans hWidth, ?_, firstRun.trans actualLast, ?_, ?_, ?_, ?_⟩
@@ -255,6 +249,6 @@ theorem runs_correct (columns : List Column) (saved : List (Option Bool))
             · exact targetLayout.2.2.2.symm.trans hOutput
             · rw [hValue, hRemaining, finishValue_append]
               simp only [finishValue, hMod, hOp, hAcc]
-  exact main _ columns saved rfl hResidue hOperand hRoom
+  exact main _ columns saved rfl hResidue hRoom
 
 end Machine.BinaryPowerSemantics

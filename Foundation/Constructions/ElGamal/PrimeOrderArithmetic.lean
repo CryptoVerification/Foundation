@@ -212,8 +212,8 @@ theorem rawMultiply_correct (n : Nat) (x : Domain n)
       PMF.pure (some ((elementCode n x).encode ((embed n x).params.mul a b))) := by
   dsimp only
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a b
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _
   have hb : b.val.val.val < C.modulus := ZMod.val_lt _
@@ -249,8 +249,8 @@ theorem framedMultiply_run (n : Nat) (x : Domain n)
         (elementCode n x).encode ((embed n x).params.mul a b) := by
   dsimp only
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a b
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _
   have hb : b.val.val.val < C.modulus := ZMod.val_lt _
@@ -327,8 +327,8 @@ theorem framedMultiply_eval_at_budget (n : Nat) (x : Domain n)
         PMF.pure (some ((elementCode n x).encode ((embed n x).params.mul a b))) := by
   dsimp only
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a b
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _
   have hb : b.val.val.val < C.modulus := ZMod.val_lt _
@@ -404,8 +404,8 @@ theorem framedMultiply_eval_at_rawBudget (n : Nat) (x : Domain n)
       (Machine.FramedProductMultiply.rawBudget raw.length) =
         PMF.pure (some ((elementCode n x).encode ((embed n x).params.mul a b))) := by
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a b
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _
   have hb : b.val.val.val < C.modulus := ZMod.val_lt _
@@ -462,8 +462,8 @@ theorem framedSafeMultiply_eval (n : Nat) (x : Domain n)
         PMF.pure (some ((elementCode n x).encode
           ((embed n x).params.mul a b))) := by
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a b
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _
   have hb : b.val.val.val < C.modulus := ZMod.val_lt _
@@ -521,8 +521,8 @@ theorem rawPower_correct (n : Nat) (x : Domain n)
       PMF.pure (some ((elementCode n x).encode ((embed n x).params.power a s))) := by
   dsimp only
   let C := x.down
-  haveI : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
-  haveI : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
+  have : Fact C.modulus.Prime := ⟨C.modulus_prime⟩
+  have : NeZero C.modulus := ⟨C.modulus_prime.ne_zero⟩
   change C.parameters.Element at a
   change C.parameters.Scalar at s
   have ha : a.val.val.val < C.modulus := ZMod.val_lt _

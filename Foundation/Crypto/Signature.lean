@@ -8,9 +8,10 @@ namespace Crypto
 open CryptoLogic.General
 
 universe u v a b
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
+-- Interpreted goals and their execution resources have independent universes.
+set_option linter.checkUnivs false in
 structure Signature {K : CodeSystem} (L : Language.{a, b} K) where
   interpret : ∀ X, SecurityObject.{u, v} K (L.machine X)
   unary : ∀ {X Y}, L.Unary X Y → CertifiedReduction (interpret X) (interpret Y)

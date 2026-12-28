@@ -106,7 +106,8 @@ theorem loop_any (input output : Tape) :
             cases rest with
             | nil => simp [nextOutput, Tape.moveLeft, hLeft]
             | cons another rest =>
-                cases rest <;> simp [nextOutput, Tape.moveLeft, hLeft] <;> omega
+                cases rest <;> simp [nextOutput, Tape.moveLeft, hLeft]
+                omega
           have hUsed : 7 + (7 * (nextOutput.left.length + 1) + 3) ≤
               7 * (output.left.length + 1) + 3 := by omega
           have hBudget : 7 * (output.left.length + 1) + 3 =
@@ -130,7 +131,8 @@ decreasing_by
       cases rest with
       | nil => simp_all [Tape.moveLeft]
       | cons head tail =>
-          cases tail <;> simp_all [Tape.moveLeft] <;> omega
+          cases tail <;> simp_all [Tape.moveLeft]
+          omega
 
 /-- The entire fixed code stops on all finite retained tapes. -/
 theorem runs_any (input output : Tape) :

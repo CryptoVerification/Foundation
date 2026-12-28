@@ -50,7 +50,7 @@ theorem key_of_tape (G : Generator) (n : Nat) (machine : Configuration) (bits : 
     (h : machine.outputTape = ResponseExport.endTape bits.toList) : key G n machine = bits := by
   have ht : machine.outputBits = bits.toList := by
     rw [Configuration.outputBits, h]
-    simp [ResponseExport.endTape, Tape.bits, List.filterMap_map, Function.comp_def]
+    simp [ResponseExport.endTape, Tape.bits, List.filterMap_map]
   funext index
   simp [key, PrivateBitGeneration.read, ht, Bits.toList]
 
@@ -226,8 +226,8 @@ theorem implements (n : Nat) (input : Unit) :
 
 /-- A real finite generator implementation obtained from the native sampler
 and expander contracts. The output retains the entire physical final state. -/
-noncomputable def physical : ProjectedGeneratedBlockMask.PRG.PhysicalImplementation G where
-  Input := fun _ => Unit
+noncomputable def physical :
+    ProjectedGeneratedBlockMask.PRG.PhysicalImplementation G (fun _ => Unit) where
   Output := fun _ => Configuration
   code := OneTimePad.keygen.followedBy E.code
   execution := fun n => (E.assembled n).execution
@@ -235,7 +235,8 @@ noncomputable def physical : ProjectedGeneratedBlockMask.PRG.PhysicalImplementat
   exports := E.exports
   implements := E.implements
 
-noncomputable def projected : ProjectedGeneratedBlockMask.PRG.Implementation G := E.physical.projected
+noncomputable def projected :
+    ProjectedGeneratedBlockMask.PRG.Implementation G (fun _ => Unit) := E.physical.projected
 
 theorem projected_code : E.projected.code = OneTimePad.keygen.followedBy E.code := rfl
 

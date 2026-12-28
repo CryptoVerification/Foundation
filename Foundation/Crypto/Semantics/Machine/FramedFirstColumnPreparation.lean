@@ -298,7 +298,8 @@ theorem runs_any_suffix (raw : List Bool) :
   have hInitialStorage :
       GuardedCompiler.sourceStorage (Configuration.initial raw) ≤ raw.length + 2 := by
     cases raw <;> simp [GuardedCompiler.sourceStorage, Configuration.initial,
-      Tape.ofBits, Tape.cells] <;> omega
+      Tape.ofBits, Tape.cells]
+    omega
   have hStorage1 := GuardedCompiler.sourceStorage_le_of_run run1
   have hOutput1 : prepared.outputTape.left.length ≤ prepared.outputTape.cells := by
     simp [Tape.cells]

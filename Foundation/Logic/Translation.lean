@@ -6,7 +6,6 @@ derived rules, including rules with zero or more than two premises. -/
 namespace Foundation.Logic
 
 universe j r k s l q v
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Context

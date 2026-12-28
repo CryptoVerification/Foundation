@@ -66,7 +66,8 @@ theorem local_bound {State : Type u} (stateSize : State → Nat)
         simp [step, boundary, Reification.timedStep, Reification.terminal,
           Reification.perform, Reification.action, transition] at h <;> subst next <;>
         simp [phase, ConfigurationEncoding.pc, SourceStorage.cells, SourceStorage.controlCells,
-          Tape.cells_write] <;> omega
+          Tape.cells_write]
+      omega
   | advancing machine remaining tape =>
       simp [step, boundary, Reification.timedStep, Reification.terminal,
         Reification.perform, Reification.action, transition] at h

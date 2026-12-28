@@ -30,7 +30,10 @@ def packet : FiniteBitEncoding ResponsePacket.Control where
 theorem packet_length_le (c : ResponsePacket.Control) :
     (packet.encode c).length ≤ 6 * ControllerStorage.packetCells c + 8 := by
   cases c with
-  | start response => cases response <;> simp [packet, packetFields, FiniteBitEncoding.sum, optionalBits, ControllerStorage.packetCells] <;> omega
+  | start response =>
+      cases response <;>
+        simp [packet, packetFields, FiniteBitEncoding.sum, optionalBits, ControllerStorage.packetCells]
+      omega
   | writing rest store =>
       have ht := ConfigurationEncoding.tape_length_le store
       simp only [packet, packetFields, FiniteBitEncoding.sum_encode_inr_length,

@@ -4,13 +4,21 @@
 
 `python3 scripts/verify.py --quick` は、import の境界、[基本操作](../Foundation/Examples/Start.lean)、[プログラムの出力例](../Foundation/Examples/Trace.lean)、README の Lean コードを検査します。初回は `--fetch-cache` を追加できます。このときは入門例から import をたどり、必要な mathlib モジュールとその依存分だけを要求します。結果は `.lake/quick/status.json` に保存され、全体の監査結果と区別できます。
 
+macOS の `--fetch-cache` は、固定した mathlib の `Cache.Main` を Lean で直接実行します。これにより、macOS の最低対応バージョンが異なる静的ライブラリをリンクせずに済みます。Linux では `lake exe cache get` を使います。どちらも同じモジュールを取得します。
+
 ## ライブラリ全体の検証
 
 ```sh
 LEAN_NUM_THREADS=1 nix develop --no-update-lock-file .#default -c python3 scripts/verify.py --fetch-cache
 ```
 
-この例は 1 スレッドで実行します。キャッシュ取得済みの環境では `--fetch-cache` を省けます。[検査スクリプト](../scripts/verify.py) は Lean と Lake が使う Lean の版、固定ファイルのハッシュ、パッケージのリビジョンと作業ツリーを確認します。検査中に依存先の版を更新しません。[CI](../.github/workflows/lean.yml) は PR と `main` への push ごとに実行します。空き容量の少ない GitHub ホストの一時 VM でのみ、未使用の SDK を片付けます。
+この例は 1 スレッドで実行します。キャッシュ取得済みの環境では `--fetch-cache` を省けます。[検査スクリプト](../scripts/verify.py) は Lean と Lake が使う Lean の版、固定ファイルのハッシュ、パッケージのリビジョンと作業ツリーを確認します。検査中に依存先の版を更新しません。[CI](../.github/workflows/lean.yml) は PR と `main` への push ごとに実行します。GitHub ホストの一時 Linux VM では [Nix をシングルユーザーで導入](https://github.com/cachix/install-nix-action#install-nix-in-single-user-mode)し、ビルド専用のシステムユーザーを作成しません。空き容量の少ない GitHub ホストの一時 VM でのみ、未使用の SDK を片付けます。
+
+簡易検査と全体検査はどちらも `lake --wfail build` を使います。初回のビルドでも、キャッシュからメッセージを再表示したときでも、警告があれば検査は失敗します。`#check` や `#eval` の情報出力は許可します。
+
+型の階層に関する `linter.checkUnivs` には、一部の構造体だけに適用する例外があります。たとえば [`Presentation`](../Foundation/Logic/Presentation.lean) は、判断と規則をそれぞれ独立した宇宙に置けます。構造体全体の型には両者の最大値が現れますが、各フィールドではこの区別が必要です。例外は `set_option … in` で該当の宣言だけに限定しています。
+
+全体検査は次の順に進みます。
 
 1. [失敗例のテスト](../scripts/test_audit.py) で、未完成の証明、未定義の対象、追加公理、重複、対象名の取り違え、不完全な出力などを確実に検出できるか確認します。
 2. Lean のパーサで import を読み、[標準入口](../Foundation.lean) と [全機能](../Foundation/All.lean)、[使用例](../Foundation/Examples.lean) の依存関係を検査します。すべてのライブラリモジュールが全機能から、すべての例が使用例の入口から到達可能であることを個別に確認します。たとえば `Foundation.Symmetric` の下で公開する方式は、`Foundation.All` が別の経路から読み込んでいても `Foundation.Symmetric` 単体で到達できる必要があります。[各層の依存規則](architecture.md) も検査します。標準入口をビルドしたら、[README](../README.md) の各 `lean` コードブロックを個別のファイルとして保存し、警告もエラーとしてコンパイルします。[追加ビルド対象](additional-build-targets.txt) のビルドでは各モジュールの実行例や `#guard` も検査します。

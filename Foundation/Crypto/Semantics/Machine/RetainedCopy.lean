@@ -9,7 +9,6 @@ namespace Machine.RetainedCopy
 open Machine Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
-set_option linter.unusedSimpArgs false
 
 def code : Program :=
   [.branch .input 8 1 3,

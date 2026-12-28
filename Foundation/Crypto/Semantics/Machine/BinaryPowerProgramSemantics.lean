@@ -15,7 +15,6 @@ part of `BinaryPowerProgram.program`; this theorem is its evaluator law. -/
 theorem eval_power_encoded (columns : List BinaryModularAddition.Column)
     (hNonempty : columns ≠ [])
     (hOne : 1 < Binary.value (columns.map Prod.snd))
-    (hOperand : Binary.value (columns.map fun c => c.1.1) < Binary.value (columns.map Prod.snd))
     (hRoom : 2 * Binary.value (columns.map Prod.snd) ≤ 2 ^ columns.length) :
     evalWithin BinaryPowerProgram.program (BinaryModularAddition.interleave columns)
       (BinaryPowerProgram.budget (BinaryModularAddition.interleave columns).length) =
@@ -58,7 +57,6 @@ theorem eval_power_encoded (columns : List BinaryModularAddition.Column)
     loopRun, hLoopHalt, hLoopInput, hLoopOutput, hValue⟩ :=
     BinaryPowerSemantics.runs_correct seeded (input.reverse.map some)
       (by rw [hAcc, hMod]; exact hOne)
-      (by simpa only [hOp, hMod] using hOperand)
       (by simpa only [hMod, hWidth] using hRoom)
   obtain ⟨target, used, hUsed, native, hHalt, hOutput, _⟩ :=
     BinaryPowerProgram.runs_from_components BinaryPowerLoop.program BinaryPowerLoop.entry_in_range

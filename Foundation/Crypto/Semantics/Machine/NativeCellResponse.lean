@@ -66,7 +66,7 @@ theorem semantics :
         (fun result => (P.procedure.execution.exit argument result).outputBits) := by
   change (((certified P argument cap hValid).semantics ()).bind _).map _ = _
   simp only [delivery, CellResponseExport.procedure, TimedExecution.Procedure.reindex,
-    TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map, PMF.pure_bind, Function.comp_def]
+    TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map, Function.comp_def]
   change ((certified P argument cap hValid).semantics ()).map (fun result => result.val.outputBits) = _
   have h := congrArg (fun distribution => distribution.map Configuration.outputBits)
     (((body P).reindex (fun _ : Unit => argument)).certify_semantics
@@ -85,7 +85,7 @@ theorem costed :
         (fun result => (result.1.outputBits, result.2 + (3 * result.1.outputBits.length + 4))) := by
   change (((certified P argument cap hValid).costed ()).bind _).map _ = _
   simp only [delivery, CellResponseExport.procedure, TimedExecution.Procedure.reindex,
-    TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map, PMF.pure_bind, Function.comp_def]
+    TimedExecution.Procedure.ofFixed, PMF.map_bind, PMF.pure_map, Function.comp_def]
   change ((certified P argument cap hValid).costed ()).map
     (fun result => (result.1.val.outputBits, result.2 + (3 * result.1.val.outputBits.length + 4))) = _
   have h := congrArg (fun distribution => distribution.map

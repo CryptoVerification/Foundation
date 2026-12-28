@@ -566,10 +566,10 @@ theorem rejects_short (beforeInput beforeOutput : List (Option Bool))
 private instance rawWidthDecidable (raw : List Bool) (width : Nat) :
     Decidable (∃ field tail, FiniteBitEncoding.undelimit raw = some (field, tail) ∧ field.length = width) := by
   cases hParse : FiniteBitEncoding.undelimit raw with
-  | none => exact isFalse (by simp [hParse])
+  | none => exact isFalse (by simp)
   | some pair =>
       rcases pair with ⟨field, tail⟩
-      exact decidable_of_iff (field.length = width) (by simp [hParse])
+      exact decidable_of_iff (field.length = width) (by simp)
 
 private def matchesWidth (raw : List Bool) (width : Nat) : Prop :=
   ∃ field tail, FiniteBitEncoding.undelimit raw = some (field, tail) ∧ field.length = width

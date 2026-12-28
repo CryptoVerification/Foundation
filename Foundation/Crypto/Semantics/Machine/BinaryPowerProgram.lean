@@ -49,7 +49,7 @@ private theorem initialization_layout (loop : Program) : programWithLoop loop = 
       loop.swapTapes.asSubroutine seedExit (loopExit loop) ++
       BinaryProductFinalization.program.swapTapes.asSubroutine (loopExit loop) (finishExit loop) ++ [.halt]) 120 := by
   simp only [programWithLoop, Program.withSubroutine, beforeFinish_length]
-  simp [beforeFinish, beforeLoop, initialization, Program.withSubroutine, List.append_assoc]
+  simp [beforeFinish, beforeLoop, initialization, List.append_assoc]
 
 private theorem seed_layout (loop : Program) : programWithLoop loop = Program.withSubroutine initialization
     BinaryPowerSeed.program.swapTapes

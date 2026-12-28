@@ -84,8 +84,7 @@ theorem runs_with_layout (columns : List Column) (saved : List (Option Bool)) :
     | nil =>
         refine ⟨rfl, fun _ => rfl, ?_⟩
         intro index
-        simpa [Tape.ofBits, Tape.moveRight] using
-          (Tape.blank_padding_equivalent [none] 1).2.2 index |>.symm
+        simp [Tape.ofBits, Tape.moveRight]
     | cons bit rest =>
         refine ⟨rfl, fun _ => rfl, ?_⟩
         intro index

@@ -52,7 +52,9 @@ private theorem saved_rewind_run (output : Tape) (before : List (Option Bool))
       simp [savedRewindFinish, List.reverse_cons, List.map_append, List.append_assoc]
     have result := (((RunsFor.zero _).succ one).succ two).trans (ih (some bit) (current::right))
     rw [same] at result
-    convert result using 1 <;> simp [List.length_cons] <;> omega
+    convert result using 1
+    simp [List.length_cons]
+    omega
 
 /-- Rewind one real bit block without crossing the blank protecting the
 caller prefix. In particular, a saved width counter is not read or erased.

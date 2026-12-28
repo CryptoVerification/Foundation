@@ -13,7 +13,6 @@ open Foundation.Logic.Polygraph (Cell)
 
 universe u v a b p
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L} {S : Signature.{u, v} L}

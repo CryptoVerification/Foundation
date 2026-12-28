@@ -17,7 +17,7 @@ theorem length (bits : List Bool) : (actions bits).length = 3 * bits.length + 1 
   have hf : (forward bits).length = 2 * bits.length := by
     induction bits with
     | nil => rfl
-    | cons bit bits ih => simp [forward, ih, Nat.mul_add]; omega
+    | cons bit bits ih => simp [forward, Nat.mul_add]; omega
   simp [actions, hf]
   omega
 

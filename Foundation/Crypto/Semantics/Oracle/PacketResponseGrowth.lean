@@ -78,7 +78,7 @@ theorem step_bound (start next : PacketResponseSource.Control Component State Sa
           subst next
           obtain ⟨hs, hp⟩ := hReady component retained packet hr
           have ht := ControllerExtent.trace_length trace
-          simp only [size, increment, ControllerExtent.traceExtent, List.length_cons,
+          simp only [size, increment, ControllerExtent.traceExtent,
             NativePacketService.Resources.size, NativePacketService.Resources.pc,
             NativePacketService.Resources.extent, Tape.cells, List.length_nil]
           omega

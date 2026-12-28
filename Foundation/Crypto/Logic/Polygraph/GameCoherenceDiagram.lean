@@ -10,7 +10,6 @@ namespace CryptoLogic.Polygraph.Experiment.GameCoherence.DiagramBridge
 open Foundation.Logic Foundation.Logic.Polygraph
 open Foundation.Probability
 set_option backward.isDefEq.respectTransparency false
-set_option linter.checkUnivs false
 noncomputable section
 
 structure Boundary where
