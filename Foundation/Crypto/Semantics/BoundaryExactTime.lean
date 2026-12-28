@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.BoundaryReachability
+module
 
-/-! Recover an actual first-arrival time from adjacent execution horizons.
+public import Foundation.Crypto.Semantics.BoundaryReachability
+
+/-!
+# Recovering the exact time of a boundary crossing
+
+Recover an actual first-arrival time from adjacent execution horizons.
 At an absorbing boundary, being outside one step before universal arrival
 rules out every earlier arrival. This is independent of a machine encoding
-or a local countdown clock. -/
+or a local countdown clock.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -43,10 +52,11 @@ theorem runToBoundary_joint_of_adjacent (step : State → PMF State)
     (before + 1) (Nat.le_refl _)
   rw [hMarginal, PMF.map_comp]
   conv_lhs => rw [← PMF.bind_pure (runToBoundary step boundary (before + 1) start)]
-  rw [PMF.map, ← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-  congr 1
-  funext result hResult
+  rw [PMF.map]
+  apply Foundation.Probability.bind_congr_of_support
+  intro result hResult
   change PMF.pure result = PMF.pure (result.1, before + 1)
-  rw [← runToBoundary_fixed_time_of_adjacent step boundary start before absorbing active complete result hResult]
+  rw [← runToBoundary_fixed_time_of_adjacent step boundary start before absorbing active
+    complete result hResult]
 
 end Foundation.Probability.TimedExecution

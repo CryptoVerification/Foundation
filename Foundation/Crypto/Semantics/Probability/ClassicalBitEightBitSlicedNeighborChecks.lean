@@ -1,6 +1,15 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitNeighborRows.Row32
+module
 
-/-! All binary neighbor certificates; the import chain keeps row builds serial. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitNeighborRows.Row32
+
+/-!
+# Binary neighbor certificates
+
+The imports keep row builds serial.
+-/
+
+public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.EightBitTable
 
 theorem neighbors_checked (a b c : Fin 33) (hab : a.val ≤ b.val) (hbc : b.val ≤ c.val)

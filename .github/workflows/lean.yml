@@ -37,10 +37,10 @@ jobs:
         id: checkout
         shell: bash
         env:
-          LEAN_KEY: lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'flake.lock', 'flake.nix') }}
+          PROJECT_PREFIX: foundation-v1-lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'flake.lock', 'flake.nix') }}
         run: |
           mkdir -p .lake/verification
-          echo "lean-key=$LEAN_KEY" >> "$GITHUB_OUTPUT"
+          echo "project-prefix=$PROJECT_PREFIX" >> "$GITHUB_OUTPUT"
           {
             git rev-parse HEAD
             sha256sum lean-toolchain lakefile.toml lake-manifest.json flake.nix flake.lock
@@ -56,24 +56,27 @@ jobs:
           # Use system UIDs on hosted Ubuntu so the daemon can build in its sandbox.
           NIX_FIRST_BUILD_UID: ${{ runner.environment == 'github-hosted' && runner.os == 'Linux' && '500' || '' }}
       - name: Restore toolchain and mathlib archives for the locked versions
+        id: dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.elan/toolchains
             ~/.cache/mathlib
-          key: ${{ steps.checkout.outputs.lean-key }}
+          # A change to the test driver or linter settings leaves these archives valid.
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
       - name: Restore the last verified Foundation build for these dependencies
         id: project
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.PROJECT_OUTPUTS }}
-          key: foundation-v1-${{ steps.checkout.outputs.lean-key }}-${{ hashFiles('Foundation.lean', 'Foundation/**/*.lean') }}
-          restore-keys: foundation-v1-${{ steps.checkout.outputs.lean-key }}-
+          key: ${{ steps.checkout.outputs.project-prefix }}-${{ hashFiles('Foundation.lean', 'Foundation/**/*.lean') }}
+          restore-keys: ${{ steps.checkout.outputs.project-prefix }}-
       # Always run Lake and the independent audits, including on exact cache hits.
       - name: Check imports, executable examples and axioms
         timeout-minutes: 320
         shell: bash
         env:
+          LEAN_ARCHIVES: ${{ steps.dependencies.outputs.cache-hit == 'true' && 'hit' || 'miss' }}
           FOUNDATION_CACHE: ${{ steps.project.outputs.cache-hit == 'true' && 'exact' || steps.project.outputs.cache-matched-key && 'partial' || 'cold' }}
         run: |
           set -o pipefail

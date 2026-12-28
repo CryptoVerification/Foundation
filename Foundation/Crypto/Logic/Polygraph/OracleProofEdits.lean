@@ -1,16 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.RandomOracleFinite
-import Foundation.Crypto.Semantics.Oracle.Composition
+module
 
-/-! A restricted edit language for adaptive oracle proofs with signing history.
+public import Foundation.Oracle.Composition
+public import Foundation.Oracle.RandomOracle.Finite
+
+/-!
+# Editing proofs of adaptive oracle interactions
+
+A restricted edit language for adaptive oracle proofs with signing history.
 There is no constructor accepting an arbitrary semantic equality. History
 updates and membership tests are explicit syntax. Their interpreter compiles
 to the existing oracle syntax and retains the result, final signing history,
 actual cache and full request/response trace. Repeated-query substitution
 keeps both calls and both transcript entries; it is not a cost optimization.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 
 variable {Input Tag Result : Type} [DecidableEq Input]
 
@@ -62,7 +69,8 @@ def finish (signed : List Input) (p : Command Input Tag Result) : Program Input 
   (p.compile signed).bind (fun result => .done result.1)
 
 theorem finish_result (p : Command Input Tag Result) (signed : List Input)
-    (world : Oracle Input Tag (RandomOracle.Table Input Tag)) (table : RandomOracle.Table Input Tag) :
+    (world : Oracle Input Tag (RandomOracle.Table Input Tag))
+      (table : RandomOracle.Table Input Tag) :
     ((p.finish signed).run world table).map Outcome.result =
       (p.run world signed table).map (fun out => out.result.1) := by
   simp [finish, Program.run_bind, Program.run, run, PMF.map, Function.comp_def]
@@ -96,7 +104,8 @@ theorem remember_queries (p : Command Input Tag Result) (signed : List Input) {q
   | query request next ih =>
       cases bound with
       | query _ _ q bounds =>
-          exact .query request _ q (fun tag => (next tag).recall_queries request tag signed (bounds tag))
+          exact .query request _ q (fun tag =>
+            (next tag).recall_queries request tag signed (bounds tag))
   | coin next ih =>
       cases bound with
       | coin _ _ bounds => exact .coin _ _ (fun bit => ih bit signed (bounds bit))
@@ -207,7 +216,8 @@ theorem Command.recall_sound (p : Command Input Tag Result)
       rw [same]
       exact congrArg (PMF.map (fun out =>
         { out with trace := (request, answer.2) :: out.trace }))
-        (ih answer.2 signed answer.1 (laws.retains table request answer reachable message tag known))
+        (ih answer.2 signed answer.1 (laws.retains table request answer
+            reachable message tag known))
 
 /-- Finite rule schemata and their syntactic contexts. `freshRecord` has a
 real dependency condition. There is deliberately no semantic generator. -/
@@ -248,7 +258,8 @@ theorem Edit.sound {p q : Command Input Tag Result} (edit : Edit p q)
   induction edit generalizing signed table with
   | refl => rfl
   | symm edit ih => exact (ih signed table).symm
-  | trans first second ihFirst ihSecond => exact (ihFirst signed table).trans (ihSecond signed table)
+  | trans first second ihFirst ihSecond =>
+    exact (ihFirst signed table).trans (ihSecond signed table)
   | recordQuery => rfl
   | freshQuery => rfl
   | freshRecord message other different next =>
@@ -317,7 +328,8 @@ theorem Edit.posterior_square [Fintype Input] [Fintype Tag] [Nonempty Tag]
 theorem Edit.sampling_square [Fintype Input] [Fintype Tag] [Nonempty Tag]
     {p q : Command Input Tag Result} (edit : Edit p q)
     (signed : List Input) (table : RandomOracle.Table Input Tag) :
-    (uniform (Input → Tag)).bind (fun function => p.run (RandomOracle.eager function) signed table) =
+    (uniform (Input → Tag)).bind (fun function =>
+      p.run (RandomOracle.eager function) signed table) =
       q.run RandomOracle.oracle signed table := by
   have projected := congrArg (PMF.map Prod.fst) (edit.posterior_square signed table)
   simpa [PMF.map, Function.comp_def] using projected

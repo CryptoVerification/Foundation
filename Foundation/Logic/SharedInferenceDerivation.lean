@@ -1,8 +1,17 @@
-import Foundation.Logic.SharedInferenceCompilation
+module
 
-/-! Export closed ordinary inference derivations to the same rule-tree
+public import Foundation.Logic.SharedInferenceCompilation
+
+/-!
+# Exporting closed derivations to inference trees
+
+Export closed ordinary inference derivations to the same rule-tree
 interface used by diagram compilation. This exporter does not inspect Cells,
-normalization strategies, semantic models, or cryptographic programs. -/
+normalization strategies, semantic models, or cryptographic programs.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.SharedInference
 universe j r
 variable {T : Presentation.{j, r}}

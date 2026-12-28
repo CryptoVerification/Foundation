@@ -1,14 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceCertificate
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+module
 
-/-! Concrete tests of the directed stochastic interpretation. The positive
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceCertificate
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceRules
+
+/-!
+# Examples of directed stochastic coherence
+
+Concrete tests of the directed stochastic interpretation. The positive
 error example is a fair-bit replacement, not an exact rewrite. The obstruction
-shows why equal endpoint laws cannot certify a higher comparison. -/
+shows why equal endpoint laws cannot certify a higher comparison.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Examples
 open Foundation.Probability Foundation.Logic.Polygraph
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def fairWin : Observed := ⟨Bool, .sample (uniform Bool), (· = true)⟩
@@ -38,7 +46,9 @@ theorem replacement_loss : replacement.loss = 1 / 2 := rfl
 theorem replacement_gap : probabilityGap fairWin.probability lose.probability = 1 / 2 := by
   have fair : fairWin.probability = 1 / 2 := by
     simpa [fairWin, Observed.probability, Program.eval] using uniform_guess true
-  have lost : lose.probability = 0 := by simp [lose, Observed.probability, Program.eval, eventProb]
+  have lost : lose.probability = 0 := by
+    change eventProb (PMF.pure false) (· = true) = 0
+    rw [eventProb_pure, if_neg (by decide)]
   rw [fair, lost]
   simp [probabilityGap]
 
@@ -101,7 +111,8 @@ def mixedEdits : DiagramBridge.Edits
 theorem mixed_kernel (state : fairWin.Outcome) :
     (DiagramBridge.evaluate
       (.seq (.identity _) (DiagramBridge.diagram
-        (.seq (.step (sample fairWin (uniform Bool))) (.step (eraseSample fairWin (uniform Bool))))))).kernel state =
+        (.seq (.step (sample fairWin (uniform Bool)))
+              (.step (eraseSample fairWin (uniform Bool))))))).kernel state =
       PMF.pure state := by
   exact DiagramBridge.edited_kernel mixedEdits state
 

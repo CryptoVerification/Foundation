@@ -1,12 +1,21 @@
-import Foundation.Crypto.Semantics.Machine.NativePreparedKeyDecision
-import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+module
 
-/-! Native realization of the existing experiment and inference-diagram syntax.
+public import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+public import Foundation.Machine.Native.PreparedKeyDecision
+
+/-!
+# Native realization of prepared experiments
+
+Native realization of the existing experiment and inference-diagram syntax.
 Exact changes preserve the complete returned packet. The four-cell compares
 the direct interpretation with the checked preparation/callee factorization.
 Context lifting is semantic; arbitrary logical continuations acquire no free
-native execution or runtime certificate. -/
+native execution or runtime certificate.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativePrepared
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
@@ -48,11 +57,13 @@ theorem callee_law (v : OrderedGridVertex 32) (message : Bool) :
   rw [Machine.NativeKeyPairOutputPacket.evalWithin_of_halts _ _ _
     (Machine.NativeKeyPairDecisionExecution.haltsWithin _)]
   change (Machine.evalConfigWithin Machine.NativeKeyPairDecisionExecution.code
-    (Machine.Configuration.initial (List.ofFn (Machine.EightBitCipherControl.request v message))) 442).map
+    (Machine.Configuration.initial (List.ofFn
+        (Machine.EightBitCipherControl.request v message))) 442).map
     (some ∘ Machine.Configuration.outputBits) = _
   rw [← PMF.map_comp,
     Machine.evalConfigWithin_map_eq_of_equivalent _ _ _
-      (Machine.NativeControlledCipherInitial.entry_equivalent v message).symm 442 _ (fun _ _ h => h.outputBits),
+      (Machine.NativeControlledCipherInitial.entry_equivalent v message).symm 442 _
+        (fun _ _ h => h.outputBits),
     Machine.NativeKeyPairOutputPacket.framed_packet, PMF.map_comp]
   rfl
 
@@ -87,7 +98,8 @@ noncomputable def contextHop {A : Type} (v : OrderedGridVertex 32) (message : Bo
   .exact (contextPath v message next) event
 
 noncomputable def contextDiagram {A : Type} (v : OrderedGridVertex 32) (message : Bool)
-    (next : Output → Program A) (event : A → Prop) := Statistical.diagram (contextHop v message next event)
+    (next : Output → Program A) (event : A → Prop) :=
+      Statistical.diagram (contextHop v message next event)
 
 theorem context_sound {A : Type} (v : OrderedGridVertex 32) (message : Bool)
     (next : Output → Program A) (event : A → Prop) :
@@ -130,7 +142,8 @@ noncomputable def factoredDiagram (v : OrderedGridVertex 32) (message : Bool) :=
   GameCoherence.DiagramBridge.diagram (factored v message)
 
 noncomputable def factorizationEdit (v : OrderedGridVertex 32) (message : Bool) :
-    GameCoherence.DiagramBridge.Edit (directDiagram v message) (factoredDiagram v message) := .game (by
+    GameCoherence.DiagramBridge.Edit (directDiagram v message)
+      (factoredDiagram v message) := .game (by
   rw [directDiagram, factoredDiagram, GameCoherence.DiagramBridge.evaluate_diagram,
     GameCoherence.DiagramBridge.evaluate_diagram]
   exact factorizationCell v message)
@@ -140,7 +153,8 @@ theorem factorization_kernel (v : OrderedGridVertex 32) (message : Bool) (output
   (factorizationCell v message).sound.kernel_eq output
 
 theorem factorization_loss (v : OrderedGridVertex 32) (message : Bool) :
-    (direct v message).loss = (factored v message).loss := (factorizationCell v message).sound.loss_eq
+    (direct v message).loss = (factored v message).loss :=
+      (factorizationCell v message).sound.loss_eq
 
 theorem direct_loss (v : OrderedGridVertex 32) (message : Bool) : (direct v message).loss = 0 := rfl
 
@@ -153,12 +167,15 @@ noncomputable def contextualFactorization {before after : Observed}
       (.seq (.seq beforePath (factored v message)) afterPath) :=
   .seq (.seq (.refl beforePath) (factorizationCell v message)) (.refl afterPath)
 
-theorem contextual_retained_law {before after : Observed} (v : OrderedGridVertex 32) (message : Bool)
+theorem contextual_retained_law {before after : Observed}
+    (v : OrderedGridVertex 32) (message : Bool)
     (beforePath : GameCoherence.Path before (nativeGame v message))
     (afterPath : GameCoherence.Path (referenceGame v message) after)
     {A : Type} (observe : after.Outcome → A) (initial : before.Outcome) :
-    ((GameCoherence.Path.seq (.seq beforePath (direct v message)) afterPath).kernel initial).map observe =
-      ((GameCoherence.Path.seq (.seq beforePath (factored v message)) afterPath).kernel initial).map observe :=
+    ((GameCoherence.Path.seq (.seq beforePath (direct v message)) afterPath).kernel
+      initial).map observe =
+      ((GameCoherence.Path.seq (.seq beforePath (factored v message)) afterPath).kernel
+        initial).map observe :=
   (contextualFactorization v message beforePath afterPath).retained_law observe initial
 
 end CryptoLogic.Polygraph.Experiment.NativePrepared

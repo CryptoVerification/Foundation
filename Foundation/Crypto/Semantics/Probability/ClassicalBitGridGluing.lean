@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitIntegralChain
+module
 
-/-! Common-face gluing for the complete ordered grid, including different
-base cubes. Integer width-one inequalities transfer through equal means. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitIntegralChain
+
+/-!
+# Gluing grid simplices along common faces
+
+Common-face gluing for the complete ordered grid, including different
+base cubes. Integer width-one inequalities transfer through equal means.
+-/
+
+public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -9,8 +18,8 @@ noncomputable section
 theorem supported_image_width {Vertex : Type*} [DecidableEq Vertex]
     (v : Fin 4 → Vertex) (a : Vertex → ℝ) (f : Vertex → ℤ)
     (ht : ∀ i, a i ≠ 0 → i ∈ Finset.univ.image v)
-    (hw : ∀ s t, f (v s) ≤ f (v t)+1) :
-    ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j+1 := by
+    (hw : ∀ s t, f (v s) ≤ f (v t) + 1) :
+    ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j + 1 := by
   intro i hi j hj
   obtain ⟨s, _, hsi⟩ := Finset.mem_image.mp (ht i hi)
   obtain ⟨t, _, htj⟩ := Finset.mem_image.mp (ht j hj)
@@ -51,7 +60,7 @@ theorem grid_chain_support_transfer (n : ℕ) (hn : 0 < n)
   intro i hi
   have haBox (w : OrderedGridVertex n) (hw : a w ≠ 0) (j : Fin 3) :
       ((baseA j).val : ℤ) ≤ gridIntegralCoordinate w j ∧
-        gridIntegralCoordinate w j ≤ ((baseA j).val : ℤ)+1 := by
+        gridIntegralCoordinate w j ≤ ((baseA j).val : ℤ) + 1 := by
     obtain ⟨t, _, ht⟩ := Finset.mem_image.mp (hta w hw)
     rw [← ht]
     have he := gridChain_integral_coordinate n hn baseA oA vA hvA t j
@@ -60,25 +69,25 @@ theorem grid_chain_support_transfer (n : ℕ) (hn : 0 < n)
     · have hh : ((baseA j).val : ℝ) ≤ (gridIntegralCoordinate (vA t) j : ℝ) := by
         rw [he]; linarith
       exact_mod_cast hh
-    · have hh : (gridIntegralCoordinate (vA t) j : ℝ) ≤ ((baseA j).val : ℝ)+1 := by
+    · have hh : (gridIntegralCoordinate (vA t) j : ℝ) ≤ ((baseA j).val : ℝ) + 1 := by
         rw [he]; linarith
       exact_mod_cast hh
   have hbox (j : Fin 3) : ((baseA j).val : ℤ) ≤ gridIntegralCoordinate i j ∧
-      gridIntegralCoordinate i j ≤ ((baseA j).val : ℤ)+1 := by
+      gridIntegralCoordinate i j ≤ ((baseA j).val : ℤ) + 1 := by
     have hlo := integral_average_ge a (fun w => gridIntegralCoordinate w j)
       ((baseA j).val : ℤ) ha hsa (fun w hw => (haBox w hw j).1)
     have hhi := integral_average_le a (fun w => gridIntegralCoordinate w j)
-      (((baseA j).val : ℤ)+1) ha hsa (fun w hw => (haBox w hw j).2)
+      (((baseA j).val : ℤ) + 1) ha hsa (fun w hw => (haBox w hw j).2)
     rw [hm j] at hlo hhi
     have hw := supported_image_width vB b (fun w => gridIntegralCoordinate w j) htb
       (fun s t => gridChain_coordinate_width n hn baseB oB vB hvB s t j)
     exact ⟨integral_support_ge b _ _ hb hsb hw hlo i hi,
       integral_support_le b _ _ hb hsb hw hhi i hi⟩
   have horder (r s : Fin 3) (hc : ∀ t, cubeVertex oA t r ≤ cubeVertex oA t s) :
-      gridIntegralCoordinate i r-gridIntegralCoordinate i s ≤
-        ((baseA r).val : ℤ)-((baseA s).val : ℤ) := by
-    let f := fun w : OrderedGridVertex n => gridIntegralCoordinate w r-gridIntegralCoordinate w s
-    let K : ℤ := ((baseA r).val : ℤ)-((baseA s).val : ℤ)
+      gridIntegralCoordinate i r - gridIntegralCoordinate i s ≤
+        ((baseA r).val : ℤ) - ((baseA s).val : ℤ) := by
+    let f := fun w : OrderedGridVertex n => gridIntegralCoordinate w r - gridIntegralCoordinate w s
+    let K : ℤ := ((baseA r).val : ℤ) - ((baseA s).val : ℤ)
     have hf (w : OrderedGridVertex n) (hw : a w ≠ 0) : f w ≤ K := by
       obtain ⟨t, _, ht⟩ := Finset.mem_image.mp (hta w hw)
       rw [← ht]
@@ -103,11 +112,11 @@ theorem grid_chain_support_transfer (n : ℕ) (hn : 0 < n)
     (fun t => (cubeVertex_sorted oA t).2)
   have hc21 : ((gridIntegralCoordinate i (cubeAxisOrder oA 2) : ℝ)-
       (gridIntegralCoordinate i (cubeAxisOrder oA 1) : ℝ)) ≤
-      (((baseA (cubeAxisOrder oA 2)).val : ℝ)-((baseA (cubeAxisOrder oA 1)).val : ℝ)) := by
+      (((baseA (cubeAxisOrder oA 2)).val : ℝ) - ((baseA (cubeAxisOrder oA 1)).val : ℝ)) := by
     exact_mod_cast h21
   have hc10 : ((gridIntegralCoordinate i (cubeAxisOrder oA 1) : ℝ)-
       (gridIntegralCoordinate i (cubeAxisOrder oA 0) : ℝ)) ≤
-      (((baseA (cubeAxisOrder oA 1)).val : ℝ)-((baseA (cubeAxisOrder oA 0)).val : ℝ)) := by
+      (((baseA (cubeAxisOrder oA 1)).val : ℝ) - ((baseA (cubeAxisOrder oA 0)).val : ℝ)) := by
     exact_mod_cast h10
   apply gridChain_region_member n hn baseA oA vA hvA i hbox
   constructor <;> linarith
@@ -168,7 +177,8 @@ theorem orderedGridComplex_meshGeometry (n : ℕ) (hn : 0 < n) :
 theorem ordered_grid_perfect_edge (n : ℕ) (hn : 0 < n)
     (d : OrderedGridVertex n → PerfectCipher (Fin 4))
     (he : ∀ i, (∃ k, (gridVertexPosition n hn i).val k = 0) →
-      l1Distance (d i).signed (normalizeSigned (sharpAffine (gridVertexPosition n hn i))) ≤ 1 / 64) :
+      l1Distance (d i).signed (normalizeSigned (sharpAffine (gridVertexPosition n hn i))) ≤
+        1 / 64) :
     ∃ u v, faceEdge (orderedGridComplex n) u v ∧ ∀ message,
       2 / 3 ≤ jointTV (d u).toCipher (d v).toCipher message :=
   geometric_mesh_perfect_edge (orderedGridComplex n) (gridVertexPosition n hn)
@@ -195,7 +205,7 @@ theorem ordered_grid_approximate_edge (n : ℕ) (hn : 0 < n)
     (h0 : ∀ i, ∑ k, (c i).weight k * error0 (c i) k ≤ δ i)
     (h1 : ∀ i, ∑ k, (c i).weight k * error1 (c i) k ≤ δ i)
     (hp : ∀ i, |bias (signedContrast (c i))| ≤ ε i)
-    (hm : ∀ i, ε i+2*δ i ≤ 1-μ)
+    (hm : ∀ i, ε i + 2 * δ i ≤ 1 - μ)
     (he : ∀ i, (∃ k, (gridVertexPosition n hn i).val k = 0) →
       l1Distance (repair (signedContrast (c i)))
         (normalizeSigned (sharpAffine (gridVertexPosition n hn i))) ≤ 1 / 64) :

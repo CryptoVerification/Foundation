@@ -1,9 +1,17 @@
-import Foundation.Crypto.Logic.Polygraph.OracleInteractionCells
+module
 
-/-! Replay mixed diagrams only when the adjacent actions are syntactically
+public import Foundation.Crypto.Logic.Polygraph.OracleInteractionCells
+
+/-!
+# Certificates for independent oracle actions
+
+Replay mixed diagrams only when the adjacent actions are syntactically
 independent. Validation additionally scans exposed coordinates in the source.
 Cell.scan then transfers the same exposure specification to the target.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.Interaction.Certificate
 variable {Input : Type} [DecidableEq Input]
 
@@ -23,17 +31,21 @@ def replay (word : List (Action Input)) : List Nat → Option (Σ target, Cell w
       let last ← replay first.1 rest
       pure ⟨last.1, .trans first.2 last.2⟩
 
-def certify (word target : List (Action Input)) (positions : List Nat) : Option (Cell word target) :=
+def certify (word target : List (Action Input)) (positions : List Nat) :
+    Option (Cell word target) :=
   match replay word positions with
   | none => none
   | some result => if same : result.1 = target then some (same ▸ result.2) else none
 
-def validates (seen : Finset Input) (word target : List (Action Input)) (positions : List Nat) : Bool :=
+def validates (seen : Finset Input) (word target : List (Action Input))
+    (positions : List Nat) : Bool :=
   (scan seen word).isSome && (certify word target positions).isSome
 
-theorem validates_sound (seen : Finset Input) (word target : List (Action Input)) (positions : List Nat)
+theorem validates_sound (seen : Finset Input) (word target : List (Action Input))
+    (positions : List Nat)
     (accepted : validates seen word target positions = true) :
-    ∃ finalSeen, ∃ _cell : Cell word target, scan seen word = some finalSeen ∧ scan seen target = some finalSeen := by
+    ∃ finalSeen, ∃ _cell : Cell word target, scan seen word = some finalSeen ∧
+      scan seen target = some finalSeen := by
   cases planned : scan seen word with
   | none => simp [validates, planned] at accepted
   | some finalSeen =>
@@ -61,7 +73,8 @@ theorem validates_kernel {Tag : Type} [Fintype Tag] [Nonempty Tag]
 theorem validates_invariant {Tag : Type} [Fintype Tag] [Nonempty Tag]
     (seen : Finset Input) (word target : List (Action Input)) (positions : List Nat)
     (accepted : validates seen word target positions = true) (state final : State Input Tag)
-    (known : Known seen state) (coherent : Coherent state) (supported : final ∈ (run target state).support) :
+    (known : Known seen state) (coherent : Coherent state)
+      (supported : final ∈ (run target state).support) :
     Coherent final := by
   obtain ⟨finalSeen, _, _, valid⟩ := validates_sound seen word target positions accepted
   exact (run_valid target seen finalSeen valid state final known coherent supported).2

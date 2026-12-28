@@ -1,5 +1,13 @@
-import Foundation.Crypto.Core.Goal
-import Foundation.Notions.PKE.Basic
+module
+
+public import Foundation.Crypto.Core.Goal
+public import Foundation.Notions.PKE.Basic
+
+/-!
+# The IND-CPA security goal
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

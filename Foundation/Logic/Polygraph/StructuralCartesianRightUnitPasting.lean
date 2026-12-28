@@ -1,29 +1,43 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProjectedSubstitutionCoherence
+module
 
-/-! Derived categorical pasting used by the actual right substitution unit.
-All projection and child faces are supplied as checked higher cells. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.RightUnitPasting
+public import Foundation.Logic.Polygraph.StructuralCartesianProjectedSubstitutionCoherence
+
+/-!
+# Pasting the categorical right unit
+
+Derived categorical pasting used by the actual right substitution unit.
+All projection and child faces are supplied as checked higher cells.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.RightUnitPasting
 open AssociatorPaths
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 local infixr:70 " ⊙ " => Track.comp
 
-def lastPath {x a b c : Shape Atom} (f : Wire x a) (g : Wire a b) {p q : Wire b c} (path : ProofTrack p q) :
+def lastPath {x a b c : Shape Atom} (f : Wire x a) (g : Wire a b) {p q : Wire b c}
+    (path : ProofTrack p q) :
     Cell (alpha f g p ⊙ seqRightTrack f (seqRightTrack g path))
       (seqRightTrack (.seq f g) path ⊙ alpha f g q) := by
   have face := FourNaturality.natural (Cells := Generator)
     (fun w : Wire b c => Wire.seq (Wire.seq f g) w) (fun w => Wire.seq f (Wire.seq g w))
-    (fun change => Step.seqRight (.seq f g) change) (fun change => Step.seqRight f (.seqRight g change))
-    (fun w => alpha f g w) (fun change => (categorical (CategoryCritical.assocLastNatural f g change)).symm) path
-  simpa only [seqRightTrack, FourNaturality.map_map] using face.symm
+    (fun change => Step.seqRight (.seq f g) change) (fun change =>
+      Step.seqRight f (.seqRight g change))
+    (fun w => alpha f g w) (fun change =>
+      (categorical (CategoryCritical.assocLastNatural f g change)).symm) path
+  simpa only [seqRightTrack, Track.map_map] using face.symm
 
-def lastPostfixInverse {x a b c : Shape Atom} (f : Wire x a) (g : Wire a b) {p q : Wire b c} (path : ProofTrack p q) :
+def lastPostfixInverse {x a b c : Shape Atom} (f : Wire x a) (g : Wire a b) {p q : Wire b c}
+    (path : ProofTrack p q) :
     Cell (seqRightTrack f (seqRightTrack g path) ⊙ .inv (alpha f g q))
       (.inv (alpha f g p) ⊙ seqRightTrack (.seq f g) path) :=
   (FourNaturality.invertSquare (alpha f g p) (seqRightTrack f (seqRightTrack g path))
     (seqRightTrack (.seq f g) path) (alpha f g q) (lastPath f g path)).symm
 
-def exchange {x a b : Shape Atom} {f f' : Wire x a} (change : Step f f') {p q : Wire a b} (path : ProofTrack p q) :
+def exchange {x a b : Shape Atom} {f f' : Wire x a} (change : Step f f') {p q : Wire a b}
+    (path : ProofTrack p q) :
     Cell (seqLeftTrack p (.step change) ⊙ seqRightTrack f' path)
       (seqRightTrack f path ⊙ seqLeftTrack q (.step change)) := by
   have face := FourNaturality.natural (Cells := Generator)
@@ -50,15 +64,19 @@ def branch {x a b : Shape Atom} (f : Wire x a) (s : Wire a b)
     (normal : ProofTrack (.identity a) v) (childNormal : ProofTrack (.identity b) c)
     (betaCanonical : Step (.seq v s) mapped) (betaParent : Step (.seq f s) h)
     (lift : ProofTrack (.seq s c) mapped) (select' : ProofTrack (.seq f mapped) r)
-    (select : ProofTrack (.seq h c) t) (childCorrection : ProofTrack h t) (mapCorrection : ProofTrack t r)
+    (select : ProofTrack (.seq h c) t) (childCorrection : ProofTrack h t)
+      (mapCorrection : ProofTrack t r)
     (projected : Cell (seqLeftTrack s normal ⊙ .step betaCanonical)
-      (.step (.root (.leftId s)) ⊙ (.inv (.step (.root (.rightId s))) ⊙ (seqRightTrack s childNormal ⊙ lift))))
+      (.step (.root (.leftId s)) ⊙ (.inv (.step (.root (.rightId s))) ⊙
+          (seqRightTrack s childNormal ⊙ lift))))
     (substitution : Cell (seqRightTrack f lift ⊙ select')
       (.inv (alpha f s c) ⊙ (seqLeftTrack c (.step betaParent) ⊙ (select ⊙ mapCorrection))))
-    (child : Cell (seqRightTrack h childNormal ⊙ select) (.step (.root (.rightId h)) ⊙ childCorrection)) :
+    (child : Cell (seqRightTrack h childNormal ⊙ select)
+      (.step (.root (.rightId h)) ⊙ childCorrection)) :
     Cell (seqLeftTrack s (seqRightTrack f normal) ⊙
       (alpha f v s ⊙ (seqRightTrack f (.step betaCanonical) ⊙ select')))
-      (seqLeftTrack s (.step (.root (.rightId f))) ⊙ (.step betaParent ⊙ (childCorrection ⊙ mapCorrection))) := by
+      (seqLeftTrack s (.step (.root (.rightId f))) ⊙ (.step betaParent ⊙
+          (childCorrection ⊙ mapCorrection))) := by
   have one : Cell
       (seqLeftTrack s (seqRightTrack f normal) ⊙
         (alpha f v s ⊙ (seqRightTrack f (.step betaCanonical) ⊙ select')))
@@ -70,7 +88,8 @@ def branch {x a b : Shape Atom} (f : Wire x a) (s : Wire a b)
         (seqRightTrack f (.step betaCanonical) ⊙ select')))
       (alpha f (.identity a) s ⊙ (seqRightTrack f (.step (.root (.leftId s))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
-          (seqRightTrack f (seqRightTrack s childNormal) ⊙ (seqRightTrack f lift ⊙ select'))))) := by
+          (seqRightTrack f (seqRightTrack s childNormal) ⊙
+                (seqRightTrack f lift ⊙ select'))))) := by
     four_rewrite_ctx (whisker (.seqRight f) projected)
   have three : Cell
       (alpha f (.identity a) s ⊙ (seqRightTrack f (.step (.root (.leftId s))) ⊙
@@ -79,7 +98,8 @@ def branch {x a b : Shape Atom} (f : Wire x a) (s : Wire a b)
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (seqRightTrack f (seqRightTrack s childNormal) ⊙
-            (.inv (alpha f s c) ⊙ (seqLeftTrack c (.step betaParent) ⊙ (select ⊙ mapCorrection)))))) := by
+            (.inv (alpha f s c) ⊙ (seqLeftTrack c (.step betaParent) ⊙
+                  (select ⊙ mapCorrection)))))) := by
     refine Four.trans (q := seqLeftTrack s (.step (.root (.rightId f))) ⊙
       (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
         (seqRightTrack f (seqRightTrack s childNormal) ⊙ (seqRightTrack f lift ⊙ select')))) ?_ ?_
@@ -93,13 +113,15 @@ def branch {x a b : Shape Atom} (f : Wire x a) (s : Wire a b)
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (.inv (alpha f s (.identity b)) ⊙
-            (seqRightTrack (.seq f s) childNormal ⊙ (seqLeftTrack c (.step betaParent) ⊙ (select ⊙ mapCorrection)))))) := by
+            (seqRightTrack (.seq f s) childNormal ⊙ (seqLeftTrack c (.step betaParent) ⊙
+                  (select ⊙ mapCorrection)))))) := by
     four_rewrite_ctx (lastPostfixInverse f s childNormal)
   have five : Cell
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (.inv (alpha f s (.identity b)) ⊙
-            (seqRightTrack (.seq f s) childNormal ⊙ (seqLeftTrack c (.step betaParent) ⊙ (select ⊙ mapCorrection))))))
+            (seqRightTrack (.seq f s) childNormal ⊙ (seqLeftTrack c (.step betaParent) ⊙
+                (select ⊙ mapCorrection))))))
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (.inv (alpha f s (.identity b)) ⊙
@@ -127,15 +149,20 @@ def branch {x a b : Shape Atom} (f : Wire x a) (s : Wire a b)
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (.inv (alpha f s (.identity b)) ⊙
-            (.step (.root (.rightId (.seq f s))) ⊙ (.step betaParent ⊙ (childCorrection ⊙ mapCorrection)))))) := by
+            (.step (.root (.rightId (.seq f s))) ⊙ (.step betaParent ⊙
+                  (childCorrection ⊙ mapCorrection)))))) := by
     four_rewrite_ctx (categorical (CategoryCritical.rightNatural betaParent)).symm
   have eight : Cell
       (seqLeftTrack s (.step (.root (.rightId f))) ⊙
         (seqRightTrack f (.inv (.step (.root (.rightId s)))) ⊙
           (.inv (alpha f s (.identity b)) ⊙
-            (.step (.root (.rightId (.seq f s))) ⊙ (.step betaParent ⊙ (childCorrection ⊙ mapCorrection))))))
-      (seqLeftTrack s (.step (.root (.rightId f))) ⊙ (.step betaParent ⊙ (childCorrection ⊙ mapCorrection))) := by
+            (.step (.root (.rightId (.seq f s))) ⊙ (.step betaParent ⊙
+                (childCorrection ⊙ mapCorrection))))))
+      (seqLeftTrack s (.step (.root (.rightId f))) ⊙ (.step betaParent ⊙
+          (childCorrection ⊙ mapCorrection))) := by
     four_rewrite_ctx (corner f s)
-  exact one.trans (two.trans (three.trans (four.trans (five.trans (six.trans (seven.trans eight))))))
+  exact one.trans (two.trans (three.trans (four.trans
+        (five.trans (six.trans (seven.trans eight))))))
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.RightUnitPasting
+end ExpansionCritical.RightUnitPasting
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

@@ -1,13 +1,21 @@
-import Foundation.Examples.RandomFunctionMACRepresentationGame
+module
 
-/-! Supplied-cut repairs now change actual stored-cache games. The edge
+public import Foundation.Examples.RandomFunctionMACRepresentationGame
+
+/-!
+# Repairing the representations in a MAC game
+
+Supplied-cut repairs now change actual stored-cache games. The edge
 correspondences are the laws of values read from those final caches.
-All proofs use the same ordinary operational and probability lemmas. -/
+All proofs use the same ordinary operational and probability lemmas.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACRepresentationRepair
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.RandomOracle
 open RandomFunctionMACPosterior RandomFunctionMACRepresentationGame
-set_option backward.isDefEq.respectTransparency false
 variable {Vertex Edge : Type} (G : Graph Vertex Edge)
 
 /-- A repair selects new representations at the vertices on the cut. -/
@@ -16,8 +24,10 @@ def repairedPotential (original : SigningOutcome → Vertex → Bool)
   fun past => Graph.shifted (original past) (certificate past).cut
 
 theorem derived_changes (original : SigningOutcome → Vertex → Bool)
-    (certificate : SigningOutcome → Certificate.Repair Vertex) (past : SigningOutcome) (edge : Edge) :
-    G.boundary (repairedPotential original certificate past) edge ≠ G.boundary (original past) edge ↔
+    (certificate : SigningOutcome → Certificate.Repair Vertex)
+      (past : SigningOutcome) (edge : Edge) :
+    G.boundary (repairedPotential original certificate past) edge ≠
+      G.boundary (original past) edge ↔
       (certificate past).cut (G.source edge) ≠ (certificate past).cut (G.target edge) :=
   G.shifted_changed_iff (original past) (certificate past).cut edge
 
@@ -50,7 +60,8 @@ theorem operational_edges (original : SigningOutcome → Vertex → Bool)
     (certificate : SigningOutcome → Certificate.Repair Vertex) (edge : Edge) :
     (joint (repairedPotential original certificate)).map (fun pair => (pair.1.1,
       (storedAnswer (pair.2 (G.source edge)), storedAnswer (pair.2 (G.target edge))))) =
-      contextEdge 8 signingHistory (fun past => G.boundary (repairedPotential original certificate past)) edge :=
+      contextEdge 8 signingHistory (fun past =>
+        G.boundary (repairedPotential original certificate past)) edge :=
   derived_edge_law G _ edge
 
 include G in

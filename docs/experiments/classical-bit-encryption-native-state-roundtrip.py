@@ -3,63 +3,52 @@
 Same endpoint law and equal conservative losses do not supply a four-cell.
 The counterexample concerns fixed chosen kernels, not all possible couplings.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.NativeStateRoundtrip'
-DECLARATIONS = ['Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.Result', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.p', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.q', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.sourceCount', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.targetCount', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.source_count', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.target_count', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.p_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.q_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.source_supported', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.forward_residual', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.reverse_residual', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.kernel_real', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.roundtrip', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.preserves', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.changes_key', 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.not_identity', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.first', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.second', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.reverse_edge', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop_preserves', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop_loss', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.kernel_encoded', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.kernel_recovered', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.source_reachable', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.changes_key', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.paddedIdentityStep', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.stationary', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.stationary_kernel', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.same_loss', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_cell', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_reverse_cell', 'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_diagram_edits']
+DECLARATIONS = [
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.Result',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.p',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.q',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.sourceCount',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.targetCount',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.source_count',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.target_count',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.p_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.q_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.source_supported',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.forward_residual',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.reverse_residual',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.kernel_real',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.roundtrip',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.preserves',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.changes_key',
+    'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.Roundtrip.not_identity',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.first',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.second',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.reverse_edge',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop_preserves',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.loop_loss',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.kernel_encoded',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.kernel_recovered',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.source_reachable',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.changes_key',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.paddedIdentityStep',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.stationary',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.stationary_kernel',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.same_loss',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_cell',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_reverse_cell',
+    'CryptoLogic.Polygraph.Experiment.NativeState.RoundtripAudit.no_diagram_edits',
+]
 THEOREM_COUNT = 23
 DEFINITION_COUNT = 11
 
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
-
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -87,8 +76,7 @@ def main():
         'public_key_hidden_advantage_claimed': False,
         'coupling_sampler_native_runtime_compiled': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

@@ -1,17 +1,23 @@
-import Foundation.Logic.Cartesian
-import Mathlib.CategoryTheory.Limits.Types.Products
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
 
-/-! Type-valued models of a finite-arity rule presentation are equivalent
-to finite-product-preserving functors out of its polygraphic context
-category. In particular every natural transformation is determined by
-its action on single judgments. -/
+public import Foundation.Logic.Cartesian
+public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+
+/-!
+# Equivalence of models and product-preserving functors
+
+Type-valued models of a finite-arity rule presentation are equivalent to
+finite-product-preserving functors out of its polygraphic context category. In particular every
+natural transformation is determined by its action on single judgments.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic
 open CategoryTheory CategoryTheory.Limits
 open Polygraph (Cell)
 universe j r v
-set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}} {Γ Δ : Context T}
 
@@ -21,11 +27,11 @@ abbrev ProductModels (T : Presentation.{j, r}) : ObjectProperty (Context T ⥤ T
 
 namespace Model
 
-variable {M N : Model.{j, r, v+1} T}
+variable {M N : Model.{j, r, v + 1} T}
 
 /-- The same evaluation as `semantics` without the lift needed for Prop.
 This keeps the target universe of the functor equal to that of the data. -/
-def values (M : Model.{j, r, v+1} T) : Context T ⥤ Type v where
+def values (M : Model.{j, r, v + 1} T) : Context T ⥤ Type v where
   obj Γ := M.Env Γ
   map f := ↾Cell.eval M f
   map_id _ := rfl
@@ -34,10 +40,10 @@ def values (M : Model.{j, r, v+1} T) : Context T ⥤ Type v where
     intro x
     exact Cell.eval_seq M f g x
 
-theorem values_semantics (M : Model.{j, r, v+1} T) (d : Γ ⟶ Δ) (e : M.Env Γ) :
+theorem values_semantics (M : Model.{j, r, v + 1} T) (d : Γ ⟶ Δ) (e : M.Env Γ) :
     M.semantics.map d (PLift.up e) = PLift.up (M.values.map d e) := rfl
 
-instance values_preserves (M : Model.{j, r, v+1} T) :
+instance values_preserves (M : Model.{j, r, v + 1} T) :
     PreservesFiniteProducts M.values := by
   apply Context.preservesProducts
   · refine IsTerminal.ofUniqueHom (fun _ => ↾fun _ i => Fin.elim0 i) ?_
@@ -61,6 +67,7 @@ instance values_preserves (M : Model.{j, r, v+1} T) :
       rw [← h, ← k]
       exact (M.join_eta (m x)).symm
 
+/-- Act on the values of an environment by the model homomorphism at each judgment. -/
 def Hom.components (f : M.Hom N) : M.values ⟶ N.values where
   app _ := ↾fun e i => f.map _ (e i)
   naturality _ _ d := by
@@ -68,6 +75,7 @@ def Hom.components (f : M.Hom N) : M.values ⟶ N.values where
     intro e
     exact funext fun i => eval_hom f e (d.forest i)
 
+/-- Recover the map on one carrier by evaluating the natural transformation on a singleton. -/
 def atJudgment (η : M.values ⟶ N.values) (A : T.Judgment) (x : M.Carrier A) : N.Carrier A :=
   η.app (Context.singleton A) (fun _ => x) 0
 
@@ -75,6 +83,7 @@ theorem atPosition (η : M.values ⟶ N.values) (e : M.Env Γ) (i : Fin Γ.lengt
     atJudgment η (Γ.claim i) (e i) = η.app Γ e i :=
   congrFun (ConcreteCategory.congr_hom (η.naturality (Cell.projection Γ i)) e) 0
 
+/-- Recover a model homomorphism from a natural transformation of environment functors. -/
 def ofNatTrans (η : M.values ⟶ N.values) : M.Hom N where
   map := atJudgment η
   preserves r e := by
@@ -82,7 +91,8 @@ def ofNatTrans (η : M.values ⟶ N.values) : M.Hom N where
     exact h.trans (congrArg (N.operation r)
       (funext fun i => (atPosition (Γ := T.ruleContext r) η e i).symm))
 
-def homEquiv (M N : Model.{j, r, v+1} T) : M.Hom N ≃ (M.values ⟶ N.values) where
+/-- Model homomorphisms correspond exactly to natural transformations on environments. -/
+def homEquiv (M N : Model.{j, r, v + 1} T) : M.Hom N ≃ (M.values ⟶ N.values) where
   toFun := Hom.components
   invFun := ofNatTrans
   left_inv _ := rfl
@@ -93,8 +103,9 @@ def homEquiv (M N : Model.{j, r, v+1} T) : M.Hom N ≃ (M.values ⟶ N.values) w
     intro e
     exact funext fun i => atPosition (Γ := Γ) η e i
 
+/-- Interpret models as functors preserving the chosen products of contexts. -/
 def toProducts (T : Presentation.{j, r}) :
-    Model.{j, r, v+1} T ⥤ (ProductModels.{j, r, v} T).FullSubcategory where
+    Model.{j, r, v + 1} T ⥤ (ProductModels.{j, r, v} T).FullSubcategory where
   obj M := ⟨M.values, M.values_preserves⟩
   map f := ObjectProperty.homMk f.components
   map_id _ := rfl
@@ -125,7 +136,7 @@ theorem split_apply (Γ : Context T) (x : F.obj Γ) (i : Fin Γ.length) :
     (split F Γ).hom x i = F.map (Cell.projection Γ i) x := rfl
 
 /-- Evaluate each generating rule after assembling its tuple of input values. -/
-def model : Model.{j, r, v+1} T where
+def model : Model.{j, r, v + 1} T where
   Carrier A := F.obj (Context.singleton A)
   operation r e := F.map (Derivation.generator T r) ((split F (T.ruleContext r)).inv e)
 
@@ -160,6 +171,7 @@ theorem eval {A} (d : Derivation T Γ A) (x : F.obj Γ) :
       funext i
       rw [ih, split_map]
       simp only [f, Cell.forest_ofForest]
+      rfl
     have back : (split F (T.ruleContext r)).inv
         ((split F (T.ruleContext r)).hom (F.map f x)) = F.map f x :=
       ConcreteCategory.congr_hom (split F (T.ruleContext r)).hom_inv_id _
@@ -170,6 +182,7 @@ theorem eval {A} (d : Derivation T Γ A) (x : F.obj Γ) :
     rw [assembled, back, Derivation.cutRule_arrow]
     exact (ConcreteCategory.congr_hom (F.map_comp f (Derivation.generator T r)) x).symm
 
+/-- Recover the original functor up to natural isomorphism from its model on singletons. -/
 def reconstruction : F ≅ (model F).values :=
   NatIso.ofComponents (split F) (by
     intro Γ Δ f
@@ -185,7 +198,7 @@ namespace Model
 
 /-- A proposition-valued security model fits the data-valued equivalence
 by lifting each individual judgment. -/
-def lifted (M : Model.{j, r, v} T) : Model.{j, r, v+1} T where
+def lifted (M : Model.{j, r, v} T) : Model.{j, r, v + 1} T where
   Carrier A := PLift (M.Carrier A)
   operation r e := PLift.up (M.operation r fun i => (e i).down)
 
@@ -224,7 +237,7 @@ instance (T : Presentation.{j, r}) : (toProducts.{j, r, v} T).IsEquivalence wher
 /-- The equivalence is for type-valued models of the given presentation.
 No semantic completeness of a particular cryptographic theory is assumed. -/
 noncomputable def productEquivalence (T : Presentation.{j, r}) :
-    Model.{j, r, v+1} T ≌ (ProductModels.{j, r, v} T).FullSubcategory :=
+    Model.{j, r, v + 1} T ≌ (ProductModels.{j, r, v} T).FullSubcategory :=
   (toProducts T).asEquivalence
 
 end Model

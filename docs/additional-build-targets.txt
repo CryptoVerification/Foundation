@@ -1,3 +1,0 @@
-# Full library and executable checks, in addition to the default import.
-Foundation.All
-Foundation.Examples

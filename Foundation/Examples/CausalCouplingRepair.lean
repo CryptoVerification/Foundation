@@ -1,14 +1,22 @@
-import Foundation.Examples.SelectedCouplingRepair
-import Foundation.Probability.Events
+module
 
-/-! A timing-of-information separation for selected correspondence repairs.
+public import Foundation.Examples.SelectedCouplingRepair
+public import Foundation.Probability.Events
+
+/-!
+# Repair decisions before and after learning the costs
+
+A timing-of-information separation for selected correspondence repairs.
 A single triangle has two possible future cost profiles. A repair chosen
 before the profile cannot attain each profile's pointwise optimum. Ordinary
-and diagram methods are subject to the same information restriction. -/
+and diagram methods are subject to the same information restriction.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.CausalRepair
 open Graph
 open scoped BigOperators ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 abbrev Vertex := Fan.Vertex 1
 abbrev Edge := Fan.Edge 1
@@ -35,15 +43,22 @@ theorem cut_price (expensive : Nat) (observed : Bool) (candidate : Vertex → Bo
     (separated : candidate (.inr false) ≠ candidate (.inr true)) :
     (Fan.graph 1).cutCost (weights expensive observed) candidate =
       price expensive observed (Bool.xor (candidate (.inr false)) (candidate (.inl 0))) := by
-  simp only [Graph.cutCost, Fintype.sum_option, Fintype.sum_prod_type, Fintype.sum_unique, Fintype.sum_bool]
-  simp only [weights, Fan.graph, ite_self, Nat.zero_add]
-  cases root : candidate (.inr false) <;> cases middle : candidate (.inl 0) <;>
-    cases tip : candidate (.inr true) <;> cases observed <;>
-    simp_all [price]
+  simp only [Graph.cutCost, Fintype.sum_option, Fintype.sum_prod_type,
+    Fintype.sum_unique, Fintype.sum_bool]
+  simp only [weights, Fan.graph]
+  have cost (root middle tip : Bool) (sep : root ≠ tip) :
+      (if root ≠ tip then 0 else 0) +
+        ((if middle ≠ tip then if true = observed then 1 else expensive else 0) +
+          if root ≠ middle then if false = observed then 1 else expensive else 0) =
+        price expensive observed (Bool.xor root middle) := by
+    cases root <;> cases middle <;> cases tip <;> cases observed <;> simp_all [price]
+  exact cost _ (candidate (.inl 0)) _ separated
 
 theorem normalized_price (expensive : Nat) (observed choice : Bool) :
-    (Fan.graph 1).cutCost (weights expensive observed) (cut choice) = price expensive observed choice := by
-  simpa only [cut, Bool.false_xor] using cut_price expensive observed (cut choice) (cut_separates choice)
+    (Fan.graph 1).cutCost (weights expensive observed) (cut choice) =
+      price expensive observed choice := by
+  simpa only [cut, Bool.false_xor] using cut_price expensive observed (cut choice)
+    (cut_separates choice)
 
 /-- Observing the profile first attains one unit in both futures. -/
 theorem after_observation_cost (expensive : Nat) (observed : Bool) :
@@ -121,7 +136,8 @@ theorem after_price_law (expensive : Nat) : afterPrice expensive = PMF.pure 1 :=
 theorem expensive_probability (expensive : Nat) (different : expensive ≠ 1) (choices : PMF Bool) :
     eventProb (independentPrice expensive choices) (· = expensive) = (2 : ℝ≥0∞)⁻¹ := by
   rw [independent_price_law, priceLaw, eventProb_map]
-  have predicate : (fun bit : Bool => (if bit then 1 else expensive) = expensive) = (fun bit => bit = false) := by
+  have predicate : (fun bit : Bool => (if bit then 1 else expensive) = expensive) =
+    (fun bit => bit = false) := by
     funext bit
     cases bit <;> simp [Ne.symm different]
   rw [predicate]

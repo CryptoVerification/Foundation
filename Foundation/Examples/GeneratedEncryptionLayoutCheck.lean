@@ -1,15 +1,27 @@
-import Foundation.Crypto.Semantics.Machine.GeneratedEncryptionRepresentation
+module
 
-/-! Bounded exhaustive exploration of the actual encryption representation.
+public import Foundation.Machine.Generated.EncryptionRepresentation
+
+meta import Foundation.Machine.Generated.EncryptionRepresentation
+
+/-!
+# Exhaustive checks of small encryption layouts
+
+Bounded exhaustive exploration of the actual encryption representation.
 This checks all messages and all random branches through width four. It is
-an executable regression check, not an arbitrary-width layout theorem. -/
+an executable regression check, not an arbitrary-width layout theorem.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.GeneratedEncryptionLayoutCheck
 open Machine
 set_option maxRecDepth 10000
 set_option maxHeartbeats 2000000
 
 def compiledCode : Program :=
-  (((((NativeFlaggedRequest.code.followedBy rewindBitstring).followedBy OneTimePad.keygen).followedBy
+  (((((NativeFlaggedRequest.code.followedBy rewindBitstring).followedBy
+        OneTimePad.keygen).followedBy
     eraseOutputBlock.swapTapes).followedBy rewindBitstring.swapTapes).followedBy
     FlaggedBlockXor.code.swapTapes).followedBy eraseOutputBlock
 
@@ -29,7 +41,7 @@ private def paths : Nat → Configuration → List (Configuration × Nat)
 def expectedLayout (width : Nat) : Configuration.Layout :=
   ⟨⟨width, 1⟩, ⟨0, 3 * width + 2⟩⟩
 
-def check : Bool :=
+private def check : Bool :=
   (List.range 5).all (fun width =>
     (allBits width).all (fun message =>
       let results := paths (61 * width + 40) (Configuration.initial message)

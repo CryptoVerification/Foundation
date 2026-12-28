@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.NativeSimulatorIdealService
 
 -- NativeSimulatorIdealCalls
@@ -98,7 +100,6 @@ import Foundation.Examples.NativeSimulatorIdealService
 #print axioms Foundation.Hash.Native.SimulatorIdealService.packet_of_length
 #print axioms Foundation.Hash.Native.SimulatorIdealService.parseQuery_none_iff
 #print axioms Foundation.Hash.Native.SimulatorIdealService.malformed_settles
-#print axioms Foundation.Hash.Native.SimulatorIdealService.ofBits_empty_left
 #print axioms Foundation.Hash.Native.SimulatorIdealService.validated_run
 
 -- NativeSimulatorTerminalHashCall

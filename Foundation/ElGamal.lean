@@ -1,7 +1,13 @@
-import Foundation.Constructions.ElGamal.PrimeOrderCompactCode
-import Foundation.Constructions.ElGamal.PrimeOrderNativeEncryption
-import Foundation.Constructions.ElGamal.PrimeOrderNativeKeygen
-import Foundation.Constructions.ElGamal.PrimeOrderSavedScalarSampler
-import Foundation.Constructions.ElGamal.UnrestrictedDDH
+module
 
-/-! ElGamal constructions and their certified reductions. -/
+public import Foundation.ElGamal.PrimeOrderCompactCode
+public import Foundation.ElGamal.PrimeOrderNativeEncryption
+public import Foundation.ElGamal.PrimeOrderNativeKeygen
+public import Foundation.ElGamal.PrimeOrderSavedScalarSampler
+public import Foundation.ElGamal.UnrestrictedDDH
+
+/-!
+# ElGamal constructions
+
+ElGamal constructions and their certified reductions.
+-/

@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Machine.BinaryAddition
-import Foundation.Crypto.Semantics.Machine.BinarySubtraction
-import Foundation.Crypto.Semantics.Machine.BinaryDoubleReduction
-import Foundation.Crypto.Semantics.Machine.BinaryModularAddition
-import Foundation.Crypto.Semantics.Machine.BinaryModularProduct
+module
+
+public import Foundation.Machine.Binary.Addition
+public import Foundation.Machine.Binary.DoubleReduction
+public import Foundation.Machine.Binary.ModularAddition
+public import Foundation.Machine.Binary.ModularProduct
+public import Foundation.Machine.Binary.Subtraction
+
+/-!
+# Arithmetic on binary numerals
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -99,7 +107,8 @@ example : PolynomialTime BinaryModularAddition.program := BinaryModularAddition.
 /-- Both possible truncated-column lengths are included in the all-input
 stopping theorem, independently of the numeric preconditions for correctness. -/
 example : HaltsWithin BinaryModularAddition.program [true] 48 := BinaryModularAddition.haltsWithin _
-example : HaltsWithin BinaryModularAddition.program [false, true] 72 := BinaryModularAddition.haltsWithin _
+example : HaltsWithin BinaryModularAddition.program [false, true] 72 :=
+  BinaryModularAddition.haltsWithin _
 
 /-- The product-loop invariant is checked separately from machine assembly.
 These are specifications, not a claim that a full multiplier already exists. -/
@@ -118,6 +127,7 @@ example :
       (BinaryModularAddition.interleave (BinaryModularProduct.addInput 4 6 5 7)) 106 =
       PMF.pure (some (Binary.encode 4 4)) := by
   simpa [BinaryModularProduct.step] using
-    BinaryModularProduct.step_kernels_correct 4 7 5 3 true (by decide) (by decide) (by decide) (by decide)
+    BinaryModularProduct.step_kernels_correct 4 7 5 3 true (by decide) (by decide)
+      (by decide) (by decide)
 
 end Machine.Examples

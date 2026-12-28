@@ -1,8 +1,15 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacyTimedExecution
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.TimedExecution
+
+/-!
+# Execution with a time bound
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability.TimedExecution.Examples
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 
 -- A random first transition chooses a one-step or a two-step path to 2.
 -- State 2 is an intermediate boundary: its next real step reaches 3.
@@ -17,9 +24,11 @@ def final (state : Nat) : Bool := state == 3
 noncomputable def first := Block.stopped step middle 2 0
 noncomputable def second (state : Nat) := Block.stopped step final 1 state
 
-theorem first_outcome : first.outcome = sampleBit.map (fun bit => if bit then (2, 2) else (2, 1)) := by
+theorem first_outcome : first.outcome = sampleBit.map
+    (fun bit => if bit then (2, 2) else (2, 1)) := by
   change ((sampleBit.map (fun bit => if bit then 1 else 2)).bind
-    (fun next => (runToBoundary step middle 1 next).map (fun result => (result.1, result.2 + 1)))) = _
+    (fun next => (runToBoundary step middle 1 next).map (fun result =>
+          (result.1, result.2 + 1)))) = _
   rw [PMF.bind_map]
   conv_rhs => rw [PMF.map]
   congr 1
@@ -30,7 +39,8 @@ noncomputable def combined := first.compose second 1 (by intro result h; exact N
 
 example : combined.budget = 3 := rfl
 
-theorem combined_outcome : combined.outcome = sampleBit.map (fun bit => if bit then (3, 3) else (3, 2)) := by
+theorem combined_outcome : combined.outcome = sampleBit.map
+    (fun bit => if bit then (3, 3) else (3, 2)) := by
   change (first.outcome.bind _ ) = _
   rw [first_outcome, PMF.bind_map]
   conv_rhs => rw [PMF.map]

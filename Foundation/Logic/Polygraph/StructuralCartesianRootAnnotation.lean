@@ -1,14 +1,22 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProductCritical
-import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+module
 
-/-! Integer root annotations, routed at output atoms. A coefficient is
+public import Foundation.Logic.Polygraph.StructuralCartesianCoherenceInvariant
+public import Foundation.Logic.Polygraph.StructuralCartesianProductCritical
+
+/-!
+# Integer annotations routed to output atoms
+
+Integer root annotations, routed at output atoms. A coefficient is
 attached to each of the actual eighteen root forms. Old argument/exchange
 cells preserve every such annotation; later critical cells impose constraints.
-These numbers are not probabilities, costs, or certificate sizes. -/
+These numbers are not probabilities, costs, or certificate sizes.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.RootAnnotation
 open CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 attribute [local instance] CoherenceInvariant.weightGroup
 
 def constant (value : Int) : (a : Shape Atom) → Weight a
@@ -39,7 +47,8 @@ def stepWeight (coeff : Fin 18 → Int) : {a b : Shape Atom} → {p q : Wire a b
   | _, _, _, _, .tensorLeft change _ => (stepWeight coeff change, 0)
   | _, _, _, _, .tensorRight _ change => (0, stepWeight coeff change)
 
-def trackWeight (coeff : Fin 18 → Int) {a b : Shape Atom} : {p q : Wire a b} → ProofTrack p q → Weight b
+def trackWeight (coeff : Fin 18 → Int) {a b : Shape Atom} : {p q : Wire a b} →
+    ProofTrack p q → Weight b
   | _, _, .refl _ => 0
   | _, _, .step change => stepWeight coeff change
   | _, _, .comp first second => trackWeight coeff first + trackWeight coeff second
@@ -52,7 +61,8 @@ theorem seqLeft_weight {a b c : Shape Atom} {p q : Wire a b}
     eval_zero, eval_add, eval_neg]
 
 theorem seqRight_weight {a b c : Shape Atom} (fixed : Wire a b) {p q : Wire b c}
-    (path : ProofTrack p q) : trackWeight coeff (seqRightTrack fixed path) = trackWeight coeff path := by
+    (path : ProofTrack p q) : trackWeight coeff (seqRightTrack fixed path) =
+      trackWeight coeff path := by
   induction path <;> simp_all only [seqRightTrack, Track.map, trackWeight, stepWeight]
 
 theorem tensorLeft_weight {a b c d : Shape Atom} {p q : Wire a b}
@@ -76,18 +86,22 @@ theorem push_sound {a b : Shape Atom} {p q : Wire a b} (change : Step p q) (x : 
   | tensorLeft change fixed ih => exact congrArg (fun v => (v, push fixed x.2)) (ih x.1)
   | tensorRight fixed change ih => exact congrArg (fun v => (push fixed x.1, v)) (ih x.2)
 
-private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) = (0 : Weight (.pair a b)) := rfl
+private theorem pair_zero {a b : Shape Atom} : ((0 : Weight a), (0 : Weight b)) =
+    (0 : Weight (.pair a b)) := rfl
 
 private theorem zero_fst {a b : Shape Atom} : (0 : Weight (.pair a b)).1 = (0 : Weight a) := rfl
 private theorem zero_snd {a b : Shape Atom} : (0 : Weight (.pair a b)).2 = (0 : Weight b) := rfl
 
 theorem argument_weight {u v a b : Shape Atom} (variation : Variation u v a b)
     {p q : Wire u v} (change : Step p q) :
-    trackWeight coeff (beforeRule variation change) = trackWeight coeff (afterRule variation change) := by
+    trackWeight coeff (beforeRule variation change) =
+      trackWeight coeff (afterRule variation change) := by
   cases variation <;>
     simp only [beforeRule, afterRule, Variation.left, Variation.right, Variation.rootAt,
-      Template.change, Template.pair, Template.apply, trackWeight, stepWeight, rootWeight, Cartesian.Root.code, constant,
-      seqLeft_weight coeff, seqRight_weight coeff, tensorLeft_weight coeff, tensorRight_weight coeff,
+      Template.change, Template.pair, Template.apply, trackWeight, stepWeight, rootWeight,
+        Cartesian.Root.code, constant,
+      seqLeft_weight coeff, seqRight_weight coeff, tensorLeft_weight coeff,
+        tensorRight_weight coeff,
       eval_zero, Cartesian.fork, Cartesian.fst, Cartesian.snd, push,
       Prod.mk_add_mk, add_zero, zero_add, pair_zero, zero_fst, zero_snd]
   all_goals
@@ -115,7 +129,8 @@ theorem placed_weight {a b c d : Shape Atom} (place : Placement a b c d)
   | tensorRight fixed => exact tensorRight_weight coeff fixed path
 
 theorem generator_weight {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (generator : Cartesian.Higher.Generator first second) : trackWeight coeff first = trackWeight coeff second := by
+    (generator : Cartesian.Higher.Generator first second) : trackWeight coeff first =
+      trackWeight coeff second := by
   induction generator with
   | argument variation change => exact argument_weight coeff variation change
   | seqExchange first second =>

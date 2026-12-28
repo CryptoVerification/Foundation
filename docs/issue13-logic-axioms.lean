@@ -1,4 +1,6 @@
-import Foundation.Constructions.Symmetric.SecretPrefixMACLogic
+module
+
+import Foundation.Symmetric.SecretPrefixMAC.Logic
 
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Logic.proof
 #print axioms Foundation.Symmetric.SecretPrefixMAC.Whole.Logic.run

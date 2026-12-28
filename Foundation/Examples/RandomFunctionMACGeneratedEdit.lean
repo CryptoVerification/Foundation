@@ -1,10 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.GeneratedRepresentationEdit
-import Foundation.Examples.RandomFunctionMACRepresentationSwitch
-import Mathlib.Algebra.Group.Fin.Basic
+module
 
-/-! An actual MAC representation edit specified by FORWARD byte arithmetic.
+public import Foundation.Examples.RandomFunctionMACRepresentationSwitch
+public import Foundation.Oracle.GeneratedRepresentationEdit
+public import Mathlib.Algebra.Group.Fin.Basic
+
+meta import Foundation.Examples.RandomFunctionMACRepresentationSwitch
+meta import Foundation.Oracle.GeneratedRepresentationEdit
+meta import Mathlib.Algebra.Group.Fin.Basic
+
+/-!
+# Generating a MAC representation edit
+
+An actual MAC representation edit specified by FORWARD byte arithmetic.
 No inverse is supplied. The checked finite compiler constructs it, then the
-generated represented oracle recodes and resumes the original continuation. -/
+generated represented oracle recodes and resumes the original continuation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACGeneratedEdit
 open Foundation.Probability Foundation.Logic
 open CryptoOracle CryptoOracle.RandomOracle
@@ -31,31 +44,38 @@ def newCodec : Bool → Fin 8 → Fin 256 ≃ Bits 8 :=
 noncomputable def switched := Representation.Switch.joint oldCodec newCodec choose 1 target []
 
 theorem generated_game :
-    Representation.GeneratedEdit.generate declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+    Representation.GeneratedEdit.generate declaration oldCodec
+      RandomFunctionMACNativeCaller.Backend.tagEquiv
       choose 1 target [] = some (generatedFamily, switched) := by
   simp only [Representation.GeneratedEdit.generate, compiled, Option.map_some]
   rfl
 
 theorem matches_declared_edit : switched =
-    Representation.GeneratedEdit.rawJoint declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+    Representation.GeneratedEdit.rawJoint declaration oldCodec
+      RandomFunctionMACNativeCaller.Backend.tagEquiv
       choose 1 target [] :=
-  Representation.GeneratedEdit.generated_matches_edit declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+  Representation.GeneratedEdit.generated_matches_edit declaration oldCodec
+    RandomFunctionMACNativeCaller.Backend.tagEquiv
     choose 1 target [] generatedFamily switched generated_game
 
 theorem declared_encoding (mask : Bool) (input : Fin 8) (tag : Fin 256) :
-    newCodec mask input tag = RandomFunctionMACNativeCaller.Backend.tagEquiv (declaration (mask, input) tag) := by
-  exact (Representation.GeneratedEdit.generate_sound declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+    newCodec mask input tag = RandomFunctionMACNativeCaller.Backend.tagEquiv
+      (declaration (mask, input) tag) := by
+  exact (Representation.GeneratedEdit.generate_sound declaration oldCodec
+    RandomFunctionMACNativeCaller.Backend.tagEquiv
     choose 1 target [] generatedFamily switched generated_game).1 mask input tag
 
 theorem decoded_joint : switched.map (Representation.Switch.decode oldCodec newCodec) =
     RandomFunctionMACRepresentationSwitch.original := by
-  exact (Representation.GeneratedEdit.generate_sound declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+  exact (Representation.GeneratedEdit.generate_sound declaration oldCodec
+    RandomFunctionMACNativeCaller.Backend.tagEquiv
     choose 1 target [] generatedFamily switched generated_game).2
 
 theorem decoded_game :
     switched.map (fun pair => (Representation.Switch.decode oldCodec newCodec pair).2.2) =
       target.run RandomOracle.oracle [] := by
-  have law := Representation.GeneratedEdit.generated_final declaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+  have law := Representation.GeneratedEdit.generated_final declaration oldCodec
+    RandomFunctionMACNativeCaller.Backend.tagEquiv
     choose 1 target [] generatedFamily switched generated_game
   change switched.map (fun pair => (Representation.Switch.decode oldCodec newCodec pair).2.2) =
     target.run (Representation.oracle oldCodec) [] at law
@@ -78,16 +98,20 @@ theorem collision_rejected : FiniteCodecGenerator.compileFamily badDeclaration =
   · rename_i checked
     have injective := ((FiniteCodecGenerator.validates_bijective (badDeclaration (true, 0))).mp
       (checked (true, 0))).1
-    have same : (0 : Fin 256) = 1 := injective (show badDeclaration (true, 0) 0 = badDeclaration (true, 0) 1 from rfl)
+    have same : (0 : Fin 256) = 1 := injective (show badDeclaration (true, 0) 0 =
+      badDeclaration (true, 0) 1 from rfl)
     exact False.elim ((by decide : (0 : Fin 256) ≠ 1) same)
   · rfl
 
 theorem no_randomized_collision_decoder :
-    ¬∃ decoder : Fin 256 → PMF (Fin 256), ∀ tag, decoder (badDeclaration (true, 0) tag) = PMF.pure tag := by
+    ¬∃ decoder : Fin 256 → PMF (Fin 256), ∀ tag, decoder (badDeclaration (true, 0) tag) =
+      PMF.pure tag := by
   intro decoder
-  have checked := (Representation.GeneratedEdit.randomized_decoder_iff (badDeclaration (true, 0))).mp decoder
+  have checked := (Representation.GeneratedEdit.randomized_decoder_iff
+    (badDeclaration (true, 0))).mp decoder
   have injective := ((FiniteCodecGenerator.validates_bijective _).mp checked).1
-  have impossible : (0 : Fin 256) = 1 := injective (show badDeclaration (true, 0) 0 = badDeclaration (true, 0) 1 from rfl)
+  have impossible : (0 : Fin 256) = 1 := injective (show badDeclaration (true, 0) 0 =
+    badDeclaration (true, 0) 1 from rfl)
   exact (by decide : (0 : Fin 256) ≠ 1) impossible
 
 /-- A global compiler may reject a declaration at an UNUSED input. This is
@@ -95,7 +119,8 @@ a verified limit on completeness for whole-program semantic equivalence. -/
 def ignoredDeclaration (index : Bool × Fin 8) (tag : Fin 256) : Fin 256 :=
   if index.2 = 6 then 0 else declaration index tag
 
-theorem unused_declaration_rejected : FiniteCodecGenerator.compileFamily ignoredDeclaration = none := by
+theorem unused_declaration_rejected :
+    FiniteCodecGenerator.compileFamily ignoredDeclaration = none := by
   unfold FiniteCodecGenerator.compileFamily
   split
   · rename_i checked
@@ -110,7 +135,8 @@ theorem unused_declaration_rejected : FiniteCodecGenerator.compileFamily ignored
 the changed entry at message 6. This compares STATIC labels from empty state,
 not the complete adaptive switch after an arbitrary saved prefix. -/
 theorem unused_raw_game_equal (mask : Bool) :
-    target.run (Representation.GeneratedEdit.rawOracle (fun input => ignoredDeclaration (mask, input))
+    target.run (Representation.GeneratedEdit.rawOracle (fun input =>
+        ignoredDeclaration (mask, input))
       RandomFunctionMACNativeCaller.Backend.tagEquiv) [] =
     target.run (Representation.GeneratedEdit.rawOracle (fun input => declaration (mask, input))
       RandomFunctionMACNativeCaller.Backend.tagEquiv) [] := by

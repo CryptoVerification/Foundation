@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitBoundaryError
+module
 
-/-! Global finite barycentric data determine the boundary estimate.
-Inactive vertices need not lie on the boundary or carry rounding certificates. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitBoundaryError
+
+/-!
+# Projective interpolation from barycentric data
+
+Global finite barycentric data determine the boundary estimate.
+Inactive vertices need not lie on the boundary or carry rounding certificates.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section

@@ -1,5 +1,13 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Notions.Signature.EUFCMA.Goal
+module
+
+public import Foundation.Crypto.Core.SecurityBound
+public import Foundation.Notions.Signature.EUFCMA.Goal
+
+/-!
+# The EUF-CMA security goal
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

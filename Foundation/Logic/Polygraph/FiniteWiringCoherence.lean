@@ -1,10 +1,19 @@
-import Foundation.Logic.Polygraph.FiniteWiring
+module
 
-/-! A normalization-relative higher completion of the eight-rule wiring
+public import Foundation.Logic.Polygraph.FiniteWiring
+
+/-!
+# Coherence of finite wiring relative to normalization
+
+A normalization-relative higher completion of the eight-rule wiring
 calculus. Eight root-square forms and three constructor
 naturality forms suffice. Generators refer to the FIXED recursive normalizer,
 never arbitrary supplied paths. They can expand with their term parameters:
-this is NOT a bounded critical-overlap presentation or a size bound. -/
+this is NOT a bounded critical-overlap presentation or a size bound.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.FiniteWiring.Higher
 
 def normalAt {n m : Nat} (routing : Fin m → Fin n) (circuit : Circuit n m)
@@ -17,7 +26,8 @@ inductive Root : {n m : Nat} → Circuit n m → Circuit n m → Type where
   | seqRightUnit {n m} (circuit : Circuit n m) : Root (.seq circuit (.identity m)) circuit
   | beta {n m} (children : Fin m → Circuit n 1) (index : Fin m) :
       Root (.seq (.tuple children) (.select index)) (children index)
-  | eta {n m} (circuit : Circuit n m) : Root (.tuple (fun index => .seq circuit (.select index))) circuit
+  | eta {n m} (circuit : Circuit n m) : Root (.tuple (fun index =>
+      .seq circuit (.select index))) circuit
   | singleton {n} (children : Fin 1 → Circuit n 1) : Root (.tuple children) (children 0)
   | seqTuple {n m k} (first : Circuit n m) (children : Fin k → Circuit m 1) :
       Root (.seq first (.tuple children)) (.tuple (fun index => .seq first (children index)))
@@ -36,26 +46,31 @@ def Root.cell : {n m : Nat} → {first second : Circuit n m} → Root first seco
 
 def tensorRouting {n m n' m' : Nat} (first : Fin m → Fin n) (second : Fin m' → Fin n') :
     Fin (m + m') → Fin (n + n') :=
-  Fin.addCases (fun index => Fin.castAdd n' (first index)) (fun index => Fin.natAdd n (second index))
+  Fin.addCases (fun index => Fin.castAdd n' (first index)) (fun index =>
+    Fin.natAdd n (second index))
 
-def tupleRouting {n m : Nat} (routes : Fin m → Fin 1 → Fin n) : Fin m → Fin n := fun index => routes index 0
+def tupleRouting {n m : Nat} (routes : Fin m → Fin 1 → Fin n) : Fin m →
+    Fin n := fun index => routes index 0
 
 theorem seqRouting {n m k : Nat} {first : Circuit n m} {second : Circuit m k}
-    {one : Fin m → Fin n} {two : Fin k → Fin m} (hOne : first.routing = one) (hTwo : second.routing = two) :
+    {one : Fin m → Fin n} {two : Fin k → Fin m} (hOne : first.routing =
+      one) (hTwo : second.routing = two) :
     (Circuit.seq first second).routing = one ∘ two := by
   funext index
   change first.routing (second.routing index) = one (two index)
   rw [hOne, hTwo]
 
 theorem tensorRouting_eq {n m n' m' : Nat} {first : Circuit n m} {second : Circuit n' m'}
-    {one : Fin m → Fin n} {two : Fin m' → Fin n'} (hOne : first.routing = one) (hTwo : second.routing = two) :
+    {one : Fin m → Fin n} {two : Fin m' → Fin n'} (hOne : first.routing =
+      one) (hTwo : second.routing = two) :
     (Circuit.tensor first second).routing = tensorRouting one two := by
   funext index
   refine Fin.addCases ?_ ?_ index
   · intro i; simp only [Circuit.routing, tensorRouting, Fin.addCases_left, hOne]
   · intro i; simp only [Circuit.routing, tensorRouting, Fin.addCases_right, hTwo]
 
-theorem tupleRouting_eq {n m : Nat} {children : Fin m → Circuit n 1} {routes : Fin m → Fin 1 → Fin n}
+theorem tupleRouting_eq {n m : Nat} {children : Fin m → Circuit n 1}
+    {routes : Fin m → Fin 1 → Fin n}
     (same : ∀ index, (children index).routing = routes index) :
     (Circuit.tuple children).routing = tupleRouting routes := by
   funext index
@@ -63,24 +78,28 @@ theorem tupleRouting_eq {n m : Nat} {children : Fin m → Circuit n 1} {routes :
 
 /-- Eleven schematic forms after expanding the eight cases of Root. No
 constructor is indexed by an arbitrary Cell/step or by an arbitrary loop. -/
-inductive Generator : {n m : Nat} → {first second : Circuit n m} → Cell first second → Cell first second → Type where
+inductive Generator : {n m : Nat} → {first second : Circuit n m} → Cell first second →
+    Cell first second → Type where
   | root {n m} {first second : Circuit n m} (step : Root first second)
       (routing : Fin m → Fin n) (same : first.routing = routing) :
       Generator (.trans step.cell (normalAt routing second (step.cell.routing_eq.symm.trans same)))
         (normalAt routing first same)
   | seqNormal {n m k} (one : Fin m → Fin n) (two : Fin k → Fin m)
-      (first : Circuit n m) (second : Circuit m k) (hOne : first.routing = one) (hTwo : second.routing = two) :
+      (first : Circuit n m) (second : Circuit m k) (hOne : first.routing =
+        one) (hTwo : second.routing = two) :
       Generator (.trans (.seq (normalAt one first hOne) (normalAt two second hTwo))
         (normalAt (one ∘ two) (.seq (normal one) (normal two)) rfl))
         (normalAt (one ∘ two) (.seq first second) (seqRouting hOne hTwo))
   | tensorNormal {n m n' m'} (one : Fin m → Fin n) (two : Fin m' → Fin n')
-      (first : Circuit n m) (second : Circuit n' m') (hOne : first.routing = one) (hTwo : second.routing = two) :
+      (first : Circuit n m) (second : Circuit n' m') (hOne : first.routing =
+        one) (hTwo : second.routing = two) :
       Generator (.trans (.tensor (normalAt one first hOne) (normalAt two second hTwo))
         (normalAt (tensorRouting one two) (.tensor (normal one) (normal two)) rfl))
         (normalAt (tensorRouting one two) (.tensor first second) (tensorRouting_eq hOne hTwo))
   | tupleNormal {n m} (routes : Fin m → Fin 1 → Fin n) (children : Fin m → Circuit n 1)
       (same : ∀ index, (children index).routing = routes index) :
-      Generator (.trans (.tuple (fun index => normalAt (routes index) (children index) (same index)))
+      Generator (.trans (.tuple (fun index =>
+            normalAt (routes index) (children index) (same index)))
         (normalAt (tupleRouting routes) (.tuple (fun index => normal (routes index))) rfl))
         (normalAt (tupleRouting routes) (.tuple children) (tupleRouting_eq same))
 
@@ -103,7 +122,8 @@ def Generator.code : {n m : Nat} → {first second : Circuit n m} →
 
 /-- Structural proof-groupoid and congruence functor laws. They do not
 identify arbitrary primitive diagrams by equality of their interpretation. -/
-inductive Law : {n m : Nat} → {first second : Circuit n m} → Cell first second → Cell first second → Type where
+inductive Law : {n m : Nat} → {first second : Circuit n m} → Cell first second →
+    Cell first second → Type where
   | assoc {n m} {a b c d : Circuit n m} (p : Cell a b) (q : Cell b c) (r : Cell c d) :
       Law (.trans (.trans p q) r) (.trans p (.trans q r))
   | leftUnit {n m} {a b : Circuit n m} (p : Cell a b) : Law (.trans (.refl a) p) p
@@ -131,11 +151,15 @@ def Law.code : {n m : Nat} → {first second : Circuit n m} →
   | _, _, _, _, _, _, .tensorComp _ _ _ _ => 6
   | _, _, _, _, _, _, .tupleComp _ _ => 7
 
-inductive Four : {n m : Nat} → {first second : Circuit n m} → Cell first second → Cell first second → Type where
+inductive Four : {n m : Nat} → {first second : Circuit n m} → Cell first second →
+    Cell first second → Type where
   | refl {n m} {first second : Circuit n m} (cell : Cell first second) : Four cell cell
-  | generator {n m} {first second : Circuit n m} {one two : Cell first second} : Generator one two → Four one two
-  | law {n m} {first second : Circuit n m} {one two : Cell first second} : Law one two → Four one two
-  | symm {n m} {first second : Circuit n m} {one two : Cell first second} : Four one two → Four two one
+  | generator {n m} {first second : Circuit n m} {one two : Cell first second} :
+    Generator one two → Four one two
+  | law {n m} {first second : Circuit n m} {one two : Cell first second} :
+    Law one two → Four one two
+  | symm {n m} {first second : Circuit n m} {one two : Cell first second} :
+    Four one two → Four two one
   | trans {n m} {first second : Circuit n m} {one two three : Cell first second} :
       Four one two → Four two three → Four one three
   | comp {n m} {a b c : Circuit n m} {p p' : Cell a b} {q q' : Cell b c} :
@@ -143,19 +167,25 @@ inductive Four : {n m : Nat} → {first second : Circuit n m} → Cell first sec
   | inverse {n m} {a b : Circuit n m} {p q : Cell a b} : Four p q → Four (.symm p) (.symm q)
   | seq {n m k} {a b : Circuit n m} {c d : Circuit m k} {p p' : Cell a b} {q q' : Cell c d} :
       Four p p' → Four q q' → Four (.seq p q) (.seq p' q')
-  | tensor {n m n' m'} {a b : Circuit n m} {c d : Circuit n' m'} {p p' : Cell a b} {q q' : Cell c d} :
+  | tensor {n m n' m'} {a b : Circuit n m} {c d : Circuit n' m'}
+    {p p' : Cell a b} {q q' : Cell c d} :
       Four p p' → Four q q' → Four (.tensor p q) (.tensor p' q')
-  | tuple {n m} {first second : Fin m → Circuit n 1} {p q : ∀ index, Cell (first index) (second index)} :
+  | tuple {n m} {first second : Fin m → Circuit n 1} {p q : ∀ index,
+    Cell (first index) (second index)} :
       (∀ index, Four (p index) (q index)) → Four (.tuple p) (.tuple q)
 
 namespace Four
 
 def assoc {n m} {a b c d : Circuit n m} (p : Cell a b) (q : Cell b c) (r : Cell c d) :
     Four (.trans (.trans p q) r) (.trans p (.trans q r)) := .law (.assoc p q r)
-def leftUnit {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans (.refl a) p) p := .law (.leftUnit p)
-def rightUnit {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans p (.refl b)) p := .law (.rightUnit p)
-def leftInv {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans (.symm p) p) (.refl b) := .law (.leftInv p)
-def rightInv {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans p (.symm p)) (.refl a) := .law (.rightInv p)
+def leftUnit {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans (.refl a) p) p :=
+  .law (.leftUnit p)
+def rightUnit {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans p (.refl b)) p :=
+  .law (.rightUnit p)
+def leftInv {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans (.symm p) p)
+    (.refl b) := .law (.leftInv p)
+def rightInv {n m} {a b : Circuit n m} (p : Cell a b) : Four (.trans p (.symm p)) (.refl a) :=
+  .law (.rightInv p)
 
 end Four
 
@@ -168,34 +198,40 @@ def seqContract {n m k} {a b : Circuit n m} {c d : Circuit m k} (p : Cell a b) (
       (seqRouting p.routing_eq.symm q.routing_eq.symm)))
       (normalAt (a.routing ∘ c.routing) (.seq a c) rfl) :=
   (Four.comp (.refl (.seq p q))
-    (Four.generator (.seqNormal a.routing c.routing b d p.routing_eq.symm q.routing_eq.symm)).symm).trans
+    (Four.generator (.seqNormal a.routing c.routing b d p.routing_eq.symm
+        q.routing_eq.symm)).symm).trans
   ((Four.assoc (.seq p q) _ _).symm.trans
     ((Four.comp (.law (.seqComp p _ q _)) (.refl _)).trans
       ((Four.comp (.seq one two) (.refl _)).trans
         (.generator (.seqNormal a.routing c.routing a c rfl rfl)))))
 
-def tensorContract {n m n' m'} {a b : Circuit n m} {c d : Circuit n' m'} (p : Cell a b) (q : Cell c d)
+def tensorContract {n m n' m'} {a b : Circuit n m} {c d : Circuit n' m'}
+    (p : Cell a b) (q : Cell c d)
     (one : Four (.trans p (normalAt a.routing b p.routing_eq.symm)) (normalAt a.routing a rfl))
     (two : Four (.trans q (normalAt c.routing d q.routing_eq.symm)) (normalAt c.routing c rfl)) :
     Four (.trans (.tensor p q) (normalAt (tensorRouting a.routing c.routing) (.tensor b d)
       (tensorRouting_eq p.routing_eq.symm q.routing_eq.symm)))
       (normalAt (tensorRouting a.routing c.routing) (.tensor a c) rfl) :=
   (Four.comp (.refl (.tensor p q))
-    (Four.generator (.tensorNormal a.routing c.routing b d p.routing_eq.symm q.routing_eq.symm)).symm).trans
+    (Four.generator (.tensorNormal a.routing c.routing b d p.routing_eq.symm
+        q.routing_eq.symm)).symm).trans
   ((Four.assoc (.tensor p q) _ _).symm.trans
     ((Four.comp (.law (.tensorComp p _ q _)) (.refl _)).trans
       ((Four.comp (.tensor one two) (.refl _)).trans
         (.generator (.tensorNormal a.routing c.routing a c rfl rfl)))))
 
-def tupleContract {n m} {first second : Fin m → Circuit n 1} (cells : ∀ index, Cell (first index) (second index))
+def tupleContract {n m} {first second : Fin m → Circuit n 1} (cells : ∀ index,
+    Cell (first index) (second index))
     (children : ∀ index, Four (.trans (cells index)
       (normalAt (first index).routing (second index) (cells index).routing_eq.symm))
       (normalAt (first index).routing (first index) rfl)) :
-    Four (.trans (.tuple cells) (normalAt (tupleRouting (fun index => (first index).routing)) (.tuple second)
+    Four (.trans (.tuple cells) (normalAt (tupleRouting (fun index =>
+          (first index).routing)) (.tuple second)
       (tupleRouting_eq (fun index => (cells index).routing_eq.symm))))
       (normalAt (tupleRouting (fun index => (first index).routing)) (.tuple first) rfl) :=
   (Four.comp (.refl (.tuple cells))
-    (Four.generator (.tupleNormal (fun index => (first index).routing) second (fun index => (cells index).routing_eq.symm))).symm).trans
+    (Four.generator (.tupleNormal (fun index => (first index).routing) second (fun index =>
+          (cells index).routing_eq.symm))).symm).trans
   ((Four.assoc (.tuple cells) _ _).symm.trans
     ((Four.comp (.law (.tupleComp cells _)) (.refl _)).trans
       ((Four.comp (.tuple children) (.refl _)).trans
@@ -213,25 +249,36 @@ def contract : {n m : Nat} → {first second : Circuit n m} → (cell : Cell fir
           ((Four.comp (.leftInv cell) (.refl _)).trans (.leftUnit _)))
   | _, _, _, _, .trans first second, routing, one, two =>
       (Four.assoc first second _).trans
-        ((Four.comp (.refl first) (contract second routing (first.routing_eq.symm.trans one) two)).trans
+        ((Four.comp (.refl first) (contract second routing
+              (first.routing_eq.symm.trans one) two)).trans
           (contract first routing one (first.routing_eq.symm.trans one)))
   | _, _, _, _, .seq first second, routing, one, two => by
       cases one
-      exact seqContract first second (contract first _ rfl first.routing_eq.symm) (contract second _ rfl second.routing_eq.symm)
+      exact seqContract first second (contract first _ rfl first.routing_eq.symm)
+        (contract second _ rfl second.routing_eq.symm)
   | _, _, _, _, .tensor first second, routing, one, two => by
       cases one
-      exact tensorContract first second (contract first _ rfl first.routing_eq.symm) (contract second _ rfl second.routing_eq.symm)
+      exact tensorContract first second (contract first _ rfl first.routing_eq.symm)
+        (contract second _ rfl second.routing_eq.symm)
   | _, _, _, _, .tuple cells, routing, one, two => by
       cases one
-      exact tupleContract cells (fun index => contract (cells index) _ rfl (cells index).routing_eq.symm)
-  | _, _, _, _, .seqAssoc first second third, routing, one, _ => .generator (.root (.seqAssoc first second third) routing one)
-  | _, _, _, _, .seqLeftUnit circuit, routing, one, _ => .generator (.root (.seqLeftUnit circuit) routing one)
-  | _, _, _, _, .seqRightUnit circuit, routing, one, _ => .generator (.root (.seqRightUnit circuit) routing one)
-  | _, _, _, _, .beta children index, routing, one, _ => .generator (.root (.beta children index) routing one)
+      exact tupleContract cells (fun index =>
+        contract (cells index) _ rfl (cells index).routing_eq.symm)
+  | _, _, _, _, .seqAssoc first second third, routing, one, _ =>
+    .generator (.root (.seqAssoc first second third) routing one)
+  | _, _, _, _, .seqLeftUnit circuit, routing, one, _ =>
+    .generator (.root (.seqLeftUnit circuit) routing one)
+  | _, _, _, _, .seqRightUnit circuit, routing, one, _ =>
+    .generator (.root (.seqRightUnit circuit) routing one)
+  | _, _, _, _, .beta children index, routing, one, _ =>
+    .generator (.root (.beta children index) routing one)
   | _, _, _, _, .eta circuit, routing, one, _ => .generator (.root (.eta circuit) routing one)
-  | _, _, _, _, .singleton children, routing, one, _ => .generator (.root (.singleton children) routing one)
-  | _, _, _, _, .seqTuple circuit children, routing, one, _ => .generator (.root (.seqTuple circuit children) routing one)
-  | _, _, _, _, .tensorExpand first second, routing, one, _ => .generator (.root (.tensorExpand first second) routing one)
+  | _, _, _, _, .singleton children, routing, one, _ =>
+    .generator (.root (.singleton children) routing one)
+  | _, _, _, _, .seqTuple circuit children, routing, one, _ =>
+    .generator (.root (.seqTuple circuit children) routing one)
+  | _, _, _, _, .tensorExpand first second, routing, one, _ =>
+    .generator (.root (.tensorExpand first second) routing one)
 
 def factor {n m} {first second : Circuit n m} (cell : Cell first second)
     (routing : Fin m → Fin n) (one : first.routing = routing) (two : second.routing = routing) :

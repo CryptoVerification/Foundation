@@ -1,28 +1,28 @@
-import Foundation.Probability.Discrete
+module
 
-/-! Quantitative indistinguishability relative to an explicit observer class.
+public import Foundation.Probability.Discrete
+
+/-!
+# Quantitative bounds relative to a class of observers
+
+Quantitative indistinguishability relative to an explicit observer class.
 No efficiency is inferred from a semantic observer predicate. A concrete
-resource backend must justify membership of each composed observer. -/
+resource backend must justify membership of each composed observer.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability
 open scoped ENNReal
 universe u v
 
-theorem probabilityGap.triangle (p q r : ℝ≥0∞) :
-    probabilityGap p r ≤ probabilityGap p q + probabilityGap q r := by
-  apply max_le
-  · exact (tsub_le_tsub_add_tsub (a := p) (b := q) (c := r)).trans
-      (add_le_add (le_max_left _ _) (le_max_left _ _))
-  · calc
-      r - p ≤ (r - q) + (q - p) := tsub_le_tsub_add_tsub
-      _ ≤ probabilityGap q r + probabilityGap p q :=
-        add_le_add (le_max_right _ _) (le_max_right _ _)
-      _ = probabilityGap p q + probabilityGap q r := add_comm _ _
-
+/-- Difference in acceptance probabilities for a fixed randomized Boolean observer. -/
 noncomputable def observerGap {Value : Type u} (left right : PMF Value)
     (observer : Value → PMF Bool) : ℝ≥0∞ :=
   probabilityGap (eventProb (left.bind observer) (· = true))
     (eventProb (right.bind observer) (· = true))
 
+/-- Every allowed observer distinguishes the two distributions by at most `epsilon`. -/
 def ObserverBound {Value : Type u} (allowed : (Value → PMF Bool) → Prop)
     (left right : PMF Value) (epsilon : ℝ≥0∞) : Prop :=
   ∀ observer, allowed observer → observerGap left right observer ≤ epsilon

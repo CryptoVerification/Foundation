@@ -1,14 +1,22 @@
-import Foundation.Examples.ReusableResponseTwoQueriesResources
-import Foundation.Crypto.Semantics.ProcedurePotential
+module
 
-/-! Reconstruct the whole two-query machine through invariant-indexed
+public import Foundation.Crypto.Semantics.ProcedurePotential
+public import Foundation.Examples.ReusableResponseTwoQueriesResources
+
+/-!
+# A potential for the complete two-query execution
+
+Reconstruct the whole two-query machine through invariant-indexed
 adaptive composition. The remaining budget gives the existing tight bound;
-contracts are supplied only for the four actual caller layouts. -/
+contracts are supplied only for the four actual caller layouts.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ReusableResponseTwoQueries.Potential
 open Machine Foundation.Probability TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC ResponseHandoffProgram
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 inductive Phase where
   | first | second | finishing | stopped
@@ -49,11 +57,13 @@ noncomputable def family : Phase → Procedure (ReusableResponse.step native cod
       (fun _ => by simp [TimedExecution.eval, PMF.pure_map])
 
 theorem family_entry (phase : Phase) :
-    (family oracle key state trace request phase).entry () = embed key state trace request phase := by
+    (family oracle key state trace request phase).entry () =
+      embed key state trace request phase := by
   cases phase <;> rfl
 
 theorem family_exit (phase output : Phase) :
-    (family oracle key state trace request phase).exit () output = embed key state trace request output := by
+    (family oracle key state trace request phase).exit () output =
+      embed key state trace request output := by
   cases phase <;> rfl
 
 theorem family_semantics (phase : Phase) :
@@ -71,8 +81,14 @@ def stageBudget : Phase → Nat
 theorem family_budget (phase : Phase) :
     (family oracle key state trace request phase).budget () = stageBudget key request phase := by
   cases phase with
-  | first => change (first oracle key state trace request).budget () = _; rw [first, query_budget]; rfl
-  | second => change (second oracle key state trace request).budget () = _; rw [second, query_budget]; simp [stageBudget]
+  | first =>
+    change (first oracle key state trace request).budget () = _
+    erw [first, query_budget]
+    rfl
+  | second =>
+    change (second oracle key state trace request).budget () = _
+    erw [second, query_budget]
+    simp [stageBudget]
   | finishing => rfl
   | stopped => rfl
 
@@ -101,7 +117,8 @@ theorem budget (phase : Phase) :
   Stage.Potential.whole_budget _ _ _ _ _ _ 3 phase
 
 theorem completed :
-    TimedExecution.eval (fun phase => (family oracle key state trace request phase).semantics ()) 3 .first =
+    TimedExecution.eval (fun phase =>
+      (family oracle key state trace request phase).semantics ()) 3 .first =
       PMF.pure .stopped := by
   simp [TimedExecution.eval, family_semantics, advance, PMF.pure_bind]
 
@@ -113,8 +130,10 @@ theorem whole_semantics :
 theorem run (horizon : Nat) (hBudget : 18 * key.length + 5 * request.length + 66 ≤ horizon) :
     TimedExecution.eval (ReusableResponse.step native code oracle) horizon
       (.source (retainedKey key) ⟨state, .running (caller request), trace⟩) =
-      PMF.pure (.source (retainedKey key) ⟨state, .running (finalCaller request), finalTrace trace request⟩) := by
-  have h := Stage.Potential.whole_run (embed key state trace request) (family oracle key state trace request)
+      PMF.pure (.source (retainedKey key) ⟨state, .running (finalCaller request),
+          finalTrace trace request⟩) := by
+  have h := Stage.Potential.whole_run (embed key state trace request)
+    (family oracle key state trace request)
     (family_entry oracle key state trace request) (family_exit oracle key state trace request)
     (remaining key request) (consumes oracle key state trace request) 3 .first
     (by

@@ -1,4 +1,12 @@
-import Foundation.Constructions.ElGamal.MachineNormalization
+module
+
+public import Foundation.ElGamal.MachineNormalization
+
+/-!
+# Normalizing inputs to the ElGamal machine
+-/
+
+@[expose] public section
 
 namespace ElGamal.Examples
 

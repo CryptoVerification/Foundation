@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Machine.Sequence
-import Foundation.Examples.ProcedureCall
+module
 
-/-! Two different native programs share a physical output tape. The second
+public import Foundation.Examples.ProcedureCall
+public import Foundation.Machine.Sequence
+
+/-!
+# Sequencing two native programs
+
+Two different native programs share a physical output tape. The second
 reads the sampled bit in place and flips it. No host-side preparation occurs
-between programs; both controller handoffs and final completion are charged. -/
+between programs; both controller handoffs and final completion are charged.
+-/
+
+@[expose] public section
+
 namespace Foundation.NativeSequenceExamples
 open Foundation.Probability TimedExecution
 open Foundation.Symmetric.EncryptThenMAC

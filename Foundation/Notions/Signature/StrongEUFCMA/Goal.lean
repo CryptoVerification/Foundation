@@ -1,4 +1,12 @@
-import Foundation.Notions.Signature.EUFCMA.Goal
+module
+
+public import Foundation.Notions.Signature.EUFCMA.Goal
+
+/-!
+# The strong EUF-CMA security goal
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

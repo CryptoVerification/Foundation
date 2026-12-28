@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitDyadicCertificate
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitVertices
+module
 
-/-! Interpret the kernel-checked N=32 table as five-key perfect ciphers.
-Its first four boundary counts certify the fixed four-key obstruction. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitDyadicCertificate
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitVertices
+
+/-!
+# Boundary data for the eight-bit table
+
+Interpret the kernel-checked N=32 table as five-key perfect ciphers.
+Its first four boundary counts certify the fixed four-key obstruction.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -72,7 +81,7 @@ theorem table_boundary_error (v : OrderedGridVertex 32)
   have hL : 0 < ∑ k, |gridSharpNumerator 32 v k| := by
     simpa only [table_raw_grid v] using hc.2.1
   have he (k : Fin 4) :
-      |tableFourCounts v k*(∑ j, |gridSharpNumerator 32 v j|)-gridSharpNumerator 32 v k*256| ≤
+      |tableFourCounts v k * (∑ j, |gridSharpNumerator 32 v j|) - gridSharpNumerator 32 v k * 256| ≤
         ∑ j, |gridSharpNumerator 32 v j| := by
     simpa only [table_raw_grid v, tableFourCounts, tableCounts, Fin.val_castSucc] using hc.2.2 k
   exact grid_boundary_integer_error 32 (by omega) v (tableFourCounts v) hL he
@@ -92,12 +101,12 @@ theorem table_approximate_four_key_obstruction (c : OrderedGridVertex 32 → Cip
     (h0 : ∀ v, ∑ k, (c v).weight k * error0 (c v) k ≤ δ v)
     (h1 : ∀ v, ∑ k, (c v).weight k * error1 (c v) k ≤ δ v)
     (hp : ∀ v, |bias (signedContrast (c v))| ≤ ε v)
-    (hm : ∀ v, ε v+2*δ v ≤ 1 / 8)
+    (hm : ∀ v, ε v + 2 * δ v ≤ 1 / 8)
     (hb : ∀ v, (∃ k, (gridVertexPosition 32 (by omega) v).val k = 0) →
       repair (signedContrast (c v)) = tableFourVector v) :
     ∃ u v, faceEdge (orderedGridComplex 32) u v ∧
       7 / 24 ≤ implementationDistance (c u) (c v) := by
-  have hmargin (v : OrderedGridVertex 32) : ε v+2*δ v ≤ 1-(7 / 8 : ℝ) := by
+  have hmargin (v : OrderedGridVertex 32) : ε v + 2 * δ v ≤ 1 - (7 / 8 : ℝ) := by
     linarith [hm v]
   have he (v : OrderedGridVertex 32) (hv : ∃ k, (gridVertexPosition 32 (by omega) v).val k = 0) :
       l1Distance (repair (signedContrast (c v)))

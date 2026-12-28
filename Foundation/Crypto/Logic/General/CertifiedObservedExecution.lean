@@ -1,15 +1,24 @@
-import Foundation.Crypto.Logic.General.ObservedExecution
+module
 
-/-! Add independently checkable resource certificates to an existing observed
+public import Foundation.Crypto.Logic.General.ObservedExecution
+
+/-!
+# Resource certificates for observed executions
+
+Add independently checkable resource certificates to an existing observed
 execution backend. Finite code, runtime contexts, horizons, games and previous
-certificates are preserved. The new certificate must be proved, not asserted. -/
+certificates are preserved. The new certificate must be proved, not asserted.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General.ObservedExecution
 open Foundation.Probability
 universe u v w
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (B : ObservedExecution.{u,v} K m P) (Extra : Type w)
+    (B : ObservedExecution.{u, v} K m P) (Extra : Type w)
     (certified : InstanceFamily P → K.Code m → B.Resources → Extra → Prop)
 
 noncomputable def certify : ObservedExecution K m P where
@@ -25,7 +34,8 @@ noncomputable def certifyWitness (F A) (W : B.object.Witness F A) (extra : Extra
   ⟨W.code, (W.resources, extra), ⟨W.executes, h⟩, W.realizes,
     ⟨W.code, (W.resources, extra), ⟨W.executes, h⟩, W.realizes⟩⟩
 
-def forgetCertificate (F A) (W : (certify B Extra certified).object.Witness F A) : B.object.Witness F A :=
+def forgetCertificate (F A) (W : (certify B Extra certified).object.Witness F A) :
+    B.object.Witness F A :=
   ⟨W.code, W.resources.1, W.executes.1, W.realizes,
     ⟨W.code, W.resources.1, W.executes.1, W.realizes⟩⟩
 

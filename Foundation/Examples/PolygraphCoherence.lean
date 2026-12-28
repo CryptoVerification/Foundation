@@ -1,15 +1,28 @@
-import Foundation.Examples.PolygraphLogic
-import Foundation.Logic.Polygraph.DiagramNormalization
-import Foundation.Logic.Polygraph.HigherPresentation
-import Foundation.Logic.Polygraph.Category
+module
 
-/-! Concrete three-paths and four-dimensional comparisons. The pentagon's
+public import Foundation.Examples.PolygraphLogic
+public import Foundation.Logic.Polygraph.Category
+public import Foundation.Logic.Polygraph.DiagramNormalization
+public import Foundation.Logic.Polygraph.HigherPresentation
+
+meta import Foundation.Examples.PolygraphLogic
+meta import Foundation.Logic.Polygraph.Category
+meta import Foundation.Logic.Polygraph.DiagramNormalization
+meta import Foundation.Logic.Polygraph.HigherPresentation
+
+/-!
+# Three-dimensional paths and four-dimensional coherence
+
+Concrete three-paths and four-dimensional comparisons. The pentagon's
 two paths have different lengths, and are compared by a constructed four-cell,
-not by proof irrelevance. These are synthetic logical examples. -/
+not by proof irrelevance. These are synthetic logical examples.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Examples.Coherence
 
 open Foundation.Logic.Polygraph.Composition
-set_option backward.isDefEq.respectTransparency false
 abbrev Edge (_ _ : Unit) := Nat
 abbrev Expression := Expr Edge () ()
 

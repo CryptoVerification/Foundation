@@ -1,12 +1,20 @@
-import Foundation.Logic.Polygraph.StructuralCartesianPresentation
+module
 
-/-! Constructive first-level normalization using the eighteen displayed roots.
+public import Foundation.Logic.Polygraph.StructuralCartesianPresentation
+
+/-!
+# Constructive normalization of cartesian wires
+
+Constructive first-level normalization using the eighteen displayed roots.
 Normalization is a recursive derived proof, never a root generator. Higher
-coherence between these proofs is a separate obligation. -/
+coherence between these proofs is a separate obligation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian
 open TypedRouting
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 def reifyRef : {a : Shape Atom} → {name : Atom} → Slot a name → Wire a (.atom name)
   | _, _, .here name => .identity (.atom name)
@@ -18,14 +26,16 @@ def reify {a : Shape Atom} : {b : Shape Atom} → Layout a b → Wire a b
   | .unit, _ => .discard a
   | .pair _ _, layout => fork (reify layout.1) (reify layout.2)
 
-theorem reifyRef_correct {family : Atom → Type} {a : Shape Atom} {name} (slot : Slot a name) (value : a.Value family) :
+theorem reifyRef_correct {family : Atom → Type} {a : Shape Atom} {name} (slot : Slot a name)
+    (value : a.Value family) :
     (reifyRef slot).eval family value = read slot value := by
   induction slot with
   | here => rfl
   | left slot ih => exact ih value.1
   | right slot ih => exact ih value.2
 
-theorem reify_correct {family : Atom → Type} {a b : Shape Atom} (layout : Layout a b) (value : a.Value family) :
+theorem reify_correct {family : Atom → Type} {a b : Shape Atom} (layout : Layout a b)
+    (value : a.Value family) :
     (reify layout).eval family value = b.map (fun _ slot => read slot value) layout := by
   induction b with
   | atom => exact reifyRef_correct layout value
@@ -66,7 +76,8 @@ def identityNormal : (a : Shape Atom) → Cell (.identity a) (reify (universal a
         (.fork ((Cell.root (.leftId _)).trans (projectLeft a b (identityNormal a)))
           ((Cell.root (.leftId _)).trans (projectRight a b (identityNormal b))))
 
-def selectNormal {a : Shape Atom} : {b : Shape Atom} → (layout : Layout a b) → {name : Atom} → (slot : Slot b name) →
+def selectNormal {a : Shape Atom} : {b : Shape Atom} → (layout : Layout a b) → {name : Atom} →
+    (slot : Slot b name) →
     Cell (.seq (reify layout) (reifyRef slot)) (reifyRef (read slot layout))
   | _, _, _, .here _ => .root (.rightId _)
   | _, layout, _, .left slot =>
@@ -84,7 +95,8 @@ def seqNormal {a b : Shape Atom} (first : Layout a b) : {c : Shape Atom} → (se
   | .atom _, slot => selectNormal first slot
   | .unit, _ => .root (.discardAfter _)
   | .pair _ _, layout =>
-      (Cell.root (.forkAfter _ _ _)).trans (.fork (seqNormal first layout.1) (seqNormal first layout.2))
+      (Cell.root (.forkAfter _ _ _)).trans (.fork (seqNormal first layout.1)
+        (seqNormal first layout.2))
 
 structure Normalized {a b : Shape Atom} (wire : Wire a b) where
   layout : Layout a b
@@ -92,7 +104,8 @@ structure Normalized {a b : Shape Atom} (wire : Wire a b) where
 
 namespace Normalized
 
-def before {a b : Shape Atom} {p q : Wire a b} (change : Cell p q) (normalized : Normalized q) : Normalized p :=
+def before {a b : Shape Atom} {p q : Wire a b} (change : Cell p q)
+    (normalized : Normalized q) : Normalized p :=
   ⟨normalized.layout, change.trans normalized.certificate⟩
 
 def identity (a : Shape Atom) : Normalized (.identity a) := ⟨universal a, identityNormal a⟩
@@ -102,10 +115,13 @@ def leftProjection (a b : Shape Atom) : Normalized (fst a b) :=
 def rightProjection (a b : Shape Atom) : Normalized (snd a b) :=
   ⟨b.map (fun _ => Slot.right) (universal b), projectRight a b (identityNormal b)⟩
 
-def seq {a b c : Shape Atom} {p : Wire a b} {q : Wire b c} (first : Normalized p) (second : Normalized q) : Normalized (.seq p q) :=
-  ⟨substitute first.layout second.layout, (Cell.seq first.certificate second.certificate).trans (seqNormal _ _)⟩
+def seq {a b c : Shape Atom} {p : Wire a b} {q : Wire b c} (first : Normalized p)
+    (second : Normalized q) : Normalized (.seq p q) :=
+  ⟨substitute first.layout second.layout,
+    (Cell.seq first.certificate second.certificate).trans (seqNormal _ _)⟩
 
-def pair {a b c : Shape Atom} {p : Wire a b} {q : Wire a c} (first : Normalized p) (second : Normalized q) : Normalized (fork p q) :=
+def pair {a b c : Shape Atom} {p : Wire a b} {q : Wire a c} (first : Normalized p)
+    (second : Normalized q) : Normalized (fork p q) :=
   ⟨(first.layout, second.layout), .fork first.certificate second.certificate⟩
 
 end Normalized
@@ -114,22 +130,29 @@ def normalize : {a b : Shape Atom} → (wire : Wire a b) → Normalized wire
   | _, _, .identity a => .identity a
   | _, _, .seq p q => .seq (normalize p) (normalize q)
   | _, _, .tensor (first := a) (first' := c) p q =>
-      .before (Cell.root (.tensorExpand p q)) (.pair (.seq (.leftProjection a c) (normalize p)) (.seq (.rightProjection a c) (normalize q)))
+      .before (Cell.root (.tensorExpand p q)) (.pair (.seq (.leftProjection a c) (normalize p))
+        (.seq (.rightProjection a c) (normalize q)))
   | _, _, .copy a => .before (Cell.root (.copyExpand a)) (.pair (.identity a) (.identity a))
   | _, _, .discard a => .terminal a
-  | _, _, .swap a b => .before (Cell.root (.swapExpand a b)) (.pair (.rightProjection a b) (.leftProjection a b))
+  | _, _, .swap a b => .before (Cell.root (.swapExpand a b)) (.pair (.rightProjection a b)
+    (.leftProjection a b))
   | _, _, .assoc a b c => .before (Cell.root (.assocExpand a b c))
       (.pair (.seq (.leftProjection (.pair a b) c) (.leftProjection a b))
-        (.pair (.seq (.leftProjection (.pair a b) c) (.rightProjection a b)) (.rightProjection (.pair a b) c)))
+        (.pair (.seq (.leftProjection (.pair a b) c) (.rightProjection a b))
+          (.rightProjection (.pair a b) c)))
   | _, _, .unassoc a b c => .before (Cell.root (.unassocExpand a b c))
-      (.pair (.pair (.leftProjection a (.pair b c)) (.seq (.rightProjection a (.pair b c)) (.leftProjection b c)))
+      (.pair (.pair (.leftProjection a (.pair b c)) (.seq (.rightProjection a (.pair b c))
+            (.leftProjection b c)))
         (.seq (.rightProjection a (.pair b c)) (.rightProjection b c)))
   | _, _, .leftUnit a => .before (Cell.root (.leftUnitExpand a)) (.rightProjection .unit a)
   | _, _, .rightUnit a => .before (Cell.root (.rightUnitExpand a)) (.leftProjection a .unit)
-  | _, _, .leftUnitInv a => .before (Cell.root (.leftUnitInvExpand a)) (.pair (.terminal a) (.identity a))
-  | _, _, .rightUnitInv a => .before (Cell.root (.rightUnitInvExpand a)) (.pair (.identity a) (.terminal a))
+  | _, _, .leftUnitInv a => .before (Cell.root (.leftUnitInvExpand a))
+    (.pair (.terminal a) (.identity a))
+  | _, _, .rightUnitInv a => .before (Cell.root (.rightUnitInvExpand a))
+    (.pair (.identity a) (.terminal a))
 
-theorem normalize_layout {a b : Shape Atom} (wire : Wire a b) : (normalize wire).layout = normal wire := by
+theorem normalize_layout {a b : Shape Atom} (wire : Wire a b) :
+    (normalize wire).layout = normal wire := by
   have same := (normalize wire).certificate.sound (Slot a) (universal a)
   change normal wire = normal (reify (normalize wire).layout) at same
   rw [reify_normal] at same
@@ -142,11 +165,13 @@ theorem canonical_idempotent {a b : Shape Atom} (wire : Wire a b) :
     reify (normal (reify (normal wire))) = reify (normal wire) := by
   rw [reify_normal]
 
-def connect {a b : Shape Atom} (first second : Wire a b) (same : normal first = normal second) : Cell first second :=
+def connect {a b : Shape Atom} (first second : Wire a b) (same : normal first = normal second) :
+    Cell first second :=
   (normalizeCell first).trans (same ▸ (normalizeCell second).symm)
 
 theorem complete {a b : Shape Atom} (first second : Wire a b) :
-    Nonempty (Cell first second) ↔ ∀ (family : Atom → Type) (value : a.Value family), first.eval family value = second.eval family value := by
+    Nonempty (Cell first second) ↔ ∀ (family : Atom → Type) (value : a.Value family),
+      first.eval family value = second.eval family value := by
   constructor
   · rintro ⟨cell⟩ family value
     exact cell.sound family value

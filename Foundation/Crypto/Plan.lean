@@ -1,17 +1,27 @@
-import Foundation.Crypto.Code
+module
 
-/-! Ordered plans for unary and binary rules. Each path emits a program,
-including repeated occurrences of the same input position. -/
+public import Foundation.Crypto.Code
+
+/-!
+# Branching plans and their outputs
+
+Ordered plans for unary and binary rules. Each path emits a program, including repeated
+occurrences of the same input position.
+-/
+
+@[expose] public section
+
 namespace Crypto
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- A pure plan. Hypotheses cache their machine index so running the plan
 never evaluates the semantic context to discover an output code's type. -/
 inductive Plan (K : CodeSystem) {length : Nat} (machines : Fin length → K.Machine) :
     K.Machine → Type where
+  /-- Emit the input program at position `i`, with evidence of machine agreement. -/
   | hypothesis (i : Fin length) (m : K.Machine) (agrees : m = machines i) : Plan K machines m
+  /-- Compile once and pass the result to the child plan. -/
   | unary {m n} : Compiler K m n → Plan K machines n → Plan K machines m
+  /-- Compile the input separately for each branch and concatenate their outputs in order. -/
   | binary {m n k} : Compiler K m n → Compiler K m k →
       Plan K machines n → Plan K machines k → Plan K machines m
 
@@ -20,15 +30,20 @@ namespace Plan
 variable {K : CodeSystem} {length targetLength : Nat}
   {machines : Fin length → K.Machine} {targets : Fin targetLength → K.Machine}
 
+/-- An output code with its machine index and the position of the receiving hypothesis. -/
 abbrev Output (K : CodeSystem) (length : Nat) := Fin length × (Sigma K.Code)
+
+/-- A hypothesis position and the typed compiler from the source to the machine at that leaf. -/
 abbrev Path (K : CodeSystem) (length : Nat) (source : K.Machine) :=
   Fin length × (Sigma (Compiler K source))
 
+/-- Emit code at each leaf, traversing the left branch of a binary rule first. -/
 def run {m} : Plan K machines m → K.Code m → List (Output K length)
   | .hypothesis i m _, code => [(i, ⟨m, code⟩)]
   | .unary c child, code => child.run (c.run code)
   | .binary c d left right, code => left.run (c.run code) ++ right.run (d.run code)
 
+/-- List each leaf and the composite compiler from the root to that leaf. -/
 def paths {m} : Plan K machines m → List (Path K length m)
   | .hypothesis i m _ => [(i, ⟨m, .identity m⟩)]
   | .unary c child => child.paths.map fun (i, ⟨n, d⟩) => (i, ⟨n, .comp c d⟩)
@@ -46,6 +61,7 @@ def paths {m} : Plan K machines m → List (Path K length m)
       (left.paths.map (fun (i, ⟨n, e⟩) => (i, ⟨n, .comp c e⟩))) ++
       (right.paths.map (fun (i, ⟨n, e⟩) => (i, ⟨n, .comp d e⟩))) := rfl
 
+/-- The hypothesis position of the leftmost leaf. -/
 def first {m} : Plan K machines m → Fin length
   | .hypothesis i _ _ => i
   | .unary _ child => child.first
@@ -69,12 +85,14 @@ def substitute {m} (plan : Plan K machines m)
   match plan with
   | .hypothesis i m h => h.symm ▸ replacement i
   | .unary c child => .unary c (child.substitute replacement)
-  | .binary c d left right => .binary c d (left.substitute replacement) (right.substitute replacement)
+  | .binary c d left right =>
+      .binary c d (left.substitute replacement) (right.substitute replacement)
 
 /-- Interpret replacement plans at the original leaves, preserving their
 machine indices rather than casting an arbitrary packed output. -/
 def runWith {m} (plan : Plan K machines m)
-    (replacement : ∀ i, Plan K targets (machines i)) (code : K.Code m) : List (Output K targetLength) :=
+    (replacement : ∀ i, Plan K targets (machines i)) (code : K.Code m) :
+    List (Output K targetLength) :=
   match plan with
   | .hypothesis i m h => (h.symm ▸ replacement i).run code
   | .unary c child => child.runWith replacement (c.run code)

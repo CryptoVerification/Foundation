@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSeparation
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitExperiment
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSharpWitness
+module
 
-/-! Finite comparisons for the exact eight-fair-bit joint experiments.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitExperiment
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSeparation
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSharpWitness
+
+/-!
+# Comparing eight-bit experiments with retained keys
+
+Finite comparisons for the exact eight-fair-bit joint experiments.
 Observations include the secret key; these are not key-hidden advantages.
-The separate verification runner records build completion and axiom audits. -/
+The separate verification runner records build completion and axiom audits.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 

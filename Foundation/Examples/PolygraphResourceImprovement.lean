@@ -1,15 +1,27 @@
-import Foundation.Crypto.Logic.General.ResourceImprovement
-import Foundation.Logic.Polygraph.RelationalInterpretation
-import Foundation.Crypto.Logic.General.Backends
+module
 
-/-! A native finite-code optimization with exact 2-to-1 transition traces.
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Logic.General.ResourceImprovement
+public import Foundation.Logic.Polygraph.RelationalInterpretation
+
+meta import Foundation.Crypto.Logic.General.Backends
+meta import Foundation.Crypto.Logic.General.ResourceImprovement
+meta import Foundation.Logic.Polygraph.RelationalInterpretation
+
+/-!
+# A resource improvement by native code optimization
+
+A native finite-code optimization with exact 2-to-1 transition traces.
 The cryptographic goal is deliberately synthetic; its role is to exercise
 real stopping/distribution certificates, not claim a new encryption result.
-Also tests the missing-monotonicity and irreversible-improvement boundaries. -/
+Also tests the missing-monotonicity and irreversible-improvement boundaries.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.ResourceImprovement.Examples
 open Foundation.Probability
 open Implementation
-set_option backward.isDefEq.respectTransparency false
 
 abbrev fast : Machine.Program := [.halt]
 abbrev slow : Machine.Program := [.jump 1, .halt]
@@ -103,10 +115,12 @@ theorem code_changed (F A) (W : object.Witness F A) :
 def threeWitness (F A) : object.Witness F A :=
   ⟨fast, fun _ => 3, ⟨PolynomiallyBounded.const 3, fun input => by
     apply Machine.haltsWithin_of_no_timeout_support
-    have same := Machine.evalWithin_stable fast input 1 2 (Machine.haltInstruction_haltsWithin input)
+    have same := Machine.evalWithin_stable fast input 1 2
+      (Machine.haltInstruction_haltsWithin input)
     rw [same, fast_law]
     simp⟩, fun input => by
-      have same := Machine.evalWithin_stable fast input 1 2 (Machine.haltInstruction_haltsWithin input)
+      have same := Machine.evalWithin_stable fast input 1 2
+        (Machine.haltInstruction_haltsWithin input)
       rw [same, fast_law], True.intro⟩
 
 /-- A fully certified suffix can select nonmonotone upper bounds. It still
@@ -114,7 +128,13 @@ emits a real program, halts, and realizes the same adversary at every input. -/
 def nonmonotoneSuffix : Implementation object object (identitySemantic object) where
   compiler := .primitive (.native (.constant fast))
   mapWitness := fun F A W => if W.resources 0 = 1 then threeWitness F A else fastWitness F A
-  code_eq := by intro F A W; split <;> rfl
+  code_eq := by
+    intro F A W
+    by_cases h : W.resources 0 = 1
+    · erw [if_pos h]
+      rfl
+    · erw [if_neg h]
+      rfl
 
 theorem postcompose_fails : ¬ Improves (optimized.comp nonmonotoneSuffix)
     (original.comp nonmonotoneSuffix) := by
@@ -184,7 +204,8 @@ theorem all_diagrams {Γ Δ : Foundation.Logic.Context theory} (d : Diagram theo
   related.diagram d left right h i
 
 abbrev one : Foundation.Logic.Context theory := Foundation.Logic.Context.singleton ()
-def parallel : Diagram theory (Foundation.Logic.Polygraph.Context.append one one) (Foundation.Logic.Polygraph.Context.append one one) :=
+def parallel : Diagram theory (Foundation.Logic.Polygraph.Context.append one one)
+    (Foundation.Logic.Polygraph.Context.append one one) :=
   .tensor (.generator ()) (.generator ())
 
 /-- info: 1 -/

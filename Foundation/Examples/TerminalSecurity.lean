@@ -1,15 +1,27 @@
-import Foundation.Constructions.Symmetric.PRGTerminal
-import Foundation.Crypto.Meta.General.TerminalExtraction
-import Foundation.Examples.LogicAudit
+module
 
-/-! Semantic-only zero-query observations and executable examples for the
-terminal calculus. The observer in the zero-query rule sees just the result. -/
+public import Foundation.Crypto.Meta.General.TerminalExtraction
+public import Foundation.Examples.LogicAudit
+public import Foundation.Symmetric.PRG.Terminal
+
+meta import Foundation.Crypto.Meta.General.TerminalExtraction
+meta import Foundation.Examples.LogicAudit
+meta import Foundation.Symmetric.PRG.Terminal
+
+/-!
+# Terminal observations with zero queries
+
+Semantic-only zero-query observations and executable examples for the
+terminal calculus. The observer in the zero-query rule sees just the result.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.TerminalSecurity
 
 open Crypto.Terminal CryptoOracle Foundation.Probability
 open Foundation.Symmetric
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 namespace ZeroQuery
 

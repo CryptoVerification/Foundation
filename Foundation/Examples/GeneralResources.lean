@@ -1,13 +1,21 @@
-import Foundation.Examples.GeneralExecution
-import Foundation.Examples.PRGLogic
+module
 
-/-! Concrete witnesses pass through the common API without erasing their
-backend's resource predicates. Binary contraction retains both certificates. -/
+public import Foundation.Examples.GeneralExecution
+public import Foundation.Examples.PRGLogic
+
+/-!
+# Concrete witnesses for resource conditions
+
+Concrete witnesses pass through the common API without erasing their
+backend's resource predicates. Binary contraction retains both certificates.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.ResourceExamples
 
 open Backends Foundation.Symmetric Foundation.Probability
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 /-- Both output records carry the precise witness from the registered
 branch. The native and masking machines retain their own execution laws. -/
@@ -37,7 +45,8 @@ theorem substituted_loss (ε : Fin 2 → Nat → ℝ≥0∞) (n : Nat) :
 example {Γ : Crypto.Context Examples.parameters}
     (out : CertifiedOutput (Examples.interpretation.context Γ)) :
     (Examples.signature.interpret (Γ.claim out.index).object).execution.ExecutesWithin
-      (Examples.interpretation.family (Γ.claim out.index).family) out.witness.code out.witness.resources :=
+      (Examples.interpretation.family (Γ.claim out.index).family) out.witness.code
+        out.witness.resources :=
   out.witness.executes
 
 example {Γ : Crypto.Context Examples.parameters}
@@ -58,8 +67,9 @@ theorem oracle_emitted :
   (Examples.interpretation.runWitnesses_emitted Examples.oracle _ Examples.oracleWitness).trans
     (Examples.oracle_run _)
 
-example : (Examples.interpretation.runWitnesses Examples.oracle _ Examples.oracleWitness).length = 1 := by
-  rw [oracle_witnesses]
+example : (Examples.interpretation.runWitnesses Examples.oracle _
+    Examples.oracleWitness).length = 1 := by
+  erw [oracle_witnesses]
   rfl
 
 noncomputable def prgWitness (G : Generator) (F : InstanceFamily G.encryptionGoal) :=
@@ -71,7 +81,7 @@ example (G : Generator) (F : InstanceFamily G.encryptionGoal) :
       Generator.Logic.proof _ (prgWitness G F)).map CertifiedOutput.emitted =
     [(0, ⟨Kind.masking, .masked false [.randomBit .output, .halt]⟩),
      (0, ⟨Kind.masking, .masked true [.randomBit .output, .halt]⟩)] := by
-  rw [Crypto.Model.runWitnesses_emitted]
+  erw [Crypto.Model.runWitnesses_emitted]
   exact Generator.Logic.run _
 
 example (G : Generator) (F : InstanceFamily G.encryptionGoal) :
@@ -94,7 +104,7 @@ example (G : Generator) (F : InstanceFamily G.encryptionGoal) :
       Generator.Logic.twoProof _ (prgWitness G F)).map CertifiedOutput.emitted =
     [(0, ⟨Kind.masking, .masked false [.randomBit .output, .halt]⟩),
      (1, ⟨Kind.masking, .masked true [.randomBit .output, .halt]⟩)] := by
-  rw [Crypto.Model.runWitnesses_emitted]
+  erw [Crypto.Model.runWitnesses_emitted]
   exact Generator.Logic.twoRun _
 
 -- One concrete negligible bound implies asymptotic security inside precisely

@@ -2,61 +2,66 @@
 The charged reference comparator matches actual terminal control and all cells
 modulo blank padding. Conditional recovery and timing are separate properties.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.NativeCanonicalCycleRecovery'
-DECLARATIONS = ['Machine.NativeReferenceCycleRecovery.continuation', 'Machine.NativeReferenceCycleRecovery.code', 'Machine.NativeReferenceCycleRecovery.cleanEncode', 'Machine.NativeReferenceCycleRecovery.prepared_run', 'Machine.NativeReferenceCycleRecovery.continuation_run', 'Machine.NativeReferenceCycleRecovery.kernelAt', 'Machine.NativeReferenceCycleRecovery.kernelAt_finish', 'Machine.NativeReferenceCycleRecovery.kernelAt_encode', 'Machine.NativeReferenceCycleRecovery.continuation_stops', 'Machine.NativeReferenceCycleRecovery.framed_law', 'Machine.NativeReferenceCycleRecovery.initial_law', 'Machine.NativeReferenceCycleRecovery.stops', 'Machine.NativeReferenceCycleRecovery.continuation_length', 'Machine.NativeReferenceCycleRecovery.code_length', 'Machine.NativeReferenceCycleRecovery.haltsWithin', 'Machine.NativeReferenceCycleRecovery.bounded', 'Machine.NativeReferenceCycleRecovery.polynomial_time', 'Machine.NativeCanonicalCycleRecovery.code', 'Machine.NativeCanonicalCycleRecovery.padding', 'Machine.NativeCanonicalCycleRecovery.stationaryCode', 'Machine.NativeCanonicalCycleRecovery.padding_stops', 'Machine.NativeCanonicalCycleRecovery.final_control_equal', 'Machine.NativeCanonicalCycleRecovery.clean_source_law', 'Machine.NativeCanonicalCycleRecovery.transformed_law', 'Machine.NativeCanonicalCycleRecovery.stationary_framed_law', 'Machine.NativeCanonicalCycleRecovery.stationary_initial_law', 'Machine.NativeCanonicalCycleRecovery.full_cell_identity', 'Machine.NativeCanonicalCycleRecovery.stops', 'Machine.NativeCanonicalCycleRecovery.stationary_stops', 'Machine.NativeCanonicalCycleRecovery.code_length', 'Machine.NativeCanonicalCycleRecovery.stationary_code_length_eq', 'Machine.NativeCanonicalCycleRecovery.stationary_code_length', 'Machine.NativeCanonicalCycleRecovery.haltsWithin', 'Machine.NativeCanonicalCycleRecovery.stationary_haltsWithin', 'Machine.NativeCanonicalCycleRecovery.bounded', 'Machine.NativeCanonicalCycleRecovery.stationaryBounded', 'Machine.NativeCanonicalCycleRecovery.polynomial_time', 'Machine.NativeCanonicalCycleRecovery.stationary_polynomial_time', 'Machine.NativeCanonicalCycleRecovery.public_identity', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.fullLaw', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.stationaryLaw', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.nativeGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.stationaryGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.fullReification', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicReferenceGame', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicReification', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cutJoint', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cut_joint', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.recovery_error', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.final_key_law', 'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cut_final_is_actual_execution']
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
+DECLARATIONS = [
+    'Machine.NativeReferenceCycleRecovery.continuation',
+    'Machine.NativeReferenceCycleRecovery.code', 'Machine.NativeReferenceCycleRecovery.cleanEncode',
+    'Machine.NativeReferenceCycleRecovery.prepared_run',
+    'Machine.NativeReferenceCycleRecovery.continuation_run',
+    'Machine.NativeReferenceCycleRecovery.kernelAt',
+    'Machine.NativeReferenceCycleRecovery.kernelAt_finish',
+    'Machine.NativeReferenceCycleRecovery.kernelAt_encode',
+    'Machine.NativeReferenceCycleRecovery.continuation_stops',
+    'Machine.NativeReferenceCycleRecovery.framed_law',
+    'Machine.NativeReferenceCycleRecovery.initial_law',
+    'Machine.NativeReferenceCycleRecovery.stops',
+    'Machine.NativeReferenceCycleRecovery.continuation_length',
+    'Machine.NativeReferenceCycleRecovery.code_length',
+    'Machine.NativeReferenceCycleRecovery.haltsWithin',
+    'Machine.NativeReferenceCycleRecovery.bounded',
+    'Machine.NativeReferenceCycleRecovery.polynomial_time',
+    'Machine.NativeCanonicalCycleRecovery.code', 'Machine.NativeCanonicalCycleRecovery.padding',
+    'Machine.NativeCanonicalCycleRecovery.stationaryCode',
+    'Machine.NativeCanonicalCycleRecovery.padding_stops',
+    'Machine.NativeCanonicalCycleRecovery.final_control_equal',
+    'Machine.NativeCanonicalCycleRecovery.clean_source_law',
+    'Machine.NativeCanonicalCycleRecovery.transformed_law',
+    'Machine.NativeCanonicalCycleRecovery.stationary_framed_law',
+    'Machine.NativeCanonicalCycleRecovery.stationary_initial_law',
+    'Machine.NativeCanonicalCycleRecovery.full_cell_identity',
+    'Machine.NativeCanonicalCycleRecovery.stops',
+    'Machine.NativeCanonicalCycleRecovery.stationary_stops',
+    'Machine.NativeCanonicalCycleRecovery.code_length',
+    'Machine.NativeCanonicalCycleRecovery.stationary_code_length_eq',
+    'Machine.NativeCanonicalCycleRecovery.stationary_code_length',
+    'Machine.NativeCanonicalCycleRecovery.haltsWithin',
+    'Machine.NativeCanonicalCycleRecovery.stationary_haltsWithin',
+    'Machine.NativeCanonicalCycleRecovery.bounded',
+    'Machine.NativeCanonicalCycleRecovery.stationaryBounded',
+    'Machine.NativeCanonicalCycleRecovery.polynomial_time',
+    'Machine.NativeCanonicalCycleRecovery.stationary_polynomial_time',
+    'Machine.NativeCanonicalCycleRecovery.public_identity',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.fullLaw',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.stationaryLaw',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.nativeGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.stationaryGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.fullReification',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicReferenceGame',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.publicReification',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cutJoint',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cut_joint',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.recovery_error',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.final_key_law',
+    'CryptoLogic.Polygraph.Experiment.NativeCanonicalCycleRecovery.cut_final_is_actual_execution',
+]
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-approximate-diagram-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -93,8 +98,7 @@ def main():
         'whole_grid_joint_preservation_or_compatibility_claimed': False,
         'optimality_or_security_improvement_claimed': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

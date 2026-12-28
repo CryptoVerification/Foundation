@@ -1,19 +1,27 @@
-import Foundation.Crypto.Semantics.Oracle.ServiceCompiler
-import Foundation.Crypto.Semantics.Oracle.RequestExport
-import Foundation.Crypto.Semantics.Oracle.ResponseLoading
-import Foundation.Constructions.Symmetric.SecretPrefixMACPublicCompression
-import Foundation.Constructions.Hash.NativeSimulatorTerminalHashCall
+module
 
-/-! Fixed callers for the linked service. One submits a constant empty
+public import Foundation.Hash.Native.Simulator.TerminalHashCall
+public import Foundation.Oracle.RequestExport
+public import Foundation.Oracle.ResponseLoading
+public import Foundation.Oracle.ServiceCompiler
+public import Foundation.Symmetric.SecretPrefixMAC.PublicCompression
+
+/-!
+# Fixed callers for a linked service
+
+Fixed callers for the linked service. One submits a constant empty
 answer. The other programs forward a single reply from the public hash,
 signing or compression port. Each uses native tape instructions, the
-ordinary transfer controller and the source-only implementation contract. -/
+ordinary transfer controller and the source-only implementation contract.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ServiceCaller
 
 open CryptoOracle CryptoOracle.Interactive CryptoOracle.Interactive.ServiceCompiler
 open Foundation.Symmetric Foundation.Symmetric.SecretPrefixMAC
 open Foundation.Hash.Native
-set_option backward.isDefEq.respectTransparency false
 
 /-- Bound the encoded local configuration at all remaining steps. -/
 def capacity (code : Code) (width fuel : Nat) (c : Frame) :=
@@ -36,7 +44,8 @@ private theorem fits (code : Code) (width fuel : Nat) (c : Frame) :
     (fun _ => 0) (fun _ => le_rfl) c
   refine le_trans hf ?_
   have h := StructuredCodeStorage.bound_mono code
-    (pc := ConfigurationEncoding.pc c.control) (extent := ControllerExtent.frameExtent (fun _ => 0) c)
+    (pc := ConfigurationEncoding.pc c.control) (extent :=
+      ControllerExtent.frameExtent (fun _ => 0) c)
     (time := 0) (increment := 0) (response := width) le_rfl le_rfl
     (Nat.zero_le fuel) le_rfl le_rfl
   refine le_trans ?_ h
@@ -130,7 +139,7 @@ private theorem sendSteps (bits rev : Buffer) (before : List (Option Bool))
     (tail : Runs wire code width fuel
       ⟨(), .reversing m (bits.reverse ++ rev) [], trace⟩ p) :
     Runs wire code width (fuel + (bits.length + 1))
-      ⟨(), .sending m (RequestExport.packetTape before [] bits) rev, trace⟩ p := by
+      ⟨(), .sending m (Machine.Tape.ofPacket bits before) rev, trace⟩ p := by
   induction bits generalizing before rev with
   | nil => exact Runs.localStep rfl rfl tail
   | cons b bs ih =>
@@ -142,19 +151,19 @@ private theorem sendSteps (bits rev : Buffer) (before : List (Option Bool))
 private theorem send (req : Buffer)
     (tail : Runs wire code width fuel ⟨(), .awaiting m req, trace⟩ p) :
     Runs wire code width (fuel + (2 * req.length + 2))
-      ⟨(), .sending m (ResponseLoading.loaded req) [], trace⟩ p := by
+      ⟨(), .sending m (Machine.Tape.ofPacket req) [], trace⟩ p := by
   have hr := reverseSteps m trace req.reverse [] (by
     simp only [List.reverse_reverse, List.append_nil]
     exact tail)
   have hs := sendSteps m trace req [] [] (by simpa using hr)
   rw [show fuel + (2 * req.length + 2) =
     fuel + (req.reverse.length + 1) + (req.length + 1) by simp; omega]
-  simpa only [List.length_reverse, RequestExport.packetTape, ResponseLoading.loaded,
-    ResponseLoading.fromCells] using hs
+  simpa only [List.length_reverse, Machine.Tape.ofPacket,
+    Machine.Tape.ofCells] using hs
 
 private theorem rewindSteps (left : Buffer) (current : Option Bool) (right : List (Option Bool))
     (tail : Runs wire code width fuel ⟨(), .running { m with
-      outputTape := ResponseLoading.fromCells (left.reverse.map some ++ current :: right) }, trace⟩ p) :
+      outputTape := Machine.Tape.ofCells (left.reverse.map some ++ current :: right) }, trace⟩ p) :
     Runs wire code width (fuel + (left.length + 1))
       ⟨(), .rewinding m ⟨left.map some, current, right⟩, trace⟩ p := by
   induction left generalizing current right with
@@ -181,7 +190,7 @@ private theorem loadSteps (remaining before : Buffer)
 
 private theorem loadReply (reply : Buffer)
     (tail : Runs wire code width fuel
-      ⟨(), .running { m with outputTape := ResponseLoading.loaded reply }, trace⟩ p) :
+      ⟨(), .running { m with outputTape := Machine.Tape.ofPacket reply }, trace⟩ p) :
     Runs wire code width (fuel + (3 * reply.length + 2)) ⟨(), .loading m reply {}, trace⟩ p := by
   have hr := rewindSteps m trace reply.reverse none [] (by
     simp only [List.reverse_reverse]
@@ -201,7 +210,7 @@ private def prepend (a b c d : Bool) : Code :=
    .native (.moveLeft .output), .native (.write .output b),
    .native (.moveLeft .output), .native (.write .output a), .call]
 
-def freeCode : Code := prepend true true false false
+@[no_expose] def freeCode : Code := prepend true true false false
 
 private inductive Port where
   | direct (sign : Bool)
@@ -222,9 +231,9 @@ private def Port.setup : Port → Code
      .native (.moveLeft .output), .native (.write .output true),
      .native (.moveLeft .output), .native (.write .output false), .call]
 
-def caller : Code := (Port.direct false).setup ++ freeCode
-def signCaller : Code := (Port.direct true).setup ++ freeCode
-def compressionCaller : Code := Port.compression.setup ++ freeCode
+@[no_expose] def caller : Code := (Port.direct false).setup ++ freeCode
+@[no_expose] def signCaller : Code := (Port.direct true).setup ++ freeCode
+@[no_expose] def compressionCaller : Code := Port.compression.setup ++ freeCode
 
 def answerWire (κ n : Nat) : Machine.FiniteBitEncoding (Message κ × Tag n) :=
   (fixedBits κ).list.prod (fixedBits n)
@@ -247,7 +256,7 @@ theorem once_budget (κ n lh lm qH qT qC : Nat) (h : 1 ≤ qH) :
   | succ q => exact .hash _ _ q qT qC (Nat.zero_le _) (fun _ => .done _ _ _ _)
 
 private def machine (input : Buffer) (pc : Nat) (bits : Buffer) : Machine.Configuration :=
-  ⟨pc, Machine.Tape.ofBits input, ResponseLoading.loaded bits, false⟩
+  ⟨pc, Machine.Tape.ofBits input, Machine.Tape.ofPacket bits, false⟩
 
 theorem free_implements
     (wire : Codec (PublicRequest 1 0) (Tag 0) (Message 1 × Tag 0)) (input : Buffer)
@@ -257,7 +266,7 @@ theorem free_implements
   apply Runs.start
   let packet := [true, true, false, false]
   have sent : Runs wire freeCode 0 11
-      ⟨(), .sending (machine input 9 packet) (ResponseLoading.loaded packet) [], []⟩ free := by
+      ⟨(), .sending (machine input 9 packet) (Machine.Tape.ofPacket packet) [], []⟩ free := by
     refine send (fuel := 1) _ _ _ ?_
     refine Runs.submit (m := machine input 9 packet) ?_
     rw [answer]
@@ -274,13 +283,13 @@ private theorem answerSteps (port : Port)
     (trace : List (Buffer × Buffer)) (r : Tag n)
     (answer : wire.answer ([], r) = (answerWire κ n).encode ([], r)) :
     Runs wire (port.setup ++ freeCode) n (20 + 2 * n)
-      ⟨(), .running ⟨port.setup.length, input, ResponseLoading.loaded r.toList, false⟩, trace⟩
+      ⟨(), .running ⟨port.setup.length, input, Machine.Tape.ofPacket r.toList, false⟩, trace⟩
       (.done ([], r)) := by
   let packet := true :: true :: false :: false :: r.toList
-  let m := (⟨port.setup.length + 9, input, ResponseLoading.loaded packet, false⟩ :
+  let m := (⟨port.setup.length + 9, input, Machine.Tape.ofPacket packet, false⟩ :
     Machine.Configuration)
   have sent : Runs wire (port.setup ++ freeCode) n (11 + 2 * n)
-      ⟨(), .sending m (ResponseLoading.loaded packet) [], trace⟩ (.done ([], r)) := by
+      ⟨(), .sending m (Machine.Tape.ofPacket packet) [], trace⟩ (.done ([], r)) := by
     rw [show 11 + 2 * n = 1 + (2 * packet.length + 2) by simp [packet]; omega]
     refine send (fuel := 1) _ _ _ ?_
     refine Runs.submit (m := m) ?_
@@ -299,10 +308,10 @@ private theorem exchange (port : Port)
     (response : ∀ r, wire.response r = r.toList)
     (answer : ∀ r, wire.answer ([], r) = (answerWire κ n).encode ([], r)) :
     let packet := false :: raw
-    let m := (⟨port.setup.length, input, ResponseLoading.loaded packet, false⟩ :
+    let m := (⟨port.setup.length, input, Machine.Tape.ofPacket packet, false⟩ :
       Machine.Configuration)
     Runs wire (port.setup ++ freeCode) n (22 + 5 * n + 1 + (2 * packet.length + 2))
-      ⟨(), .sending m (ResponseLoading.loaded packet) [], []⟩
+      ⟨(), .sending m (Machine.Tape.ofPacket packet) [], []⟩
       (.query q fun r => .done ([], r)) := by
   intro packet m
   refine send (fuel := 22 + 5 * n + 1) _ _ _ ?_
@@ -378,7 +387,7 @@ private def body (seen : Nat) : Buffer :=
   List.replicate (2 * seen + 1) true ++ [false]
 
 private def ready (n : Nat) : Frame :=
-  let tape := ResponseLoading.loaded (false :: true :: body n)
+  let tape := Machine.Tape.ofPacket (false :: true :: body n)
   ⟨(), .sending ⟨16, scanned n 0, tape, false⟩ tape [], []⟩
 
 /-- The loop invariant records consumed unary input and the whole
@@ -387,14 +396,15 @@ private theorem scan {wire : Codec (PublicRequest n n) (Tag n) (Message n × Tag
     {fuel : Nat} {p : PublicAttack n n} (seen todo : Nat)
     (tail : Runs wire compressionCaller n fuel (ready (seen + todo)) p) :
     Runs wire compressionCaller n (fuel + (7 * todo + 6))
-      ⟨(), .running ⟨4, scanned seen todo, ResponseLoading.loaded (body seen), false⟩, []⟩ p := by
+      ⟨(), .running ⟨4, scanned seen todo, Machine.Tape.ofPacket (body seen), false⟩, []⟩ p := by
   induction todo generalizing seen with
   | zero =>
     iterate 6 refine Runs.localStep rfl rfl ?_
     exact tail
   | succ todo ih =>
     rw [show fuel + (7 * (todo + 1) + 6) = fuel + (7 * todo + 6) + 7 by omega]
-    have done := ih (seen + 1) (by rw [show seen + 1 + todo = seen + (todo + 1) by omega]; exact tail)
+    have done := ih (seen + 1) (by rw [show seen + 1 + todo =
+        seen + (todo + 1) by omega]; exact tail)
     iterate 7 refine Runs.localStep rfl rfl ?_
     cases todo <;> exact done
 

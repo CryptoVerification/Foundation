@@ -1,4 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.ReifyCompactProgram
+module
+
+public import Foundation.Machine.ReifyCompactProgram
+
+meta import Foundation.Machine.CompactProgram
+
+/-!
+# Compact representations of machine programs
+-/
+
+public section
 
 namespace Machine.CompactProgram.Examples
 

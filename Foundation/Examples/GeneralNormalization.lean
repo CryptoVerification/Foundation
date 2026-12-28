@@ -1,12 +1,22 @@
-import Foundation.Crypto.Meta.General.Normalization
-import Foundation.Examples.GeneralResources
+module
+
+public import Foundation.Crypto.Meta.General.Normalization
+public import Foundation.Examples.GeneralResources
+
+meta import Foundation.Crypto.Meta.General.Normalization
+meta import Foundation.Examples.GeneralResources
+
+/-!
+# Normalizing a compiler chain
+-/
+
+@[expose] public section
 
 open Crypto (Compiler Plan)
 
 namespace CryptoLogic.General.NormalizationExamples
 
 open Backends Foundation.Symmetric
-set_option backward.isDefEq.respectTransparency false
 
 def nodes {m n} : Compiler system m n → Nat
   | .identity _ => 1

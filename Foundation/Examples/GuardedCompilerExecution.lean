@@ -1,4 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.GuardedCompiler
+module
+
+public import Foundation.Machine.Guarded.Compiler
+meta import Foundation.Machine.Basic
+meta import Foundation.Machine.Guarded.Compiler
+
+/-!
+# Running a guarded compiler
+-/
+
+public section
 
 namespace Machine.GuardedCompiler.Examples
 

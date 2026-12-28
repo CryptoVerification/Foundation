@@ -1,10 +1,18 @@
-import Foundation.Crypto.Logic.General.QuantitativeReduction
-import Foundation.Crypto.Meta.General.CompilerCategory
+module
 
-/-! Extensional computational comparisons from the polygraph. These
+public import Foundation.Crypto.Logic.General.QuantitativeReduction
+public import Foundation.Crypto.Meta.General.CompilerCategory
+
+/-!
+# The category of computational comparisons
+
+Extensional computational comparisons from the polygraph. These
 morphisms record exactly the four observations used by the existing
 comparison relations and must be implemented by a quantitative reduction.
-A constant statistical loss is allowed. -/
+A constant statistical loss is allowed.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem CompilerChain)
 
@@ -13,7 +21,6 @@ namespace CryptoLogic.General
 open CategoryTheory
 open scoped ENNReal
 
-set_option backward.isDefEq.respectTransparency false
 
 structure QuantitativeObject (K : CodeSystem) where
   machine : K.Machine

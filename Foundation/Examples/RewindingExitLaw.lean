@@ -1,8 +1,21 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic
+module
 
-/-! Finite exit-kernel normalization. This is the algebra of a regenerative
-restart argument, not an operational semantics or a generic ZK theorem. -/
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Fintype.BigOperators
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+
+/-!
+# Normalizing a finite exit kernel for rewinding
+
+Finite exit-kernel normalization. This is the algebra of a regenerative
+restart argument, not an operational semantics or a generic ZK theorem.
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.RewindingExitLaw
 

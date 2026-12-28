@@ -1,11 +1,19 @@
-import Foundation.Logic.Polygraph.Category
-import Foundation.Logic.Polygraph.Translation
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+module
 
-/-! The context category is the polygraph's existing category of two-cells.
-Its forest equivalence gives executable representatives. Composition is
-simultaneous cut and models act on whole contexts. -/
+public import Foundation.Logic.Polygraph.Category
+public import Foundation.Logic.Polygraph.Translation
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mathlib.CategoryTheory.Types.Basic
+
+/-!
+# The category of contexts
+
+The context category is the polygraph's existing category of two-cells. Its forest equivalence
+gives executable representatives. Composition is simultaneous cut and models act on whole
+contexts.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic
 
@@ -13,7 +21,6 @@ open CategoryTheory
 open Polygraph (Cell Diagram Forest)
 
 universe j r k s v w
-set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}} {U : Presentation.{k, s}} {Γ Δ Θ : Context T}
 
@@ -23,6 +30,7 @@ theorem forest_comp (f : Γ ⟶ Δ) (g : Δ ⟶ Θ) :
     Cell.forest (f ≫ g) = fun i => (g.forest i).substitute f.forest :=
   Cell.forest_seq f g
 
+/-- The empty context is terminal because its unique incoming arrow has no output trees. -/
 def emptyTerminal (T : Presentation.{j, r}) : Limits.IsTerminal (empty T) :=
   .ofUniqueHom (fun _ => Cell.ofDiagram (.wiring (.discard _)))
     (fun _ _ => Cell.ext (funext fun i => Fin.elim0 i))
@@ -42,6 +50,7 @@ def arrowEquiv (Γ : Context T) (A : T.Judgment) :
         fun f => funext fun i => by rw [Fin.eq_zero i]⟩)
     Cell.forestEquiv.symm
 
+/-- Regard a derivation as a morphism into the singleton context of its conclusion. -/
 abbrev arrow (d : Derivation T Γ A) : Γ ⟶ Context.singleton A := arrowEquiv Γ A d
 
 @[simp] theorem forest_arrow (d : Derivation T Γ A) :
@@ -86,8 +95,10 @@ end Derivation
 
 namespace Model
 
+/-- A choice of a model value for each position in the context. -/
 abbrev Env (M : Model.{j, r, v} T) (Γ : Context T) := Polygraph.Environment M Γ
 
+/-- Evaluate all output derivations of a forest in the same input environment. -/
 def evalForest (M : Model.{j, r, v} T) (f : Forest Γ Δ) (e : M.Env Γ) : M.Env Δ :=
   fun i => (f i).eval M e
 
@@ -106,7 +117,7 @@ theorem map_diagram (M : Model.{j, r, v} T) (d : Diagram T Γ Δ) (e : M.Env Γ)
   Cell.eval_ofDiagram M d e
 
 /-- All type-valued models of a fixed size form a category. -/
-instance category (T : Presentation.{j, r}) : Category (Model.{j, r, v+1} T) where
+instance category (T : Presentation.{j, r}) : Category (Model.{j, r, v + 1} T) where
   Hom M N := M.Hom N
   id M := ⟨fun _ x => x, fun _ _ => rfl⟩
   comp f g := ⟨fun A x => g.map A (f.map A x), by
@@ -116,11 +127,13 @@ instance category (T : Presentation.{j, r}) : Category (Model.{j, r, v+1} T) whe
   comp_id _ := rfl
   assoc _ _ _ := rfl
 
+/-- The model of closed derivations is initial among models of the presentation. -/
 def termInitial (T : Presentation.{j, r}) :
     Limits.IsInitial (termModel T (Context.empty T)) :=
   .ofUniqueHom (fun M => interpretation M (fun i => Fin.elim0 i))
     (fun M f => interpretation_unique M _ f (fun i => Fin.elim0 i))
 
+/-- Interpret a model homomorphism as a natural transformation on context semantics. -/
 def Hom.naturality {M N : Model.{j, r, v} T} (f : M.Hom N) :
     M.semantics ⟶ N.semantics where
   app _ := ↾fun e => ⟨fun i => f.map _ (e.down i)⟩
@@ -186,7 +199,8 @@ theorem map_arrow (f : Translation T U) {A} (d : Derivation T Γ A) :
   apply Cell.ext
   change Cell.forest (Cell.ofForest (T := U) (Γ := Γ.map f.judgment)
     (Δ := Context.singleton (f.judgment A)) (fun i => f.translate (d.arrow.forest i))) = _
-  rw [Cell.forest_ofForest, Derivation.forest_arrow, Derivation.forest_arrow]
+  rw [Cell.forest_ofForest, Derivation.forest_arrow]
+  exact (Derivation.forest_arrow (f.translate d)).symm
 
 theorem semantics_square (f : Translation T U) (M : Model.{k, s, v} U)
     (d : Γ ⟶ Δ) (e : (f.pullback M).Env Γ) :

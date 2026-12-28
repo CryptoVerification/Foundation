@@ -1,17 +1,31 @@
-import Foundation.Crypto.Composite
-import Foundation.Examples.PureLogic
-import Foundation.Examples.CryptoLogic
+module
 
-/-! Derived-rule expansion checked with observable compiler order and actual
+public import Foundation.Crypto.Composite
+public import Foundation.Examples.CryptoLogic
+public import Foundation.Examples.PureLogic
+
+meta import Foundation.Crypto.Composite
+meta import Foundation.Examples.CryptoLogic
+meta import Foundation.Examples.PureLogic
+
+/-!
+# Checking a translation by derived-rule expansion
+
+Derived-rule expansion checked with observable compiler order and actual
 native execution witnesses. The first compiler appends a halt; the second
-replaces the whole code by a constant-answer program. -/
+replaces the whole code by a constant-answer program.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.TranslationExamples
 
 open Foundation.Logic.Examples
-set_option backward.isDefEq.respectTransparency false
 
-example : (Translation.identity theory).translate proof = proof := Translation.translate_identity proof
-example : ((Translation.identity theory).comp (Translation.identity theory)).translate proof = proof := rfl
+example : (Translation.identity theory).translate proof = proof :=
+  Translation.translate_identity proof
+example : ((Translation.identity theory).comp (Translation.identity theory)).translate proof =
+    proof := rfl
 example : (Translation.identity theory).translate (proof.substitute (fun _ => closed)) =
     ((Translation.identity theory).translate proof).substitute
       (fun _ => (Translation.identity theory).translate closed) :=
@@ -27,7 +41,6 @@ open CryptoLogic
 
 open General General.Backends Machine Machine.Examples
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 open CryptoLogic.Examples (first second)
 
@@ -39,7 +52,8 @@ def proof : Foundation.Logic.Derivation (CompositeRule.presentation Examples.par
     ⟨Examples.Object.source, ()⟩ :=
   Foundation.Logic.Derivation.apply (T := CompositeRule.presentation Examples.parameters)
     (CompositeRule.Rule.seq first second ())
-    (fun _ => Foundation.Logic.Derivation.hypothesis (T := CompositeRule.presentation Examples.parameters)
+    (fun _ => Foundation.Logic.Derivation.hypothesis (T :=
+        CompositeRule.presentation Examples.parameters)
       (Γ := context) 1)
 
 def expanded := (CompositeRule.expansion (P := Examples.parameters)).translate proof
@@ -75,7 +89,7 @@ example : (Examples.interpretation.runWitnesses expanded _ witness).map
 
 example : (Examples.interpretation.runWitnesses expanded _ witness).map CertifiedOutput.emitted =
     [(1, ⟨Kind.native, haltImmediately⟩)] := by
-  rw [Model.runWitnesses_emitted]
+  erw [Model.runWitnesses_emitted]
   rfl
 
 end Crypto.CompositeExamples

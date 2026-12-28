@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Resource.FiniteProgram
-import Foundation.Examples.ProgramResource
+module
+
+public import Foundation.Crypto.Semantics.Resource.FiniteProgram
+public import Foundation.Examples.ProgramResource
+
+/-!
+# Finite programs and their encodings
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.FiniteProgram
 

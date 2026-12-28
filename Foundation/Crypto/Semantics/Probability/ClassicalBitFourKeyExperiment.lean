@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitExperiment
+module
 
-/-! An executable four-key witness with the prescribed boundary. Integer
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitExperiment
+
+/-!
+# An executable four-key experiment
+
+An executable four-key witness with the prescribed boundary. Integer
 counts select a key using eight fair bits; signed counts choose a reversible
-one-bit pad. These are semantic laws, before native compilation. -/
+one-bit pad. These are semantic laws, before native compilation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators ENNReal
 

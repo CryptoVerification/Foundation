@@ -1,25 +1,33 @@
-import Foundation.Crypto.Semantics.Oracle.OneUseRoundSemantics
-import Foundation.Crypto.Semantics.Oracle.OneUseAutomaticCertificate
-import Foundation.Crypto.Semantics.Oracle.OneUseInitializedRounds
-import Foundation.Crypto.Semantics.Oracle.BoundaryExtent
-import Foundation.Crypto.Semantics.Oracle.OneUseCallerStopping
-import Foundation.Crypto.Semantics.Oracle.OneUseCallerInitialization
+module
 
-/-! A real finite caller sends a width-dependent message, then sends the
+public import Foundation.Oracle.ControllerExtent
+public import Foundation.Oracle.OneUse.AutomaticCertificate
+public import Foundation.Oracle.OneUse.CallerInitialization
+public import Foundation.Oracle.OneUse.CallerStopping
+public import Foundation.Oracle.OneUse.InitializedRounds
+public import Foundation.Oracle.OneUse.RoundSemantics
+
+/-!
+# An adaptive echo caller with a one-use key
+
+A real finite caller sends a width-dependent message, then sends the
 actual previous response as its second request, then executes native halt.
 The request is read from the physical response tape, not supplied as a new
-logical input. The second query uses the already-spent private key. -/
+logical input. The second query uses the already-spent private key.
+-/
+
+@[expose] public section
+
 namespace Foundation.OneUseAdaptiveEchoExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 open OneUseSourceRounds
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}
 
 def code : Code := [.call, .call, .native .halt]
 
 def firstMachine {width : Nat} (message : Bits width) (input : List Bool) : Machine.Configuration :=
-  { inputTape := Machine.Tape.ofBits input, outputTape := RequestExport.packetTape [] [] message.toList }
+  { inputTape := Machine.Tape.ofBits input, outputTape := Machine.Tape.ofPacket message.toList }
 
 def firstPacket {width : Nat} (key message : Bits width) : List Bool :=
   true :: Bits.xorList key.toList message.toList
@@ -30,13 +38,15 @@ variable {width : Nat} (key message : Bits width) (input : List Bool) (state : S
 def initial : Boundary State := ⟨false, ⟨state, .running (firstMachine message input), trace⟩⟩
 
 def secondMachine : Machine.Configuration :=
-  { (firstMachine message input).advance with outputTape := ResponseLoading.loaded (firstPacket key message) }
+  { (firstMachine message input).advance with
+    outputTape := Machine.Tape.ofPacket (firstPacket key message) }
 
 def afterFirst : Boundary State :=
-  ⟨true, NativeCallback.resumed (firstMachine message input).advance state trace message.toList (firstPacket key message)⟩
+  ⟨true, NativeCallback.resumed (firstMachine message input).advance state trace message.toList
+    (firstPacket key message)⟩
 
 def thirdMachine : Machine.Configuration :=
-  { (secondMachine key message input).advance with outputTape := ResponseLoading.loaded [false] }
+  { (secondMachine key message input).advance with outputTape := Machine.Tape.ofPacket [false] }
 
 def afterSecond : Boundary State :=
   ⟨true, NativeCallback.resumed (secondMachine key message input).advance state
@@ -67,38 +77,52 @@ def secondLayout : CallLayout code (afterFirst key message input state trace).fr
 variable (oracle : BitOracle State) (stateSize : State → Nat)
 
 theorem first_round :
-    (automaticRound stateSize code oracle key.toList [] 1).semantics (initial message input state trace) =
+    (automaticRound stateSize code oracle key.toList [] 1).semantics
+      (initial message input state trace) =
       PMF.pure (afterFirst key message input state trace) := by
-  have h := automaticRound_call stateSize code oracle key.toList [] 1 (initial message input state trace)
+  have h := automaticRound_call stateSize code oracle key.toList [] 1
+    (initial message input state trace)
     (firstLayout message input state trace)
-  simpa [OneUseXorRequest.used, OneUseXorRequest.reply, firstLayout, initial, afterFirst, firstPacket] using h
+  simpa [OneUseXorRequest.used, OneUseXorRequest.reply, firstLayout, initial,
+    afterFirst, firstPacket] using h
 
 theorem second_round :
-    (automaticRound stateSize code oracle key.toList [] 1).semantics (afterFirst key message input state trace) =
+    (automaticRound stateSize code oracle key.toList [] 1).semantics
+      (afterFirst key message input state trace) =
       PMF.pure (afterSecond key message input state trace) := by
-  exact automaticRound_call stateSize code oracle key.toList [] 1 (afterFirst key message input state trace)
+  exact automaticRound_call stateSize code oracle key.toList [] 1
+    (afterFirst key message input state trace)
     (secondLayout key message input state trace)
 
 theorem halt_round :
-    (automaticRound stateSize code oracle key.toList [] 1).semantics (afterSecond key message input state trace) =
+    (automaticRound stateSize code oracle key.toList [] 1).semantics
+      (afterSecond key message input state trace) =
       PMF.pure (halted key message input state trace) :=
-  automaticRound_halt stateSize code oracle key.toList [] (afterSecond key message input state trace)
+  automaticRound_halt stateSize code oracle key.toList []
+    (afterSecond key message input state trace)
     (thirdMachine key message input) rfl rfl rfl
 
 theorem halted_round :
-    (automaticRound stateSize code oracle key.toList [] 1).semantics (halted key message input state trace) =
+    (automaticRound stateSize code oracle key.toList [] 1).semantics
+      (halted key message input state trace) =
       PMF.pure (halted key message input state trace) :=
-  automaticRound_terminal stateSize code oracle key.toList [] 1 (halted key message input state trace) rfl
+  automaticRound_terminal stateSize code oracle key.toList [] 1
+    (halted key message input state trace) rfl
 
 def admissible (source : Boundary State) : Prop :=
   source = initial message input state trace ∨ source = afterFirst key message input state trace ∨
-    source = afterSecond key message input state trace ∨ source = halted key message input state trace
+    source = afterSecond key message input state trace ∨ source =
+      halted key message input state trace
 
 def extentCap : Nat :=
-  max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key) (initial message input state trace)))
-    (max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key) (afterFirst key message input state trace)))
-      (max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key) (afterSecond key message input state trace)))
-        (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key) (halted key message input state trace)))))
+  max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key)
+      (initial message input state trace)))
+    (max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key)
+          (afterFirst key message input state trace)))
+      (max (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key)
+            (afterSecond key message input state trace)))
+        (ControllerExtent.sourceExtent stateSize (embed (OneUseProgramInitialization.store key)
+            (halted key message input state trace)))))
 
 /-- A common cap for every key value. Original caller data is explicitly
 included; no enumeration of the exponentially many keys is performed. -/
@@ -122,9 +146,9 @@ theorem extentCap_le_uniform : extentCap key message input state trace stateSize
       uniformExtent width input state trace stateSize := by
     change max (Machine.PairPreparation.operand [] key.toList []).cells
       (max (stateSize state) (max
-        (max (Machine.Tape.ofBits input).cells (RequestExport.packetTape [] [] message.toList).cells)
+        (max (Machine.Tape.ofBits input).cells (Machine.Tape.ofPacket message.toList).cells)
         (ControllerExtent.traceExtent trace))) ≤ _
-    rw [Machine.PairPreparation.operand_cells, RequestExport.packetTape_cells]
+    rw [Machine.PairPreparation.operand_cells, Machine.Tape.cells_ofPacket]
     simp only [Bits.length_toList, List.length_nil]
     unfold uniformExtent
     omega
@@ -133,9 +157,10 @@ theorem extentCap_le_uniform : extentCap key message input state trace stateSize
       uniformExtent width input state trace stateSize := by
     change max (Machine.PairPreparation.operand [] key.toList []).cells
       (max (stateSize state) (max
-        (max (Machine.Tape.ofBits input).cells (ResponseLoading.loaded (firstPacket key message)).cells)
+        (max (Machine.Tape.ofBits input).cells (Machine.Tape.ofPacket
+            (firstPacket key message)).cells)
         (ControllerExtent.traceExtent ((message.toList, firstPacket key message) :: trace)))) ≤ _
-    rw [Machine.PairPreparation.operand_cells, ResponseLoading.loaded_cells]
+    rw [Machine.PairPreparation.operand_cells, Machine.Tape.cells_ofPacket_empty]
     simp only [Bits.length_toList, List.length_nil, firstPacket_length]
     unfold uniformExtent
     omega
@@ -144,10 +169,10 @@ theorem extentCap_le_uniform : extentCap key message input state trace stateSize
       uniformExtent width input state trace stateSize := by
     change max (Machine.PairPreparation.operand [] key.toList []).cells
       (max (stateSize state) (max
-        (max (Machine.Tape.ofBits input).cells (ResponseLoading.loaded [false]).cells)
+        (max (Machine.Tape.ofBits input).cells (Machine.Tape.ofPacket [false]).cells)
         (ControllerExtent.traceExtent ((firstPacket key message, [false]) ::
           (message.toList, firstPacket key message) :: trace)))) ≤ _
-    rw [Machine.PairPreparation.operand_cells, ResponseLoading.loaded_cells]
+    rw [Machine.PairPreparation.operand_cells, Machine.Tape.cells_ofPacket_empty]
     simp only [Bits.length_toList, List.length_nil, List.length_cons]
     unfold uniformExtent
     omega
@@ -174,7 +199,8 @@ theorem caller_run :
       PMF.pure (afterFirst key message input state trace) := by
     have h := callerStep_call code oracle key.toList [] (initial message input state trace)
       (firstLayout message input state trace)
-    simpa [OneUseXorRequest.used, OneUseXorRequest.reply, firstLayout, initial, afterFirst, firstPacket] using h
+    simpa [OneUseXorRequest.used, OneUseXorRequest.reply, firstLayout, initial,
+      afterFirst, firstPacket] using h
   have h2 : callerStep code oracle key.toList [] (afterFirst key message input state trace) =
       PMF.pure (afterSecond key message input state trace) :=
     callerStep_call code oracle key.toList [] (afterFirst key message input state trace)
@@ -223,10 +249,13 @@ noncomputable def certificate : AutomaticCertificate stateSize code oracle key.t
 /-- Complete physical caller: the second request is the first response,
 including its width-dependent ciphertext, and the second response is rejection. -/
 theorem run (horizon : Nat)
-    (hBudget : 3 * (1 + (33 * (width + extentCap key message input state trace stateSize + 2) + 33)) ≤ horizon) :
-    TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code code oracle)
+    (hBudget : 3 * (1 + (33 * (width + extentCap key message input state trace stateSize +
+          2) + 33)) ≤ horizon) :
+    TimedExecution.eval (OneUseSource.step
+      Machine.OneTimePad.Prepared.listProcedure.code code oracle)
       horizon (embed (OneUseProgramInitialization.store key) (initial message input state trace)) =
-      PMF.pure (embed (OneUseProgramInitialization.store key) (halted key message input state trace)) := by
+      PMF.pure (embed (OneUseProgramInitialization.store key)
+        (halted key message input state trace)) := by
   have h := OneUseSourceRounds.run code oracle key.toList []
     (certificate key message input state trace oracle stateSize).certificate.fuel
     (certificate key message input state trace oracle stateSize).certificate.cap
@@ -238,7 +267,8 @@ theorem run (horizon : Nat)
     (certificate key message input state trace oracle stateSize).certificate.start
     (certificate key message input state trace oracle stateSize).certificate.stops horizon (by
       simpa [certificate, AutomaticCertificate.certificate] using hBudget)
-  change TimedExecution.eval _ horizon (embed (OneUseProgramInitialization.store key) (initial message input state trace)) =
+  change TimedExecution.eval _ horizon (embed (OneUseProgramInitialization.store key)
+    (initial message input state trace)) =
     (TimedExecution.eval (automaticRound stateSize code oracle key.toList [] 1).semantics 3
       (initial message input state trace)).map _ at h
   rw [logical_run, PMF.pure_map] at h
@@ -283,7 +313,8 @@ theorem callerCertificate_cap :
     (callerCertificate key message input state trace oracle stateSize).physicalBudget ≤
       consumerCap width input state trace stateSize := by
   simpa only [callerCertificate, CallerCertificate.physicalBudget, certificate,
-    AutomaticCertificate.certificate] using certificate_cap key message input state trace oracle stateSize
+    AutomaticCertificate.certificate] using
+      certificate_cap key message input state trace oracle stateSize
 
 noncomputable def initialized :=
   OneUseInitializedRounds.complete code oracle (initial message input state trace).frame width
@@ -303,17 +334,21 @@ and native halt, all in the original finite caller and physical controller. -/
 theorem initialized_run (horizon : Nat)
     (hBudget : 105 * width + 99 * uniformExtent width input state trace stateSize + 305 ≤ horizon) :
     TimedExecution.eval (OneUseInitialization.step Machine.OneTimePad.keygen
-      Machine.OneTimePad.Prepared.listProcedure.code code oracle (initial message input state trace).frame)
-      horizon (.initializing (.generating (Machine.Configuration.initial (List.replicate width true)))) =
+      Machine.OneTimePad.Prepared.listProcedure.code code oracle
+        (initial message input state trace).frame)
+      horizon (.initializing (.generating (Machine.Configuration.initial
+            (List.replicate width true)))) =
       (uniform (Bits width)).map (fun key => OneUseInitialization.Control.active
-        (embed (OneUseProgramInitialization.store key) (halted key message input state trace))) := by
+        (embed (OneUseProgramInitialization.store key)
+            (halted key message input state trace))) := by
   have hTotal : 6 * width + 5 + consumerCap width input state trace stateSize ≤ horizon := by
     have hEq : 6 * width + 5 + consumerCap width input state trace stateSize =
         105 * width + 99 * uniformExtent width input state trace stateSize + 305 := by
       unfold consumerCap
       ring
     exact hEq.trans_le hBudget
-  have h := OneUseCallerInitialization.run stateSize code oracle (initial message input state trace).frame width
+  have h := OneUseCallerInitialization.run stateSize code oracle
+    (initial message input state trace).frame width
     (fun key => callerCertificate key message input state trace oracle stateSize)
     (consumerCap width input state trace stateSize)
     (fun key => callerCertificate_cap key message input state trace oracle stateSize) horizon hTotal
@@ -332,10 +367,10 @@ theorem initial_extent_le_uniform :
   have hi := Machine.Tape.cells_ofBits_le input
   have hg := Machine.Tape.cells_ofBits_le (List.replicate width true)
   change max (max (stateSize state) (max
-    (max (Machine.Tape.ofBits input).cells (RequestExport.packetTape [] [] message.toList).cells)
+    (max (Machine.Tape.ofBits input).cells (Machine.Tape.ofPacket message.toList).cells)
     (ControllerExtent.traceExtent trace)))
     (max (Machine.Tape.ofBits (List.replicate width true)).cells (Machine.Tape.cells {})) ≤ _
-  rw [RequestExport.packetTape_cells]
+  rw [Machine.Tape.cells_ofPacket]
   simp only [Bits.length_toList, List.length_nil, List.length_replicate, Machine.Tape.cells] at *
   unfold uniformExtent
   omega
@@ -349,9 +384,12 @@ theorem initialized_memory_peak (stateIncrement responseCap : Nat)
     (hElapsed : elapsed ≤ 105 * width + 99 * uniformExtent width input state trace stateSize + 305)
     (target : OneUseInitialization.Control State)
     (h : target ∈ (TimedExecution.eval (OneUseInitialization.step Machine.OneTimePad.keygen
-      Machine.OneTimePad.Prepared.listProcedure.code code oracle (initial message input state trace).frame)
-      elapsed (.initializing (.generating (Machine.Configuration.initial (List.replicate width true))))).support) :
-    ControllerStorage.initializationCells stateSize (initial message input state trace).frame target ≤
+      Machine.OneTimePad.Prepared.listProcedure.code code oracle
+        (initial message input state trace).frame)
+      elapsed (.initializing (.generating (Machine.Configuration.initial
+            (List.replicate width true))))).support) :
+    ControllerStorage.initializationCells stateSize
+      (initial message input state trace).frame target ≤
       4 * (uniformExtent width input state trace stateSize +
         (105 * width + 99 * uniformExtent width input state trace stateSize + 305) *
           (stateIncrement + responseCap + 2)) ^ 2 +
@@ -359,10 +397,12 @@ theorem initialized_memory_peak (stateIncrement responseCap : Nat)
         (105 * width + 99 * uniformExtent width input state trace stateSize + 305) *
           (stateIncrement + responseCap + 2)) + 2 := by
   have hp := ControllerExtent.initialization_peak stateSize Machine.OneTimePad.keygen
-    Machine.OneTimePad.Prepared.listProcedure.code code oracle (initial message input state trace).frame
+    Machine.OneTimePad.Prepared.listProcedure.code code oracle
+      (initial message input state trace).frame
     stateIncrement responseCap hOracle
     (105 * width + 99 * uniformExtent width input state trace stateSize + 305) elapsed hElapsed
-    (.initializing (.generating (Machine.Configuration.initial (List.replicate width true)))) target h
+    (.initializing (.generating (Machine.Configuration.initial
+          (List.replicate width true)))) target h
   have he := initial_extent_le_uniform message input state trace stateSize
   have hAdd := Nat.add_le_add_right he
     ((105 * width + 99 * uniformExtent width input state trace stateSize + 305) *
@@ -379,7 +419,8 @@ theorem uniformExtent_profile_polynomial {width : Nat → Nat} {input : Nat → 
     (hInput : PolynomiallyBounded (fun n => (input n).length))
     (hState : PolynomiallyBounded (fun n => stateSize (state n)))
     (hTrace : PolynomiallyBounded (fun n => ControllerExtent.traceExtent (trace n))) :
-    PolynomiallyBounded (fun n => uniformExtent (width n) (input n) (state n) (trace n) stateSize) := by
+    PolynomiallyBounded (fun n => uniformExtent (width n) (input n) (state n)
+      (trace n) stateSize) := by
   apply PolynomiallyBounded.mono (s := fun n => (width n + 2) +
     ((input n).length + 1) + (stateSize (state n) + (ControllerExtent.traceExtent (trace n) + 2)))
   · intro n

@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.Experiment
-import Foundation.Probability.Markov
-import Foundation.Logic.Polygraph.Rewriting
-import Foundation.Crypto.Semantics.Probability.Coupling
-import Foundation.Crypto.Semantics.Security.ThreeGames
+module
 
-/-! A separate experiment layer. Exact transformations compare full laws;
+public import Foundation.Crypto.Logic.Polygraph.Experiment
+public import Foundation.Logic.Polygraph.Rewriting
+public import Foundation.Probability.Coupling
+public import Foundation.Probability.Markov
+
+/-!
+# Syntax of experiment transformations
+
+A separate experiment layer. Exact transformations compare full laws;
 statistical hops compare specified observations with directional loss bounds;
 computational hops retain certified compilers and execution evidence. Logical
-contraction is not a rule for executing a probabilistic computation twice. -/
+contraction is not a rule for executing a probabilistic computation twice.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment
 
 open Foundation.Probability Foundation.Logic.Polygraph
@@ -36,7 +44,7 @@ noncomputable def continuation {α β : Type u} (k : α → Program β) :
     Stoch.of α ⟶ Stoch.of β := fun x => (k x).eval
 
 noncomputable def state {α : Type u} (p : Program α) :
-    Stoch.of PUnit.{u+1} ⟶ Stoch.of α := Stoch.stateEquiv α p.eval
+    Stoch.of PUnit.{u + 1} ⟶ Stoch.of α := Stoch.stateEquiv α p.eval
 
 theorem state_bind {α β : Type u} (p : Program α) (k : α → Program β) :
     (p.bind k).state = p.state ≫ continuation k := rfl
@@ -134,7 +142,7 @@ theorem Hop.sound {left right : Observed.{u}} {ε} (hop : Hop left right ε) :
   | coupling joint pl pr hl hr bad agree =>
       exact coupled_map_gap_le joint _ _ pl pr hl hr _ _ bad agree
   | comp p q ihp ihq =>
-      exact (ThreeGames.probabilityGap_triangle _ _ _).trans (add_le_add ihp ihq)
+      exact (probabilityGap.triangle _ _ _).trans (add_le_add ihp ihq)
   | weaken p h ih => exact ih.trans h
 
 /-- Computational replacement is a different syntax, carrying a certified
@@ -152,7 +160,8 @@ inductive ComputationalPath {K : Crypto.CodeSystem} :
 
 def ComputationalPath.eval {K : Crypto.CodeSystem} :
     {m n : K.Machine} → {X : General.SecurityObject.{u, v} K m} →
-      {Y : General.SecurityObject.{u, v} K n} → ComputationalPath X Y → General.CertifiedReduction X Y
+      {Y : General.SecurityObject.{u, v} K n} → ComputationalPath X Y →
+        General.CertifiedReduction X Y
   | _, _, _, _, .identity X => .id X
   | _, _, _, _, .reduction r => r
   | _, _, _, _, .comp p q => (eval p).comp (eval q)

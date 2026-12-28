@@ -1,5 +1,13 @@
-import Foundation.Assumptions.DDH.Structured
-import Foundation.Examples.DDH.Basic
+module
+
+public import Foundation.Assumptions.DDH.Structured
+public import Foundation.Examples.DDH.Basic
+
+/-!
+# Structured DDH instances
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

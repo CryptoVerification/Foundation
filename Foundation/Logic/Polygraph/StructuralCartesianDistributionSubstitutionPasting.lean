@@ -1,13 +1,22 @@
-import Foundation.Logic.Polygraph.StructuralCartesianDistributionCompositionCoherence
-import Foundation.Logic.Polygraph.StructuralCartesianExpansionLoopCoherence
+module
 
-/-! Pasting the two child substitution comparisons through a product output.
+public import Foundation.Logic.Polygraph.StructuralCartesianDistributionCompositionCoherence
+public import Foundation.Logic.Polygraph.StructuralCartesianExpansionLoopCoherence
+
+/-!
+# Pasting substitution cells for distribution
+
+Pasting the two child substitution comparisons through a product output.
 All paths and both child cells are explicit inputs. This is a derived rule in
-the existing finite presentation, not an additional whole-path generator. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.DistributionSubstitutionPasting
+the existing finite presentation, not an additional whole-path generator.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.DistributionSubstitutionPasting
 open AssociatorPaths DistributionComposition LoopCoherence
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 local infixr:70 " ⊙ " => Track.comp
 
 /-- Distribution, prefix naturality and the two child comparisons assemble
@@ -30,14 +39,17 @@ def pair {x a b c d : Shape Atom} (f : Wire x a) (g : Wire a b) {h : Wire x b}
       (seqRightTrack f (distribute g p q ⊙ forkTracks left right) ⊙
         (distribute f p' q' ⊙ forkTracks leftNext rightNext))
       (seqRightTrack f (distribute g p q) ⊙ (distribute f (.seq g p) (.seq g q) ⊙
-        (forkTracks (seqRightTrack f left) (seqRightTrack f right) ⊙ forkTracks leftNext rightNext))) := by
+        (forkTracks (seqRightTrack f left) (seqRightTrack f right) ⊙ forkTracks
+              leftNext rightNext))) := by
     four_rewrite_ctx (arguments f left right)
   have two : Cell
       (seqRightTrack f (distribute g p q) ⊙ (distribute f (.seq g p) (.seq g q) ⊙
-        (forkTracks (seqRightTrack f left) (seqRightTrack f right) ⊙ forkTracks leftNext rightNext)))
+        (forkTracks (seqRightTrack f left) (seqRightTrack f right) ⊙ forkTracks
+          leftNext rightNext)))
       (seqRightTrack f (distribute g p q) ⊙ (distribute f (.seq g p) (.seq g q) ⊙
         forkTracks (seqRightTrack f left ⊙ leftNext) (seqRightTrack f right ⊙ rightNext))) := by
-    four_rewrite_ctx (forkComp (seqRightTrack f left) leftNext (seqRightTrack f right) rightNext).symm
+    four_rewrite_ctx (forkComp (seqRightTrack f left) leftNext
+      (seqRightTrack f right) rightNext).symm
   have three : Cell
       (seqRightTrack f (distribute g p q) ⊙ (distribute f (.seq g p) (.seq g q) ⊙
         forkTracks (seqRightTrack f left ⊙ leftNext) (seqRightTrack f right ⊙ rightNext)))
@@ -62,7 +74,8 @@ def pair {x a b c d : Shape Atom} (f : Wire x a) (g : Wire a b) {h : Wire x b}
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
         forkTracks (alpha f g p ⊙ (.inv (alpha f g p) ⊙ (seqLeftTrack p beta ⊙ leftTarget)))
           (alpha f g q ⊙ (.inv (alpha f g q) ⊙ (seqLeftTrack q beta ⊙ rightTarget))))) := by
-    four_rewrite_ctx (forkComp (alpha f g p) (.inv (alpha f g p) ⊙ (seqLeftTrack p beta ⊙ leftTarget))
+    four_rewrite_ctx (forkComp (alpha f g p) (.inv (alpha f g p) ⊙
+        (seqLeftTrack p beta ⊙ leftTarget))
       (alpha f g q) (.inv (alpha f g q) ⊙ (seqLeftTrack q beta ⊙ rightTarget))).symm
   have six : Cell
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
@@ -70,20 +83,25 @@ def pair {x a b c d : Shape Atom} (f : Wire x a) (g : Wire a b) {h : Wire x b}
           (alpha f g q ⊙ (.inv (alpha f g q) ⊙ (seqLeftTrack q beta ⊙ rightTarget)))))
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
         forkTracks (seqLeftTrack p beta ⊙ leftTarget) (seqLeftTrack q beta ⊙ rightTarget))) := by
-    four_rewrite_ctx (forkCells (FourNaturality.undoLeft (alpha f g p) (seqLeftTrack p beta ⊙ leftTarget))
+    four_rewrite_ctx (forkCells (FourNaturality.undoLeft (alpha f g p)
+        (seqLeftTrack p beta ⊙ leftTarget))
       (FourNaturality.undoLeft (alpha f g q) (seqLeftTrack q beta ⊙ rightTarget)))
   have seven : Cell
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
         forkTracks (seqLeftTrack p beta ⊙ leftTarget) (seqLeftTrack q beta ⊙ rightTarget)))
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
-        (forkTracks (seqLeftTrack p beta) (seqLeftTrack q beta) ⊙ forkTracks leftTarget rightTarget))) := by
+        (forkTracks (seqLeftTrack p beta) (seqLeftTrack q beta) ⊙ forkTracks
+              leftTarget rightTarget))) := by
     four_rewrite_ctx (forkComp (seqLeftTrack p beta) leftTarget (seqLeftTrack q beta) rightTarget)
   have eight : Cell
       (.inv (alpha f g (fork p q)) ⊙ (distribute (.seq f g) p q ⊙
-        (forkTracks (seqLeftTrack p beta) (seqLeftTrack q beta) ⊙ forkTracks leftTarget rightTarget)))
+        (forkTracks (seqLeftTrack p beta) (seqLeftTrack q beta) ⊙ forkTracks
+          leftTarget rightTarget)))
       (.inv (alpha f g (fork p q)) ⊙ (seqLeftTrack (fork p q) beta ⊙
         (distribute h p q ⊙ forkTracks leftTarget rightTarget))) := by
     four_rewrite_ctx (prefixPath beta p q).symm
-  exact one.trans (two.trans (three.trans (four.trans (five.trans (six.trans (seven.trans eight))))))
+  exact one.trans (two.trans (three.trans (four.trans
+        (five.trans (six.trans (seven.trans eight))))))
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.DistributionSubstitutionPasting
+end ExpansionCritical.DistributionSubstitutionPasting
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

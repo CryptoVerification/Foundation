@@ -1,15 +1,23 @@
-import Foundation.Logic.Polygraph.Cell
-import Foundation.Logic.Polygraph.Rewriting
-import Mathlib.Logic.Function.Basic
+module
 
-/-! A schematic cartesian presentation on raw diagrams. `reconstruct` is the
-term-expansion schema for all diagram constructors, including logical copying
-and discarding. It is deliberately not oriented as a terminating rewrite rule.
-The separate Composition system is the terminating association/unit fragment. -/
+public import Foundation.Logic.Polygraph.Cell
+public import Foundation.Logic.Polygraph.Rewriting
+public import Mathlib.Logic.Function.Basic
+
+/-!
+# Structural moves on raw diagrams
+
+A schematic cartesian presentation on raw diagrams. `reconstruct` is the term-expansion schema
+for all diagram constructors, including logical copying and discarding. It is deliberately not
+oriented as a terminating rewrite rule. The separate Composition system is the terminating
+association/unit fragment.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Diagram
 
 universe j r v
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 
 theorem toForest_tupleAt_congr {Γ Δ : Logic.Context T}
@@ -23,21 +31,31 @@ theorem toForest_tupleAt_congr {Γ Δ : Logic.Context T}
     simpa only [toForest, Function.update_self] using congrFun h 0
   · simp only [toForest, Function.update_of_ne hk]
 
+/-- One structural move on diagrams, including moves inside larger diagrams. -/
 inductive StructuralStep : {Γ Δ : Logic.Context T} →
     Diagram T Γ Δ → Diagram T Γ Δ → Type (max j r) where
+  /-- Reassociate three successive diagrams to the right. -/
   | assoc {Γ Δ Θ Ξ} (f : Diagram T Γ Δ) (g : Diagram T Δ Θ) (h : Diagram T Θ Ξ) :
       StructuralStep (.seq (.seq f g) h) (.seq f (.seq g h))
+  /-- Remove an identity diagram before the given diagram. -/
   | leftUnit {Γ Δ} (f : Diagram T Γ Δ) : StructuralStep (.seq (.identity Γ) f) f
+  /-- Remove an identity diagram after the given diagram. -/
   | rightUnit {Γ Δ} (f : Diagram T Γ Δ) : StructuralStep (.seq f (.identity Δ)) f
+  /-- Replace a diagram by the one reconstructed from its derivation forest. -/
   | reconstruct {Γ Δ} (f : Diagram T Γ Δ) : StructuralStep f (ofForest f.toForest)
+  /-- Rewrite the first diagram of a sequential composite. -/
   | seqLeft {Γ Δ Θ} {f f' : Diagram T Γ Δ} (s : StructuralStep f f') (g : Diagram T Δ Θ) :
       StructuralStep (.seq f g) (.seq f' g)
+  /-- Rewrite the second diagram of a sequential composite. -/
   | seqRight {Γ Δ Θ} (f : Diagram T Γ Δ) {g g' : Diagram T Δ Θ} (s : StructuralStep g g') :
       StructuralStep (.seq f g) (.seq f g')
+  /-- Rewrite the left tensor factor while fixing the right one. -/
   | tensorLeft {Γ Δ Γ' Δ'} {f f' : Diagram T Γ Δ} (s : StructuralStep f f')
       (g : Diagram T Γ' Δ') : StructuralStep (.tensor f g) (.tensor f' g)
+  /-- Rewrite the right tensor factor while fixing the left one. -/
   | tensorRight {Γ Δ Γ' Δ'} (f : Diagram T Γ Δ) {g g' : Diagram T Γ' Δ'}
       (s : StructuralStep g g') : StructuralStep (.tensor f g) (.tensor f g')
+  /-- Rewrite the diagram at one output position while retaining the other outputs. -/
   | tupleAt {Γ Δ : Logic.Context T}
       (children : ∀ i, Diagram T Γ (Logic.Context.singleton (Δ.claim i))) (i : Fin Δ.length)
       {f g : Diagram T Γ (Logic.Context.singleton (Δ.claim i))} (s : StructuralStep f g) :
@@ -56,6 +74,7 @@ theorem StructuralStep.forest_eq {Γ Δ : Logic.Context T} {f g : Diagram T Γ �
   | tensorRight f s ih => simp only [toForest, ih]
   | tupleAt children i s ih => exact toForest_tupleAt_congr children i ih
 
+/-- A reversible track of structural moves between parallel diagrams. -/
 abbrev Cell3 {Γ Δ : Logic.Context T} (f g : Diagram T Γ Δ) :=
   Track (@StructuralStep T Γ Δ) f g
 
@@ -74,31 +93,37 @@ def connect {Γ Δ : Logic.Context T} (f g : Diagram T Γ Δ)
   .comp (.step (.reconstruct f))
     (congrArg ofForest h ▸ Track.inv (Track.step (StructuralStep.reconstruct g)))
 
+/-- Lift a track through the first argument of sequential composition. -/
 def Cell3.seqLeft {Γ Δ Θ : Logic.Context T} {f f' : Diagram T Γ Δ}
     (p : Cell3 f f') (g : Diagram T Δ Θ) : Cell3 (.seq f g) (.seq f' g) :=
   p.map (S := fun x y => StructuralStep x y) (fun f => Diagram.seq f g)
     (fun s => StructuralStep.seqLeft s g)
 
+/-- Lift a track through the second argument of sequential composition. -/
 def Cell3.seqRight {Γ Δ Θ : Logic.Context T} (f : Diagram T Γ Δ)
     {g g' : Diagram T Δ Θ} (p : Cell3 g g') : Cell3 (.seq f g) (.seq f g') :=
   p.map (S := fun x y => StructuralStep x y) (fun g => Diagram.seq f g)
     (fun s => StructuralStep.seqRight f s)
 
+/-- Lift a track through the left tensor factor. -/
 def Cell3.tensorLeft {Γ Δ Γ' Δ' : Logic.Context T} {f f' : Diagram T Γ Δ}
     (p : Cell3 f f') (g : Diagram T Γ' Δ') : Cell3 (.tensor f g) (.tensor f' g) :=
   p.map (S := fun x y => StructuralStep x y) (fun f => Diagram.tensor f g)
     (fun s => StructuralStep.tensorLeft s g)
 
+/-- Lift a track through the right tensor factor. -/
 def Cell3.tensorRight {Γ Δ Γ' Δ' : Logic.Context T} (f : Diagram T Γ Δ)
     {g g' : Diagram T Γ' Δ'} (p : Cell3 g g') : Cell3 (.tensor f g) (.tensor f g') :=
   p.map (S := fun x y => StructuralStep x y) (fun g => Diagram.tensor f g)
     (fun s => StructuralStep.tensorRight f s)
 
+/-- Combine a track for each component into a track between tuples. -/
 def Cell3.tuple {Γ Δ : Logic.Context T}
     {f g : ∀ i, Diagram T Γ (Logic.Context.singleton (Δ.claim i))}
     (p : ∀ i, Cell3 (f i) (g i)) : Cell3 (.tuple f) (.tuple g) :=
   connect _ _ (funext (fun i => congrFun (p i).forest_eq 0))
 
+/-- Rewrite one component of a tuple while keeping the other components fixed. -/
 def Cell3.tupleAt {Γ Δ : Logic.Context T}
     (children : ∀ i, Diagram T Γ (Logic.Context.singleton (Δ.claim i))) (i : Fin Δ.length)
     {f g : Diagram T Γ (Logic.Context.singleton (Δ.claim i))} (p : Cell3 f g) :

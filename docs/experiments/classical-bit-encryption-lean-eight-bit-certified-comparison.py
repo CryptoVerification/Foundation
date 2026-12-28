@@ -2,69 +2,30 @@
 
 These are joint key/ciphertext distances, not key-hidden security advantages.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitCertifiedComparison'
 NAMESPACE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.'
-THEOREMS = ['table_experiment_edge_upper', 'table_experiment_maximum_attained',
-            'table_experiment_perfect_gap', 'tableEightBitImplementationDistance_eq',
-            'table_experiment_approximate_gap', 'table_four_boundary_realizable',
-            'tableSampleEightBits_cipher_weight', 'tableEncryptBit_correct',
-            'tableEightBitLaw_atom', 'tableEightBitJointDistance_eq_jointTV']
-
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
+DECLARATIONS = [
+    'table_experiment_edge_upper', 'table_experiment_maximum_attained',
+    'table_experiment_perfect_gap', 'tableEightBitImplementationDistance_eq',
+    'table_experiment_approximate_gap', 'table_four_boundary_realizable',
+    'tableSampleEightBits_cipher_weight', 'tableEncryptBit_correct', 'tableEightBitLaw_atom',
+    'tableEightBitJointDistance_eq_jointTV',
+]
 
 
 def main():
-    records = [ROOT / 'docs/experiments' / name for name in [
-        'classical-bit-encryption-lean-eight-bit-separation.json',
-        'classical-bit-encryption-lean-eight-bit-experiment.json',
-        'classical-bit-encryption-lean-eight-bit-sharp-witness.json']]
-    sources = {}
-    for prior in records:
-        data = json.loads(prior.read_text())
-        if not data['targeted_lake_build_passed']:
-            raise RuntimeError('Prerequisite was not verified: ' + str(prior))
-        for name, expected in data['source_sha256'].items():
-            if name in sources and sources[name] != expected:
-                raise RuntimeError('Conflicting prerequisite hashes: ' + name)
-            sources[name] = expected
-    for name, expected in sources.items():
-        if hashlib.sha256(Path(name).read_bytes()).hexdigest() != expected:
-            raise RuntimeError('Frozen prerequisite source changed: ' + name)
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-certified-comparison-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + NAMESPACE + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        quoted = re.escape("'" + NAMESPACE + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        unexpected = set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}
-        if unexpected:
-            raise RuntimeError('Unexpected axioms: ' + repr(unexpected))
-    for path in [Path(__file__).resolve(), *records,
-                 ROOT / 'Foundation/Crypto/Semantics/Probability/ClassicalBitEightBitCertifiedComparison.lean']:
-        sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    axioms, sources = verify(
+        __file__, MODULE, DECLARATIONS, NAMESPACE,
+        prerequisites=(
+            'classical-bit-encryption-lean-eight-bit-separation.py',
+            'classical-bit-encryption-lean-eight-bit-experiment.py',
+            'classical-bit-encryption-lean-eight-bit-sharp-witness.py',
+        ),
+    )
     print(json.dumps({
         'target_module': MODULE,
         'targeted_lake_build_passed': True,

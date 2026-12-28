@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Encoding
-import Mathlib.Data.List.OfFn
+module
 
-/-! Faithful encodings of fixed-width vectors, over arbitrary element types.
-Malformed lengths fail decoding; length zero is a valid empty vector. -/
+public import Foundation.Crypto.Semantics.Encoding
+public import Mathlib.Data.List.OfFn
+
+/-!
+# Faithful encodings of fixed-width vectors
+
+Faithful encodings of fixed-width vectors, over arbitrary element types.
+Malformed lengths fail decoding; length zero is a valid empty vector.
+-/
+
+@[expose] public section
+
 namespace Foundation.Encoding
 universe u
 

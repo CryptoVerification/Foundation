@@ -1,12 +1,20 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.NativeMaskReductionSpaceBackend
+module
 
-/-! Fixed deterministic and randomized observer examples with simultaneous
-time, one-query and faithful whole-prefix encoded-space certificates. -/
+public import Foundation.Symmetric.EncryptThenMAC.NativeMaskReductionSpaceBackend
+
+/-!
+# Space bounds for deterministic and randomized mask observers
+
+Fixed deterministic and randomized observer examples with simultaneous
+time, one-query and faithful whole-prefix encoded-space certificates.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.NativeMaskReductionSpace
 open Machine Foundation.Probability Foundation.Symmetric
 open Foundation.Symmetric.EncryptThenMAC
 open CryptoLogic.General
-set_option backward.isDefEq.respectTransparency false
 variable (G : Generator) (F : InstanceFamily G.prgGoal) (branch : Bool)
     (hWidth : PolynomiallyBounded G.outputLength)
 
@@ -22,7 +30,8 @@ noncomputable def randomWitness :=
 
 theorem firstWitness_code : (firstWitness G F branch hWidth).code = NativeObservers.firstCode := rfl
 
-theorem randomWitness_code : (randomWitness G F branch hWidth).code = NativeObservers.randomCode := rfl
+theorem randomWitness_code : (randomWitness G F branch hWidth).code =
+    NativeObservers.randomCode := rfl
 
 theorem firstWitness_queries : (firstWitness G F branch hWidth).resources.1.2 = (fun _ => 1) := rfl
 

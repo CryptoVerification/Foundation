@@ -1,4 +1,12 @@
-import Foundation.Assumptions.DDH.Concrete
+module
+
+public import Foundation.Assumptions.DDH.Concrete
+
+/-!
+# Concrete DDH experiments
+-/
+
+@[expose] public section
 
 namespace DDHConcreteExamples
 

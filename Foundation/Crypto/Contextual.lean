@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Oracle.ContextualTransform
-import Foundation.Crypto.Semantics.Oracle.QuerySecurity
-import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
-import Foundation.Crypto.Logic.Initialization.Interpretation
-import Foundation.Crypto.Logic.General.FirstArrivalObservedBackend
+module
 
-/-! Register an adaptive hop with separate initial-state and query obligations.
+public import Foundation.Crypto.Logic.General.FirstArrivalObservedBackend
+public import Foundation.Crypto.Logic.Initialization.Interpretation
+public import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+public import Foundation.Oracle.ContextualTransform
+public import Foundation.Oracle.Query.Security
+
+/-!
+# Initial states and queries in adaptive game hops
+
+Register an adaptive hop with separate initial-state and query obligations.
 The model supplies the local simulation. The same observation law gives an
-exact experiment generator, available under arbitrary common continuations. -/
+exact experiment generator, available under arbitrary common continuations.
+-/
+
+@[expose] public section
 
 namespace Crypto.ContextualRule
 open CryptoLogic
@@ -14,7 +22,6 @@ open CryptoLogic
 open Foundation.Logic Foundation.Probability CryptoOracle CryptoOracle.ContextualTransform
 open scoped ENNReal
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 
 inductive Claim where
   | initial | allowed | observed
@@ -69,7 +76,8 @@ section Register
 open Polygraph.Experiment
 
 /-- Only the permitted view enters the exact generator. -/
-noncomputable def generator {X Y : Type*} {V : Type u} {p : PMF X} {q : PMF Y} {l : X → V} {r : Y → V}
+noncomputable def generator {X Y : Type*} {V : Type u} {p : PMF X} {q : PMF Y}
+    {l : X → V} {r : Y → V}
     (h : ContextualEquivalence p q l r) :
     ExactStep (.sample (p.map l)) (.sample (q.map r)) :=
   .distribution (ContextualEquivalence.iff_map.mp h)
@@ -109,7 +117,7 @@ open General General.FirstArrivalObservedBackend TimedExecution
 /-- Replace the joint law of the physical terminal state and first arrival
 time. Larger analysis horizons do not change either observation. -/
 theorem firstArrival {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}} {V : Type*}
-    (R : Runtime.{v,w} K m) (r : Profile P R) (F : InstanceFamily P) (code : K.Code m)
+    (R : Runtime.{v, w} K m) (r : Profile P R) (F : InstanceFamily P) (code : K.Code m)
     (exec : r.ExecutesWithin R F code) (n : Nat)
     (l t : R.State × Nat → V)
     (joint : ContextualEquivalence (r.jointLaw code n (F n) false)
@@ -119,7 +127,8 @@ theorem firstArrival {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}} {V : 
       (runToBoundary (R.step code (r.context n (F n) false))
         (R.terminal code (r.context n (F n) false)) a (R.initial code (r.context n (F n) false)))
       (runToBoundary (R.step code (r.context n (F n) true))
-        (R.terminal code (r.context n (F n) true)) b (R.initial code (r.context n (F n) true))) l t := by
+        (R.terminal code (r.context n (F n) true)) b (R.initial code
+            (r.context n (F n) true))) l t := by
   rw [r.jointLaw_of_le R F code exec n false a ha, r.jointLaw_of_le R F code exec n true b hb]
   exact joint
 

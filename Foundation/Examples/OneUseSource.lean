@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Oracle.OneUseSource
+module
 
-/-! Two actual calls after a key is spent. Both return physical rejection
+public import Foundation.Oracle.OneUse.Source
+
+/-!
+# Two source calls after a key is spent
+
+Two actual calls after a key is spent. Both return physical rejection
 packets and the caller executes its actual halt. The second request comes
-from the response tape of the first call. The native program is arbitrary. -/
+from the response tape of the first call. The native program is arbitrary.
+-/
+
+@[expose] public section
+
 namespace Foundation.OneUseSourceExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
@@ -11,10 +20,10 @@ def code : Code := [.call, .call, .native .halt]
 
 def caller (sourceInput : Machine.Tape) (request : List Bool) (tail : List (Option Bool)) :
     Machine.Configuration :=
-  { inputTape := sourceInput, outputTape := RequestExport.packetTape [] tail request }
+  { inputTape := sourceInput, outputTape := Machine.Tape.ofPacket request [] tail }
 
 def afterFirst (sourceInput : Machine.Tape) (request : List Bool) (tail : List (Option Bool)) :=
-  { (caller sourceInput request tail).advance with outputTape := ResponseLoading.loaded [false] }
+  { (caller sourceInput request tail).advance with outputTape := Machine.Tape.ofPacket [false] }
 
 variable {State : Type u} (native : Machine.Program) (oracle : BitOracle State)
     (key sourceInput : Machine.Tape) (state : State) (trace : List (List Bool × List Bool))
@@ -23,7 +32,8 @@ variable {State : Type u} (native : Machine.Program) (oracle : BitOracle State)
 theorem first_call :
     TimedExecution.eval (OneUseSource.step native code oracle) (2 * request.length + 22)
       (.source true key ⟨state, .running (caller sourceInput request tail), trace⟩) =
-      PMF.pure (.source true key ⟨state, .running (afterFirst sourceInput request tail), (request, [false]) :: trace⟩) := by
+      PMF.pure (.source true key ⟨state, .running (afterFirst sourceInput request tail),
+          (request, [false]) :: trace⟩) := by
   rw [show 2 * request.length + 22 = (2 * request.length + 4) + 18 by omega,
     TimedExecution.eval_add]
   rw [OneUseSource.call_entry native code oracle true key (caller sourceInput request tail)
@@ -34,7 +44,7 @@ theorem first_call :
 
 def final : OneUseSource.Control State :=
   .source true key ⟨state, .running { (afterFirst sourceInput request tail).advance with
-    outputTape := ResponseLoading.loaded [false], halted := true },
+    outputTape := Machine.Tape.ofPacket [false], halted := true },
     ([false], [false]) :: (request, [false]) :: trace⟩
 
 theorem run :
@@ -50,7 +60,8 @@ theorem run :
   rw [show 19 = 18 + 1 by rfl, TimedExecution.eval_add, OneUseSource.spent_reply, PMF.pure_bind]
   simp [TimedExecution.eval, OneUseSource.step, NativeCallback.resumed, afterFirst, caller,
     Machine.Configuration.advance, code, Reification.timedStep, Reification.terminal,
-    Reification.perform, Reification.action, transition, Machine.Instruction.next, final, PMF.pure_map]
+    Reification.perform, Reification.action, transition, Machine.Instruction.next,
+      final, PMF.pure_map]
 
 def terminal : OneUseSource.Control State → Bool
   | .source _ _ frame => Reification.terminal frame.control

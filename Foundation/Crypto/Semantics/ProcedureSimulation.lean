@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
-import Foundation.Crypto.Semantics.Simulation
+module
 
-/-! Transport a complete execution contract along an exact step simulation.
-This adds neither runtime preparation nor cost-free controller transitions. -/
+public import Foundation.Crypto.Semantics.Procedure
+public import Foundation.Crypto.Semantics.Simulation
+
+/-!
+# Transporting procedure contracts by simulation
+
+Transport a complete execution contract along an exact step simulation.
+This adds neither runtime preparation nor cost-free controller transitions.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w x
 variable {State : Type u} {Target : Type v} {Input : Type w} {Output : Type x}
@@ -21,7 +30,8 @@ noncomputable def transport (P : Procedure sourceStep Input Output)
   correct := P.correct
   law := by
     intro input horizon hBudget
-    rw [← eval_map sourceStep targetStep embed (fun state => (hStep state).symm), P.law input horizon hBudget, PMF.map_bind]
+    rw [← eval_map sourceStep targetStep embed (fun state => (hStep state).symm),
+      P.law input horizon hBudget, PMF.map_bind]
     congr 1
     funext result
     exact eval_map sourceStep targetStep embed (fun state => (hStep state).symm) _ _

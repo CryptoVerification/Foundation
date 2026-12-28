@@ -1,93 +1,111 @@
-import Foundation.Crypto.Logic.Polygraph.RecoveryRigidity
-import Foundation.Crypto.Logic.Polygraph.FiniteMaximalStep
-import Foundation.Crypto.Semantics.Probability.ClassicalBitRecoveryError
-import Foundation.Crypto.Semantics.Probability.ApproximateRecoveryTransport
+module
 
-/-! Any roundtrip through the specified five-state endpoint has averaged
+public import Foundation.Crypto.Logic.Polygraph.FiniteMaximalStep
+public import Foundation.Crypto.Logic.Polygraph.RecoveryRigidity
+public import Foundation.Crypto.Semantics.Probability.ApproximateRecoveryTransport
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitRecoveryError
+
+/-!
+# A lower bound on recovery error through five states
+
+Any roundtrip through the specified five-state endpoint has averaged
 source-recovery error at least 3/256. This lower bound applies to arbitrary
 game paths and full-cell state kernels. Sharpness of the unconstrained finite
-problem is not asserted for paths whose reverse also preserves its marginal. -/
+problem is not asserted for paths whose reverse also preserves its marginal.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.QuantitativeRecovery
 open Foundation.Probability
-open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
+open Foundation.Crypto.Semantics.Probability
+open ClassicalBitRepair
 open GameCoherence
 open scoped BigOperators
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def pathError (sourceEvent targetEvent : Fin 5 → Prop)
-    (forward : Path (RecoveryRigidity.sourceGame sourceEvent) (RecoveryRigidity.targetGame targetEvent))
-    (reverse : Path (RecoveryRigidity.targetGame targetEvent) (RecoveryRigidity.sourceGame sourceEvent)) : ℝ :=
+    (forward : Path (RecoveryRigidity.sourceGame sourceEvent)
+      (RecoveryRigidity.targetGame targetEvent))
+    (reverse : Path (RecoveryRigidity.targetGame targetEvent)
+      (RecoveryRigidity.sourceGame sourceEvent)) : ℝ :=
   FiniteRecoveryError.failure
-    (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source) forward.kernel reverse.kernel
+    (ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.source) forward.kernel reverse.kernel
 
 theorem path_error_lower (sourceEvent targetEvent : Fin 5 → Prop)
-    (forward : Path (RecoveryRigidity.sourceGame sourceEvent) (RecoveryRigidity.targetGame targetEvent))
-    (reverse : Path (RecoveryRigidity.targetGame targetEvent) (RecoveryRigidity.sourceGame sourceEvent)) :
+    (forward : Path (RecoveryRigidity.sourceGame sourceEvent)
+      (RecoveryRigidity.targetGame targetEvent))
+    (reverse : Path (RecoveryRigidity.targetGame targetEvent)
+      (RecoveryRigidity.sourceGame sourceEvent)) :
     3 / 256 ≤ pathError sourceEvent targetEvent forward reverse :=
   RecoveryError.recovery_error_lower forward.kernel reverse.kernel forward.preserve
 
 theorem required_tolerance (sourceEvent targetEvent : Fin 5 → Prop)
-    (forward : Path (RecoveryRigidity.sourceGame sourceEvent) (RecoveryRigidity.targetGame targetEvent))
-    (reverse : Path (RecoveryRigidity.targetGame targetEvent) (RecoveryRigidity.sourceGame sourceEvent))
+    (forward : Path (RecoveryRigidity.sourceGame sourceEvent)
+      (RecoveryRigidity.targetGame targetEvent))
+    (reverse : Path (RecoveryRigidity.targetGame targetEvent)
+      (RecoveryRigidity.sourceGame sourceEvent))
     (δ : ℝ) (bound : pathError sourceEvent targetEvent forward reverse ≤ δ) : 3 / 256 ≤ δ :=
   (path_error_lower sourceEvent targetEvent forward reverse).trans bound
 
 def stateError (sourcePc : ℕ) (message : Bool)
-    (forward reverse : Machine.NativePreparedState.State → PMF Machine.NativePreparedState.State) : ℝ :=
-  ∑ key, (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source key).toReal *
+    (forward reverse : Machine.NativePreparedState.State →
+      PMF Machine.NativePreparedState.State) : ℝ :=
+  ∑ key, (ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.source key).toReal *
       (eventProb ((forward (RecoveryRigidity.stateView sourcePc
-        Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source message key)).bind reverse)
+        ClassicalBitRepair.RecoveryRigidity.source message key)).bind reverse)
         (· ≠ RecoveryRigidity.stateView sourcePc
-          Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source message key)).toReal
+          ClassicalBitRepair.RecoveryRigidity.source message key)).toReal
 
 theorem state_error_lower (sourcePc targetPc : ℕ) (message : Bool)
     (forward reverse : Machine.NativePreparedState.State → PMF Machine.NativePreparedState.State)
-    (preserve : ((Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source).map
+    (preserve : ((ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.source).map
         (RecoveryRigidity.stateView sourcePc
-          Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source message)).bind forward =
-      (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-        Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target).map
+          ClassicalBitRepair.RecoveryRigidity.source message)).bind forward =
+      (ClassicalBitRepair.RecoveryRigidity.keyLaw
+        ClassicalBitRepair.RecoveryRigidity.target).map
           (RecoveryRigidity.stateView targetPc
-            Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target message)) :
+            ClassicalBitRepair.RecoveryRigidity.target message)) :
     3 / 256 ≤ stateError sourcePc message forward reverse := by
-  let p := Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source
-  let q := Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target
+  let p := ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.source
+  let q := ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.target
   let source := RecoveryRigidity.stateView sourcePc
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source message
+    ClassicalBitRepair.RecoveryRigidity.source message
   let target := RecoveryRigidity.stateView targetPc
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target message
-  have finite_preserve := RecoveryViewTransport.induced_preserves p q source target RecoveryRigidity.readState
+    ClassicalBitRepair.RecoveryRigidity.target message
+  have finite_preserve := RecoveryViewTransport.induced_preserves p q source target
+    RecoveryRigidity.readState
     (RecoveryRigidity.state_view_inverse targetPc _ message) forward preserve
   have lower := RecoveryError.recovery_error_lower
     (RecoveryViewTransport.forward source RecoveryRigidity.readState forward)
     (RecoveryViewTransport.reverse target RecoveryRigidity.readState reverse) finite_preserve
   have transfer := ApproximateRecoveryTransport.induced_failure_le p q source target
     RecoveryRigidity.readState RecoveryRigidity.readState
-    (RecoveryRigidity.state_view_inverse sourcePc _ message) (RecoveryRigidity.state_view_inverse targetPc _ message)
-    forward reverse Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source_full preserve
+    (RecoveryRigidity.state_view_inverse sourcePc _ message)
+      (RecoveryRigidity.state_view_inverse targetPc _ message)
+    forward reverse ClassicalBitRepair.RecoveryRigidity.source_full preserve
   exact lower.trans transfer
 
 def exampleForward (event : Fin 5 → Prop) :
     Path (RecoveryRigidity.sourceGame event) (RecoveryRigidity.targetGame event) :=
   .step (FiniteMaximal.step
-    (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source)
-    (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target) event)
+    (ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.source)
+    (ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.target) event)
 
 def exampleReverse (event : Fin 5 → Prop) :
     Path (RecoveryRigidity.targetGame event) (RecoveryRigidity.sourceGame event) :=
   .step (FiniteMaximal.step
-    (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target)
-    (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-      Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source) event)
+    (ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.target)
+    (ClassicalBitRepair.RecoveryRigidity.keyLaw
+      ClassicalBitRepair.RecoveryRigidity.source) event)
 
 def exampleRoundtrip (event : Fin 5 → Prop) :
     Path (RecoveryRigidity.sourceGame event) (RecoveryRigidity.sourceGame event) :=
@@ -98,10 +116,10 @@ theorem example_error (event : Fin 5 → Prop) :
   RecoveryError.preserving_error
 
 theorem example_loss (event : Fin 5 → Prop) : (exampleRoundtrip event).loss = 3 / 128 := by
-  let p := Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source
-  let q := Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.target
+  let p := ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.source
+  let q := ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.target
   have symmetry : finiteVariation q p = finiteVariation p q := by
     unfold finiteVariation
     exact congrArg (fun r : ℝ => r / 2)

@@ -1,13 +1,22 @@
-import Foundation.Constructions.Hash.NativeCompactMACExecutionCorrectness
+module
 
-/-! Concrete empty-cache instantiation of the unchanged 251-instruction MAC
+public import Foundation.Symmetric.RandomFunctionMAC.CompactExecutionCorrectness
+
+/-!
+# Starting a native random-function MAC with an empty cache
+
+Concrete empty-cache instantiation of the unchanged 251-instruction MAC
 caller with the real compact native backend. This establishes execution,
 stopping and the protocol shape; the full probability/security refinement
-of this backend execution is a separate obligation. -/
+of this backend execution is a separate obligation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACNativeCaller.NativeBackend
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-open Foundation.Hash.Native CompactMACRound CompactMACExecution
-set_option backward.isDefEq.respectTransparency false
+open Foundation.Hash.Native Foundation.Symmetric.RandomFunctionMAC
+open CompactRound CompactExecution
 set_option maxRecDepth 4000
 
 variable {State Source : Type}
@@ -27,15 +36,20 @@ variable (oracle : BitOracle State) (callerOracle : BitOracle Source)
     (serverTrace callerTrace : List (List Bool × List Bool))
 
 theorem empty_run :
-    TimedExecution.eval (CompactMACRound.step oracle callerOracle) 2091
-      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState, .running {}, callerTrace⟩) =
-      ((whole oracle callerOracle (empty serverState serverTrace) callerState callerTrace).semantics ()).map embed :=
-  whole_run oracle callerOracle (empty serverState serverTrace) callerState callerTrace 2091 (by simp [empty])
+    TimedExecution.eval (CompactRound.step oracle callerOracle) 2091
+      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState,
+          .running {}, callerTrace⟩) =
+      ((whole oracle callerOracle (empty serverState serverTrace) callerState callerTrace).semantics
+        ()).map embed :=
+  whole_run oracle callerOracle (empty serverState serverTrace) callerState callerTrace
+    2091 (by simp [empty])
 
-theorem empty_halts (final : CompactMACRound.Control State Source)
-    (supported : final ∈ (TimedExecution.eval (CompactMACRound.step oracle callerOracle) 2091
-      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState, .running {}, callerTrace⟩)).support) :
-    ∃ (saved : Configuration State) (actual : Machine.Configuration) (history : List (List Bool × List Bool)),
+theorem empty_halts (final : CompactRound.Control State Source)
+    (supported : final ∈ (TimedExecution.eval (CompactRound.step oracle callerOracle) 2091
+      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState, .running {},
+            callerTrace⟩)).support) :
+    ∃ (saved : Configuration State) (actual : Machine.Configuration)
+      (history : List (List Bool × List Bool)),
       final = .source saved ⟨callerState, .running actual, history⟩ ∧ actual.halted = true ∧
       history.length = callerTrace.length + 4 := by
   rw [empty_run, PMF.mem_support_map_iff] at supported
@@ -46,11 +60,14 @@ theorem empty_halts (final : CompactMACRound.Control State Source)
     by cases output with | mk retained frame => cases frame; simp_all [embed], halted, length⟩
 
 theorem empty_actual_cost (result : Output State Source × Nat)
-    (supported : result ∈ ((whole oracle callerOracle (empty serverState serverTrace) callerState callerTrace).costed ()).support) :
-    embed result.1 ∈ (TimedExecution.eval (CompactMACRound.step oracle callerOracle) result.2
-      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState, .running {}, callerTrace⟩)).support ∧
+    (supported : result ∈ ((whole oracle callerOracle (empty serverState serverTrace) callerState
+          callerTrace).costed ()).support) :
+    embed result.1 ∈ (TimedExecution.eval (CompactRound.step oracle callerOracle) result.2
+      (.source (NativeCode.frame serverState serverTrace emptyMachine) ⟨callerState, .running {},
+            callerTrace⟩)).support ∧
     result.2 ≤ 2091 ∧ Post (empty serverState serverTrace) callerState callerTrace 4 result.1 := by
   simpa only [empty, List.length_nil, Nat.mul_zero, Nat.zero_add] using
-    whole_costed oracle callerOracle (empty serverState serverTrace) callerState callerTrace result supported
+    whole_costed oracle callerOracle (empty serverState serverTrace) callerState
+      callerTrace result supported
 
 end Foundation.Symmetric.RandomFunctionMACNativeCaller.NativeBackend

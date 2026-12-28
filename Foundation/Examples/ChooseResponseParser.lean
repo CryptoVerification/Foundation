@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.ChooseResponseParser
+module
+
+public import Foundation.Machine.Choose.ResponseParser
+
+/-!
+# Parsing the message selection response
+-/
+
+public section
 
 namespace Foundation.Examples.ChooseResponseParser
 

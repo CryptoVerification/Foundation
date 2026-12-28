@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Security.Asymptotic
-import Foundation.Examples.AdversaryFamily
+module
+
+public import Foundation.Crypto.Semantics.Security.Asymptotic
+public import Foundation.Examples.AdversaryFamily
+
+/-!
+# Security with an adversary class and a resource bound
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.SecureOnWithin
 

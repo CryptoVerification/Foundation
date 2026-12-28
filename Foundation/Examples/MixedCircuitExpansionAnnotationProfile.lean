@@ -1,16 +1,24 @@
-import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotationLinear
-import Foundation.Examples.MixedCircuitExpansionCriticalWirePass
+module
 
-/-! A complete scalar discrepancy profile for the selected first atomic
+public import Foundation.Examples.MixedCircuitExpansionCriticalWirePass
+public import Foundation.Logic.Polygraph.StructuralCartesianRootAnnotationLinear
+
+/-!
+# Scalar discrepancies of expansion diagrams
+
+A complete scalar discrepancy profile for the selected first atomic
 projection of the actual canonical tensor example. All annotations in the
 restricted class preserving the new 31-form basis give equal values here.
-This does NOT construct a higher comparison or prove tensor coherence. -/
+This does NOT construct a higher comparison or prove tensor coherence.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.ExpansionAnnotationProfile
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open Cartesian.Higher
 attribute [local instance] CoherenceInvariant.weightGroup
-set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000
 
@@ -147,18 +155,20 @@ theorem discrepancy (coeff : Fin 18 → Int) : @Eq Int
     RootAnnotation.Linear.profile coeff TensorObservation.obstructedSecond,
     ← Finset.sum_sub_distrib]
   simp_rw [← smul_sub, basis_profile]
-  norm_num [Fin.sum_univ_succ, scalarProfile, zsmul_eq_mul]
+  change (∑ i : Fin 18, coeff i * scalarProfile i) = _
+  norm_num [Fin.sum_univ_succ, scalarProfile]
   change -(coeff 0 * 4) + (coeff 1 * 2 + (coeff 3 * 4 + (-(coeff 5 * 2) +
     (coeff 7 * 2 + (coeff 8 * 2 + (coeff 9 + coeff 14)))))) = _
   ring
 
-theorem admissible_scalar_equality (coeff : Fin 18 → Int) (valid : ExpansionCritical.Annotation.Admissible coeff) :
+theorem admissible_scalar_equality (coeff : Fin 18 → Int)
+    (valid : ExpansionCritical.Annotation.Admissible coeff) :
     RootAnnotation.trackWeight coeff TensorObservation.obstructedFirst =
       RootAnnotation.trackWeight coeff TensorObservation.obstructedSecond := by
   change @Eq Int (RootAnnotation.trackWeight coeff TensorObservation.obstructedFirst)
     (RootAnnotation.trackWeight coeff TensorObservation.obstructedSecond)
   apply sub_eq_zero.mp
-  rw [discrepancy]
+  erw [discrepancy]
   have assoc := valid.assoc
   have fst := valid.fst
   have distribution := valid.distribution

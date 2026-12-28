@@ -1,10 +1,18 @@
-import Foundation.Crypto.Semantics.Security.ThreeGames
-import Foundation.Crypto.Semantics.Asymptotic.Negligible
-import Foundation.Crypto.Semantics.Oracle.CountedLoop
+module
 
-/-! Parameter-dependent hybrid bounds require a common bound over every
+public import Foundation.Crypto.Semantics.Asymptotic.Negligible
+public import Foundation.Oracle.CountedLoop
+
+/-!
+# Uniform bounds for parameterized hybrids
+
+Parameter-dependent hybrid bounds require a common bound over every
 index selected at that parameter. A negligible bound for each fixed index
-separately does not provide this hypothesis. -/
+separately does not provide this hypothesis.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.UniformHybrid
 
 open Foundation.Probability
@@ -20,7 +28,7 @@ theorem telescoping (p : Nat → ℝ≥0∞) (ε : Nat → ℝ≥0∞) (count : 
       calc
         probabilityGap (p 0) (p (count + 1)) ≤
             probabilityGap (p 0) (p count) + probabilityGap (p count) (p (count + 1)) :=
-          ThreeGames.probabilityGap_triangle _ _ _
+          probabilityGap.triangle _ _ _
         _ ≤ (∑ i ∈ Finset.range count, ε i) + ε count :=
           add_le_add (ih (fun i hi => h i (by omega))) (h count (by omega))
         _ = ∑ i ∈ Finset.range (count + 1), ε i := by rw [Finset.sum_range_succ]

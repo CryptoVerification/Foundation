@@ -1,17 +1,28 @@
-import Foundation.Constructions.Symmetric.SecretPrefixMACCosts
-import Foundation.Examples.ServiceCaller
+module
 
-/-! One fixed caller per public port. Each caller uses a single linked
+public import Foundation.Examples.ServiceCaller
+public import Foundation.Symmetric.SecretPrefixMAC.Costs
+
+meta import Foundation.Examples.ServiceCaller
+meta import Foundation.Symmetric.SecretPrefixMAC.Costs
+
+/-!
+# Complete secret-prefix MAC reductions for two public ports
+
+One fixed caller per public port. Each caller uses a single linked
 image at every security parameter, including zero. Hashing and signing
 use empty messages. The compression caller reads the unary parameter to
-build a terminal request. All three programs submit the returned tag. -/
+build a terminal request. All three programs submit the returned tag.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.SecretPrefixMACWholeReduction
 
 open CryptoOracle CryptoOracle.Interactive CryptoOracle.Interactive.ServiceCompiler
 open Foundation.Symmetric Foundation.Symmetric.SecretPrefixMAC
 open Foundation.Probability
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 /-- Use the same caller for every choice of budgets permitting one public
 hash request. No lower bound on payload or digest width is needed. -/
@@ -35,7 +46,7 @@ theorem observed_once (s : Whole.Settings) (hq : ∀ i, 1 ≤ s.qH i) (i : Nat)
     Whole.Source.observed world key ServiceCaller.caller (Machine.encodeSecurityParameter i)
       (ServiceCaller.onceFuel (s.n i)) st =
     (world st (.inl [])).map (fun x =>
-      some ⟨([],x.2), (x.1,[]), [(.inl (.inl []),x.2)]⟩) := by
+      some ⟨([], x.2), (x.1, []), [(.inl (.inl []), x.2)]⟩) := by
   rw [Whole.Source.run_eq world key (implements_once s hq i)]
   simp only [once, ServiceCaller.once, Program.run, publicOracle, PMF.bind_map, PMF.map_bind,
     PMF.pure_map, Function.comp_def]
@@ -88,7 +99,7 @@ theorem linked_once (i : Nat) {State : Type} (engine : Whole.Engine i i State)
     (Whole.execution engine hash key image (Machine.encodeSecurityParameter i)
       (ServiceCaller.onceFuel i) st).map ServiceCompiler.read =
       (hash st []).map (fun x => some (Whole.encodeHistory
-        (⟨([],x.2), [], (x.1,[]), [((.inl (.inl []),x.2),[(.inl [],x.2)])]⟩ :
+        (⟨([], x.2), [], (x.1, []), [((.inl (.inl []), x.2), [(.inl [], x.2)])]⟩ :
           MergeJoint.History i i State))) := by
   let spec : ServiceCompiler.Interface (PublicRequest i i) (Tag i)
       (Whole.Saved i i State) (Request i) (Tag i) := fun s q =>
@@ -236,7 +247,8 @@ section OtherPorts
 open Foundation.Hash.Native
 open MergeJoint.Storage (ROM)
 
-private def portProfile (code : Code) (steps : Nat → Nat) (hp : PolynomiallyBounded steps) :
+/-- A resource profile for a caller using one oracle port. -/
+def portProfile (code : Code) (steps : Nat → Nat) (hp : PolynomiallyBounded steps) :
     Whole.Profile settings where
   fuel := steps
   room i := ServiceCaller.space code (Whole.input i).length i (steps i)
@@ -270,7 +282,8 @@ theorem compression_packet (i : Nat) :
   rw [show 2 * i + 1 = i + (i + 1) by omega, List.replicate_add]
   rfl
 
-def compressionWitness : (Whole.sourceRuntime compressionProfile).Witness Whole.family compression :=
+def compressionWitness : (Whole.sourceRuntime compressionProfile).Witness
+    Whole.family compression :=
   Whole.witness compressionProfile (A := compression) ServiceCaller.compressionCaller fun i =>
     ServiceCaller.compression_implements (Whole.wire i i) (compression_packet i)
       (fun _ => rfl) (fun _ => rfl)
@@ -301,19 +314,20 @@ theorem compression_bounds (i : Nat) :
 
 /-- The direct signing port records exactly one signed message. -/
 def signedRound (i : Nat) (r : ROM i i × Tag i) : MergeJoint.History i i (ROM i i) :=
-  ⟨([],r.2), [], (r.1,[[]]), [((.inl (.inr []),r.2),[(.inr [],r.2)])]⟩
+  ⟨([], r.2), [], (r.1, [[]]), [((.inl (.inr []), r.2), [(.inr [], r.2)])]⟩
 
 /-- The terminal compression request invokes the lower hash on the empty
 message, and inserts the actual returned tag in the retained table. -/
 def compressedRound (i : Nat) (r : ROM i i × Tag i) : MergeJoint.History i i (ROM i i) :=
   let q := ServiceCaller.compressionInput i
-  ⟨([],r.2), [(q,r.2)], (r.1,[]), [((.inr q,r.2),[(.inl [],r.2)])]⟩
+  ⟨([], r.2), [(q, r.2)], (r.1, []), [((.inr q, r.2), [(.inl [], r.2)])]⟩
 
 theorem signing_history (i : Nat) (key : Key i) :
     MergeJoint.history RandomOracle.oracle key (settings.initial i) (settings.terminal i)
       [] [] [] (ServiceCaller.signOnce i i) =
       (tag RandomOracle.oracle key [] []).map (signedRound i) := by
-  simp only [MergeJoint.history, MergeJoint.run, ServiceCaller.signOnce, mergeProcedure, Program.run,
+  simp only [MergeJoint.history, MergeJoint.run, ServiceCaller.signOnce,
+    mergeProcedure, Program.run,
     oracle, PMF.pure_map, PMF.bind_map, PMF.bind_bind, PMF.pure_bind, Function.comp_def]
   rfl
 
@@ -326,8 +340,11 @@ theorem compression_history (i : Nat) (key : Key i) :
     simp [Foundation.Hash.terminalMessage, Foundation.Hash.messagePrefix, settings,
       ServiceCaller.compressionInput]
   simp only [MergeJoint.history, MergeJoint.run, ServiceCaller.compressOnce, mergeProcedure,
-    Foundation.Hash.simulatorProgram, List.lookup_nil, found, Program.inline, simulatorROMHandler,
-    Program.bind, Program.run, oracle, PMF.pure_map, PMF.bind_map, PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+    Foundation.Hash.simulatorProgram]
+  erw [List.lookup_nil, found]
+  simp only [Program.inline, simulatorROMHandler,
+    Program.bind, Program.run, oracle, PMF.pure_map, PMF.bind_map, PMF.bind_bind,
+      PMF.pure_bind, Function.comp_def]
   rfl
 
 /-- The signing example returns the tag for the very message it signed.
@@ -339,13 +356,13 @@ theorem signing_joint (i : Nat) :
         (tag RandomOracle.oracle k [] []).bind fun r =>
           (tag RandomOracle.oracle k r.1 []).map fun t =>
             some (Whole.pack ⟨k, signedRound i r, t.1, t.2⟩) := by
-  rw [← signing_code, Whole.emitted_joint, MergeJoint.jointGame, PMF.map_bind]
+  erw [← signing_code, Whole.emitted_joint, MergeJoint.jointGame, PMF.map_bind]
   congr 1
   funext k
   have h := signing_history i k
   change MergeJoint.history RandomOracle.oracle k (settings.initial i) (settings.terminal i)
       [] [] [] (signing i).val = _ at h
-  rw [h, PMF.bind_map, PMF.map_bind]
+  erw [h, PMF.bind_map, PMF.map_bind]
   simp only [settings, Function.comp_def, PMF.map_comp]
   rfl
 
@@ -356,7 +373,8 @@ theorem signing_rejected (i : Nat) :
   rw [signing_joint]
   have reject {X : Type} (law : PMF X) : law.map (fun _ => false) = PMF.pure false :=
     PMF.map_const law false
-  simp [settings, PMF.map_bind, PMF.map_comp, Function.comp_def, Whole.wins, Whole.pack, signedRound,
+  simp [settings, PMF.map_bind, PMF.map_comp, Function.comp_def, Whole.wins,
+    Whole.pack, signedRound,
     Whole.encodeHistory, Machine.FiniteBitEncoding.decode_encode, reject, PMF.bind_const]
 
 /-- The compression port reaches the actual hash service on every run.
@@ -368,13 +386,13 @@ theorem compression_joint (i : Nat) :
         (RandomOracle.oracle ([] : ROM i i) []).bind fun r =>
           (tag RandomOracle.oracle k r.1 []).map fun t =>
             some (Whole.pack ⟨k, compressedRound i r, t.1, t.2⟩) := by
-  rw [← compression_code, Whole.emitted_joint, MergeJoint.jointGame, PMF.map_bind]
+  erw [← compression_code, Whole.emitted_joint, MergeJoint.jointGame, PMF.map_bind]
   congr 1
   funext k
   have h := compression_history i k
   change MergeJoint.history RandomOracle.oracle k (settings.initial i) (settings.terminal i)
       [] [] [] (compression i).val = _ at h
-  rw [h, PMF.bind_map, PMF.map_bind]
+  erw [h, PMF.bind_map, PMF.map_bind]
   simp only [settings, Function.comp_def, PMF.map_comp]
   rfl
 
@@ -398,11 +416,11 @@ theorem compression_per_run (i : Nat) (sample : Whole.Sample i i)
       compressionImage (Whole.input i) (compressionProfile.fuel i)).map Prod.snd).support := by
     rw [PMF.mem_support_map_iff]
     exact ⟨_, hs, rfl⟩
-  rw [compression_joint, PMF.mem_support_bind_iff] at hv
+  erw [compression_joint, PMF.mem_support_bind_iff] at hv
   obtain ⟨k, _, hr⟩ := hv
-  rw [PMF.mem_support_bind_iff] at hr
+  erw [PMF.mem_support_bind_iff] at hr
   obtain ⟨r, _, ht⟩ := hr
-  rw [PMF.mem_support_map_iff] at ht
+  erw [PMF.mem_support_map_iff] at ht
   obtain ⟨t, _, he⟩ := ht
   have eq := Whole.pack_injective (Option.some.inj he)
   subst j
@@ -414,13 +432,15 @@ theorem compression_emitted :
       (CryptoLogic.General.Backends.Interactive.runtimeWitness compressionWitness)).map
         CryptoLogic.General.CertifiedOutput.emitted =
     [(0, ⟨CryptoLogic.General.Backends.Kind.interactive, compressionImage⟩)] :=
-  Whole.Logic.emitted (Whole.wholeReduction compressionProfile) (Whole.compiler_eq compressionProfile)
+  Whole.Logic.emitted (Whole.wholeReduction compressionProfile)
+    (Whole.compiler_eq compressionProfile)
     (Whole.loss_of_growth settings growth) compression compressionWitness
 
 theorem compression_secure :
     Negligible (fun i => eventProb (Whole.Source.game
       (Foundation.Hash.realWorld (settings.initial i) (settings.terminal i)) []
-      i ServiceCaller.compressionCaller (Whole.input i) (compressionProfile.fuel i)) (· = true)) := by
+      i ServiceCaller.compressionCaller (Whole.input i) (compressionProfile.fuel i))
+        (· = true)) := by
   have eq : (fun i => eventProb (Whole.Source.game
       (Foundation.Hash.realWorld (settings.initial i) (settings.terminal i)) []
       i ServiceCaller.compressionCaller (Whole.input i) (compressionProfile.fuel i)) (· = true)) =
@@ -432,7 +452,8 @@ theorem compression_secure :
 
 theorem compression_resources :
     encoded compressionImage = encoded ServiceCaller.compressionCaller + 26 ∧
-    PolynomiallyBounded (Whole.inputLength settings) ∧ PolynomiallyBounded (Whole.queries settings) ∧
+    PolynomiallyBounded (Whole.inputLength settings) ∧
+      PolynomiallyBounded (Whole.queries settings) ∧
     PolynomiallyBounded (Whole.duration compressionProfile) ∧
     PolynomiallyBounded (Whole.storage compressionProfile compressionImage) ∧
     ∀ i, Whole.MeasuredWithin compressionProfile compressionImage i :=

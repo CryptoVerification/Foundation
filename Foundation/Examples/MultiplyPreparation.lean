@@ -1,10 +1,18 @@
-import Foundation.Constructions.ElGamal.MachineMultiplication
-import Foundation.Examples.MachinePolynomialTime
-import Foundation.Crypto.Semantics.Machine.GuessStatePreparation
-import Foundation.Crypto.Semantics.Machine.SelectedMultiplyCompletion
-import Foundation.Crypto.Semantics.Machine.NormalizedGuessCompletion
-import Foundation.Crypto.Semantics.Machine.NormalizationGuessCompletion
-import Foundation.Examples.GuessCompletion
+module
+
+public import Foundation.ElGamal.MachineMultiplication
+public import Foundation.Examples.GuessCompletion
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.Guess.StatePreparation
+public import Foundation.Machine.NormalizationGuessCompletion
+public import Foundation.Machine.NormalizedGuessCompletion
+public import Foundation.Machine.SelectedMultiplyCompletion
+
+/-!
+# Preparing a multiplication
+-/
+
+public section
 
 namespace Foundation.Examples.MultiplyPreparation
 
@@ -63,9 +71,10 @@ example (before saved padding : List (Option Bool)) (n : Nat)
     (instanceBits first second last reply canonical selected : List Bool) :
     (prepareMultiplyOperandsFinish before saved padding n instanceBits first second last
       reply canonical selected).outputTape =
-      { left := (encodeSecurityParameter n ++ frame instanceBits ++ frame selected ++ frame last).reverse.map some ++
+      { left := (encodeSecurityParameter n ++ frame instanceBits ++ frame selected ++
+          frame last).reverse.map some ++
           none :: none :: selected.reverse.map some ++ none :: saved,
-        right := List.replicate (instanceBits.length + 1 - (2*last.length + 1)) none } :=
+        right := List.replicate (instanceBits.length + 1 - (2 * last.length + 1)) none } :=
   prepareMultiplyOperandsFinish_output _ _ _ _ _ _ _ _ _ _ _
 
 -- This invokes the native call preparer on the actual returned operand
@@ -81,7 +90,7 @@ example (before saved : List (Option Bool)) (n : Nat)
         (multiplyCallBeforeElement before n instanceBits first second last)
         (none :: selected.reverse.map some ++ none :: saved) last reply canonical selected
         (encodeSecurityParameter n ++ frame instanceBits ++ frame selected ++ frame last)
-        blanks (instanceBits.length + 1 - (2*last.length + 1))) :=
+        blanks (instanceBits.length + 1 - (2 * last.length + 1))) :=
   prepareMultiplyOperandsFinish_call_eval _ _ _ _ _ _ _ _ _ _ _
 
 -- A genuinely random source returns its fair bit through the actual
@@ -102,8 +111,8 @@ example (challenge : Bool) :
 
 example (q : Nat → Nat) (first second third fourth request : List Bool) :
     storedCallTraceBudget q first second third fourth request ≤
-      150*(first.length + second.length + third.length + fourth.length + request.length + 1)*
-        (q request.length + 1)^2 := storedCallTraceBudget_bound _ _ _ _ _ _
+      150 * (first.length + second.length + third.length + fourth.length + request.length + 1)*
+        (q request.length + 1) ^ 2 := storedCallTraceBudget_bound _ _ _ _ _ _
 
 -- A returned empty result is framed as one false bit by the native
 -- continuation, after the source halt and with nonempty stored caller data.
@@ -137,15 +146,18 @@ example (output : Tape) :
         [true] [false] [] [true] [false, true] output) := prepareGuessState_eval _ _ _ _ _ _ _ _
 
 example (output : Tape) :
-    (prepareGuessStateFinish [some true] [] [true] [false] [] [true] [false, true] output).inputTape.current = none := rfl
+    (prepareGuessStateFinish [some true] [] [true] [false] [] [true] [false,
+        true] output).inputTape.current = none := rfl
 
-example (before padding : List (Option Bool)) (first second state selected product : List Bool) (output : Tape) :
-    (prepareGuessStateFinish before padding first second state selected product output).outputTape = output := rfl
+example (before padding : List (Option Bool)) (first second state selected product : List Bool)
+    (output : Tape) :
+    (prepareGuessStateFinish before padding first second state selected product output).outputTape =
+      output := rfl
 
 example (q : Nat → Nat) (first second third fourth request : List Bool) :
     storedFramedCallTraceBudget q first second third fourth request ≤
-      225*(first.length + second.length + third.length + fourth.length + request.length + 1)*
-        (q request.length + 1)^2 := storedFramedCallTraceBudget_bound _ _ _ _ _ _
+      225 * (first.length + second.length + third.length + fourth.length + request.length + 1)*
+        (q request.length + 1) ^ 2 := storedFramedCallTraceBudget_bound _ _ _ _ _ _
 
 
 -- Native preparation also stops on malformed retained layouts. The actual
@@ -198,10 +210,12 @@ example (savedInput savedOutput : List (Option Bool)) (inputBlanks outputBlanks 
     ∃ finish used, ∃ (payload : List Bool), ∃ remainingInput afterOutput remainingOutput,
       used ≤ 1000000 *
         (({ left := none :: savedInput, right := List.replicate inputBlanks none } : Tape).cells +
-         ({ left := savedOutput, right := List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
+         ({ left := savedOutput, right :=
+               List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
       RunsFor frameSavedMessage
         ({ inputTape := { left := none :: savedInput, right := List.replicate inputBlanks none },
-           outputTape := { left := savedOutput, right := List.replicate outputBlanks none } } : Configuration)
+           outputTape := { left := savedOutput, right := List.replicate outputBlanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧
       finish.inputTape = {
         left := payload.reverse.map some ++ none :: savedInput
@@ -214,10 +228,12 @@ example (savedInput savedOutput : List (Option Bool)) (inputBlanks outputBlanks 
 example (input : Tape) (beforeOutput : List (Option Bool)) (blanks : Nat) :
     ∃ finish used saved remaining,
       used ≤ 1000000000000 *
-        (input.cells + ({ left := beforeOutput, right := List.replicate blanks none } : Tape).cells) + 1000000000000 ∧
+        (input.cells + ({ left := beforeOutput, right :=
+              List.replicate blanks none } : Tape).cells) + 1000000000000 ∧
       RunsFor frameStoredFinalElement
         ({ inputTape := input,
-           outputTape := { left := beforeOutput, right := List.replicate blanks none } } : Configuration)
+           outputTape := { left := beforeOutput, right := List.replicate blanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := saved, right := List.replicate remaining none } :=
   frameStoredFinalElement_terminates_with_output_layout _ _ _
@@ -258,10 +274,12 @@ example (input output : Tape) :
 example (input : Tape) (beforeOutput : List (Option Bool)) (blanks : Nat) :
     ∃ finish used saved remaining,
       used ≤ 100000 *
-        (input.cells + ({ left := beforeOutput, right := List.replicate blanks none } : Tape).cells) + 100000 ∧
+        (input.cells + ({ left := beforeOutput, right :=
+              List.replicate blanks none } : Tape).cells) + 100000 ∧
       RunsFor writeFrameAfterFalse
         ({ inputTape := input,
-           outputTape := { left := beforeOutput, right := List.replicate blanks none } } : Configuration)
+           outputTape := { left := beforeOutput, right := List.replicate blanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := saved, right := List.replicate remaining none } :=
   writeFrameAfterFalse_terminates_with_output_layout _ _ _
@@ -357,8 +375,10 @@ example :
         Foundation.Examples.GuessCompletion.randomTaggedGuess) start finish
       (messageMultiplyGuessRetainedBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true :=
   messageMultiplyGuessCompile_haltsFrom_retained_frontiers _ _ 4 0 4 0
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
     [some false] [none, some true] [] [true] [false, false] [true, false, true] 0 0
 
 example : PolynomiallyBounded (messageMultiplyGuessRetainedBudget 4 0 4 0) :=
@@ -381,8 +401,10 @@ example :
         Foundation.Examples.GuessCompletion.randomTaggedGuess) start finish
       (selectedMultiplyGuessRetainedBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true :=
   selectedMultiplyGuessCompile_haltsFrom_raw_frontier _ _ 4 0 4 0
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
     {
       left := [some false, some true, none, some true, none, some false]
       current := some false
@@ -398,8 +420,10 @@ example :
         Foundation.Examples.GuessCompletion.randomTaggedGuess) start finish
       (selectedMultiplyGuessRetainedBudget 4 0 4 0 (sourceStorage start)) → finish.halted = true :=
   selectedMultiplyGuessCompile_haltsFrom_raw_frontier _ _ 4 0 4 0
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
     {} [] 0 [] 0 rfl
 
 example : PolynomiallyBounded (selectedMultiplyGuessRetainedBudget 4 0 4 0) :=
@@ -414,10 +438,13 @@ example (result : Configuration) :
     ∀ finish, PaddedRunsFor
       (normalizedMultiplyGuessCompile Foundation.Examples.GuessCompletion.randomTaggedGuess
         Foundation.Examples.GuessCompletion.randomTaggedGuess) (returned.resumeAt 0) finish
-      (normalizedMultiplyGuessRetainedBudget 4 0 4 0 (sourceStorage returned)) → finish.halted = true :=
+      (normalizedMultiplyGuessRetainedBudget 4 0 4 0 (sourceStorage returned)) →
+        finish.halted = true :=
   normalizedMultiplyGuessCompile_fromNormalizer_haltsFrom_raw [.halt] _ _ 4 0 4 0
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
     [] [some false] [some true] result
 
 example : PolynomiallyBounded (normalizedMultiplyGuessRetainedBudget 4 0 4 0) :=
@@ -440,9 +467,12 @@ example :
       (normalizationChallengeRetainedBudget 4 0 4 0 4 0 (sourceStorage start)) →
       finish.halted = true :=
   normalizationChallengeGuessCompile_haltsFrom_retainedReply _ _ _ 4 0 4 0 4 0
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
-    (fun request => by simpa using Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
+    (fun request => by simpa using
+      Foundation.Examples.GuessCompletion.randomTaggedGuess_haltsWithin request)
     [some true, none, some false] [some true, none, some false] [false, true] 0 0
 
 example : PolynomiallyBounded (normalizationChallengeRetainedBudget 4 0 4 0 4 0) :=

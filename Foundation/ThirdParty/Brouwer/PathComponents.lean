@@ -1,9 +1,17 @@
 /-
 Copyright (c) 2025 Math_XMUM. Licensed under the MIT License; see LICENSE.
 Vendored from math-xmum/Brouwer at f9dc162170e8711f78059a87edcd38ffc44a1bfb.
-Local change: import paths only. This is prior work, not a new theorem here.
+Only the module header and imports have changed. The proofs are from the cited source.
 -/
-import Mathlib
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+
+/-!
+# Spanning paths and cycles in graphs of maximum degree two
+-/
+
+@[expose] public section
 
 
 

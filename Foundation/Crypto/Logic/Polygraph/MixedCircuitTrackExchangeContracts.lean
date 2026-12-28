@@ -1,11 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitTrackExchangeSupport
+module
 
-/-! Exact guard support for the four derived mixed track exchanges. -/
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitTrackExchangeSupport
+
+/-!
+# Guard contracts for track exchange
+
+Exact guard support for the four derived mixed track exchanges.
+-/
+
+public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.TrackExchange
 open Foundation.Logic.Polygraph
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 
 theorem separated_union (first second afterFirst afterSecond : Finset Requirement)
@@ -35,7 +43,8 @@ theorem separated_support {a b} {p q r : Circuit signature a b}
     {first : Step relators p q} {second : Step relators p r} (apart : Separated first second) :
     Homotopy.support (separated apart) = first.support ∪ second.support := by
   simp only [separated, Homotopy.support, Exchange.support, RewriteTrack.support]
-  exact separated_union first.support second.support apart.diamond.afterFirst.support apart.diamond.afterSecond.support
+  exact separated_union first.support second.support apart.diamond.afterFirst.support
+    apart.diamond.afterSecond.support
     apart.no_new_conditions.1 apart.no_new_conditions.2
 
 theorem seqSplit_support {a b c} {p p' : Circuit signature a b} {q q' : Circuit signature b c}

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! Support-based invariants for arbitrary probabilistic transition systems.
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Support invariants of probabilistic transitions
+
+Support-based invariants for arbitrary probabilistic transition systems.
 These laws preserve full states; no restriction to a cryptographic scheme or
-particular history encoding is imposed. -/
+particular history encoding is imposed.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v
 variable {State : Type u} {Target : Type v}
@@ -12,7 +21,8 @@ def Preserves (step : State → PMF State) (property : State → Prop) : Prop :=
 
 theorem eval_preserves (step : State → PMF State) (property : State → Prop)
     (hStep : Preserves step property) (fuel : Nat) (start final : State)
-    (hStart : property start) (hFinal : final ∈ (eval step fuel start).support) : property final := by
+    (hStart : property start) (hFinal : final ∈ (eval step fuel start).support) :
+      property final := by
   induction fuel generalizing start with
   | zero =>
       simp only [eval, PMF.mem_support_pure_iff] at hFinal

@@ -1,11 +1,20 @@
-import Foundation.Logic.Polygraph.StructuralTransport
-import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
-import Foundation.Probability.Events
+module
 
-/-! Mixed circuits on finite ports: opaque probabilistic boxes and pure
+public import Foundation.Crypto.Logic.Polygraph.GameProofRequirements
+public import Foundation.Logic.Polygraph.StructuralTransport
+public import Foundation.Probability.Events
+
+/-!
+# Mixed circuits on finite ports
+
+Mixed circuits on finite ports: opaque probabilistic boxes and pure
 routing on values already sampled. Tensor feeds each box its own port bundle;
 correlations in the incoming bundle are retained. Symbolic charges here are
-annotations, not automatically security bounds or native runtime costs. -/
+annotations, not automatically security bounds or native runtime costs.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit
 open Foundation.Probability
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
@@ -18,14 +27,18 @@ structure Signature (Box Requirement Budget : Type) where
   needs : Box → Finset Requirement
   charges : Box → Multiset Budget
 
-abbrev Port (signature : Signature Box Requirement Budget) := Foundation.Logic.Polygraph.StructuralTransport.Shape signature.PortAtom
-abbrev Wiring (signature : Signature Box Requirement Budget) := Foundation.Logic.Polygraph.StructuralTransport.Wire (Atom := signature.PortAtom)
+abbrev Port (signature : Signature Box Requirement Budget) :=
+  Foundation.Logic.Polygraph.StructuralTransport.Shape signature.PortAtom
+abbrev Wiring (signature : Signature Box Requirement Budget) :=
+  Foundation.Logic.Polygraph.StructuralTransport.Wire (Atom := signature.PortAtom)
 
-inductive Circuit (signature : Signature Box Requirement Budget) : Port signature → Port signature → Type where
+inductive Circuit (signature : Signature Box Requirement Budget) : Port signature →
+    Port signature → Type where
   | wire {n m} : Wiring signature n m → Circuit signature n m
   | box (label : Box) : Circuit signature (signature.inputs label) (signature.outputs label)
   | seq {n m k} : Circuit signature n m → Circuit signature m k → Circuit signature n k
-  | tensor {n m n' m'} : Circuit signature n m → Circuit signature n' m' → Circuit signature (.pair n n') (.pair m m')
+  | tensor {n m n' m'} : Circuit signature n m → Circuit signature n' m' →
+    Circuit signature (.pair n n') (.pair m m')
 
 variable {signature : Signature Box Requirement Budget}
 
@@ -41,17 +54,23 @@ def Circuit.charges : {n m : Port signature} → Circuit signature n m → Multi
   | _, _, .seq first second => first.charges + second.charges
   | _, _, .tensor first second => first.charges + second.charges
 
-abbrev Bundle {Atom : Type} (Value : Atom → Type) (n : Foundation.Logic.Polygraph.StructuralTransport.Shape Atom) := n.Value Value
+abbrev Bundle {Atom : Type} (Value : Atom → Type)
+    (n : Foundation.Logic.Polygraph.StructuralTransport.Shape Atom) := n.Value Value
 
-def append {Atom : Type} {Value : Atom → Type} {n m : Foundation.Logic.Polygraph.StructuralTransport.Shape Atom} (first : Bundle Value n) (second : Bundle Value m) : Bundle Value (.pair n m) :=
+def append {Atom : Type} {Value : Atom → Type}
+    {n m : Foundation.Logic.Polygraph.StructuralTransport.Shape Atom} (first : Bundle Value n)
+    (second : Bundle Value m) : Bundle Value (.pair n m) :=
   (first, second)
 
-structure Model (signature : Signature Box Requirement Budget) (condition : Requirement → Prop) (Value : signature.PortAtom → Type) where
+structure Model (signature : Signature Box Requirement Budget) (condition : Requirement → Prop)
+    (Value : signature.PortAtom → Type) where
   box : ∀ label, Holds condition (signature.needs label) → Bundle Value (signature.inputs label) →
     PMF (Bundle Value (signature.outputs label))
 
-noncomputable def evaluate {condition : Requirement → Prop} {Value : signature.PortAtom → Type} (model : Model signature condition Value) :
-    {n m : Port signature} → (circuit : Circuit signature n m) → Holds condition circuit.needs → Bundle Value n → PMF (Bundle Value m)
+noncomputable def evaluate {condition : Requirement → Prop} {Value : signature.PortAtom → Type}
+    (model : Model signature condition Value) :
+    {n m : Port signature} → (circuit : Circuit signature n m) → Holds condition circuit.needs →
+      Bundle Value n → PMF (Bundle Value m)
   | _, _, .wire wire, _, input => PMF.pure (wire.eval Value input)
   | _, _, .box label, valid, input => model.box label valid input
   | _, _, .seq first second, valid, input =>
@@ -71,30 +90,38 @@ structure Relator (signature : Signature Box Requirement Budget) where
   extra : Finset Requirement
   balanced : left.charges = right.charges
 
-def Relator.support (relator : Relator signature) := relator.left.needs ∪ relator.right.needs ∪ relator.extra
+def Relator.support (relator : Relator signature) := relator.left.needs ∪
+  relator.right.needs ∪ relator.extra
 
 variable {Rule : Type} (relators : Rule → Relator signature)
 
 /-- A catalog root, separated from its placement in a larger circuit. -/
-inductive Primitive : {n m : Port signature} → Circuit signature n m → Circuit signature n m → Type where
+inductive Primitive : {n m : Port signature} → Circuit signature n m →
+    Circuit signature n m → Type where
   | rule (label : Rule) : Primitive (relators label).left (relators label).right
 
-def Primitive.support : {n m : Port signature} → {a b : Circuit signature n m} → Primitive relators a b → Finset Requirement
+def Primitive.support : {n m : Port signature} → {a b : Circuit signature n m} →
+    Primitive relators a b → Finset Requirement
   | _, _, _, _, .rule label => (relators label).support
 
 /-- A directed local rewrite at one tree position. No arbitrary semantic
 equality or whole-circuit normalization is a primitive constructor. -/
 inductive Step : {n m : Port signature} → Circuit signature n m → Circuit signature n m → Type where
   | root {n m} {a b : Circuit signature n m} (primitive : Primitive relators a b) : Step a b
-  | seqLeft {n m k} {a a' : Circuit signature n m} (change : Step a a') (b : Circuit signature m k) : Step (.seq a b) (.seq a' b)
-  | seqRight {n m k} (a : Circuit signature n m) {b b' : Circuit signature m k} (change : Step b b') : Step (.seq a b) (.seq a b')
-  | tensorLeft {n m n' m'} {a a' : Circuit signature n m} (change : Step a a') (b : Circuit signature n' m') : Step (.tensor a b) (.tensor a' b)
-  | tensorRight {n m n' m'} (a : Circuit signature n m) {b b' : Circuit signature n' m'} (change : Step b b') : Step (.tensor a b) (.tensor a b')
+  | seqLeft {n m k} {a a' : Circuit signature n m} (change : Step a a')
+    (b : Circuit signature m k) : Step (.seq a b) (.seq a' b)
+  | seqRight {n m k} (a : Circuit signature n m) {b b' : Circuit signature m k}
+    (change : Step b b') : Step (.seq a b) (.seq a b')
+  | tensorLeft {n m n' m'} {a a' : Circuit signature n m} (change : Step a a')
+    (b : Circuit signature n' m') : Step (.tensor a b) (.tensor a' b)
+  | tensorRight {n m n' m'} (a : Circuit signature n m) {b b' : Circuit signature n' m'}
+    (change : Step b b') : Step (.tensor a b) (.tensor a b')
 
 namespace Step
 variable {relators}
 
-def support : {n m : Port signature} → {a b : Circuit signature n m} → Step relators a b → Finset Requirement
+def support : {n m : Port signature} → {a b : Circuit signature n m} →
+    Step relators a b → Finset Requirement
   | _, _, _, _, .root primitive => primitive.support
   | _, _, _, _, .seqLeft child fixed => child.support ∪ fixed.needs
   | _, _, _, _, .seqRight fixed child => fixed.needs ∪ child.support
@@ -109,12 +136,15 @@ theorem boundaries {n m} {a b : Circuit signature n m} (change : Step relators a
       | rule label => exact ⟨fun _ h => Finset.mem_union_left _ (Finset.mem_union_left _ h),
         fun _ h => Finset.mem_union_left _ (Finset.mem_union_right _ h)⟩
   | seqLeft child fixed ih | tensorLeft child fixed ih =>
-      exact ⟨Finset.union_subset_union ih.1 (Finset.Subset.refl _), Finset.union_subset_union ih.2 (Finset.Subset.refl _)⟩
+      exact ⟨Finset.union_subset_union ih.1 (Finset.Subset.refl _),
+        Finset.union_subset_union ih.2 (Finset.Subset.refl _)⟩
   | seqRight fixed child ih | tensorRight fixed child ih =>
-      exact ⟨Finset.union_subset_union (Finset.Subset.refl _) ih.1, Finset.union_subset_union (Finset.Subset.refl _) ih.2⟩
+      exact ⟨Finset.union_subset_union (Finset.Subset.refl _) ih.1,
+        Finset.union_subset_union (Finset.Subset.refl _) ih.2⟩
 
 omit [DecidableEq Requirement] in
-theorem charge_eq {n m} {a b : Circuit signature n m} (change : Step relators a b) : a.charges = b.charges := by
+theorem charge_eq {n m} {a b : Circuit signature n m} (change : Step relators a b) :
+    a.charges = b.charges := by
   induction change with
   | root primitive =>
       cases primitive with
@@ -129,14 +159,18 @@ support. Merely assigning a charge does not prove a cryptographic bound. -/
 structure CheckedModel (condition : Requirement → Prop) (Value : signature.PortAtom → Type) where
   base : Model signature condition Value
   localSound : ∀ label (valid : Holds condition (relators label).support) input,
-    evaluate base (relators label).left (valid.restrict (by intro x h; exact Finset.mem_union_left _ (Finset.mem_union_left _ h))) input =
-    evaluate base (relators label).right (valid.restrict (by intro x h; exact Finset.mem_union_left _ (Finset.mem_union_right _ h))) input
+    evaluate base (relators label).left (valid.restrict
+      (by intro x h; exact Finset.mem_union_left _ (Finset.mem_union_left _ h))) input =
+    evaluate base (relators label).right (valid.restrict
+      (by intro x h; exact Finset.mem_union_left _ (Finset.mem_union_right _ h))) input
 
 namespace Step
 variable {relators}
 
-theorem sound {condition : Requirement → Prop} {Value : signature.PortAtom → Type} (model : CheckedModel relators condition Value)
-    {n m} {a b : Circuit signature n m} (change : Step relators a b) (valid : Holds condition change.support)
+theorem sound {condition : Requirement → Prop} {Value : signature.PortAtom → Type}
+    (model : CheckedModel relators condition Value)
+    {n m} {a b : Circuit signature n m} (change : Step relators a b)
+      (valid : Holds condition change.support)
     (left : Holds condition a.needs) (right : Holds condition b.needs) (input : Bundle Value n) :
     evaluate model.base a left input = evaluate model.base b right input := by
   induction change with
@@ -153,7 +187,8 @@ theorem sound {condition : Requirement → Prop} {Value : signature.PortAtom →
       exact ih (valid.restrict Finset.subset_union_right) _ _ middle
   | tensorLeft child fixed ih =>
       simp only [evaluate]
-      exact congrArg (fun (law : PMF (Bundle Value _)) => law.bind (fun first => (evaluate model.base fixed _ _).map (append first)))
+      exact congrArg (fun (law : PMF (Bundle Value _)) => law.bind (fun first =>
+          (evaluate model.base fixed _ _).map (append first)))
         (ih (valid.restrict Finset.subset_union_left) _ _ _)
   | tensorRight fixed child ih =>
       apply congrArg (fun continuation => (evaluate model.base fixed _ _).bind continuation)
@@ -162,16 +197,21 @@ theorem sound {condition : Requirement → Prop} {Value : signature.PortAtom →
 
 /-- Retain an arbitrary correlated prior context AND the original input in
 the output law. The theorem does not replace shared state by independent runs. -/
-theorem sound_joint {condition : Requirement → Prop} {Value : signature.PortAtom → Type} {Context : Type} (model : CheckedModel relators condition Value)
-    {n m} {a b : Circuit signature n m} (change : Step relators a b) (valid : Holds condition change.support)
-    (left : Holds condition a.needs) (right : Holds condition b.needs) (law : PMF (Context × Bundle Value n)) :
+theorem sound_joint {condition : Requirement → Prop} {Value : signature.PortAtom → Type}
+    {Context : Type} (model : CheckedModel relators condition Value)
+    {n m} {a b : Circuit signature n m} (change : Step relators a b)
+      (valid : Holds condition change.support)
+    (left : Holds condition a.needs) (right : Holds condition b.needs)
+      (law : PMF (Context × Bundle Value n)) :
     law.bind (fun past => (evaluate model.base a left past.2).map (fun next => (past, next))) =
-      law.bind (fun past => (evaluate model.base b right past.2).map (fun next => (past, next))) := by
+      law.bind (fun past => (evaluate model.base b right past.2).map (fun next =>
+          (past, next))) := by
   apply congrArg (fun continuation => law.bind continuation)
   funext past
   rw [change.sound model valid left right past.2]
 
-theorem repaired {old updated : Requirement → Prop} {Value : signature.PortAtom → Type} (model : CheckedModel relators updated Value)
+theorem repaired {old updated : Requirement → Prop} {Value : signature.PortAtom → Type}
+    (model : CheckedModel relators updated Value)
     {n m} {a b : Circuit signature n m} (change : Step relators a b) (changed : Finset Requirement)
     (cached : Holds old change.support) (unchanged : ∀ label ∉ changed, old label → updated label)
     (rechecked : Holds updated (fresh change.support changed)) (input : Bundle Value n) :

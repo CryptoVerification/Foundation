@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.ChooseTwoFields
+module
+
+public import Foundation.Machine.Choose.TwoFields
+
+/-!
+# Reading both message fields
+-/
+
+public section
 
 namespace Foundation.Examples.ChooseTwoFields
 

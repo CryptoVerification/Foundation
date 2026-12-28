@@ -1,11 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.OracleRefreshCells
+module
 
-/-! Reconstruct an elementary diagram from a list of adjacent-swap positions.
+public import Foundation.Crypto.Logic.Polygraph.OracleRefreshCells
+
+/-!
+# Reconstructing oracle refresh diagrams from swaps
+
+Reconstruct an elementary diagram from a list of adjacent-swap positions.
 The input contains no PMFs, semantic equalities, or enumerated proof paths.
 The result is a typed Cell, hence its selected-kernel and joint-law theorems
 follow from the primitive rules. This checks a supplied diagram; it does not
 search all diagrams or prove a complexity separation from ordinary methods.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.Refresh.Certificate
 variable {Index : Type}
 
@@ -22,7 +30,8 @@ def replay (word : List Index) : List Nat → Option (Σ target, Cell word targe
       let last ← replay first.1 rest
       pure ⟨last.1, .trans first.2 last.2⟩
 
-def certify [DecidableEq Index] (word target : List Index) (positions : List Nat) : Option (Cell word target) :=
+def certify [DecidableEq Index] (word target : List Index) (positions : List Nat) :
+    Option (Cell word target) :=
   match replay word positions with
   | none => none
   | some result => if same : result.1 = target then some (same ▸ result.2) else none
@@ -38,7 +47,8 @@ theorem accepts_sound [DecidableEq Index] (word target : List Index) (positions 
   | some cell => exact ⟨cell⟩
 
 theorem rejects_nonpermutation [DecidableEq Index] (word target : List Index)
-    (different : ¬word.Perm target) (positions : List Nat) : accepts word target positions = false := by
+    (different : ¬word.Perm target) (positions : List Nat) :
+      accepts word target positions = false := by
   cases accepted : accepts word target positions with
   | false => rfl
   | true =>

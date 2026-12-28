@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.BoundaryStability
+module
 
-/-! Sequential first-arrival laws with branch-dependent actual durations.
+public import Foundation.Crypto.Semantics.BoundaryStability
+
+/-!
+# Sequential composition of first-arrival laws
+
+Sequential first-arrival laws with branch-dependent actual durations.
 Before the first boundary the final boundary must be excluded on a preserved
 invariant. Both finite stages must complete; timeout is not a handoff.
 The second stage starts at the actual supported first result. Neither
-boundary must be absorbing, and unused analysis fuel is not charged. -/
+boundary must be absorbing, and unused analysis fuel is not charged.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -47,9 +56,8 @@ theorem runToBoundary_compose (step : State → PMF State)
           have hFinal := excludes start hValid hFirst
           simp only [Nat.succ_add, runToBoundary, hFirst, hFinal,
             Bool.false_eq_true, ↓reduceIte, PMF.bind_map, PMF.bind_bind]
-          rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-          congr 1
-          funext next hNext
+          apply Foundation.Probability.bind_congr_of_support
+          intro next hNext
           have liftSupport (middle : State × Nat)
               (hMiddle : middle ∈ (runToBoundary step firstBoundary firstFuel next).support) :
               (middle.1, middle.2 + 1) ∈
@@ -60,10 +68,13 @@ theorem runToBoundary_compose (step : State → PMF State)
             rw [PMF.mem_support_map_iff]
             exact ⟨middle, hMiddle, rfl⟩
           rw [ih next (preserves start hValid hFirst next hNext)
-            (fun middle hMiddle => firstComplete (middle.1, middle.2 + 1) (liftSupport middle hMiddle))
-            (fun middle hMiddle => lastComplete (middle.1, middle.2 + 1) (liftSupport middle hMiddle)), PMF.map_bind]
+            (fun middle hMiddle => firstComplete (middle.1, middle.2 + 1)
+              (liftSupport middle hMiddle))
+            (fun middle hMiddle => lastComplete (middle.1, middle.2 + 1)
+              (liftSupport middle hMiddle)), PMF.map_bind]
           congr 1
           funext middle
-          simp only [PMF.map_comp, Function.comp_def, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+          simp only [PMF.map_comp, Function.comp_def, Nat.add_assoc,
+            Nat.add_comm, Nat.add_left_comm]
 
 end Foundation.Probability.TimedExecution

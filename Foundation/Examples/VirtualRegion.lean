@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.VirtualRegion
-import Foundation.Crypto.Semantics.Machine.SubroutineSimulation
-import Foundation.Examples.VirtualCell
+module
+
+public import Foundation.Examples.VirtualCell
+public import Foundation.Machine.SubroutineSimulation
+public import Foundation.Machine.VirtualRegion
+
+/-!
+# Representing a virtual tape region
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 

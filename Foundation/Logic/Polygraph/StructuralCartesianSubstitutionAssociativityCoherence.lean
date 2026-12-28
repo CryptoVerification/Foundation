@@ -1,12 +1,21 @@
-import Foundation.Logic.Polygraph.StructuralCartesianSelectionSubstitutionCoherence
+module
 
-/-! Associativity of the actual retained routing substitution calculation.
+public import Foundation.Logic.Polygraph.StructuralCartesianSelectionSubstitutionCoherence
+
+/-!
+# Associativity of routing substitution
+
+Associativity of the actual retained routing substitution calculation.
 Both sequential contraction orders use seqNormal, not a replacement normalizer.
-The endpoint correction has zero rewrite leaves. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SubstitutionAssociativity
+The endpoint correction has zero rewrite leaves.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.SubstitutionAssociativity
 open TypedRouting AssociatorPaths
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 local infixr:70 " ⊙ " => Track.comp
@@ -27,7 +36,8 @@ theorem correction_count {x a b c : Shape Atom} (f : Layout x a) (g : Layout a b
   induction c with
   | atom => exact SelectionSubstitution.correction_count f g h
   | unit => rfl
-  | pair c d ih₁ ih₂ => rw [correction, SubstitutionUnit.fork_count, ih₁ h.1, ih₂ h.2]
+  | pair c d ih₁ ih₂ =>
+      exact SubstitutionUnit.fork_count_eq_zero (ih₁ h.1) (ih₂ h.2)
 
 def first {x a b c : Shape Atom} (f : Layout x a) (g : Layout a b) (h : Layout b c) :=
   seqRightTrack (reify f) (seqNormal g h).toTrack ⊙ (seqNormal f (substitute g h)).toTrack
@@ -41,10 +51,12 @@ def second {x a b c : Shape Atom} (f : Layout x a) (g : Layout a b) (h : Layout 
 
 /-- The atomic face is the actual selection/substitution square with its
 zero-step endpoint correction cancelled only as a proof path. -/
-def atomic {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom} (slot : Slot b name) :
+def atomic {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) {name : Atom}
+    (slot : Slot b name) :
     Cell (first f g (c := .atom name) slot) (second f g (c := .atom name) slot) := by
   let a := alpha (reify f) (reify g) (reifyRef slot)
-  let w := seqRightTrack (reify f) (selectNormal g slot).toTrack ⊙ (selectNormal f (read slot g)).toTrack
+  let w := seqRightTrack (reify f) (selectNormal g slot).toTrack ⊙
+    (selectNormal f (read slot g)).toTrack
   let c := SelectionSubstitution.correction f g slot
   have one : Cell (second f g (c := .atom name) slot) (.inv a ⊙ ((a ⊙ (w ⊙ c)) ⊙ .inv c)) := by
     four_rewrite_ctx (SelectionSubstitution.compare f g slot)
@@ -69,7 +81,8 @@ def compare {x a b : Shape Atom} (f : Layout x a) (g : Layout a b) :
       let tr := (seqNormal (substitute f g) h.2).toTrack
       let cl := correction f g h.1
       let cr := correction f g h.2
-      have square := DistributionSubstitutionPasting.pair (reify f) (reify g) (reify h.1) (reify h.2)
+      have square := DistributionSubstitutionPasting.pair (reify f) (reify g)
+        (reify h.1) (reify h.2)
         (seqNormal f g).toTrack l r nl nr (tl ⊙ cl) (tr ⊙ cr) (compare f g h.1) (compare f g h.2)
       refine Four.trans ?_ (Four.trans square ?_)
       · four_assoc_ctx
@@ -85,4 +98,5 @@ def forwardCompare {x a b c : Shape Atom} (f : Layout x a) (g : Layout a b) (h :
   ((Four.comp (.refl (alpha (reify f) (reify g) (reify h))) (compare f g h)).trans
     (FourNaturality.undoLeft _ _)).symm
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.SubstitutionAssociativity
+end ExpansionCritical.SubstitutionAssociativity
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

@@ -1,16 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.Refresh
+module
 
-/-! Syntactic comparisons of selected, genuinely stochastic state kernels.
+public import Foundation.Oracle.Refresh
+
+/-!
+# Comparing oracle refresh diagrams
+
+Syntactic comparisons of selected, genuinely stochastic state kernels.
 An index chooses a coordinate from the fixed adaptive history, not from the
 function currently being refreshed. Only adjacent exchange and contexts
 generate Cell. Duplicate removal is a separate directed resource improvement.
 There is no constructor accepting an arbitrary equality of kernels or laws.
 One resource unit below means one tag draw, not one native CPU instruction.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.Refresh
 open Foundation.Probability CryptoOracle.RandomOracle CryptoOracle.RandomOracle.Posterior
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 variable {Index Input Tag History : Type} [DecidableEq Input] [Fintype Tag] [Nonempty Tag]
 
@@ -56,7 +63,8 @@ theorem Cell.nonempty_of_perm {first second : List Index} (permutation : first.P
       obtain ⟨second⟩ := ihRight
       exact ⟨.trans first second⟩
 
-theorem cell_iff_perm (first second : List Index) : Nonempty (Cell first second) ↔ first.Perm second :=
+theorem cell_iff_perm (first second : List Index) : Nonempty (Cell first second) ↔
+    first.Perm second :=
   ⟨fun ⟨cell⟩ => cell.perm, Cell.nonempty_of_perm⟩
 
 theorem Cell.draws {first second : List Index} (cell : Cell first second) :
@@ -69,7 +77,8 @@ inductive Improvement : List Index → List Index → Type where
       Improvement (index :: index :: tail) (index :: tail)
   | cons (index) {first second} : Improvement first second →
       Improvement (index :: first) (index :: second)
-  | trans {first middle last} : Improvement first middle → Improvement middle last → Improvement first last
+  | trans {first middle last} : Improvement first middle → Improvement middle last →
+    Improvement first last
 
 theorem Improvement.sound (coordinate : Index → History → Input) {first second : List Index}
     (change : Improvement first second) (state : History × (Input → Tag)) :

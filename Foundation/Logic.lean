@@ -1,7 +1,9 @@
-import Foundation.Logic.PredicateFunctor
-import Foundation.Logic.Cartesian
-import Foundation.Logic.Representation
-import Foundation.Logic.Translation
+module
+
+public import Foundation.Logic.Cartesian
+public import Foundation.Logic.PredicateFunctor
+public import Foundation.Logic.Representation
+public import Foundation.Logic.Translation
 
 /-!
 # Logic

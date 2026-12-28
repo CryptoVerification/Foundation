@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.BoundedRejectionSampling
 
 #print axioms Machine.BoundedRejectionSampling.program_length

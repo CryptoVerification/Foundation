@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.BoundaryStability
+module
 
-/-! A local certificate of exact stopping time for a probabilistic system.
+public import Foundation.Crypto.Semantics.BoundaryStability
+
+/-!
+# Certificates for exact stopping times
+
+A local certificate of exact stopping time for a probabilistic system.
 Every supported step outside the boundary consumes exactly one unit. This
-is stronger than a decreasing rank or a common termination upper bound. -/
+is stronger than a decreasing rank or a common termination upper bound.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
 variable {State : Type u}
@@ -15,7 +24,8 @@ structure ExactBoundaryClock (step : State → PMF State) (boundary : State → 
     ∀ next, next ∈ (step state).support → valid next ∧ remaining next + 1 = remaining state
 
 namespace ExactBoundaryClock
-variable {step : State → PMF State} {boundary : State → Bool} (clock : ExactBoundaryClock step boundary)
+variable {step : State → PMF State} {boundary : State → Bool}
+    (clock : ExactBoundaryClock step boundary)
 
 theorem supported (fuel : Nat) (start : State) (hValid : clock.valid start)
     (hFuel : clock.remaining start ≤ fuel) (result : State × Nat)
@@ -29,7 +39,8 @@ theorem supported (fuel : Nat) (start : State) (hValid : clock.valid start)
   | succ fuel ih =>
       cases hBoundary : boundary start with
       | true =>
-          rw [runToBoundary_stopped step boundary _ start hBoundary, PMF.mem_support_pure_iff] at hResult
+          rw [runToBoundary_stopped step boundary _ start hBoundary,
+            PMF.mem_support_pure_iff] at hResult
           subst result
           exact ⟨hValid, hBoundary, ((clock.terminal start hValid).mp hBoundary).symm⟩
       | false =>
@@ -51,13 +62,13 @@ theorem fixed_time (fuel : Nat) (start : State) (hValid : clock.valid start)
 theorem joint (fuel : Nat) (start : State) (hValid : clock.valid start)
     (hFuel : clock.remaining start ≤ fuel) :
     runToBoundary step boundary fuel start =
-      ((runToBoundary step boundary fuel start).map Prod.fst).map (fun state => (state, clock.remaining start)) := by
+      ((runToBoundary step boundary fuel start).map Prod.fst).map (fun state =>
+        (state, clock.remaining start)) := by
   rw [PMF.map_comp]
   conv_lhs => rw [← PMF.map_id (runToBoundary step boundary fuel start)]
-  rw [PMF.map, PMF.map, ← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-  congr 1
-  funext result hResult
-  change PMF.pure result = PMF.pure (result.1, clock.remaining start)
+  apply Foundation.Probability.map_congr_of_support
+  intro result hResult
+  change result = (result.1, clock.remaining start)
   have hTime := clock.fixed_time fuel start hValid hFuel result hResult
   cases result with
   | mk state time => dsimp at hTime ⊢; rw [hTime]

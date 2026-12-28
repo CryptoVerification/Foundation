@@ -1,21 +1,23 @@
-import Foundation.Logic.SharedCategory
-import Foundation.Examples.GeneralResources
-import Foundation.Crypto.Semantics.Probability.RelationalComposition
-import Foundation.Crypto.Semantics.TimedBudgetCategory
-import Foundation.Crypto.Meta.General.RegisteredPaths
-import Foundation.Examples.RegisteredPaths
-import Foundation.Examples.MachineResourceReduction
-import Foundation.Crypto.Representation
-import Foundation.Crypto.Meta.General.RefinementCategory
-import Foundation.Probability.Measurable
-import Foundation.Examples.Categorical
-import Foundation.Examples.CategoricalFrames
-import Foundation.Constructions.Symmetric.OneTimePadNative
+module
+
 import Foundation.Crypto
 import Foundation.Crypto.Logic.Polygraph.ComputationalCategory
 import Foundation.Crypto.Logic.Polygraph.GameProofComputational
 import Foundation.Crypto.Logic.Polygraph.GameProofQuantitative
 import Foundation.Crypto.Meta.General.CertifiedPipeline
+import Foundation.Crypto.Meta.General.RefinementCategory
+import Foundation.Crypto.Meta.General.RegisteredPaths
+import Foundation.Crypto.Representation
+import Foundation.Crypto.Semantics.TimedBudgetCategory
+import Foundation.Examples.Categorical
+import Foundation.Examples.CategoricalFrames
+import Foundation.Examples.GeneralResources
+import Foundation.Examples.MachineResourceReduction
+import Foundation.Examples.RegisteredPaths
+import Foundation.Logic.SharedCategory
+import Foundation.Probability.Measurable
+import Foundation.Probability.Relation
+import Foundation.Symmetric.OneTimePad.Native
 
 -- Run with `lake env lean docs/categorical-axioms.lean` after `lake build Foundation.All Foundation.Examples`.
 -- Inspect the transitive axiom dependencies of the constructions and examples.
@@ -24,9 +26,13 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms Foundation.Logic.Pred.universalAdjunction
 #print axioms Foundation.Logic.Pred.beckChevalley
 #print axioms Foundation.Logic.Pred.frobenius
+#print axioms Foundation.Logic.Context.relabel
+#print axioms Foundation.Logic.Context.relabel_cancel
 #print axioms Foundation.Logic.Context.finiteProducts
 #print axioms Foundation.Logic.Context.tensor_eq_pair
 #print axioms Foundation.Logic.Model.preservesFiniteProducts
+#print axioms Foundation.Logic.Translation.terms
+#print axioms Foundation.Logic.Translation.comp_forest
 #print axioms Foundation.Logic.Translation.preservesFiniteProducts
 #print axioms Foundation.Logic.Derivation.denote_substitute
 #print axioms Foundation.Logic.Model.homEquiv
@@ -160,8 +166,27 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 #print axioms Foundation.Probability.Stoch.homEquiv
 #print axioms Foundation.Probability.Stoch.measure_test
 #print axioms Foundation.Probability.Stoch.lintegral_map
+#print axioms Foundation.Probability.Stoch.swapIso
+#print axioms Foundation.Probability.Stoch.swapIso_apply
 #print axioms Foundation.Probability.Stoch.markov
+#print axioms Foundation.Probability.Stoch.comp_congr_of_support
+#print axioms Foundation.Probability.Stoch.copy_comp_apply
+#print axioms Foundation.Probability.Stoch.copy_comp_eq_iff
+#print axioms Foundation.Probability.Kernel.seq_congr_of_support
+#print axioms Foundation.Probability.Kernel.joint
+#print axioms Foundation.Probability.Kernel.joint_apply
+#print axioms Foundation.Probability.Kernel.joint_eq_iff
+#print axioms Foundation.Probability.probabilityGap.comm
+#print axioms Foundation.Probability.probabilityGap.eq_zero_iff
+#print axioms Foundation.Probability.probabilityGap.triangle
+#print axioms Foundation.Probability.bind_congr_of_support
+#print axioms Foundation.Probability.map_congr_of_support
+#print axioms Foundation.Probability.eventProb_false
+#print axioms Foundation.Probability.eventProb_pure
+#print axioms Foundation.Examples.Categorical.flip_changes_joint
 #print axioms Foundation.Probability.Stoch.deterministic_iff
+#print axioms Foundation.Probability.Stoch.kleisliCatEquivalence
+#print axioms Foundation.Probability.Stoch.kleisliEquivalence
 #print axioms Foundation.Probability.Stoch.expectations
 #print axioms Foundation.Probability.Stoch.support
 #print axioms Foundation.Probability.Kernel.sure_iff_test
@@ -209,12 +234,19 @@ import Foundation.Crypto.Meta.General.CertifiedPipeline
 
 #print axioms Foundation.Probability.Kernel.conditional_mass
 #print axioms Foundation.Probability.Kernel.bind_conditional
+#print axioms Foundation.Probability.Coupling.transport
+#print axioms Foundation.Probability.Coupling.independent
+#print axioms Foundation.Probability.Coupling.diagonal
+#print axioms Foundation.Probability.Coupling.bind
+#print axioms Foundation.Probability.Coupling.gap
 #print axioms Foundation.Probability.Coupling.ofMapEq
 #print axioms Foundation.Probability.Coupling.ofMapEq_agrees
 #print axioms Foundation.Probability.RelLift.map_eq_iff
 #print axioms Foundation.Probability.RelLift.comp
 #print axioms Foundation.Probability.RelLift.factor
 #print axioms Foundation.Probability.RelLift.comp_iff
+#print axioms Foundation.Probability.RelationObject.leftKernel
+#print axioms Foundation.Probability.RelationObject.rightKernel
 #print axioms Foundation.Probability.RelLift.functor
 #print axioms Foundation.Probability.RelLift.map_graph
 #print axioms Foundation.Probability.RelLift.pure_iff

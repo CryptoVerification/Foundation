@@ -1,4 +1,12 @@
-import Foundation.Notions.PKE.INDCPA.Concrete
+module
+
+public import Foundation.Notions.PKE.INDCPA.Concrete
+
+/-!
+# A concrete IND-CPA experiment
+-/
+
+@[expose] public section
 
 namespace ConcreteINDCPAExamples
 

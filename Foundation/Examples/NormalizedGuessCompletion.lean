@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.NormalizedGuessCompletion
-import Foundation.Examples.GuessCompletion
-import Foundation.Constructions.ElGamal.Concrete
+module
+
+public import Foundation.ElGamal.Concrete
+public import Foundation.Examples.GuessCompletion
+public import Foundation.Machine.NormalizedGuessCompletion
+
+/-!
+# Completion of a normalized guess
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.NormalizedGuessCompletion
 
@@ -25,18 +33,21 @@ def message₁ : List Bool := [false, true]
 def state : List Bool := [true, false]
 
 def demoOriginal : List Bool :=
-  encodeSecurityParameter 2 ++ frame [false] ++ true :: multiplyTupleTail [true] [false, true] [true, false]
+  encodeSecurityParameter 2 ++ frame [false] ++ true :: multiplyTupleTail [true]
+    [false, true] [true, false]
 
 def demoSaved : List (Option Bool) :=
   [true, false].reverse.map some ++ none :: demoOriginal.reverse.map some ++ [none, some false]
 
 def demoBack : List (Option Bool) := savedOutputBlocks (storedGuessBackBlocks [] [] {} {})
 
-def demoStart : Configuration := prepareMessageSelectionStart demoSaved demoBack message₀ message₁ state 17
+def demoStart : Configuration := prepareMessageSelectionStart demoSaved demoBack
+  message₀ message₁ state 17
 
 def demoTailBudget : Nat :=
   normalizedMultiplyGuessTailBudget (fun _ => 1) (fun _ => 4) [] [] 2
-    [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state (fun _ => []) {} {}
+    [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state
+      (fun _ => []) {} {}
 
 def demoBudget : Nat := prepareSelectedMessageSteps message₀ message₁ state + (demoTailBudget + 1)
 
@@ -44,13 +55,16 @@ def demoBudget : Nat := prepareSelectedMessageSteps message₀ message₁ state 
 different lengths, so the two actual continuation requests differ; a common
 budget covers both native challenge choices and the randomized tagged guess. -/
 theorem demo_eval :
-    (evalConfigWithin (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess) demoStart demoBudget).map
+    (evalConfigWithin (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess)
+      demoStart demoBudget).map
       (fun c => (c.halted, c.outputBits)) =
       Foundation.Probability.sampleBit.bind (fun bit =>
-        (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 2 [false] [false, true] state [])) 4).map
+        (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 2 [false]
+              [false, true] state [])) 4).map
           (fun c => (true, [taggedGuessValue c.outputBits == bit]))) := by
   exact normalizedMultiplyGuessCompile_correct [.halt] randomTaggedGuess (fun _ => 1) (fun _ => 4)
-    [] [] [some false] 2 [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state
+    [] [] [some false] 2 [false] [true] [false, true] [true, false] [true,
+      false] message₀ message₁ state
     (fun _ => []) {} {} 17 (fun _ => haltInstruction_haltsWithin _)
     (fun _ => emptyResult_correct _) (fun _ => randomTaggedGuess_haltsWithin _)
 
@@ -58,7 +72,8 @@ theorem demo_eval :
 actual native wrapper runs both random instructions and all tape stages,
 this protocol test's final success bit is fair. -/
 example :
-    (evalConfigWithin (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess) demoStart demoBudget).map
+    (evalConfigWithin (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess)
+      demoStart demoBudget).map
       (fun c => (c.halted, c.outputBits)) =
         Foundation.Probability.sampleBit.map (fun bit => (true, [bit])) := by
   rw [demo_eval]
@@ -71,10 +86,13 @@ example :
   simpa only [PMF.map_bind, PMF.bind_map, PMF.pure_map, Function.comp_def] using h
 
 example (c : Configuration)
-    (run : PaddedRunsFor (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess) demoStart c demoBudget) :
+    (run : PaddedRunsFor (normalizedMultiplyGuessCompile [.halt] randomTaggedGuess)
+      demoStart c demoBudget) :
     c.halted = true := by
-  exact normalizedMultiplyGuessCompile_correct_haltsFrom [.halt] randomTaggedGuess (fun _ => 1) (fun _ => 4)
-    [] [] [some false] 2 [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state
+  exact normalizedMultiplyGuessCompile_correct_haltsFrom [.halt] randomTaggedGuess
+    (fun _ => 1) (fun _ => 4)
+    [] [] [some false] 2 [false] [true] [false, true] [true, false] [true,
+      false] message₀ message₁ state
     (fun _ => []) {} {} 17 (fun _ => haltInstruction_haltsWithin _)
     (fun _ => emptyResult_correct _) (fun _ => randomTaggedGuess_haltsWithin _) c run
 
@@ -82,8 +100,10 @@ example (c : Configuration)
 -- budget; there is no choice of a shorter successful random branch.
 example (bit : Bool) :
     selectedMultiplyGuessBudget (fun _ => 1) (fun _ => 4) [] [] 2
-      [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state [] bit {} {} ≤ demoTailBudget :=
+      [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state [] bit
+        {} {} ≤ demoTailBudget :=
   normalizedMultiplyGuessTailBudget_fits (fun _ => 1) (fun _ => 4) [] [] 2
-    [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state (fun _ => []) {} {} bit
+    [false] [true] [false, true] [true, false] [true, false] message₀ message₁ state
+      (fun _ => []) {} {} bit
 
 end Foundation.Examples.NormalizedGuessCompletion

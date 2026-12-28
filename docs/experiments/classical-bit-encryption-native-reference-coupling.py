@@ -4,63 +4,50 @@ The native reference experiment, request preparation, conditional sampler,
 recovery and physical erasure are one continuing execution. The clean exit
 layout differs from the canonical reference layout; that exit adapter remains.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
-MODULE = 'Foundation.Crypto.Semantics.Machine.NativeReferenceCouplingExecution'
-DECLARATIONS = ['Machine.NativeCouplingRequestAdapter.leaf', 'Machine.NativeCouplingRequestAdapter.prepared', 'Machine.NativeCouplingRequestAdapter.leaf_run', 'Machine.NativeCouplingRequestAdapter.leaf_stops', 'Machine.NativeCouplingRequestAdapter.decoder', 'Machine.NativeCouplingRequestAdapter.code', 'Machine.NativeCouplingRequestAdapter.decoder_stops', 'Machine.NativeCouplingRequestAdapter.stops', 'Machine.NativeCouplingRequestAdapter.run', 'Machine.NativeCouplingRequestAdapter.code_length', 'Machine.NativeAdaptedRecoverableCoupling.blank_left', 'Machine.NativeAdaptedRecoverableCoupling.prepared_equivalent', 'Machine.NativeAdaptedRecoverableCoupling.code', 'Machine.NativeAdaptedRecoverableCoupling.atControl', 'Machine.NativeAdaptedRecoverableCoupling.atControl_equivalent', 'Machine.NativeAdaptedRecoverableCoupling.clean_kernel', 'Machine.NativeAdaptedRecoverableCoupling.run_at', 'Machine.NativeAdaptedRecoverableCoupling.kernelAt', 'Machine.NativeAdaptedRecoverableCoupling.kernelAt_finish', 'Machine.NativeAdaptedRecoverableCoupling.stops', 'Machine.NativeAdaptedRecoverableCoupling.haltsWithin', 'Machine.NativeAdaptedRecoverableCoupling.bounded', 'Machine.NativeAdaptedRecoverableCoupling.polynomial_time', 'Machine.NativeAdaptedRecoverableCoupling.code_length', 'Machine.NativeReferenceCouplingExecution.code', 'Machine.NativeReferenceCouplingExecution.cleanEncode', 'Machine.NativeReferenceCouplingExecution.cleanEncode_injective', 'Machine.NativeReferenceCouplingExecution.source_parent', 'Machine.NativeReferenceCouplingExecution.source_kernel', 'Machine.NativeReferenceCouplingExecution.framed_law', 'Machine.NativeReferenceCouplingExecution.initial_law', 'Machine.NativeReferenceCouplingExecution.sharp_target_law', 'Machine.NativeReferenceCouplingExecution.stops', 'Machine.NativeReferenceCouplingExecution.haltsWithin', 'Machine.NativeReferenceCouplingExecution.bounded', 'Machine.NativeReferenceCouplingExecution.polynomial_time']
+
+from lean_support import ROOT, verify
+
+MODULE = 'Foundation.Machine.Native.ReferenceCouplingExecution'
+DECLARATIONS = [
+    'Machine.NativeCouplingRequestAdapter.leaf', 'Machine.NativeCouplingRequestAdapter.prepared',
+    'Machine.NativeCouplingRequestAdapter.leaf_run',
+    'Machine.NativeCouplingRequestAdapter.leaf_stops',
+    'Machine.NativeCouplingRequestAdapter.decoder', 'Machine.NativeCouplingRequestAdapter.code',
+    'Machine.NativeCouplingRequestAdapter.decoder_stops',
+    'Machine.NativeCouplingRequestAdapter.stops', 'Machine.NativeCouplingRequestAdapter.run',
+    'Machine.NativeCouplingRequestAdapter.code_length', 'Machine.Tape.pad_left',
+    'Machine.NativeAdaptedRecoverableCoupling.prepared_equivalent',
+    'Machine.NativeAdaptedRecoverableCoupling.code',
+    'Machine.NativeAdaptedRecoverableCoupling.atControl',
+    'Machine.NativeAdaptedRecoverableCoupling.atControl_equivalent',
+    'Machine.NativeAdaptedRecoverableCoupling.clean_kernel',
+    'Machine.NativeAdaptedRecoverableCoupling.run_at',
+    'Machine.NativeAdaptedRecoverableCoupling.kernelAt',
+    'Machine.NativeAdaptedRecoverableCoupling.kernelAt_finish',
+    'Machine.NativeAdaptedRecoverableCoupling.stops',
+    'Machine.NativeAdaptedRecoverableCoupling.haltsWithin',
+    'Machine.NativeAdaptedRecoverableCoupling.bounded',
+    'Machine.NativeAdaptedRecoverableCoupling.polynomial_time',
+    'Machine.NativeAdaptedRecoverableCoupling.code_length',
+    'Machine.NativeReferenceCouplingExecution.code',
+    'Machine.NativeReferenceCouplingExecution.cleanEncode',
+    'Machine.NativeReferenceCouplingExecution.cleanEncode_injective',
+    'Machine.NativeReferenceCouplingExecution.source_parent',
+    'Machine.NativeReferenceCouplingExecution.source_kernel',
+    'Machine.NativeReferenceCouplingExecution.framed_law',
+    'Machine.NativeReferenceCouplingExecution.initial_law',
+    'Machine.NativeReferenceCouplingExecution.sharp_target_law',
+    'Machine.NativeReferenceCouplingExecution.stops',
+    'Machine.NativeReferenceCouplingExecution.haltsWithin',
+    'Machine.NativeReferenceCouplingExecution.bounded',
+    'Machine.NativeReferenceCouplingExecution.polynomial_time',
+]
 THEOREM_COUNT = 25
 DEFINITION_COUNT = 11
 
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
-
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -88,8 +75,7 @@ def main():
         'canonical_reference_exit_adapter_verified': False,
         'arbitrary_logical_continuations_given_free_native_runtime': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

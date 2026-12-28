@@ -1,5 +1,13 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacyBackend
-import Foundation.Examples.EncryptThenMACNativeGame
+module
+
+public import Foundation.Examples.EncryptThenMACNativeGame
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.Backend
+
+/-!
+# An execution model for Encrypt-then-MAC privacy
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.PrivacyBackendExamples
 open CryptoLogic.General CryptoOracle PrivacyBackend PrivacyGameCodec

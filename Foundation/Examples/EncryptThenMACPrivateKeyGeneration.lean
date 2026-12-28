@@ -1,19 +1,33 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivateKeyGeneration
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.PrivateKeyGeneration
+
+meta import Foundation.Symmetric.EncryptThenMAC.PrivateKeyGeneration
+
+/-!
+# Generating private keys for Encrypt-then-MAC
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.PrivateKeyGenerationExamples
 open Machine
 set_option maxHeartbeats 1000000
 
 def observed (coin : Bool) (markers : List Bool) (fuel : Nat) :=
-  let (final, used) := PrivateKeyGeneration.simulate coin fuel (PrivateKeyGeneration.initial markers)
-  ((PrivateKeyGeneration.readyStore final).map (fun (tape : Tape) => (tape.bits, tape.current)), used)
+  let (final, used) := PrivateKeyGeneration.simulate coin fuel
+    (PrivateKeyGeneration.initial markers)
+  ((PrivateKeyGeneration.readyStore final).map (fun (tape : Tape) =>
+      (tape.bits, tape.current)), used)
 
-#guard observed false [true, true, true, true] 28 == (some ([false, false, false, false], some false), 28)
+#guard observed false [true, true, true, true] 28 == (some ([false, false, false,
+      false], some false), 28)
 #guard observed true [true, true, true, true] 28 == (some ([true, true, true, true], some true), 28)
 #guard observed false [true, true, true, true] 27 == (none, 27)
 #guard observed false [] 4 == (some ([], none), 4)
 #guard observed true [] 3 == (none, 3)
-#guard observed true [false, true, false, false] 100 == (some ([true, true, true, true], some true), 28)
+#guard observed true [false, true, false, false] 100 ==
+  (some ([true, true, true, true], some true), 28)
 #guard observed true [true, true, true, true] 100 == observed true [true, true, true, true] 28
 
 -- Pass the generated physical store directly to response preparation. No

@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
+module
 
-/-! Order losses by their action on every security parameter and advantage.
-A fixed additive charge is incurred once for a shared outer transformation
-and twice when that transformation is applied independently to two branches. -/
+public import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
+
+/-!
+# Pointwise comparison of losses
+
+Order losses by their action on every security parameter and advantage. A fixed additive charge
+is incurred once for a shared outer transformation and twice when that transformation is applied
+independently to two branches.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -1,17 +1,25 @@
-import Foundation.Constructions.Symmetric.RandomFunctionMACProofEdits
-import Foundation.Examples.ScheduleCertificate
-import Foundation.Crypto.Logic.Polygraph.OracleLocalCells
+module
 
-/-! Positive and negative checks for the restricted oracle edit language.
+public import Foundation.Crypto.Logic.Polygraph.OracleLocalCells
+public import Foundation.Examples.ScheduleCertificate
+public import Foundation.Symmetric.RandomFunctionMAC.ProofEdits
+
+/-!
+# Accepted and rejected edits of oracle proofs
+
+Positive and negative checks for the restricted oracle edit language.
 The ordinary comparison is intentionally allowed to share lemmas and use
 induction. For the initial two routes it even proves syntactic equality after
 history compilation, so this example does not establish a higher-dimensional
-proof-size advantage. -/
+proof-size advantage.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits.Examples
 open Foundation.Probability
 open Foundation.Symmetric.RandomFunctionMACProofEdits
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 /-- Fair baseline: no route enumeration, and no restriction on lemma sharing.
 The first history-moving routes collapse already during compilation. -/
@@ -70,7 +78,8 @@ theorem cached_adaptive_bound :
     cached_bound attack [] [] (by intro entry member; cases member)
 
 theorem cached_adaptive_reduction_queries : (cachedDistinguisher attack).BoundedQueries 4 :=
-  cachedDistinguisher_queries Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack_queries
+  cachedDistinguisher_queries
+    Foundation.Symmetric.RandomFunctionMACSchedules.ThreeQueries.attack_queries
 
 /-- A concrete use of the cache-dependent rule. Both actual lookups remain
 in the program; replacing the second response by the first is justified. -/
@@ -171,7 +180,8 @@ def forcedResponse : Command (Fin 1) Bool Bool := .query 0 (fun _ => .done true)
 
 /-- With empty facts the elementary system cannot substitute an arbitrary
 response, even though the corresponding rule is available under a fact. -/
-theorem cannot_force_unknown_response : ¬ Nonempty (LocalEdit [] unknownResponse forcedResponse) := by
+theorem cannot_force_unknown_response :
+    ¬ Nonempty (LocalEdit [] unknownResponse forcedResponse) := by
   rintro ⟨edit⟩
   have law := edit.sound (RandomOracle.eager (fun _ : Fin 1 => false))
     (eager_cache_laws _) [] [] (knows_nil [])

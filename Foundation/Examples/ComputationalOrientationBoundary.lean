@@ -1,13 +1,21 @@
-import Foundation.Examples.GameProofPRGComputational
+module
 
-/-! A concrete orientation boundary: the registered native-to-masking
+public import Foundation.Examples.GameProofPRGComputational
+
+/-!
+# A registered PRG compiler without a reverse compiler
+
+A concrete orientation boundary: the registered native-to-masking
 compiler used by the PRG proof has no reverse compiler in this CodeSystem.
-This is a theorem about the current registry, not all possible machines. -/
+This is a theorem about the current registry, not all possible machines.
+-/
+
+public section
+
 open Crypto (Compiler)
 
 namespace CryptoLogic.General.Backends.OrientationBoundary
 open Foundation.Symmetric
-set_option backward.isDefEq.respectTransparency false
 
 theorem masking_closed : {source target : Kind} → (compiler : Compiler system source target) →
     source = .masking → target = .masking

@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofHigher
-import Mathlib.Tactic.Tauto
+module
 
-/-! Generate transport diagrams for a code-changing implementation update.
+public import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+public import Mathlib.Tactic.Tauto
+
+/-!
+# Generating transport diagrams for game proofs
+
+Generate transport diagrams for a code-changing implementation update.
 One square per original atom is the only nonstructural generator. A diagram
 for any composite plan is assembled without enumerating alternative paths.
-Bridge atoms add no guards or symbolic charges in this interface. -/
+Bridge atoms add no guards or symbolic charges in this interface.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Transport
 variable {Vertex Atom Requirement Budget : Type} [DecidableEq Requirement]
-set_option backward.isDefEq.respectTransparency false
 
 inductive Label (Vertex Atom : Type) where
   | before : Atom → Label Vertex Atom
@@ -46,15 +54,18 @@ def bridge (original : Layout Vertex Atom Requirement Budget) (vertex : Vertex) 
 theorem bridge_needs (original : Layout Vertex Atom Requirement Budget) (vertex : Vertex) :
     (bridge original vertex).needs (layout original) = ∅ := rfl
 
-theorem before_needs (original : Layout Vertex Atom Requirement Budget) {a b} (plan : Plan original a b) :
+theorem before_needs (original : Layout Vertex Atom Requirement Budget) {a b}
+    (plan : Plan original a b) :
     (before original plan).needs (layout original) = plan.needs original := by
   induction plan <;> simp_all only [before, Plan.needs, layout]
 
-theorem after_needs (original : Layout Vertex Atom Requirement Budget) {a b} (plan : Plan original a b) :
+theorem after_needs (original : Layout Vertex Atom Requirement Budget) {a b}
+    (plan : Plan original a b) :
     (after original plan).needs (layout original) = plan.needs original := by
   induction plan <;> simp_all only [after, Plan.needs, layout]
 
-def relators (original : Layout Vertex Atom Requirement Budget) (label : Atom) : Relator (layout original) where
+def relators (original : Layout Vertex Atom Requirement Budget) (label : Atom) :
+    Relator (layout original) where
   source := Sum.inl (original.source label)
   target := Sum.inr (original.target label)
   left := .seq (.atom (Label.before label)) (bridge original (original.target label))
@@ -62,19 +73,24 @@ def relators (original : Layout Vertex Atom Requirement Budget) (label : Atom) :
   needs := ∅
   balanced := by simp only [Plan.charges, bridge, layout, add_zero, zero_add]
 
-def diagram (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} → (plan : Plan original a b) →
+def diagram (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} →
+    (plan : Plan original a b) →
     Cell (layout original) (relators original)
-      (.seq (before original plan) (bridge original b)) (.seq (bridge original a) (after original plan))
-  | _, _, .identity a => (Cell.leftUnit (bridge original a)).trans (Cell.rightUnit (bridge original a)).symm
+      (.seq (before original plan) (bridge original b)) (.seq (bridge original a)
+        (after original plan))
+  | _, _, .identity a => (Cell.leftUnit (bridge original a)).trans
+    (Cell.rightUnit (bridge original a)).symm
   | _, _, .atom label => .rule label
   | a, c, .seq (b := b) first second =>
       (Cell.assoc (before original first) (before original second) (bridge original c)).trans
         ((Cell.seq (.refl (before original first)) (diagram original second)).trans
-          ((Cell.assoc (before original first) (bridge original b) (after original second)).symm.trans
+          ((Cell.assoc (before original first) (bridge original b)
+              (after original second)).symm.trans
             ((Cell.seq (diagram original first) (.refl (after original second))).trans
               (Cell.assoc (bridge original a) (after original first) (after original second)))))
 
-theorem diagram_needs (original : Layout Vertex Atom Requirement Budget) {a b} (plan : Plan original a b) :
+theorem diagram_needs (original : Layout Vertex Atom Requirement Budget) {a b}
+    (plan : Plan original a b) :
     (diagram original plan).needs (layout original) (relators original) = plan.needs original := by
   induction plan with
   | identity => simp only [diagram, Cell.needs, bridge, Plan.needs, layout, Finset.union_empty]
@@ -89,34 +105,43 @@ theorem diagram_needs (original : Layout Vertex Atom Requirement Budget) {a b} (
 
 /-- Only diagram syntax constructors are counted, excluding boundaries,
 labels, code, resource proofs and the common rule library. -/
-def cellCount {V A R B I : Type} [DecidableEq R] {spec : Layout V A R B} {rules : I → Relator spec} :
+def cellCount {V A R B I : Type} [DecidableEq R] {spec : Layout V A R B}
+    {rules : I → Relator spec} :
     {a b : V} → {p q : Plan spec a b} → Cell spec rules p q → Nat
   | _, _, _, _, .symm child => 1 + cellCount child
-  | _, _, _, _, .trans first second | _, _, _, _, .seq first second => 1 + cellCount first + cellCount second
+  | _, _, _, _, .trans first second | _, _, _, _, .seq first second =>
+    1 + cellCount first + cellCount second
   | _, _, _, _, _ => 1
 
-def planCount (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} → Plan original a b → Nat
+def planCount (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} →
+    Plan original a b → Nat
   | _, _, .identity _ | _, _, .atom _ => 1
   | _, _, .seq first second => 1 + planCount original first + planCount original second
 
-theorem diagram_count_bound (original : Layout Vertex Atom Requirement Budget) {a b} (plan : Plan original a b) :
+theorem diagram_count_bound (original : Layout Vertex Atom Requirement Budget) {a b}
+    (plan : Plan original a b) :
     cellCount (diagram original plan) ≤ 12 * planCount original plan := by
   induction plan <;> simp_all only [diagram, cellCount, planCount] <;> omega
 
-def generatorCount {V A R B I : Type} [DecidableEq R] {spec : Layout V A R B} {rules : I → Relator spec} :
+def generatorCount {V A R B I : Type} [DecidableEq R] {spec : Layout V A R B}
+    {rules : I → Relator spec} :
     {a b : V} → {p q : Plan spec a b} → Cell spec rules p q → Nat
   | _, _, _, _, .rule _ => 1
   | _, _, _, _, .symm child => generatorCount child
-  | _, _, _, _, .trans first second | _, _, _, _, .seq first second => generatorCount first + generatorCount second
+  | _, _, _, _, .trans first second | _, _, _, _, .seq first second =>
+    generatorCount first + generatorCount second
   | _, _, _, _, _ => 0
 
-def atomCount (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} → Plan original a b → Nat
+def atomCount (original : Layout Vertex Atom Requirement Budget) : {a b : Vertex} →
+    Plan original a b → Nat
   | _, _, .identity _ => 0
   | _, _, .atom _ => 1
   | _, _, .seq first second => atomCount original first + atomCount original second
 
-theorem diagram_generator_count (original : Layout Vertex Atom Requirement Budget) {a b} (plan : Plan original a b) :
+theorem diagram_generator_count (original : Layout Vertex Atom Requirement Budget) {a b}
+    (plan : Plan original a b) :
     generatorCount (diagram original plan) = atomCount original plan := by
-  induction plan <;> simp_all only [diagram, generatorCount, atomCount, Nat.zero_add, Nat.add_zero, Nat.add_comm]
+  induction plan <;> simp_all only [diagram, generatorCount, atomCount, Nat.zero_add,
+    Nat.add_zero, Nat.add_comm]
 
 end CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Transport

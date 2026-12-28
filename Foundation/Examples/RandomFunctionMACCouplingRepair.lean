@@ -1,17 +1,25 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingContext
-import Foundation.Examples.SelectedCouplingRepair
-import Foundation.Examples.RandomFunctionMACPosterior
-import Foundation.Constructions.Symmetric.RandomFunctionMACNativeInterface
+module
 
-/-! Selected correspondence repair for the same adaptive 8-message/256-tag
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingContext
+public import Foundation.Examples.RandomFunctionMACPosterior
+public import Foundation.Examples.SelectedCouplingRepair
+public import Foundation.Symmetric.RandomFunctionMAC.NativeInterface
+
+/-!
+# Repairing selected couplings in a MAC example
+
+Selected correspondence repair for the same adaptive 8-message/256-tag
 MAC. The original sampled function is retained. These are proof couplings of
 future verification answers, not new commands of the adversary or a change in
-its success probability. The ordinary proof imports no diagram syntax here. -/
+its success probability. The ordinary proof imports no diagram syntax here.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACCouplingRepair
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.RandomOracle CryptoOracle.RandomOracle.Posterior
 open RandomFunctionMACPosterior
-set_option backward.isDefEq.respectTransparency false
 
 abbrev FunctionState := Fin 8 → Fin 256
 abbrev RetainedHistory := SigningOutcome × FunctionState
@@ -24,7 +32,8 @@ theorem actual_answer_law :
   simp only [retained, PMF.map_bind, PMF.map_comp, Function.comp_def]
   apply bind_congr_of_support
   intro past supported
-  have law := congrArg (fun p => p.map (fun tag => (past, RandomFunctionMACNativeCaller.Backend.tagBits tag)))
+  have law := congrArg (fun p => p.map (fun tag =>
+      (past, RandomFunctionMACNativeCaller.Backend.tagBits tag)))
     (reserve_fresh past.state 7 (signing_fresh past supported))
   simp only [PMF.map_comp, Function.comp_def] at law
   rw [law]
@@ -105,7 +114,8 @@ theorem fan_minimum_repair (n : Nat) :
     ∀ labels : SigningOutcome → Fan.Edge n → Bool,
       (∀ past ∈ signingHistory.support, labels past none = true) →
       (∃ candidate, ContextRealizes (Fan.graph n) 8 signingHistory labels candidate) →
-      ∀ past ∈ signingHistory.support, n ≤ Graph.repairCost Fan.weight Fan.initial (labels past) := by
+      ∀ past ∈ signingHistory.support, n ≤
+        Graph.repairCost Fan.weight Fan.initial (labels past) := by
   refine ⟨actual_joint_realizes (Fan.graph n) (fun _ => Fan.potential) (fun _ => Fan.repair)
     (fun _ _ => Fan.repaired_boundary n), Fan.repair_cost n, ?_⟩
   intro labels locked joint past supported
@@ -115,7 +125,8 @@ theorem fan_minimum_repair (n : Nat) :
 /-- All individual edge endpoints remain uniform, but one changed edge
 without repair has no common joint, even after conditioning on the history. -/
 theorem fan_unrepaired_no_joint (n : Nat) (positive : 0 < n) :
-    ¬∃ candidate, ContextRealizes (Fan.graph n) 8 signingHistory (fun _ => Fan.editedOnly) candidate := by
+    ¬∃ candidate, ContextRealizes (Fan.graph n) 8 signingHistory (fun _ =>
+      Fan.editedOnly) candidate := by
   intro joint
   obtain ⟨past, supported⟩ := signingHistory.support_nonempty
   have coherent := (adaptive_joint_iff (Fan.graph n) _).mp joint past supported

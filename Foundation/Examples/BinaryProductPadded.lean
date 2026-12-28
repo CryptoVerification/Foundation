@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryProductPadded
+module
+
+public import Foundation.Machine.Binary.ProductPadded
+
+/-!
+# Padded binary multiplication
+-/
+
+public section
 
 namespace Machine.Examples.BinaryProductPadded
 

@@ -1,15 +1,26 @@
-import Foundation.Examples.MixedCircuitStructuralFork
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedHigher
+module
 
-/-! The suffix completion is a derived equality-preserving proof rewrite.
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedHigher
+public import Foundation.Examples.MixedCircuitStructuralFork
+
+meta import Foundation.Crypto.Logic.Polygraph.MixedCircuitPresentedHigher
+meta import Foundation.Examples.MixedCircuitStructuralFork
+
+/-!
+# Deriving suffix completion for mixed circuits
+
+The suffix completion is a derived equality-preserving proof rewrite.
 Its expansion reverses association of proof syntax, never stochastic execution.
 A single parameterized definition diagram fills the exhibited mixed peak;
-no global confluence or completeness claim is made. -/
+no global confluence or completeness claim is made.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.Structural
 open Foundation.Logic.Polygraph
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
-set_option backward.isDefEq.respectTransparency false
 
 def tailCrypto (completed : Bool) (stage : Nat) {target} (tail : Circuit signature finish target) :
     Step (@rules completed) (.seq (before stage) tail) (.seq (after stage) tail) :=
@@ -39,7 +50,8 @@ def expandPrimitive {a b} {p q : Circuit signature a b}
       | fuseSeq p q => exact .step (.root (.rule (Rule.fuseSeq p q)))
       | fuseTensor p q => exact .step (.root (.rule (Rule.fuseTensor p q)))
       | suffix enabled stage tail =>
-          exact .comp (.inv (.step (tailAssoc false stage tail))) (.step (tailCrypto false stage tail))
+          exact .comp (.inv (.step (tailAssoc false stage tail)))
+            (.step (tailCrypto false stage tail))
 
 def expandStep : {a b : Port signature} → {p q : Circuit signature a b} →
     Step (@rules true) p q → RewriteTrack (relators := @rules false) p q
@@ -66,14 +78,17 @@ theorem expandPrimitive_support {a b} {p q : Circuit signature a b}
           Primitive.support, Relator.support, rules, MAC.relators, before, after,
           Circuit.needs, signature, MACNormalization.layout, Finset.union_assoc,
           Finset.union_comm, Finset.insert_comm]
+      erw [Finset.union_self]
 
 theorem expandStep_support {a b} {p q : Circuit signature a b}
     (change : Step (@rules true) p q) :
     RewriteTrack.support (expandStep change) = change.support := by
   induction change with
   | root change => exact expandPrimitive_support change
-  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih | tensorRight fixed change ih =>
-      simp only [expandStep, Placement.track_support, ih, Placement.needs, Step.support] <;>
+  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih
+    | tensorRight fixed change ih =>
+      erw [expandStep, Placement.track_support, ih]
+      simp only [Placement.needs, Step.support] <;>
         exact Finset.union_comm _ _
 
 theorem expandTrack_support {a b} {p q : Circuit signature a b}
@@ -88,7 +103,8 @@ theorem expandTrack_support {a b} {p q : Circuit signature a b}
 /-- Any checked interpretation of the old catalogue extends to the completed
 catalogue. Thus the completion adds no independent semantic assumption. -/
 noncomputable def extendModel {condition : Nat → Prop} {Value : signature.PortAtom → Type}
-    (checked : CheckedModel (@rules false) condition Value) : CheckedModel (@rules true) condition Value where
+    (checked : CheckedModel (@rules false) condition Value) :
+      CheckedModel (@rules true) condition Value where
   base := checked.base
   localSound := by
     intro label valid input
@@ -101,13 +117,15 @@ noncomputable def extendModel {condition : Nat → Prop} {Value : signature.Port
 /-- One definition schema, parameterized by the actual typed continuation.
 It is not a generator for arbitrary parallel proof paths. -/
 inductive Definition : {a b : Port signature} → {p q : Circuit signature a b} →
-    RewriteTrack (relators := @rules true) p q → RewriteTrack (relators := @rules true) p q → Type where
+    RewriteTrack (relators := @rules true) p q → RewriteTrack (relators :=
+      @rules true) p q → Type where
   | suffix (stage : Nat) {target} (tail : Circuit signature finish target) :
       Definition (.step (tailSuffix stage tail))
         (.comp (.inv (.step (tailAssoc true stage tail))) (.step (tailCrypto true stage tail)))
 
 theorem definition_expands {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := @rules true) p q} (generator : Definition first second) :
+    {first second : RewriteTrack (relators := @rules true) p q}
+      (generator : Definition first second) :
     expandTrack first = expandTrack second := by
   cases generator
   rfl
@@ -125,7 +143,8 @@ def completionBasis : HigherBasis (@rules true) where
           Circuit.needs, signature, MACNormalization.layout, Finset.mem_insert]
 
 abbrev CompletionCell {a b} {p q : Circuit signature a b}
-    (first second : RewriteTrack (relators := @rules true) p q) := PresentedCell completionBasis first second
+    (first second : RewriteTrack (relators := @rules true) p q) :=
+      PresentedCell completionBasis first second
 
 /-- The real association/MAC critical square is derived from the definition
 schema and the proof-groupoid laws, with no normalization oracle. -/
@@ -136,7 +155,8 @@ def criticalCell (stage : Nat) {target} (tail : Circuit signature finish target)
     ((Four.assoc _ _ _).symm.trans
       ((Four.comp (Four.rightInv _) (.refl _)).trans (Four.leftUnit _)))
 
-theorem criticalCell_constructorCount (stage : Nat) {target} (tail : Circuit signature finish target) :
+theorem criticalCell_constructorCount (stage : Nat) {target}
+    (tail : Circuit signature finish target) :
     PresentedCell.constructorCount (criticalCell stage tail) = 12 := by
   rfl
 
@@ -148,6 +168,7 @@ theorem criticalCell_support (stage : Nat) {target} (tail : Circuit signature fi
     RewriteTrack.support, Step.support, Primitive.support, Relator.support, rules, MAC.relators,
     before, after, Circuit.needs, signature, MACNormalization.layout,
     Finset.union_comm, Finset.insert_comm]
+  erw [Finset.union_self]
 
 theorem criticalCell_fresh (stage : Nat) {target} (tail : Circuit signature finish target)
     (changed : Finset Nat) :
@@ -170,9 +191,11 @@ theorem criticalCell_repaired {old updated : Nat → Prop} {Value : signature.Po
         evaluate checked.base (.seq (after stage) tail) right input := by
   have cached' : Holds old (PresentedCell.support (criticalCell stage tail)) := by
     rw [criticalCell_support]; exact cached
-  have rechecked' : Holds updated (fresh (PresentedCell.support (criticalCell stage tail)) changed) := by
+  have rechecked' : Holds updated (fresh (PresentedCell.support
+      (criticalCell stage tail)) changed) := by
     rw [criticalCell_support]; exact rechecked
-  exact ((criticalCell stage tail).repaired (extendModel checked) changed cached' unchanged rechecked').2.2
+  exact ((criticalCell stage tail).repaired (extendModel checked) changed cached'
+    unchanged rechecked').2.2
 
 theorem copy_naive_unjoinable (stage : Nat) :
     ¬ Nonempty (Σ destination, Path (relators := @rules false) (forkDirect stage copy) destination ×

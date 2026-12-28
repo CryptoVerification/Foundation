@@ -1,29 +1,42 @@
-import Foundation.Crypto.Proof
+module
 
-/-! Normalize typed compiler chains without interpreting security, choosing a
-machine or changing the order and multiplicity of emitted programs. -/
+public import Foundation.Crypto.Proof
+
+/-!
+# Normalization of executable plans
+
+Normalize typed compiler chains without interpreting security, choosing a machine or changing
+the order and multiplicity of emitted programs.
+-/
+
+@[expose] public section
+
 namespace Crypto
 
 universe a b p
-set_option backward.isDefEq.respectTransparency false
 
 /-- A sequential list whose intermediate machine types must agree. -/
 inductive CompilerChain (K : CodeSystem) : K.Machine → K.Machine → Type where
+  /-- The empty chain leaves a program on machine `m` unchanged. -/
   | nil (m) : CompilerChain K m m
+  /-- Execute the given primitive before the remaining chain. -/
   | cons {m n k} : K.Primitive m n → CompilerChain K n k → CompilerChain K m k
 
 namespace CompilerChain
 
 variable {K : CodeSystem}
 
+/-- Concatenate two typed compiler chains at their common machine. -/
 def append {m n k} : CompilerChain K m n → CompilerChain K n k → CompilerChain K m k
   | .nil _, second => second
   | .cons p tail, second => .cons p (tail.append second)
 
+/-- Execute the primitives in order on the supplied code. -/
 def run {m n} : CompilerChain K m n → K.Code m → K.Code n
   | .nil _, code => code
   | .cons p tail, code => tail.run (K.runPrimitive p code)
 
+/-- Count the primitive compiler steps in a chain. -/
 def length {m n} : CompilerChain K m n → Nat
   | .nil _ => 0
   | .cons _ tail => tail.length + 1
@@ -69,6 +82,7 @@ namespace Compiler
 
 variable {K : CodeSystem}
 
+/-- Flatten a compiler into its list of typed primitive steps, erasing identities. -/
 def chain {m n} : Compiler K m n → CompilerChain K m n
   | .identity m => .nil m
   | .primitive p => .cons p (.nil _)
@@ -91,10 +105,12 @@ theorem chain_run {m n} (compiler : Compiler K m n) (code : K.Code m) :
       cases tail with
       | nil n => rfl
       | cons q rest =>
-          change (CompilerChain.cons p (.nil _)).append (CompilerChain.cons q rest).toCompiler.chain = _
+          change (CompilerChain.cons p (.nil _)).append
+            (CompilerChain.cons q rest).toCompiler.chain = _
           rw [ih]
           rfl
 
+/-- Rebuild a compiler from its flattened chain of primitives. -/
 def normalize {m n} (compiler : Compiler K m n) : Compiler K m n := compiler.chain.toCompiler
 
 @[simp] theorem normalize_run {m n} (compiler : Compiler K m n) (code : K.Code m) :
@@ -134,6 +150,7 @@ def normalizePaths (ps : List (Path K n m)) : List (Path K n m) :=
     normalizePaths (normalizePaths ps) = normalizePaths ps := by
   simp only [normalizePaths, List.map_map, Function.comp_def, Compiler.normalize_idempotent]
 
+/-- Execute a normalized compiler for each path and retain its hypothesis index. -/
 def runNormalized (p : Plan K M m) (code : K.Code m) : List (Output K n) :=
   (normalizePaths p.paths).map fun (i, ⟨t, c⟩) => (i, ⟨t, c.run code⟩)
 
@@ -150,9 +167,10 @@ theorem runNormalized_substitute (p : Plan K M m) (r : ∀ i, Plan K N (M i)) (c
 
 end Plan
 
-variable {K : CodeSystem} {L : Language.{a,b} K} {P : Params.{a,b,p} L}
+variable {K : CodeSystem} {L : Language.{a, b} K} {P : Params.{a, b, p} L}
   {Γ : Context P} {X : L.Object} {F : P.Family X}
 
+/-- Run the proof after normalizing the compiler along each branch. -/
 def Proof.runNormalized (d : Crypto.Proof Γ X F) (code : K.Code (L.machine X)) :
     List (Nat × Sigma K.Code) :=
   ((Proof.plan d).runNormalized code).map (fun (i, packed) => (i.val, packed))

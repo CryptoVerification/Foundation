@@ -1,16 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameFrames
-import Foundation.Crypto.Logic.Polygraph.GeneralInfiniteCorrelatedRecovery
+module
 
-/-! The infinite correlated register from PR #17, tested on the actual
+public import Foundation.Crypto.Logic.Polygraph.GameFrames
+public import Foundation.Crypto.Logic.Polygraph.GeneralInfiniteCorrelatedRecovery
+
+/-!
+# A correlated frame with an infinite register
+
+The infinite correlated register from PR #17, tested on the actual
 pair of native-state paths. The budget applies to every Boolean observation
-of the joint source and target including the retained register. -/
+of the joint source and target including the retained register.
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery
 
 open Foundation.Probability GeneralNativeRecoveryCells GeneralNativeCorrelatedRecovery
 open CorrelatedGameFrames
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 

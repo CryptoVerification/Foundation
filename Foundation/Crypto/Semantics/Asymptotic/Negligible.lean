@@ -1,6 +1,17 @@
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Order.Filter.AtTopBot.Basic
-import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+/-!
+# Negligible functions
+
+Negligibility means eventual domination by every inverse power of `n + 1`. The closure lemmas
+let estimates be composed without choosing a common threshold in advance.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 open Filter

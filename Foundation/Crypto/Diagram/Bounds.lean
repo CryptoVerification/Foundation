@@ -1,8 +1,17 @@
-import Foundation.Crypto.Diagram.Model
+module
 
-/-! Every emitted code is the code carried by its full execution certificate.
-Resource types, values, stopping proofs, and distribution realizations are
-inherited from the explicitly selected reconstructed proof tree. -/
+public import Foundation.Crypto.Diagram.Model
+
+/-!
+# Execution witnesses for diagram outputs
+
+Every emitted code is the code carried by its full execution certificate. Resource types,
+values, stopping proofs, and distribution realizations are inherited from the explicitly
+selected reconstructed proof tree.
+-/
+
+@[expose] public section
+
 namespace Crypto.Diagram
 
 universe u v a b p
@@ -11,6 +20,7 @@ variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}
   {S : Crypto.Signature.{u, v} L}
 
+/-- Carry a witness through the diagram to the branches of its recovered proof. -/
 def runWitnesses (M : Crypto.Model P S) {X F} (d : Diagram Γ X F)
     (A) (W : (S.interpret X).Witness (M.family F) A) :=
   M.runWitnesses (toProof d) A W

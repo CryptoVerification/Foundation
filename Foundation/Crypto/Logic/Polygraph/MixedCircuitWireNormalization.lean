@@ -1,16 +1,24 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulWiringUnion
+module
 
-/-! A controlled pass over every pure-wire leaf of a mixed circuit. The pass
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulWiringUnion
+
+/-!
+# Normalizing the wiring of a mixed circuit
+
+A controlled pass over every pure-wire leaf of a mixed circuit. The pass
 preserves the circuit skeleton and never moves copy/discard across an effectful
 box. Its witness uses the actual eighteen-law wiring presentation. This is a
-preprocessing retraction, not higher coherence or completion of the union. -/
+preprocessing retraction, not higher coherence or completion of the union.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.WirePass
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {original : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 def output : {a b : Port signature} → Circuit signature a b → Circuit signature a b
   | _, _, .wire wire => .wire (Cartesian.reify (TypedRouting.normal wire))
@@ -62,9 +70,20 @@ theorem witness_support {a b} (circuit : Circuit signature a b) :
   induction circuit with
   | wire wire => exact normalize_support wire
   | box => rfl
-  | seq first second one two | tensor first second one two =>
-      simp only [witness, RewriteTrack.support, Placement.track_support, Placement.needs,
-        one, two, output_needs, Circuit.needs, Finset.union_self, Finset.union_comm]
+  | seq first second one two =>
+      refine (congrArg₂ (· ∪ ·)
+        ((Placement.seqLeft second).track_support (witness (original := original) first))
+        ((Placement.seqRight (output first)).track_support
+          (witness (original := original) second))).trans ?_
+      simp only [Placement.needs, one, two, output_needs, Circuit.needs,
+        Finset.union_self, Finset.union_comm]
+  | tensor first second one two =>
+      refine (congrArg₂ (· ∪ ·)
+        ((Placement.tensorLeft second).track_support (witness (original := original) first))
+        ((Placement.tensorRight (output first)).track_support
+          (witness (original := original) second))).trans ?_
+      simp only [Placement.needs, one, two, output_needs, Circuit.needs,
+        Finset.union_self, Finset.union_comm]
 
 omit [DecidableEq Requirement] in
 /-- Every pure leaf rewrite is erased by the pass as an equality of syntax.
@@ -80,9 +99,11 @@ theorem wire_step_output_in_context {a b c d} {p q : Wiring signature a b}
     (change : Cartesian.Step p q) (place : Placement (signature := signature) a b c d) :
     output (place.apply (.wire p)) = output (place.apply (.wire q)) := by
   cases place with
-  | seqLeft fixed => exact congrArg (fun child => Circuit.seq child (output fixed)) (wire_step_output change)
+  | seqLeft fixed =>
+    exact congrArg (fun child => Circuit.seq child (output fixed)) (wire_step_output change)
   | seqRight fixed => exact congrArg (Circuit.seq (output fixed)) (wire_step_output change)
-  | tensorLeft fixed => exact congrArg (fun child => Circuit.tensor child (output fixed)) (wire_step_output change)
+  | tensorLeft fixed =>
+    exact congrArg (fun child => Circuit.tensor child (output fixed)) (wire_step_output change)
   | tensorRight fixed => exact congrArg (Circuit.tensor (output fixed)) (wire_step_output change)
 
 omit [DecidableEq Requirement] in
@@ -106,8 +127,10 @@ theorem sound {State : Type} {condition : Requirement → Prop} {Value : signatu
     (model : CheckedModel original condition Value State) {a b} (circuit : Circuit signature a b)
     (valid : Holds condition circuit.needs) (right : Holds condition (output circuit).needs)
     (state : State) (input : Bundle Value a) :
-    evaluate model.base circuit valid state input = evaluate model.base (output circuit) right state input := by
-  have covered : Holds condition (RewriteTrack.support (witness (original := original) circuit)) := by
+    evaluate model.base circuit valid state input =
+      evaluate model.base (output circuit) right state input := by
+  have covered : Holds condition (RewriteTrack.support (witness (original :=
+        original) circuit)) := by
     rw [witness_support]
     exact valid
   exact track_sound (checked model) (witness circuit) covered valid right state input
@@ -121,8 +144,10 @@ theorem repaired_joint {State Context : Type} {old updated : Requirement → Pro
     (rechecked : Holds updated (fresh circuit.needs changed))
     (law : Foundation.Probability.ProbComp (Context × (State × Bundle Value a))) :
     ∃ left : Holds updated circuit.needs, ∃ right : Holds updated (output circuit).needs,
-      law.bind (fun past => (evaluate model.base circuit left past.2.1 past.2.2).map (fun next => (past, next))) =
-        law.bind (fun past => (evaluate model.base (output circuit) right past.2.1 past.2.2).map (fun next => (past, next))) := by
+      law.bind (fun past => (evaluate model.base circuit left past.2.1 past.2.2).map
+        (fun next => (past, next))) =
+        law.bind (fun past => (evaluate model.base (output circuit) right past.2.1 past.2.2).map
+          (fun next => (past, next))) := by
   let valid := repair cached unchanged rechecked
   have right : Holds updated (output circuit).needs := by rw [output_needs]; exact valid
   refine ⟨valid, right, ?_⟩

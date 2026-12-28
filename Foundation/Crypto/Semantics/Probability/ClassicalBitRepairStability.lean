@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
+module
 
-/-! Quantitative stability of the classical bit-cipher repair. No topological
-boundary certificate or bounded-machine realization is assumed proved here. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
+
+/-!
+# Quantitative stability of classical bit repair
+
+Quantitative stability of the classical bit-cipher repair. No topological
+boundary certificate or bounded-machine realization is assumed proved here.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -205,8 +214,10 @@ theorem repairedCipher_stable (c d : Cipher Key) (εc δc εd δd μ : ℝ) (hμ
   have nc : 0 < negativeMass (signedContrast c) := by linarith [hc.2]
   have pd : 0 < positiveMass (signedContrast d) := by linarith [hd.1]
   have nd : 0 < negativeMass (signedContrast d) := by linarith [hd.2]
-  let outc : PerfectCipher Key := ⟨repair (signedContrast c), repair_bias _ pc nc, repair_mass _ pc nc⟩
-  let outd : PerfectCipher Key := ⟨repair (signedContrast d), repair_bias _ pd nd, repair_mass _ pd nd⟩
+  let outc : PerfectCipher Key := ⟨repair (signedContrast c), repair_bias _ pc nc,
+    repair_mass _ pc nc⟩
+  let outd : PerfectCipher Key := ⟨repair (signedContrast d), repair_bias _ pd nd,
+    repair_mass _ pd nd⟩
   refine ⟨outc, outd, rfl, rfl, ?_⟩
   intro message
   rw [perfect_jointTV]

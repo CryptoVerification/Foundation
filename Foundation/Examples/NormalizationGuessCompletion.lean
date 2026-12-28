@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.NormalizationGuessCompletion
-import Foundation.Examples.GuessCompletion
+module
+
+public import Foundation.Examples.GuessCompletion
+public import Foundation.Machine.NormalizationGuessCompletion
+
+/-!
+# Completing a guess after normalization
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.NormalizationGuessCompletion
 
@@ -24,7 +32,8 @@ theorem emptyNormalizer_haltsWithin (input : List Bool) :
 theorem emptyNormalizer_correct (input : List Bool) :
     evalWithin emptyNormalizer input 6 = PMF.pure (some (canonicalMessageBits [] [] [])) := by
   simp [emptyNormalizer, evalWithin, evalConfigWithin, stepPMF, next, Instruction.next,
-    Configuration.initial, Configuration.outputBits, Configuration.advance, Configuration.updateTape,
+    Configuration.initial, Configuration.outputBits, Configuration.advance,
+      Configuration.updateTape,
     Tape.bits, Tape.write, Tape.moveRight, canonicalMessageBits, FiniteBitEncoding.delimit,
     PMF.pure_map, PMF.pure_bind]
 
@@ -42,9 +51,11 @@ def demoTailBudget : Nat :=
   normalizationChallengeTailBudget (fun _ => 6) (fun _ => 1) (fun _ => 4)
     [] 0 [] [] [] [] [] [] [] [] (fun _ => []) {}
 
-def demoBudget : Nat := normalizationTraceBudget (fun _ => 6) 0 [] [false, false] [] + (demoTailBudget + 1)
+def demoBudget : Nat := normalizationTraceBudget (fun _ => 6) 0 [] [false,
+  false] [] + (demoTailBudget + 1)
 
-example : (normalizationChallengeGuessCompile emptyNormalizer [.halt] randomTaggedGuess).length = 2233 := by
+example : (normalizationChallengeGuessCompile emptyNormalizer
+    [.halt] randomTaggedGuess).length = 2233 := by
   rw [normalizationChallengeGuessCompile_length]
   rfl
 
@@ -55,7 +66,8 @@ theorem demo_eval :
     (evalConfigWithin (normalizationChallengeGuessCompile emptyNormalizer [.halt] randomTaggedGuess)
       demoStart demoBudget).map (fun c => (c.halted, c.outputBits)) =
       Foundation.Probability.sampleBit.bind (fun bit =>
-        (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4).map
+        (evalConfigWithin randomTaggedGuess (preparedSource
+            (guessFromProductRequest 0 [] [] [] [])) 4).map
           (fun c => (true, [taggedGuessValue c.outputBits == bit]))) := by
   exact normalizationChallengeGuessCompile_correct [.halt] emptyNormalizer [.halt] randomTaggedGuess
     (fun _ => 6) (fun _ => 1) (fun _ => 4) [] [] 0 [] [] [] [] [] [] [] []
@@ -64,9 +76,11 @@ theorem demo_eval :
     (fun _ => emptyResult_correct _) (fun _ => randomTaggedGuess_haltsWithin _)
 
 example (c : Configuration)
-    (run : PaddedRunsFor (normalizationChallengeGuessCompile emptyNormalizer [.halt] randomTaggedGuess)
+    (run : PaddedRunsFor (normalizationChallengeGuessCompile emptyNormalizer
+        [.halt] randomTaggedGuess)
       demoStart c demoBudget) : c.halted = true := by
-  exact normalizationChallengeGuessCompile_correct_haltsFrom [.halt] emptyNormalizer [.halt] randomTaggedGuess
+  exact normalizationChallengeGuessCompile_correct_haltsFrom [.halt] emptyNormalizer
+    [.halt] randomTaggedGuess
     (fun _ => 6) (fun _ => 1) (fun _ => 4) [] [] 0 [] [] [] [] [] [] [] []
     false [false] rfl (fun _ => []) {} 8 (emptyNormalizer_haltsWithin _)
     (emptyNormalizer_correct _) (fun _ => haltInstruction_haltsWithin _)

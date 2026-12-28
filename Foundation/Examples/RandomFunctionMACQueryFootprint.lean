@@ -1,16 +1,24 @@
-import Foundation.Crypto.Semantics.Oracle.QueryPrefix
-import Foundation.Examples.RandomFunctionMACRepresentationGame
+module
 
-/-! Extracted effects of the existing MAC attack and complete verification
+public import Foundation.Examples.RandomFunctionMACRepresentationGame
+public import Foundation.Oracle.Query.Prefix
+
+/-!
+# Extracting the query footprint of a MAC program
+
+Extracted effects of the existing MAC attack and complete verification
 program. An encoding patch at message 7 leaves the actual signing prefix
-unchanged; only the fourth query position can be affected. -/
+unchanged; only the fourth query position can be affected.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACQueryFootprint
 open Foundation.Probability
 open CryptoOracle CryptoOracle.Program CryptoOracle.RandomOracle
 open RandomFunctionMACNativeCaller (firstMessage secondMessage target)
 open RandomFunctionMACRepresentationGame (codec)
 open RandomFunctionMACSchedules.ThreeQueries (attack attack_queries)
-set_option backward.isDefEq.respectTransparency true
 
 @[simp] private theorem response_union_const (values : Finset (Fin 8)) :
     (Finset.univ.biUnion fun _ : Fin 256 => values) = values := by
@@ -96,12 +104,15 @@ theorem target_footprint : footprint target = ({0, 1, 2, 3, 7} : Finset (Fin 8))
     · exact ⟨3, by omega, by simp [verification_position]⟩
 
 theorem verification_only : affectedPositions ({7} : Finset (Fin 8)) 4 target = [3] := by
-  simp [affectedPositions, List.range_succ, first_position, second_position, repeated_position, verification_position]
+  simp [affectedPositions, List.range_succ, first_position, second_position, repeated_position,
+    verification_position]
 
 theorem unused_patch : affectedPositions ({6} : Finset (Fin 8)) 4 target = [] := by
-  simp [affectedPositions, List.range_succ, first_position, second_position, repeated_position, verification_position]
+  simp [affectedPositions, List.range_succ, first_position, second_position, repeated_position,
+    verification_position]
 
-theorem codec_agrees (input : Fin 8) (different : input ≠ 7) : codec false input = codec true input := by
+theorem codec_agrees (input : Fin 8) (different : input ≠ 7) : codec false input =
+    codec true input := by
   simp only [codec, if_neg different]
 
 /-- Same entire raw stored signing outcome, including adaptive requests,
@@ -117,7 +128,8 @@ theorem signing_patch_unaffected (saved : Table (Fin 8) (Bits 8)) :
 
 theorem represented_signing_law (mask : Bool) :
     attack.run (Representation.oracle (codec mask)) [] =
-      RandomFunctionMACPosterior.signingHistory.map (mapState (Representation.table (codec mask))) := by
+      RandomFunctionMACPosterior.signingHistory.map
+        (mapState (Representation.table (codec mask))) := by
   symm
   exact Representation.run (codec mask) attack []
 
@@ -150,7 +162,8 @@ theorem unused_codec_changed : unusedCodec 6 0 ≠ codec false 6 0 := by decide_
 theorem unused_encoding_patch (saved : Table (Fin 8) (Bits 8)) :
     target.run (Representation.oracle (codec false)) saved =
       target.run (Representation.oracle unusedCodec) saved := by
-  apply Representation.run_unaffected_positions (codec false) unusedCodec {6} _ target 4 target_bounded unused_patch
+  apply Representation.run_unaffected_positions (codec false) unusedCodec
+    {6} _ target 4 target_bounded unused_patch
   · intro input member
     have different : input ≠ 6 := by simpa using member
     simp only [unusedCodec, Function.update_of_ne different]
@@ -158,20 +171,24 @@ theorem unused_encoding_patch (saved : Table (Fin 8) (Bits 8)) :
 noncomputable def fullGame (mask : Bool) := target.run (Representation.oracle (codec mask)) []
 
 theorem full_game_law (mask : Bool) :
-    fullGame mask = (RandomFunctionMACRepresentationGame.storedGame (fun _ => mask)).map Prod.snd := by
+    fullGame mask = (RandomFunctionMACRepresentationGame.storedGame (fun _ =>
+        mask)).map Prod.snd := by
   unfold fullGame
   have encoded := Representation.run (codec mask) target []
   simp only [Representation.table, List.map_nil] at encoded
   rw [← encoded]
-  change ((target.run RandomOracle.oracle []).map (RandomFunctionMACRepresentationGame.encode mask)) = _
+  change ((target.run RandomOracle.oracle []).map
+    (RandomFunctionMACRepresentationGame.encode mask)) = _
   rw [← RandomFunctionMACRepairGame.reference_game_law, PMF.map_bind]
-  simp only [RandomFunctionMACRepresentationGame.storedGame, PMF.map_bind, PMF.map_comp, Function.comp_def]
+  simp only [RandomFunctionMACRepresentationGame.storedGame, PMF.map_bind,
+    PMF.map_comp, Function.comp_def]
   apply bind_congr_of_support
   intro past supported
   rw [RandomFunctionMACRepresentationGame.suffix_law mask past supported, PMF.map_comp]
   rfl
 
-theorem full_storage_relation (mask : Bool) (out : RandomFunctionMACRepresentationGame.StoredOutcome)
+theorem full_storage_relation (mask : Bool)
+    (out : RandomFunctionMACRepresentationGame.StoredOutcome)
     (supported : out ∈ (fullGame mask).support) :
     RandomFunctionMACRepresentationGame.storedAnswer out =
       Foundation.Probability.SelectedCouplingGraph.twist mask
@@ -210,7 +227,8 @@ its actual suspended last query and captured candidate, not a new manual stub. -
 theorem extracted_prefix_patch (saved : Table (Fin 8) (Bits 8)) :
     (pauseAfter 3 target).run (Representation.oracle (codec false)) saved =
       (pauseAfter 3 target).run (Representation.oracle (codec true)) saved := by
-  apply pauseAfter_representation_patch (codec false) (codec true) {7} _ 3 target first_three_unaffected
+  apply pauseAfter_representation_patch (codec false) (codec true)
+    {7} _ 3 target first_three_unaffected
   intro input missing
   exact codec_agrees input (by simpa using missing)
 

@@ -1,10 +1,17 @@
-import Foundation.Probability.Kernel
-import Mathlib.CategoryTheory.Monad.Types
-import Mathlib.Order.Category.PartOrd
+module
 
-/-! The discrete stochastic category and the contravariant functor of
-nonnegative quantitative predicates. We use Mathlib's Kleisli category
-directly, so its composition computes to the original `PMF.bind`. -/
+public import Foundation.Probability.Kernel
+public import Mathlib.CategoryTheory.Monad.Types
+public import Mathlib.Order.Category.PartOrd
+
+/-!
+# The category of discrete stochastic maps
+
+Objects carry their sample spaces explicitly. Morphisms are kernels and composition computes
+by `PMF.bind`. The resulting category is equivalent to both Kleisli constructions in Mathlib.
+-/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -12,22 +19,55 @@ namespace Foundation.Probability
 
 universe u
 
-abbrev Stoch := KleisliCat PMF.{u}
+/--
+The Kleisli category of discrete probability distributions. Morphisms are probability kernels.
+-/
+structure Stoch where
+  /-- Regard a type as an object of the discrete stochastic category. -/
+  of ::
+  /-- The sample space of a stochastic object. -/
+  carrier : Type u
 
 namespace Stoch
 noncomputable section
 
 open scoped ENNReal
 
-abbrev of (X : Type u) : Stoch.{u} := KleisliCat.mk PMF X
-abbrev carrier (X : Stoch.{u}) : Type u := X
+instance : Category Stoch.{u} where
+  Hom X Y := Kernel X.carrier Y.carrier
+  id _ := Kernel.det id
+  comp f g := Kernel.seq f g
+  id_comp := Kernel.id_seq
+  comp_id := Kernel.seq_id
+  assoc := Kernel.seq_assoc
+
+/-- Forget the object wrapper to recover Mathlib's Kleisli category of the type monad. -/
+def kleisliCatEquivalence : Stoch.{u} ≌ KleisliCat PMF.{u} where
+  functor :=
+    { obj := fun X => X.carrier
+      map := fun f => f
+      map_id := fun _ => rfl
+      map_comp := fun _ _ => rfl }
+  inverse :=
+    { obj := fun X => of X
+      map := fun f => f
+      map_id := fun _ => rfl
+      map_comp := fun _ _ => rfl }
+  unitIso := Iso.refl _
+  counitIso := Iso.refl _
+  functor_unitIso_comp := fun X => Category.id_comp (𝟙 (KleisliCat.mk PMF X.carrier))
 
 /-- The ordinary, category-theoretic Kleisli construction gives the same category. -/
 def kleisliEquivalence : Stoch.{u} ≌ Kleisli (ofTypeMonad PMF) :=
-  kleisliCatEquivKleisli PMF
+  kleisliCatEquivalence.trans (kleisliCatEquivKleisli PMF)
 
 theorem comp_eq {X Y Z : Stoch.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     f ≫ g = Kernel.seq f g := rfl
+
+/-- Agreement on all reachable intermediate states suffices for equal composites. -/
+theorem comp_congr_of_support {X Y Z : Stoch.{u}} (p : X ⟶ Y) (f g : Y ⟶ Z)
+    (h : ∀ x y, y ∈ (p x).support → f y = g y) : p ≫ f = p ≫ g :=
+  Kernel.seq_congr_of_support p f g h
 
 /-- Embed deterministic substitutions into stochastic maps. -/
 def deterministic : Type u ⥤ Stoch.{u} where
@@ -50,7 +90,7 @@ def expectations : (Stoch.{u})ᵒᵖ ⥤ PartOrd.{u} where
     exact Kernel.wp_seq g.unop f.unop p
 
 /-- States as distributions and as arrows out of the monoidal unit. -/
-def stateEquiv (X : Type u) : PMF X ≃ (of PUnit.{u+1} ⟶ of X) where
+def stateEquiv (X : Type u) : PMF X ≃ (of PUnit.{u + 1} ⟶ of X) where
   toFun p := fun _ => p
   invFun f := f PUnit.unit
   left_inv _ := rfl

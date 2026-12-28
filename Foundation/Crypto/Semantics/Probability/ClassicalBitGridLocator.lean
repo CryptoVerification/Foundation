@@ -1,16 +1,25 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitCubeTriangulation
-import Mathlib.Algebra.Order.Floor.Semiring
+module
 
-/-! A capped natural floor selects a valid grid cube, including the upper
-boundary. Its stable chain covers every ordered real parameter point. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitCubeTriangulation
+public import Mathlib.Algebra.Order.Floor.Semiring
+
+/-!
+# Locating a point in the finite grid
+
+A capped natural floor selects a valid grid cube, including the upper
+boundary. Its stable chain covers every ordered real parameter point.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
 
-def gridBase (n : ℕ) (y : ℝ) : ℕ := min ⌊(n : ℝ)*y⌋₊ (n-1)
+def gridBase (n : ℕ) (y : ℝ) : ℕ := min ⌊(n : ℝ) * y⌋₊ (n - 1)
 
 theorem gridBase_lt (n : ℕ) (hn : 0 < n) (y : ℝ) : gridBase n y < n := by
-  have h := min_le_right ⌊(n : ℝ)*y⌋₊ (n-1)
+  have h := min_le_right ⌊(n : ℝ) * y⌋₊ (n - 1)
   dsimp [gridBase]
   omega
 
@@ -18,27 +27,27 @@ theorem gridBase_mono (n : ℕ) {y z : ℝ} (hyz : y ≤ z) : gridBase n y ≤ g
   min_le_min_right _ (Nat.floor_mono (mul_le_mul_of_nonneg_left hyz (Nat.cast_nonneg n)))
 
 theorem gridBase_residual (n : ℕ) (hn : 0 < n) (y : ℝ) (hy : 0 ≤ y ∧ y ≤ 1) :
-    0 ≤ (n : ℝ)*y-gridBase n y ∧ (n : ℝ)*y-gridBase n y ≤ 1 := by
+    0 ≤ (n : ℝ) * y - gridBase n y ∧ (n : ℝ) * y - gridBase n y ≤ 1 := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   have hfloor := Nat.floor_le (mul_nonneg (le_of_lt hN) hy.1)
-  have hbase : (gridBase n y : ℝ) ≤ ⌊(n : ℝ)*y⌋₊ := by
-    exact_mod_cast min_le_left ⌊(n : ℝ)*y⌋₊ (n-1)
+  have hbase : (gridBase n y : ℝ) ≤ ⌊(n : ℝ) * y⌋₊ := by
+    exact_mod_cast min_le_left ⌊(n : ℝ) * y⌋₊ (n - 1)
   refine ⟨by linarith, ?_⟩
-  by_cases h : ⌊(n : ℝ)*y⌋₊ ≤ n-1
-  · have hlt := Nat.lt_floor_add_one ((n : ℝ)*y)
+  by_cases h : ⌊(n : ℝ) * y⌋₊ ≤ n - 1
+  · have hlt := Nat.lt_floor_add_one ((n : ℝ) * y)
     rw [gridBase, min_eq_left h]
     linarith
-  · have heq : gridBase n y = n-1 := min_eq_right (le_of_not_ge h)
+  · have heq : gridBase n y = n - 1 := min_eq_right (le_of_not_ge h)
     rw [heq, Nat.cast_sub (by omega : 1 ≤ n)]
     push_cast
     nlinarith [mul_le_mul_of_nonneg_left hy.2 (le_of_lt hN)]
 
 theorem natural_base_gap {a b : ℕ} (hab : a ≤ b) :
-    (a : ℝ) = b ∨ (a : ℝ)+1 ≤ b := by
+    (a : ℝ) = b ∨ (a : ℝ) + 1 ≤ b := by
   by_cases h : a = b
   · exact Or.inl (congrArg Nat.cast h)
   · right
-    have hh : a+1 ≤ b := by omega
+    have hh : a + 1 ≤ b := by omega
     exact_mod_cast hh
 
 /-- The grid locator covers every real point in the ordered unit chamber.
@@ -64,10 +73,10 @@ theorem ordered_unit_grid_cover (n : ℕ) (hn : 0 < n) (y : Fin 3 → ℝ)
   intro t j
   have hc := cubeVertex_bounds o t j
   have hb0 : (0 : ℝ) ≤ base j := Nat.cast_nonneg _
-  have hb1 : base j+1 ≤ (n : ℝ) := by
+  have hb1 : base j + 1 ≤ (n : ℝ) := by
     have hh := gridBase_lt n hn (y j)
-    have hh' : gridBase n (y j)+1 ≤ n := by omega
-    change (gridBase n (y j) : ℝ)+1 ≤ (n : ℝ)
+    have hh' : gridBase n (y j) + 1 ≤ n := by omega
+    change (gridBase n (y j) : ℝ) + 1 ≤ (n : ℝ)
     exact_mod_cast hh'
   constructor
   · exact div_nonneg (add_nonneg hb0 hc.1) (le_of_lt hN)
@@ -87,18 +96,18 @@ theorem located_vertex_integral (n : ℕ) (hn : 0 < n) (y : Fin 3 → ℝ)
     ∃ v : Fin 3 → ℕ, (∀ j, v j ≤ n) ∧ ∀ j,
       gridCubeVertex n (fun j => gridBase n (y j)) o t j = (v j : ℝ)/n := by
   choose m hm he using cubeVertex_integral o t
-  refine ⟨fun j => gridBase n (y j)+m j, ?_, ?_⟩
+  refine ⟨fun j => gridBase n (y j) + m j, ?_, ?_⟩
   · intro j
     have h := gridBase_lt n hn (y j)
     have h' := hm j
-    change gridBase n (y j)+m j ≤ n
+    change gridBase n (y j) + m j ≤ n
     omega
   · intro j
     simp only [gridCubeVertex, he j, Nat.cast_add]
 
 def cumulativeCoordinate (x : TetrahedralSimplex) (j : Fin 3) : ℝ :=
-  if j.val = 0 then x.val 0 else if j.val = 1 then x.val 0+x.val 1
-  else x.val 0+x.val 1+x.val 2
+  if j.val = 0 then x.val 0 else if j.val = 1 then x.val 0 + x.val 1
+  else x.val 0 + x.val 1 + x.val 2
 
 theorem cumulativeCoordinate_ordered (x : TetrahedralSimplex) :
     0 ≤ cumulativeCoordinate x 0 ∧ cumulativeCoordinate x 0 ≤ cumulativeCoordinate x 1 ∧
@@ -107,15 +116,15 @@ theorem cumulativeCoordinate_ordered (x : TetrahedralSimplex) :
   have h1 := x.property.1 1
   have h2 := x.property.1 2
   have h3 := x.property.1 3
-  have hs : x.val 0+x.val 1+x.val 2+x.val 3 = 1 := by
+  have hs : x.val 0 + x.val 1 + x.val 2 + x.val 3 = 1 := by
     simpa [Fin.sum_univ_four, add_assoc] using x.property.2
   dsimp [cumulativeCoordinate]
   exact ⟨h0, by linarith, by linarith, by linarith⟩
 
 def simplexOfOrderedCoordinates (r : Fin 3 → ℝ) (h0 : 0 ≤ r 0)
     (h01 : r 0 ≤ r 1) (h12 : r 1 ≤ r 2) (h2 : r 2 ≤ 1) : TetrahedralSimplex :=
-  ⟨fun k => if k.val = 0 then r 0 else if k.val = 1 then r 1-r 0
-    else if k.val = 2 then r 2-r 1 else 1-r 2, by
+  ⟨fun k => if k.val = 0 then r 0 else if k.val = 1 then r 1 - r 0
+    else if k.val = 2 then r 2 - r 1 else 1 - r 2, by
     constructor
     · intro k
       fin_cases k <;> dsimp <;> linarith
@@ -130,14 +139,15 @@ theorem orderedCoordinates_cumulative (r : Fin 3 → ℝ) (h0 : 0 ≤ r 0)
 
 /-- A finite vertex type: three ordered integers between zero and n. -/
 abbrev OrderedGridVertex (n : ℕ) :=
-  {v : Fin 3 → Fin (n+1) // (v 0).val ≤ (v 1).val ∧ (v 1).val ≤ (v 2).val}
+  {v : Fin 3 → Fin (n + 1) // (v 0).val ≤ (v 1).val ∧ (v 1).val ≤ (v 2).val}
 
 def gridVertexCoordinate (n : ℕ) (v : OrderedGridVertex n) (j : Fin 3) : ℝ :=
   ((v.val j).val : ℝ)/n
 
 def gridVertexPosition (n : ℕ) (hn : 0 < n) (v : OrderedGridVertex n) : TetrahedralSimplex := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
-  refine simplexOfOrderedCoordinates (gridVertexCoordinate n v) (div_nonneg (Nat.cast_nonneg _) (le_of_lt hN)) ?_ ?_ ?_
+  refine simplexOfOrderedCoordinates (gridVertexCoordinate n v) (div_nonneg (Nat.cast_nonneg _)
+    (le_of_lt hN)) ?_ ?_ ?_
   · apply div_le_div_of_nonneg_right _ (le_of_lt hN)
     exact_mod_cast v.property.1
   · apply div_le_div_of_nonneg_right _ (le_of_lt hN)
@@ -197,20 +207,20 @@ theorem tetrahedral_grid_cover (n : ℕ) (hn : 0 < n) (x : TetrahedralSimplex) :
   fin_cases k
   · change (∑ t, a t * gridVertexCoordinate n (v t) 0) = x.val 0
     exact hrec 0
-  · change (∑ t, a t * (gridVertexCoordinate n (v t) 1-gridVertexCoordinate n (v t) 0)) = x.val 1
+  · change (∑ t, a t * (gridVertexCoordinate n (v t) 1 - gridVertexCoordinate n (v t) 0)) = x.val 1
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib, hrec 1, hrec 0]
     dsimp [cumulativeCoordinate]
     ring
-  · change (∑ t, a t * (gridVertexCoordinate n (v t) 2-gridVertexCoordinate n (v t) 1)) = x.val 2
+  · change (∑ t, a t * (gridVertexCoordinate n (v t) 2 - gridVertexCoordinate n (v t) 1)) = x.val 2
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib, hrec 2, hrec 1]
     dsimp [cumulativeCoordinate]
     ring
-  · change (∑ t, a t * (1-gridVertexCoordinate n (v t) 2)) = x.val 3
+  · change (∑ t, a t * (1 - gridVertexCoordinate n (v t) 2)) = x.val 3
     simp_rw [mul_sub, mul_one]
     rw [Finset.sum_sub_distrib, hs, hrec 2]
-    have hsum : x.val 0+x.val 1+x.val 2+x.val 3 = 1 := by
+    have hsum : x.val 0 + x.val 1 + x.val 2 + x.val 3 = 1 := by
       simpa [Fin.sum_univ_four, add_assoc] using x.property.2
     dsimp [cumulativeCoordinate]
     linarith

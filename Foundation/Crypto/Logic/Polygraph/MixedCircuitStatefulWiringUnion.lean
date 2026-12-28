@@ -1,20 +1,29 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulHigher
-import Foundation.Crypto.Logic.Polygraph.MixedCartesianLocalHigher
+module
 
-/-! A common rule catalogue for checked stateful roots and the complete
+public import Foundation.Crypto.Logic.Polygraph.MixedCartesianLocalHigher
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitStatefulHigher
+
+/-!
+# Combining stateful and wiring rules
+
+A common rule catalogue for checked stateful roots and the complete
 first-level 18-law cartesian wiring presentation. Existing local higher roots,
 pure local roots and separated cross exchanges are retained explicitly.
-Nested cross critical overlaps are not assumed covered by this partial basis. -/
+Nested cross critical overlaps are not assumed covered by this partial basis.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion
 open Foundation.Probability
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
-set_option backward.isDefEq.respectTransparency false
 variable {Box Requirement Budget Rule State : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget}
 
-abbrev Label (signature : Signature Box Requirement Budget) (Rule : Type) := Rule ⊕ CartesianWiring.Rule signature
+abbrev Label (signature : Signature Box Requirement Budget) (Rule : Type) :=
+  Rule ⊕ CartesianWiring.Rule signature
 
 def rules (original : Rule → Relator signature) : Label signature Rule → Relator signature
   | .inl label => original label
@@ -29,11 +38,13 @@ noncomputable def checked {condition : Requirement → Prop} {Value : signature.
     cases label with
     | inl label => exact model.localSound label valid state input
     | inr label => cases label with
-      | wire change => exact congrArg (fun value => PMF.pure (state, value)) (change.sound Value input)
+      | wire change =>
+        exact congrArg (fun value => PMF.pure (state, value)) (change.sound Value input)
 
 variable {original : Rule → Relator signature}
 
-def embedStep : {a b : Port signature} → {p q : Circuit signature a b} → Step original p q → Step (rules original) p q
+def embedStep : {a b : Port signature} → {p q : Circuit signature a b} → Step original p q →
+    Step (rules original) p q
   | _, _, _, _, .root (.rule label) => .root (.rule (relators := rules original) (Sum.inl label))
   | _, _, _, _, .seqLeft change fixed => .seqLeft (embedStep change) fixed
   | _, _, _, _, .seqRight fixed change => .seqRight fixed (embedStep change)
@@ -51,15 +62,18 @@ theorem embedStep_support {a b} {p q : Circuit signature a b} (change : Step ori
     (embedStep change).support = change.support := by
   induction change with
   | root primitive => cases primitive; rfl
-  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih | tensorRight fixed change ih =>
+  | seqLeft change fixed ih | seqRight fixed change ih | tensorLeft change fixed ih
+    | tensorRight fixed change ih =>
       simp only [embedStep, Step.support, ih]
 
-theorem embedTrack_support {a b} {p q : Circuit signature a b} (path : RewriteTrack (relators := original) p q) :
+theorem embedTrack_support {a b} {p q : Circuit signature a b} (path : RewriteTrack
+    (relators := original) p q) :
     RewriteTrack.support (embedTrack path) = RewriteTrack.support path := by
   induction path <;> simp_all only [embedTrack, RewriteTrack.support, embedStep_support]
 
 def wireStep {a b} {p q : Wiring signature a b} (change : Cartesian.Step p q) :
-    Step (rules original) (.wire p) (.wire q) := .root (.rule (relators := rules original) (Sum.inr (CartesianWiring.Rule.wire change)))
+    Step (rules original) (.wire p) (.wire q) :=
+      .root (.rule (relators := rules original) (Sum.inr (CartesianWiring.Rule.wire change)))
 
 def wireTrack {a b} {p q : Wiring signature a b} (path : Cartesian.ProofTrack p q) :
     RewriteTrack (relators := rules original) (.wire p) (.wire q) :=
@@ -72,7 +86,8 @@ theorem wireTrack_support {a b} {p q : Wiring signature a b} (path : Cartesian.P
     Circuit.needs, Finset.union_empty]
 
 def normalize {a b} (wire : Wiring signature a b) :
-    RewriteTrack (relators := rules original) (.wire wire) (.wire (Cartesian.reify (TypedRouting.normal wire))) :=
+    RewriteTrack (relators := rules original) (.wire wire)
+      (.wire (Cartesian.reify (TypedRouting.normal wire))) :=
   wireTrack (Cartesian.normalizeCell wire).toTrack
 
 theorem normalize_support {a b} (wire : Wiring signature a b) :
@@ -80,13 +95,19 @@ theorem normalize_support {a b} (wire : Wiring signature a b) :
 
 /-- Generator inputs are existing generators, single pure local generators,
 or separated two-step squares. Arbitrary parallel higher cells are not roots. -/
-inductive Generator (basis : HigherBasis original) : {a b : Port signature} → {p q : Circuit signature a b} →
-    RewriteTrack (relators := rules original) p q → RewriteTrack (relators := rules original) p q → Type where
-  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators := original) p q}
-      (generator : basis.Generator first second) : Generator basis (embedTrack first) (embedTrack second)
+inductive Generator (basis : HigherBasis original) : {a b : Port signature} →
+    {p q : Circuit signature a b} →
+    RewriteTrack (relators := rules original) p q → RewriteTrack (relators :=
+      rules original) p q → Type where
+  | existing {a b} {p q : Circuit signature a b} {first second : RewriteTrack
+    (relators := original) p q}
+      (generator : basis.Generator first second) :
+        Generator basis (embedTrack first) (embedTrack second)
   | pure {a b} {p q : Wiring signature a b} {first second : Cartesian.ProofTrack p q}
-      (generator : Cartesian.Higher.Generator first second) : Generator basis (wireTrack first) (wireTrack second)
-  | separated {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators := rules original) p q}
+      (generator : Cartesian.Higher.Generator first second) :
+        Generator basis (wireTrack first) (wireTrack second)
+  | separated {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators :=
+      rules original) p q}
       (generator : Exchange first second) : Generator basis first second
 
 def baseBasis (basis : HigherBasis original) : HigherBasis (rules original) where
@@ -99,10 +120,12 @@ def baseBasis (basis : HigherBasis original) : HigherBasis (rules original) wher
     intro a b p q first second generator
     cases generator with
     | existing generator => simpa only [embedTrack_support] using basis.covered generator
-    | pure generator => simp only [wireTrack_support]; exact ⟨Finset.Subset.refl _, Finset.Subset.refl _⟩
+    | pure generator => simp only [wireTrack_support]; exact ⟨Finset.Subset.refl _,
+      Finset.Subset.refl _⟩
     | separated generator => exact generator.boundaries
 
-def basis (old : HigherBasis original) : HigherBasis (rules original) := contextualBasis (baseBasis old)
+def basis (old : HigherBasis original) : HigherBasis (rules original) :=
+  contextualBasis (baseBasis old)
 
 def embedCell {old : HigherBasis original} {a b} : {p q : Circuit signature a b} →
     {first second : RewriteTrack (relators := original) p q} → PresentedCell old first second →
@@ -120,13 +143,15 @@ def embedCell {old : HigherBasis original} {a b} : {p q : Circuit signature a b}
   | _, _, _, _, .rightInv p => .rightInv (embedTrack p)
 
 theorem embedCell_support {old : HigherBasis original} {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := original) p q} (cell : PresentedCell old first second) :
+    {first second : RewriteTrack (relators := original) p q}
+      (cell : PresentedCell old first second) :
     PresentedCell.support (embedCell cell) = PresentedCell.support cell := by
   induction cell <;> simp_all only [embedCell, PresentedCell.support, basis, contextualBasis,
     ContextualGenerator.support, baseBasis, embedTrack_support]
 
 theorem embedCell_count {old : HigherBasis original} {a b} {p q : Circuit signature a b}
-    {first second : RewriteTrack (relators := original) p q} (cell : PresentedCell old first second) :
+    {first second : RewriteTrack (relators := original) p q}
+      (cell : PresentedCell old first second) :
     PresentedCell.constructorCount (embedCell cell) = PresentedCell.constructorCount cell := by
   induction cell <;> simp_all only [embedCell, PresentedCell.constructorCount]
 
@@ -145,32 +170,45 @@ def embedPure {old : HigherBasis original} {a b : Port signature} : {p q : Wirin
   | _, _, _, _, .leftInv p => .leftInv (wireTrack p)
   | _, _, _, _, .rightInv p => .rightInv (wireTrack p)
 
-theorem embedPure_support {old : HigherBasis original} {a b : Port signature} {p q : Wiring signature a b}
+theorem embedPure_support {old : HigherBasis original} {a b : Port signature}
+    {p q : Wiring signature a b}
     {first second : Cartesian.ProofTrack p q} (cell : Cartesian.Higher.Homotopy first second) :
     PresentedCell.support (embedPure (old := old) cell) = ∅ := by
   induction cell <;> simp_all only [embedPure, PresentedCell.support, basis, contextualBasis,
     ContextualGenerator.support, baseBasis, wireTrack_support, Finset.union_empty]
+  case comp ih₁ ih₂ => erw [ih₁, ih₂, Finset.union_empty]
+  case inverse ih => exact ih
 
-theorem embedPure_count {old : HigherBasis original} {a b : Port signature} {p q : Wiring signature a b}
+theorem embedPure_count {old : HigherBasis original} {a b : Port signature}
+    {p q : Wiring signature a b}
     {first second : Cartesian.ProofTrack p q} (cell : Cartesian.Higher.Homotopy first second) :
-    PresentedCell.constructorCount (embedPure (old := old) cell) = Cartesian.Higher.Homotopy.constructorCount cell := by
-  induction cell <;> simp_all only [embedPure, PresentedCell.constructorCount, Cartesian.Higher.Homotopy.constructorCount]
+    PresentedCell.constructorCount (embedPure (old := old) cell) =
+      Cartesian.Higher.Homotopy.constructorCount cell := by
+  induction cell <;> simp_all only [embedPure, PresentedCell.constructorCount,
+    Cartesian.Higher.Homotopy.constructorCount]
+  case comp ih₁ ih₂ => erw [ih₁, ih₂]
+  case inverse ih => erw [ih]
 
 theorem normalization_context_support {a b c d} (wire : Wiring signature a b)
     (place : Placement (signature := signature) a b c d) :
     RewriteTrack.support (place.track (normalize (original := original) wire)) = place.needs := by
   rw [Placement.track_support, normalize_support, Finset.empty_union]
 
-theorem normalization_repaired_joint {old updated : Requirement → Prop} {Value : signature.PortAtom → Type} {Context : Type}
+theorem normalization_repaired_joint {old updated : Requirement → Prop}
+    {Value : signature.PortAtom → Type} {Context : Type}
     (model : CheckedModel original updated Value State) {a b c d} (wire : Wiring signature a b)
     (place : Placement (signature := signature) a b c d) (changed : Finset Requirement)
     (cached : Holds old place.needs) (unchanged : ∀ label ∉ changed, old label → updated label)
     (rechecked : Holds updated (fresh place.needs changed))
     (law : PMF (Context × (State × Bundle Value c))) :
     ∃ left : Holds updated (place.apply (.wire wire)).needs,
-    ∃ right : Holds updated (place.apply (.wire (Cartesian.reify (TypedRouting.normal wire)))).needs,
-      law.bind (fun past => (evaluate model.base (place.apply (.wire wire)) left past.2.1 past.2.2).map (fun next => (past, next))) =
-        law.bind (fun past => (evaluate model.base (place.apply (.wire (Cartesian.reify (TypedRouting.normal wire)))) right past.2.1 past.2.2).map (fun next => (past, next))) := by
+    ∃ right : Holds updated (place.apply (.wire (Cartesian.reify
+          (TypedRouting.normal wire)))).needs,
+      law.bind (fun past => (evaluate model.base (place.apply (.wire wire)) left past.2.1
+          past.2.2).map (fun next => (past, next))) =
+        law.bind (fun past => (evaluate model.base (place.apply
+              (.wire (Cartesian.reify (TypedRouting.normal wire)))) right past.2.1 past.2.2).map
+          (fun next => (past, next))) := by
   let path := place.track (normalize (original := original) wire)
   have valid : Holds updated (RewriteTrack.support path) := by
     rw [normalization_context_support]

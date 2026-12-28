@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Oracle.OneUseRejection
+module
 
-/-! An arbitrary malformed-length request is rejected and the resumed
+public import Foundation.Oracle.OneUse.Rejection
+
+/-!
+# Rejecting a malformed one-use request
+
+An arbitrary malformed-length request is rejected and the resumed
 source executes its actual halt instruction. Key generation and source-call
-capture precede the entry of this handler example and are not included. -/
+capture precede the entry of this handler example and are not included.
+-/
+
+@[expose] public section
+
 namespace Foundation.OneUseRejectionExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 def code : Code := [.native .halt]
 
@@ -15,13 +23,15 @@ def saved (sourceInput : Machine.Tape) (input : Machine.PreparationCheck.Failure
   { inputTape := sourceInput,
     outputTape := Machine.PairPreparation.operand [] input.second input.secondTail }
 
-variable {State : Type u} (native : Machine.Program) (oracle : BitOracle State) (sourceInput : Machine.Tape) (state : State)
+variable {State : Type u} (native : Machine.Program) (oracle : BitOracle State)
+    (sourceInput : Machine.Tape) (state : State)
     (trace : List (List Bool × List Bool))
 
 def final (input : Machine.PreparationCheck.FailureInput) : OneUseSource.Control State :=
   .source false (Machine.PairPreparation.operand [] input.first input.firstTail)
     ⟨state, .running { (saved sourceInput input) with
-      outputTape := ResponseLoading.loaded [false], halted := true }, (input.second, [false]) :: trace⟩
+      outputTape := Machine.Tape.ofPacket [false], halted := true },
+        (input.second, [false]) :: trace⟩
 
 noncomputable def stop (input : Machine.PreparationCheck.FailureInput) :
     Procedure (OneUseSource.step native code oracle) Unit Unit :=
@@ -32,10 +42,12 @@ noncomputable def stop (input : Machine.PreparationCheck.FailureInput) :
     (fun _ => by
       simp [TimedExecution.eval, OneUseSource.step, OneUseRejection.resumed,
         NativeCallback.resumed, saved, code, Reification.timedStep, Reification.terminal,
-        Reification.perform, Reification.action, transition, Machine.Instruction.next, final, PMF.pure_map])
+        Reification.perform, Reification.action, transition, Machine.Instruction.next,
+          final, PMF.pure_map])
 
 noncomputable def complete (input : Machine.PreparationCheck.FailureInput) :=
-  (OneUseRejection.whole native code oracle (saved sourceInput input) state trace input.second input).seq
+  (OneUseRejection.whole native code oracle (saved sourceInput input) state trace
+    input.second input).seq
     ((stop native oracle sourceInput state trace input).reindex (fun _ => ()))
     (fun _ result hResult => by
       rw [OneUseRejection.whole_semantics, PMF.mem_support_pure_iff] at hResult
@@ -45,13 +57,15 @@ noncomputable def complete (input : Machine.PreparationCheck.FailureInput) :=
 theorem budget (input : Machine.PreparationCheck.FailureInput) :
     (complete native oracle sourceInput state trace input).budget () =
       12 * Machine.PreparationCheck.consumed input + 26 := by
-  change (OneUseRejection.whole native code oracle (saved sourceInput input) state trace input.second input).budget () + 1 = _
+  change (OneUseRejection.whole native code oracle (saved sourceInput input) state trace
+    input.second input).budget () + 1 = _
   rw [OneUseRejection.budget]
 
 theorem run (input : Machine.PreparationCheck.FailureInput) :
     TimedExecution.eval (OneUseSource.step native code oracle)
       (12 * Machine.PreparationCheck.consumed input + 26)
-      (.handling false (saved sourceInput input) state trace input.second (.preparing (.preparing (.reading
+      (.handling false (saved sourceInput input) state trace input.second
+        (.preparing (.preparing (.reading
         (Machine.PairPreparation.operand [] input.first input.firstTail)
         (Machine.PairPreparation.operand [] input.second input.secondTail) {})))) =
       PMF.pure (final sourceInput state trace input) := by
@@ -64,7 +78,8 @@ theorem run (input : Machine.PreparationCheck.FailureInput) :
   simp only [complete, Procedure.seq] at h
   rw [OneUseRejection.whole_semantics] at h
   simpa [stop, Procedure.reindex, Procedure.ofFixed, PMF.pure_map,
-    OneUseRejection.whole, OneUseRejection.preparation, OneUseRejection.embedFailure, Procedure.seq, Procedure.liftBoundary] using h
+    OneUseRejection.whole, OneUseRejection.preparation, OneUseRejection.embedFailure, Procedure.seq,
+      Procedure.liftBoundary] using h
 
 def terminal : OneUseSource.Control State → Bool
   | .source _ _ frame => Reification.terminal frame.control
@@ -74,7 +89,8 @@ theorem source_stops (input : Machine.PreparationCheck.FailureInput) :
     ∀ result ∈ (TimedExecution.eval
       (OneUseSource.step native code oracle)
       (12 * Machine.PreparationCheck.consumed input + 26)
-      (.handling false (saved sourceInput input) state trace input.second (.preparing (.preparing (.reading
+      (.handling false (saved sourceInput input) state trace input.second
+        (.preparing (.preparing (.reading
         (Machine.PairPreparation.operand [] input.first input.firstTail)
         (Machine.PairPreparation.operand [] input.second input.secondTail) {}))))).support,
       terminal result = true := by
@@ -87,7 +103,8 @@ theorem source_stops (input : Machine.PreparationCheck.FailureInput) :
 theorem unused_after_stop (input : Machine.PreparationCheck.FailureInput) :
     ∀ result ∈ (TimedExecution.eval (OneUseSource.step native code oracle)
       (12 * Machine.PreparationCheck.consumed input + 26)
-      (.handling false (saved sourceInput input) state trace input.second (.preparing (.preparing (.reading
+      (.handling false (saved sourceInput input) state trace input.second
+        (.preparing (.preparing (.reading
         (Machine.PairPreparation.operand [] input.first input.firstTail)
         (Machine.PairPreparation.operand [] input.second input.secondTail) {}))))).support,
       OneUseSource.used result = false := by

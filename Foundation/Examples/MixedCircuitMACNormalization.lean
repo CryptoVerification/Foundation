@@ -1,13 +1,21 @@
-import Foundation.Examples.MixedCircuitMACRoots
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitNormalization
+module
 
-/-! Executable MAC-root selection and normalization in arbitrary mixed
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitNormalization
+public import Foundation.Examples.MixedCircuitMACRoots
+
+/-!
+# Selecting and normalizing MAC roots
+
+Executable MAC-root selection and normalization in arbitrary mixed
 contexts. The catalogue rewrites preparation followed by elimination; pure
-wiring values are frozen. No structural coherence or native cost is inferred. -/
+wiring values are frozen. No structural coherence or native cost is inferred.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC
 open Foundation.Logic.Polygraph
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
-set_option backward.isDefEq.respectTransparency false
 
 /-- A positive root-pattern view, not a full equality test for circuits.
 Wire/tensor internals cannot match a two-box MAC redex. -/
@@ -32,7 +40,8 @@ def packed {n m : Port signature} (circuit : Circuit signature n m) :
     Σ n m : Port signature, Circuit signature n m := ⟨n, m, circuit⟩
 
 theorem box_shape {n m} (circuit : Circuit signature n m) (label : MACNormalization.Atom)
-    (same : rootShape circuit = .box label) : packed circuit = packed (Circuit.box (signature := signature) label) := by
+    (same : rootShape circuit = .box label) : packed circuit =
+      packed (Circuit.box (signature := signature) label) := by
   cases circuit with
   | box other => cases same; rfl
   | wire => cases same
@@ -92,7 +101,8 @@ def next : {n m : Port signature} → (circuit : Circuit signature n m) →
           | some ⟨target, change⟩ => some ⟨.tensor left target, .tensorRight left change⟩
           | none => none
 
-theorem next_complete {n m} {a b : Circuit signature n m} (change : Step relators a b) : next a ≠ none := by
+theorem next_complete {n m} {a b : Circuit signature n m} (change : Step relators a b) :
+    next a ≠ none := by
   induction change with
   | root primitive =>
       cases primitive with

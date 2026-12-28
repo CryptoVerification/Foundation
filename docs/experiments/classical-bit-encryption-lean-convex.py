@@ -1,49 +1,19 @@
 """Replay zero-hull witness extraction and its local edge-distance consequences."""
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitConvexCertificate'
 NAMESPACE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.'
-THEOREMS = ['restore_firstThree', 'zero_convex_hull_three_small', 'zero_convex_hull_small',
-            'small_unit_barycenter_pair', 'zero_convex_hull_jump',
-            'perfect_convex_hull_jump', 'approximate_convex_hull_jump',
-            'perfect_cell_edge_jump', 'approximate_cell_edge_jump']
-
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
+DECLARATIONS = [
+    'restore_firstThree', 'zero_convex_hull_three_small', 'zero_convex_hull_small',
+    'small_unit_barycenter_pair', 'zero_convex_hull_jump', 'perfect_convex_hull_jump',
+    'approximate_convex_hull_jump', 'perfect_cell_edge_jump', 'approximate_cell_edge_jump',
+]
 
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-convex-certificate-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + NAMESPACE + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        pattern = re.escape("'" + NAMESPACE + name + "'") + r' depends on axioms:\s*\[([^\]]*)\]'
-        match = re.search(pattern, output)
-        if not match:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        unexpected = set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}
-        if unexpected:
-            raise RuntimeError('Unexpected axioms: ' + repr(unexpected))
-    stem = ROOT / 'Foundation/Crypto/Semantics/Probability'
-    sources = [Path(__file__).resolve(), stem / 'ClassicalBitConvexCertificate.lean',
-               stem / 'ClassicalBitSimplexCertificate.lean', stem / 'ClassicalBitRepairStability.lean',
-               stem / 'ClassicalBitRepair.lean', ROOT / 'lakefile.toml',
-               ROOT / 'lean-toolchain', ROOT / 'lake-manifest.json']
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS, NAMESPACE)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -61,8 +31,7 @@ def main():
         'boundary_nonextension_or_boundary_to_zero_cell_checked': False,
         'Foundation_bounded_machine_realization_checked': False,
         'newness_established': False,
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 

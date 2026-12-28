@@ -1,11 +1,19 @@
-import Foundation.Logic.Polygraph.StructuralCartesianTemplates
+module
 
-/-! Sixteen explicit argument-naturality forms for the eighteen cartesian
+public import Foundation.Logic.Polygraph.StructuralCartesianTemplates
+
+/-!
+# Naturality in the arguments of cartesian wiring
+
+Sixteen explicit argument-naturality forms for the eighteen cartesian
 root equations. Duplicated/erased arguments are represented by two/zero holes.
-No normalizer or arbitrary pair of proof paths occurs in a root diagram. -/
+No normalizer or arbitrary pair of proof paths occurs in a root diagram.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 inductive Variation : Shape Atom → Shape Atom → Shape Atom → Shape Atom → Type where
   | assocFirst {a b c d} (q : Wire b c) (r : Wire c d) : Variation a b a d
@@ -37,7 +45,8 @@ def left : {u v a b : Shape Atom} → Variation u v a b → Template u v a b
   | _, _, _, _, .betaFstLast (c := c) p => .seq (Template.pair (.fixed p) .hole) (.fixed (fst _ c))
   | _, _, _, _, .betaSndFirst (b := b) q => .seq (Template.pair .hole (.fixed q)) (.fixed (snd b _))
   | _, _, _, _, .betaSndLast (c := c) p => .seq (Template.pair (.fixed p) .hole) (.fixed (snd _ c))
-  | _, _, _, _, .eta _ b c => Template.pair (.seq .hole (.fixed (fst b c))) (.seq .hole (.fixed (snd b c)))
+  | _, _, _, _, .eta _ b c => Template.pair (.seq .hole (.fixed (fst b c)))
+    (.seq .hole (.fixed (snd b c)))
   | _, _, _, _, .discard _ b => .seq .hole (.fixed (.discard b))
   | _, _, _, _, .forkFirst q r => .seq .hole (.fixed (fork q r))
   | _, _, _, _, .forkMiddle p r => .seq (.fixed p) (Template.pair .hole (.fixed r))
@@ -59,8 +68,10 @@ def right : {u v a b : Shape Atom} → Variation u v a b → Template u v a b
   | _, _, _, _, .forkFirst q r => Template.pair (.seq .hole (.fixed q)) (.seq .hole (.fixed r))
   | _, _, _, _, .forkMiddle p r => Template.pair (.seq (.fixed p) .hole) (.fixed (.seq p r))
   | _, _, _, _, .forkLast p q => Template.pair (.fixed (.seq p q)) (.seq (.fixed p) .hole)
-  | _, _, _, _, .tensorFirst (a := a) q => Template.pair (.seq (.fixed (fst a _)) .hole) (.fixed (.seq (snd a _) q))
-  | _, _, _, _, .tensorLast (c := c) p => Template.pair (.fixed (.seq (fst _ c) p)) (.seq (.fixed (snd _ c)) .hole)
+  | _, _, _, _, .tensorFirst (a := a) q => Template.pair (.seq (.fixed (fst a _)) .hole)
+    (.fixed (.seq (snd a _) q))
+  | _, _, _, _, .tensorLast (c := c) p => Template.pair (.fixed (.seq (fst _ c) p))
+    (.seq (.fixed (snd _ c)) .hole)
 
 def rootAt {u v a b : Shape Atom} (variation : Variation u v a b) (wire : Wire u v) :
     Root (variation.left.apply wire) (variation.right.apply wire) := by
@@ -101,10 +112,12 @@ def code {u v a b : Shape Atom} (variation : Variation u v a b) : Fin 16 := by
   | tensorFirst => exact 14
   | tensorLast => exact 15
 
-theorem left_holes_le_two {u v a b : Shape Atom} (variation : Variation u v a b) : variation.left.holes ≤ 2 := by
+theorem left_holes_le_two {u v a b : Shape Atom} (variation : Variation u v a b) :
+    variation.left.holes ≤ 2 := by
   cases variation <;> decide_cbv
 
-theorem right_holes_le_two {u v a b : Shape Atom} (variation : Variation u v a b) : variation.right.holes ≤ 2 := by
+theorem right_holes_le_two {u v a b : Shape Atom} (variation : Variation u v a b) :
+    variation.right.holes ≤ 2 := by
   cases variation <;> decide_cbv
 
 end Variation

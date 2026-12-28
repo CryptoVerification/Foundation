@@ -1,6 +1,17 @@
 name = "Foundation"
 version = "0.1.0"
+description = "Categorical logic, probability and security proofs in Lean"
+keywords = ["math", "category-theory", "probability", "cryptography"]
 defaultTargets = ["Foundation"]
+testDriver = "FoundationTest"
+builtinLint = true
+requiresModuleSystem = true
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.style.nativeDecide = true
 
 [[require]]
 name = "mathlib"
@@ -9,3 +20,7 @@ rev = "v4.33.0"
 
 [[lean_lib]]
 name = "Foundation"
+
+[[lean_lib]]
+name = "FoundationTest"
+roots = ["Foundation.All", "Foundation.Examples"]

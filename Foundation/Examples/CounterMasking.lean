@@ -1,4 +1,14 @@
-import Foundation.Crypto.Semantics.Oracle.CounterMasking
+module
+
+public import Foundation.Oracle.CounterMasking
+
+meta import Foundation.Oracle.CounterMasking
+
+/-!
+# Masking with a counter
+-/
+
+@[expose] public section
 
 namespace CryptoOracle.CounterMaskingExamples
 open CounterMasking

@@ -1,5 +1,13 @@
-import Foundation.Notions.PKE.INDCPA.Goal
-import Foundation.Probability.Discrete
+module
+
+public import Foundation.Notions.PKE.INDCPA.Goal
+public import Foundation.Probability.Discrete
+
+/-!
+# The concrete IND-CPA experiment
+-/
+
+@[expose] public section
 
 open Foundation.Probability
 open scoped ENNReal

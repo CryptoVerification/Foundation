@@ -5,7 +5,7 @@
 問い合わせ意味論の `prefixFreeMD_query_indifferentiable` と
 `SecretPrefixMAC.public_constructed_security` を起点に、固定幅の理想サービス、
 幅を実行時に読む二窓口機械、秘密接頭辞 MAC の帰着コンパイラを検証した。
-[最終定理](../Foundation/Constructions/Symmetric/SecretPrefixMACEndToEnd.lean)
+[最終定理](../Foundation/Symmetric/SecretPrefixMAC/EndToEnd.lean)
 `Whole.end_to_end` は元の呼び出し側の実行証拠から、証明が生成するコード、
 その資源上界、実行で測る確率差と安全性を与える。
 

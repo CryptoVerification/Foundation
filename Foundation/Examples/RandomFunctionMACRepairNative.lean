@@ -1,16 +1,25 @@
-import Foundation.Examples.RandomFunctionMACRepairGame
-import Foundation.Examples.RandomFunctionMACNativeBackendSecurity
+module
 
-/-! Observable connection of repaired full game correspondences to the
+public import Foundation.Examples.RandomFunctionMACNativeBackendSecurity
+public import Foundation.Examples.RandomFunctionMACRepairGame
+
+/-!
+# Native observations of a repaired MAC execution
+
+Observable connection of repaired full game correspondences to the
 existing native ideal execution. Time is not part of gameView; this does not
-construct a joint of physical configurations or their elapsed times. -/
+construct a joint of physical configurations or their elapsed times.
+-/
+
+public section
+
 namespace Foundation.Symmetric.RandomFunctionMACRepairNative
 open Foundation.Probability Foundation.Probability.SelectedCouplingGraph
 open CryptoOracle CryptoOracle.Interactive
-open Foundation.Hash.Native CompactMACExecution
+open Foundation.Hash.Native Foundation.Symmetric.RandomFunctionMAC
+open CompactExecution
 open scoped ENNReal
 open RandomFunctionMACPosterior RandomFunctionMACCouplingRepair RandomFunctionMACRepairGame
-set_option backward.isDefEq.respectTransparency false
 
 variable {Vertex Edge State Source : Type} (G : Graph Vertex Edge)
     (oracle : BitOracle State) (callerOracle : BitOracle Source)
@@ -22,8 +31,9 @@ law of the same native caller/backend execution within its existing horizon. -/
 theorem vertex_physical_observation (potential : SigningOutcome → Vertex → Bool) (vertex : Vertex) :
     (games potential).map (fun pair =>
       renderGame (Program.mapState encodeTable (pair.2 vertex))) =
-    (TimedExecution.eval (CompactMACRound.step oracle callerOracle) 2091
-      (.source (NativeCode.frame serverState [] RandomFunctionMACNativeCaller.NativeBackend.emptyMachine)
+    (TimedExecution.eval (CompactRound.step oracle callerOracle) 2091
+      (.source (NativeCode.frame serverState
+          [] RandomFunctionMACNativeCaller.NativeBackend.emptyMachine)
         ⟨callerState, .running {}, []⟩)).map gameView := by
   have law := congrArg (fun p => p.map (renderGame ∘ Program.mapState encodeTable))
     (vertex_game_law G potential vertex)

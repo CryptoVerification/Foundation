@@ -1,14 +1,21 @@
-import Foundation.Crypto.PlanCategory
-import Foundation.Crypto.Proof
+module
 
-/-! Executable morphisms in the existing polygraphic category. -/
+public import Foundation.Crypto.PlanCategory
+public import Foundation.Crypto.Proof
+
+/-!
+# Compilation of proof diagrams
+
+Executable morphisms in the existing polygraphic category.
+-/
+
+@[expose] public section
 
 namespace Crypto
 
 open CategoryTheory
 
 universe a b p
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L}

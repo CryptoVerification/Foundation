@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.GuardedExecution
-import Foundation.Examples.BitMachineExecution
-import Foundation.Examples.MachinePolynomialTime
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.Guarded.Execution
+
+/-!
+# Execution under tape guards
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -39,7 +47,8 @@ example (beforeInput beforeOutput : List (Option Bool)) (final : Configuration)
 
 example (beforeInput beforeOutput : List (Option Bool)) :
     evalConfigWithin (compile randomOutputBit)
-      (encodeConfiguration randomOutputBit.length beforeInput beforeOutput (Configuration.initial []))
+      (encodeConfiguration randomOutputBit.length beforeInput beforeOutput
+        (Configuration.initial []))
       182 = (evalConfigWithin randomOutputBit (Configuration.initial []) 2).map
         (encodeConfiguration randomOutputBit.length beforeInput beforeOutput) :=
   compile_initial_eval randomOutputBit [] (fun _ => 2) randomOutputBit_haltsWithin
@@ -94,7 +103,8 @@ example : (evalConfigWithin (initializedCompile randomOutputBit) (Configuration.
     Configuration.outputBits =
       Foundation.Probability.sampleBit.map (fun bit => [false, true, true, bit]) := by
   change (evalConfigWithin (initializedCompile randomOutputBit) (Configuration.initial [])
-    (31 * ([] : List Bool).length + 42 + preparedTraceBudget (fun _ => 2) ([] : List Bool).length + 1)).map
+    (31 * ([] : List Bool).length + 42 + preparedTraceBudget (fun _ =>
+        2) ([] : List Bool).length + 1)).map
       Configuration.outputBits = _
   rw [initializedCompile_output_eval randomOutputBit [] (fun _ => 2) randomOutputBit_haltsWithin]
   change (((PMF.pure (Configuration.initial [])).bind (stepPMF randomOutputBit)).bind

@@ -1,22 +1,30 @@
-import Foundation.Crypto.Semantics.Oracle.OneUseSourceInterval
-import Foundation.Crypto.Semantics.Oracle.OneUseSourceHalt
+module
 
-/-! A finite caller samples its actual request bit before invoking the common
+public import Foundation.Oracle.OneUse.SourceHalt
+public import Foundation.Oracle.OneUse.SourceInterval
+
+/-!
+# Sampling a request in a finite caller
+
+A finite caller samples its actual request bit before invoking the common
 arbitrary-width handler. Both the random source instruction and physical
-request processing are charged. The private key need not have length one. -/
+request processing are charged. The private key need not have length one.
+-/
+
+@[expose] public section
+
 namespace Foundation.OneUseRandomRequestExamples
 open Foundation.Probability TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}
 
 def code : Code := [.native (.randomBit .output), .call, .native .halt]
 
 def initialMachine (input : List Bool) : Machine.Configuration :=
-  { inputTape := Machine.Tape.ofBits input, outputTape := RequestExport.packetTape [] [] [false] }
+  { inputTape := Machine.Tape.ofBits input, outputTape := Machine.Tape.ofPacket [false] }
 
 def atCall (input : List Bool) (bit : Bool) : Machine.Configuration :=
-  { initialMachine input with pc := 1, outputTape := RequestExport.packetTape [] [] [bit] }
+  { initialMachine input with pc := 1, outputTape := Machine.Tape.ofPacket [bit] }
 
 def frame (input : List Bool) (state : State) (trace : List (List Bool × List Bool)) (bit : Bool) :
     Configuration State := ⟨state, .running (atCall input bit), trace⟩
@@ -37,12 +45,12 @@ theorem source_distribution :
   simp [runToBoundary, OneUseSourceInterval.boundary, initialMachine, code,
     Reification.timedStep, Reification.terminal, Reification.perform, Reification.action,
     transition, Machine.Instruction.next, Machine.Configuration.updateTape,
-    Machine.Configuration.advance, RequestExport.packetTape, Machine.Tape.write,
+    Machine.Configuration.advance, Machine.Tape.ofPacket, Machine.Tape.ofCells, Machine.Tape.write,
     PMF.pure_map, PMF.map_bind]
   rw [PMF.map]
   congr 1
   funext bit
-  cases bit <;> simp [frame, atCall, initialMachine, RequestExport.packetTape]
+  cases bit <;> simp [frame, atCall, initialMachine, Machine.Tape.ofPacket, Machine.Tape.ofCells]
 
 /-- Recovering the entire frame from the sampled bit is proved only on the
 supported exits. No tape or private state is erased by this observation. -/
@@ -69,7 +77,7 @@ theorem sample_semantics :
       | _ => false) ∘ frame input state trace = id := by
     funext bit
     cases bit <;> rfl
-  rw [he, PMF.map_id]
+  erw [he, PMF.map_id]
 
 noncomputable def handler (bit : Bool) :=
   OneUseXorRequest.invocation code oracle (atCall input bit) state trace key [bit] keyTail []
@@ -103,12 +111,14 @@ theorem experiment_semantics :
   simp only [Procedure.dispatch, handler, OneUseXorRequest.semantics, PMF.pure_map]
 
 def returnedMachine (bit : Bool) : Machine.Configuration :=
-  { (atCall input bit).advance with outputTape := ResponseLoading.loaded (OneUseXorRequest.reply spent key [bit]) }
+  { (atCall input bit).advance with
+    outputTape := Machine.Tape.ofPacket (OneUseXorRequest.reply spent key [bit]) }
 
 noncomputable def finish (bit : Bool) :=
   OneUseSourceHalt.halt Machine.OneTimePad.Prepared.listProcedure.code code oracle
     (OneUseXorRequest.used spent key [bit]) (Machine.PairPreparation.operand [] key keyTail)
-    (returnedMachine spent key input bit) state (([bit], OneUseXorRequest.reply spent key [bit]) :: trace)
+    (returnedMachine spent key input bit) state (([bit],
+        OneUseXorRequest.reply spent key [bit]) :: trace)
     (by rfl) (by rfl)
 
 theorem experiment_exit (bit : Bool) (output : OneUseSource.Control State) :
@@ -163,7 +173,8 @@ theorem complete_semantics :
 validation/delivery, and real caller halt. Key width and initial use status
 are unrestricted. No fuel-exhausted state is identified with a final state. -/
 theorem run (horizon : Nat) (hBudget : 2 + (33 * (key.length + 1) + 33) ≤ horizon) :
-    TimedExecution.eval (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code code oracle)
+    TimedExecution.eval (OneUseSource.step
+      Machine.OneTimePad.Prepared.listProcedure.code code oracle)
       horizon (.source spent (Machine.PairPreparation.operand [] key keyTail)
         ⟨state, .running (initialMachine input), trace⟩) =
       sampleBit.map (halted spent key keyTail input state trace) := by
@@ -174,7 +185,8 @@ theorem run (horizon : Nat) (hBudget : 2 + (33 * (key.length + 1) + 33) ≤ hori
       subst output
       exact OneUseSourceHalt.absorbing Machine.OneTimePad.Prepared.listProcedure.code code oracle
         (OneUseXorRequest.used spent key [bit]) (Machine.PairPreparation.operand [] key keyTail)
-        (returnedMachine spent key input bit) state (([bit], OneUseXorRequest.reply spent key [bit]) :: trace))
+        (returnedMachine spent key input bit) state (([bit],
+            OneUseXorRequest.reply spent key [bit]) :: trace))
     horizon (by rw [complete_budget]; exact hBudget)
   rw [complete_semantics, PMF.map_comp] at h
   exact h
@@ -204,7 +216,8 @@ by
   have hExtent := ResourceGrowth.prefix_bound
     (OneUseSource.step Machine.OneTimePad.Prepared.listProcedure.code code oracle)
     (ControllerExtent.sourceExtent stateSize) (stateIncrement + responseCap + 2)
-    (ControllerExtent.source_step stateSize Machine.OneTimePad.Prepared.listProcedure.code code oracle
+    (ControllerExtent.source_step stateSize
+      Machine.OneTimePad.Prepared.listProcedure.code code oracle
       stateIncrement responseCap hOracle) (2 + (33 * (key.length + 1) + 33)) elapsed hElapsed
     (.source spent (Machine.PairPreparation.operand [] key keyTail)
       ⟨state, .running (initialMachine input), trace⟩) target h

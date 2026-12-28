@@ -1,18 +1,28 @@
-import Foundation.Examples.MixedCircuitFusionHigher
+module
 
-/-! Project every new higher cell back to the old presentation while retaining
+public import Foundation.Examples.MixedCircuitFusionHigher
+
+/-!
+# Projecting higher cells of the extended fusion system
+
+Project every new higher cell back to the old presentation while retaining
 its exact declared guard footprint. This proves relative conservativity, not
-global coherence or finite completeness of either presentation. -/
+global coherence or finite completeness of either presentation.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.Structural.Fusion
 open Foundation.Logic.Polygraph
-set_option backward.isDefEq.respectTransparency false
 
 structure OldExactCell {a b} {p q : Circuit signature a b}
-    (first second : RewriteTrack (relators := @Structural.rules true) p q) (footprint : Finset Nat) where
+    (first second : RewriteTrack (relators := @Structural.rules true) p q)
+      (footprint : Finset Nat) where
   cell : MixedCell first second
   support_eq : PresentedCell.support cell = footprint
 
-def projectRoot {a b} {p q : Circuit signature a b} {first second : RewriteTrack (relators := rules) p q}
+def projectRoot {a b} {p q : Circuit signature a b} {first second : RewriteTrack
+    (relators := rules) p q}
     (generator : Generator first second) :
     OldExactCell (expandTrack first) (expandTrack second) (baseBasis.requirements generator) := by
   cases generator with
@@ -22,17 +32,20 @@ def projectRoot {a b} {p q : Circuit signature a b} {first second : RewriteTrack
   | definition p q tail =>
       simp only [expand_embedTrack]
       refine ⟨.refl _, ?_⟩
-      simp only [PresentedCell.support, baseBasis, expandTrack, expandStep_support, suffixStep_support]
+      simp only [PresentedCell.support, baseBasis, expandTrack,
+        expandStep_support, suffixStep_support]
 
 def projectGenerator : {a b : Port signature} → {p q : Circuit signature a b} →
-    {first second : RewriteTrack (relators := rules) p q} → (generator : ContextualGenerator baseBasis first second) →
+    {first second : RewriteTrack (relators := rules) p q} →
+      (generator : ContextualGenerator baseBasis first second) →
     OldExactCell (expandTrack first) (expandTrack second) generator.support
   | _, _, _, _, _, _, .root generator => projectRoot generator
   | _, _, _, _, _, _, .placed place child => by
       simp only [expandTrack_placement]
       let projected := projectGenerator child
       refine ⟨projected.cell.whisker place, ?_⟩
-      simp only [PresentedCell.whisker_support, projected.support_eq, ContextualGenerator.support]
+      erw [PresentedCell.whisker_support, projected.support_eq]
+      rfl
 
 def projectCell {a b : Port signature} : {p q : Circuit signature a b} →
     {first second : RewriteTrack (relators := rules) p q} → (cell : Cell first second) →
@@ -45,16 +58,19 @@ def projectCell {a b : Port signature} : {p q : Circuit signature a b} →
   | _, _, _, _, .trans first second =>
       let one := projectCell first
       let two := projectCell second
-      ⟨one.cell.trans two.cell, by simp only [PresentedCell.support, one.support_eq, two.support_eq]⟩
+      ⟨one.cell.trans two.cell, by simp only [PresentedCell.support,
+          one.support_eq, two.support_eq]⟩
   | _, _, _, _, .comp first second =>
       let one := projectCell first
       let two := projectCell second
-      ⟨.comp one.cell two.cell, by simp only [PresentedCell.support, one.support_eq, two.support_eq]⟩
+      ⟨.comp one.cell two.cell, by simp only [PresentedCell.support,
+          one.support_eq, two.support_eq]⟩
   | _, _, _, _, .inverse child =>
       let one := projectCell child
       ⟨.inverse one.cell, one.support_eq⟩
   | _, _, _, _, .assoc p q r =>
-      ⟨.assoc (expandTrack p) (expandTrack q) (expandTrack r), by simp only [PresentedCell.support, expandTrack_support]⟩
+      ⟨.assoc (expandTrack p) (expandTrack q) (expandTrack r), by simp only [PresentedCell.support,
+          expandTrack_support]⟩
   | _, _, _, _, .leftUnit p => ⟨.leftUnit (expandTrack p), expandTrack_support p⟩
   | _, _, _, _, .rightUnit p => ⟨.rightUnit (expandTrack p), expandTrack_support p⟩
   | _, _, _, _, .leftInv p => ⟨.leftInv (expandTrack p), expandTrack_support p⟩
@@ -62,6 +78,7 @@ def projectCell {a b : Port signature} : {p q : Circuit signature a b} →
 
 theorem projectCell_support {a b} {p q : Circuit signature a b}
     {first second : RewriteTrack (relators := rules) p q} (cell : Cell first second) :
-    PresentedCell.support (projectCell cell).cell = PresentedCell.support cell := (projectCell cell).support_eq
+    PresentedCell.support (projectCell cell).cell = PresentedCell.support cell :=
+      (projectCell cell).support_eq
 
 end CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.Structural.Fusion

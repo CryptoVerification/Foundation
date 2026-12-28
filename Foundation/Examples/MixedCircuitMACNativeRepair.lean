@@ -1,10 +1,19 @@
-import Foundation.Examples.MixedCircuitMACNativeContinuation
-import Foundation.Examples.MixedCircuitUnifiedAssociationContracts
+module
 
-/-! Connect an explicitly supplied comparison in ANY higher basis of the
+public import Foundation.Examples.MixedCircuitMACNativeContinuation
+public import Foundation.Examples.MixedCircuitUnifiedAssociationContracts
+
+/-!
+# Connecting diagram repair to a native MAC execution
+
+Connect an explicitly supplied comparison in ANY higher basis of the
 actual unified MAC rules to both concrete native implementations. Repair is
 inside the updated analysis model; the real physical prefix changes code.
-No completeness, native compilation of analysis boxes, or total-cost claim. -/
+No completeness, native compilation of analysis boxes, or total-cost claim.
+-/
+
+public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.NativeContinuation
 open Foundation.Probability
 open Foundation.Symmetric
@@ -13,7 +22,6 @@ open Foundation.Logic.Polygraph.ScheduleCertificate
 open CryptoOracle CryptoOracle.Interactive
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
-set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 
 /-- Exact footprint repair plus actual emitted-code replacement, keeping the
@@ -24,8 +32,10 @@ theorem repaired_refinement {State : Type} {old : Nat → Prop} (orders : Nat �
     (cell : PresentedCell basis first second) (changed : Finset Nat)
     (cached : Holds old (PresentedCell.support cell))
     (unchanged : ∀ label ∉ changed, old label → MACNormalization.condition orders label)
-    (rechecked : Holds (MACNormalization.condition orders) (fresh (PresentedCell.support cell) changed))
-    (world : Oracle (Fin 8) (Fin 256) State) (input : CryptoOracle.Outcome (Fin 8) (Fin 256) Bool State → Bundle (family orders) n) :
+    (rechecked : Holds (MACNormalization.condition orders)
+      (fresh (PresentedCell.support cell) changed))
+    (world : Oracle (Fin 8) (Fin 256) State) (input : CryptoOracle.Outcome (Fin 8)
+      (Fin 256) Bool State → Bundle (family orders) n) :
     ∃ leftValid : Holds (MACNormalization.condition orders) left.needs,
     ∃ rightValid : Holds (MACNormalization.condition orders) right.needs,
       ∀ state trace,
@@ -44,20 +54,25 @@ theorem repaired_refinement {State : Type} {old : Nat → Prop} (orders : Nat �
 
 /-- The original correlated history, including initial oracle state and
 transcript, is preserved while the native code and the proof diagram change. -/
-theorem repaired_refinement_joint {State Context : Type} {old : Nat → Prop} (orders : Nat → Schedule 8)
+theorem repaired_refinement_joint {State Context : Type} {old : Nat → Prop}
+    (orders : Nat → Schedule 8)
     {basis : HigherBasis StatefulWiring.UnionRules} {n m} {left right : Circuit signature n m}
     {first second : RewriteTrack (relators := StatefulWiring.UnionRules) left right}
     (cell : PresentedCell basis first second) (changed : Finset Nat)
     (cached : Holds old (PresentedCell.support cell))
     (unchanged : ∀ label ∉ changed, old label → MACNormalization.condition orders label)
-    (rechecked : Holds (MACNormalization.condition orders) (fresh (PresentedCell.support cell) changed))
-    (world : Oracle (Fin 8) (Fin 256) State) (input : CryptoOracle.Outcome (Fin 8) (Fin 256) Bool State → Bundle (family orders) n)
+    (rechecked : Holds (MACNormalization.condition orders)
+      (fresh (PresentedCell.support cell) changed))
+    (world : Oracle (Fin 8) (Fin 256) State) (input : CryptoOracle.Outcome (Fin 8)
+      (Fin 256) Bool State → Bundle (family orders) n)
     (law : PMF (Context × (State × List (List Bool × List Bool)))) :
     ∃ leftValid : Holds (MACNormalization.condition orders) left.needs,
     ∃ rightValid : Holds (MACNormalization.condition orders) right.needs,
       law.bind (fun past => (run .original orders left leftValid world past.2.1 past.2.2 input).map
-        (fun result => (past, Stateful.stateMap RandomFunctionMACNativeOptimized.relocate result))) =
-      law.bind (fun past => (run .optimized orders right rightValid world past.2.1 past.2.2 input).map
+        (fun result => (past,
+              Stateful.stateMap RandomFunctionMACNativeOptimized.relocate result))) =
+      law.bind (fun past =>
+        (run .optimized orders right rightValid world past.2.1 past.2.2 input).map
         (fun result => (past, result))) := by
   obtain ⟨leftValid, rightValid, equal⟩ :=
     repaired_refinement orders cell changed cached unchanged rechecked world input

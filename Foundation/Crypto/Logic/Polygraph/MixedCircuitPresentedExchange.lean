@@ -1,14 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitContextualHigher
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathExchange
+module
 
-/-! A supplied contextual higher presentation need only realize the actual
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitContextualHigher
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitPathExchange
+
+/-!
+# Exchange in a contextual higher presentation
+
+A supplied contextual higher presentation need only realize the actual
 single separated-exchange generators. All whole-track exchanges are derived;
-an arbitrary comparison of parallel paths is never an input generator. -/
+an arbitrary comparison of parallel paths is never an input generator.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.PresentedExchange
 open Foundation.Logic.Polygraph
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 structure Data (presentation : HigherBasis relators) where
   single : {a b : Port signature} → {p q : Circuit signature a b} →
@@ -38,6 +46,7 @@ def Data.lift (data : Data presentation) {a b : Port signature} : {p q : Circuit
 theorem Data.lift_support (data : Data presentation) {a b} {p q : Circuit signature a b}
     {first second : RewriteTrack (relators := relators) p q} (cell : Homotopy first second) :
     PresentedCell.support (data.lift cell) = Homotopy.support cell := by
-  induction cell <;> simp_all only [Data.lift, PresentedCell.support, Homotopy.support, data.single_support]
+  induction cell <;> simp_all only [Data.lift, PresentedCell.support,
+    Homotopy.support, data.single_support]
 
 end CryptoLogic.Polygraph.MixedCircuit.PresentedExchange

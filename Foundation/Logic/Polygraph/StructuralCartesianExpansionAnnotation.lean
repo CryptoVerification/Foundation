@@ -1,21 +1,32 @@
-import Foundation.Logic.Polygraph.StructuralCartesianExpansionCritical
+module
 
-/-! Exact preservation constraints within the constant-output eighteen-root
+public import Foundation.Logic.Polygraph.StructuralCartesianExpansionCritical
+
+/-!
+# Annotation constraints for expansion
+
+Exact preservation constraints within the constant-output eighteen-root
 integer annotation class for the 31-form extension. This is neither higher
-coherence nor classification of all countermodels. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.Annotation
+coherence nor classification of all countermodels.
+-/
+
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ExpansionCritical.Annotation
 open CoherenceInvariant
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 attribute [local instance] CoherenceInvariant.weightGroup
 
 theorem constant_add (x y : Int) (a : Shape Atom) :
-    RootAnnotation.constant (x + y) a = RootAnnotation.constant x a + RootAnnotation.constant y a := by
+    RootAnnotation.constant (x + y) a = RootAnnotation.constant x a +
+      RootAnnotation.constant y a := by
   induction a with
   | atom | unit => rfl
   | pair a b one two => exact congrArg₂ Prod.mk one two
 
-structure Admissible (coeff : Fin 18 → Int) : Prop extends toDistribution : DistributionCritical.Annotation.Admissible coeff where
+structure Admissible (coeff : Fin 18 → Int) : Prop extends toDistribution :
+    DistributionCritical.Annotation.Admissible coeff where
   tensor : coeff 8 + coeff 9 + coeff 3 + coeff 1 = 0
   leftUnit : coeff 13 = coeff 9
   rightUnit : coeff 14 = coeff 9
@@ -59,20 +70,26 @@ theorem generator_weight (valid : Admissible coeff) {a b : Shape Atom} {p q : Wi
 
 def Preserves (coeff : Fin 18 → Int) : Prop :=
   ∀ {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q},
-    ExpansionCritical.Generator first second → RootAnnotation.trackWeight coeff first = RootAnnotation.trackWeight coeff second
+    ExpansionCritical.Generator first second → RootAnnotation.trackWeight coeff first =
+      RootAnnotation.trackWeight coeff second
 
-theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) : Admissible coeff := by
+theorem admissible_of_preserves (name : Atom) (preserves : Preserves (Atom := Atom) coeff) :
+    Admissible coeff := by
   have old := DistributionCritical.Annotation.admissible_of_preserves name
     (fun generator => preserves (.existing generator))
   have tensor := (TensorProjectionPeak.fst_annotation_iff name coeff).mp
     (preserves (.fst (Wire.identity (.atom name)) (Wire.identity (.atom name))))
-  have left := (ExpansionUnitPeak.left_scalar_iff name coeff).mp (preserves (.leftUnit (.atom name)))
-  have right := (ExpansionUnitPeak.right_scalar_iff name coeff).mp (preserves (.rightUnit (.atom name)))
+  have left := (ExpansionUnitPeak.left_scalar_iff name coeff).mp
+    (preserves (.leftUnit (.atom name)))
+  have right := (ExpansionUnitPeak.right_scalar_iff name coeff).mp
+    (preserves (.rightUnit (.atom name)))
   exact ⟨old, tensor, by simpa only [old.assoc, zero_add] using left,
     by simpa only [old.assoc, zero_add] using right⟩
 
-theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔ Preserves (Atom := Atom) coeff :=
-  ⟨fun valid _ _ _ _ _ _ generator => generator_weight valid generator, admissible_of_preserves name⟩
+theorem admissible_iff_preserves (name : Atom) : Admissible coeff ↔
+    Preserves (Atom := Atom) coeff :=
+  ⟨fun valid _ _ _ _ _ _ generator => generator_weight valid generator,
+    admissible_of_preserves name⟩
 
 theorem homotopy_weight (valid : Admissible coeff) {a b : Shape Atom} {p q : Wire a b}
     {first second : ProofTrack p q} (cell : ExpansionCritical.Cell first second) :
@@ -96,7 +113,8 @@ theorem rightUnitCoeff_admissible : DistributionCritical.Annotation.Admissible r
   ⟨⟨rfl, rfl, rfl, rfl⟩, rfl⟩
 
 theorem rightUnit_missing_before (name : Atom) : ¬ Nonempty (DistributionCritical.Cell
-    (ExpansionUnitPeak.rightExpanded (.atom name)) (ExpansionUnitPeak.rightCopied (.atom name))) := by
+    (ExpansionUnitPeak.rightExpanded (.atom name)) (ExpansionUnitPeak.rightCopied
+        (.atom name))) := by
   rintro ⟨cell⟩
   have scalar := (ExpansionUnitPeak.right_scalar_iff name rightUnitCoeff).mp
     (DistributionCritical.Annotation.homotopy_weight rightUnitCoeff_admissible cell)
@@ -104,10 +122,13 @@ theorem rightUnit_missing_before (name : Atom) : ¬ Nonempty (DistributionCritic
   omega
 
 theorem strict_extension (name : Atom) :
-    Nonempty (ExpansionCritical.Cell (TensorProjectionPeak.fstExpanded (Wire.identity (.atom name)) (Wire.identity (.atom name)))
+    Nonempty (ExpansionCritical.Cell (TensorProjectionPeak.fstExpanded (Wire.identity (.atom name))
+        (Wire.identity (.atom name)))
       (TensorProjectionPeak.fstDirect (Wire.identity (.atom name)) (Wire.identity (.atom name)))) ∧
-    ¬ Nonempty (DistributionCritical.Cell (TensorProjectionPeak.fstExpanded (Wire.identity (.atom name)) (Wire.identity (.atom name)))
+    ¬ Nonempty (DistributionCritical.Cell (TensorProjectionPeak.fstExpanded
+        (Wire.identity (.atom name)) (Wire.identity (.atom name)))
       (TensorProjectionPeak.fstDirect (Wire.identity (.atom name)) (Wire.identity (.atom name)))) :=
   ⟨⟨fstCell _ _⟩, TensorProjectionPeak.fst_missing name⟩
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical.Annotation
+end ExpansionCritical.Annotation
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

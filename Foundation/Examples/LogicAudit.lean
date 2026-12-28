@@ -1,9 +1,18 @@
-import Foundation.Crypto.Bounds
+module
 
-/-! Independent checks of the calculus's logical contracts. These proofs use
+public import Foundation.Crypto.Bounds
+
+/-!
+# Independent checks of the logical calculus
+
+Independent checks of the calculus's logical contracts. These proofs use
 only the public constructors and model interface, not the reconstruction proof.
 Completeness here quantifies over all rule-preserving proposition models; it
-is not completeness for cryptographic truth in one intended model. -/
+is not completeness for cryptographic truth in one intended model.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Audit
 
 universe j r
@@ -50,7 +59,6 @@ namespace Crypto.Audit
 open CryptoLogic
 
 universe a b p
-set_option backward.isDefEq.respectTransparency false
 
 /-- The current cryptographic instance contains no unconditional security
 axiom. Its unary and binary rules cannot prove anything from an empty context. -/

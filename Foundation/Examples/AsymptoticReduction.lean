@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Security.Reduction
-import Foundation.Examples.Relations
-import Foundation.Examples.PKE.Relation
-import Foundation.Examples.Signature.Relation
-import Foundation.Examples.ElGamal.Relation
+module
+
+public import Foundation.Crypto.Semantics.Security.Reduction
+public import Foundation.Examples.ElGamal.Relation
+public import Foundation.Examples.PKE.Relation
+public import Foundation.Examples.Relations
+public import Foundation.Examples.Signature.Relation
+
+/-!
+# Asymptotic security under a reduction
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.AsymptoticReduction
 
@@ -98,17 +106,17 @@ theorem eufOfStrongEuf
 
 theorem elGamalOfDDH
     (hDDH : SecureOnWithin
-      (DDH Id Foundation.Constructions.ElGamal.Relations.Sddh)
+      (DDH Id Foundation.Examples.ElGamal.Relations.Sddh)
       (AdversaryClass.all _)
-      (Foundation.Constructions.ElGamal.Relations.R.mapFamily
-        Foundation.Constructions.ElGamal.Relations.Ifam)) :
+      (Foundation.Examples.ElGamal.Relations.R.mapFamily
+        Foundation.Examples.ElGamal.Relations.Ifam)) :
     SecureOnWithin
-      (ElGamalINDCPA Id Foundation.Constructions.ElGamal.Relations.Sind)
+      (ElGamalINDCPA Id Foundation.Examples.ElGamal.Relations.Sind)
       (AdversaryClass.all _)
-      Foundation.Constructions.ElGamal.Relations.Ifam := by
-  let R := Foundation.Constructions.ElGamal.Relations.R
+      Foundation.Examples.ElGamal.Relations.Ifam := by
+  let R := Foundation.Examples.ElGamal.Relations.R
   exact R.secureOnWithin (AdversaryClass.all _) (AdversaryClass.all _)
-    Foundation.Constructions.ElGamal.Relations.Ifam
+    Foundation.Examples.ElGamal.Relations.Ifam
     (R.preservesAdmissibility_allTarget (AdversaryClass.all _))
     AdvantageBound.id_preservesNegligible hDDH
 

@@ -1,11 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherence
+module
 
-/-! The composed conditional kernel itself, rather than an unrelated endpoint
-coupling, witnesses the accumulated event-disagreement bound. -/
+public import Foundation.Crypto.Logic.Polygraph.GameCoherence
+
+/-!
+# Conditional kernels as couplings of game endpoints
+
+The composed conditional kernel itself, rather than an unrelated endpoint
+coupling, witnesses the accumulated event-disagreement bound.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 open Foundation.Probability
 universe u
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 def mismatch (a b : Observed.{u}) (pair : a.Outcome × b.Outcome) : Prop :=
@@ -45,7 +53,7 @@ theorem triple_right {a b c : Observed.{u}} (p : Path a b) (q : Path b c) :
 
 theorem triple_endpoints {a b c : Observed.{u}} (p : Path a b) (q : Path b c) :
     (triple p q).map (fun t => (t.1, t.2.2)) = (p.seq q).joint := by
-  simp only [triple, joint, kernel, PMF.map_bind, PMF.map_comp, Function.comp_def]
+  simp only [triple, joint, Kernel.joint, kernel, PMF.map_bind, PMF.map_comp, Function.comp_def]
 
 /-- The original input and final state, coupled by the actual composed
 transition kernel, disagree about success with probability at most the loss. -/
@@ -54,7 +62,7 @@ theorem mismatch_bound {a b : Observed.{u}} (path : Path a b) :
   induction path with
   | identity game =>
       have empty : eventProb (Path.identity game).joint (mismatch game game) = 0 := by
-        simp only [joint, kernel, PMF.pure_map]
+        simp only [joint, Kernel.joint, kernel, PMF.pure_map]
         change eventProb (game.program.eval.map (fun x => (x, x))) _ = 0
         rw [eventProb_map]
         simp [mismatch, eventProb]

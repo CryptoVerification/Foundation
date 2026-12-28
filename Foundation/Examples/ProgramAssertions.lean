@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Machine.SubroutineAssertions
-import Foundation.Crypto.Semantics.Machine.ControlClosure
+module
 
-/-! An invariant for a nonterminating random native loop, with arbitrary
+public import Foundation.Machine.ControlClosure
+public import Foundation.Machine.SubroutineAssertions
+
+/-!
+# An invariant of a nonterminating randomized program
+
+An invariant for a nonterminating random native loop, with arbitrary
 inherited tapes. At its jump address the output head must contain a bit.
-No coin branch, source width, or prefix length is singled out. -/
+No coin branch, source width, or prefix length is singled out.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ProgramAssertions
 open Machine Foundation.Probability
 
@@ -60,10 +69,12 @@ theorem embedded_input (saved output : Tape) (pre suffix : Machine.Program) (ret
     target.inputTape = saved := by
   apply (verified saved).subroutine_tapes pre suffix returnPc hLayout
     (Program.controlClosed_step (by decide)) (fun input _ => input = saved) _
-    (initial saved output) (by change 0 < 2; decide) rfl (initial_valid saved output) elapsed target hTarget
+    (initial saved output) (by change 0 < 2; decide) rfl (initial_valid saved output)
+      elapsed target hTarget
   intro sourceState h
   cases hh : sourceState.halted with
-  | false => exact (show (assertions saved).active sourceState.pc sourceState.inputTape sourceState.outputTape from
+  | false => exact (show (assertions saved).active sourceState.pc sourceState.inputTape
+    sourceState.outputTape from
       (by simpa only [Program.Assertions.Holds, hh, Bool.false_eq_true, ↓reduceIte] using h)).1
   | true => simp [Program.Assertions.Holds, hh, assertions] at h
 

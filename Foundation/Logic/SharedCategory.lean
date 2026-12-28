@@ -1,17 +1,24 @@
-import Foundation.Logic.SharedInferenceDerivation
-import Foundation.Logic.Representation
+module
 
-/-! Closed proof diagrams and certificates with backward references.
+public import Foundation.Logic.Representation
+public import Foundation.Logic.SharedInferenceDerivation
+
+/-!
+# Closed proof diagrams with shared subproofs
+
+Closed proof diagrams and certificates with backward references.
 
 The cache invariant pairs each row with a typed subderivation. This
 distinguishes two uses of one row from two distinct derivations of the
-same claim. The existing checker and producers are used unchanged. -/
+same claim. The existing checker and producers are used unchanged.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic.SharedInference
 
 open CategoryTheory
 universe j r u v
-set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}} {A : T.Judgment}
 
@@ -323,7 +330,8 @@ def Tree.fold {R : Type r} {α : Type u} (op : R → List α → α) : Tree R �
   | .node r children => op r (children.map (Tree.fold op))
 
 theorem fold_closedTree {α : Type u} (op : T.Rule → List α → α)
-    (d : Derivation T (Context.empty T) A) (e : (operationModel (T := T) op).Env (Context.empty T)) :
+    (d : Derivation T (Context.empty T) A) (e : (operationModel (T :=
+          T) op).Env (Context.empty T)) :
     (closedTree d).fold op = d.eval (operationModel op) e := by
   induction d with
   | hypothesis i => exact Fin.elim0 i
@@ -459,10 +467,13 @@ theorem different_sizes :
 
 theorem producers :
     compile (T := theory) (.node true [.node false [], .node false []]) = some shared.data ∧
-    compileUnshared (T := theory) (.node true [.node false [], .node false []]) = some separate.data :=
-  by
-    simp only [compile, compileUnshared, Tree.nodeCount, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    exact ⟨rfl, rfl⟩
+    compileUnshared (T := theory) (.node true [.node false [], .node false []]) =
+      some separate.data := by
+  have count (f g : theory.Rule) : (Tree.node f [.node g [], .node g []]).nodeCount = 3 := by
+    simp [Tree.nodeCount]
+  unfold compile compileUnshared
+  erw [count true false]
+  exact ⟨rfl, rfl⟩
 
 end Repeated
 

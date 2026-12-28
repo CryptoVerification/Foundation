@@ -1,11 +1,20 @@
-import Foundation.Crypto.Logic.Polygraph.NativeCouplingRepair
-import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
-import Foundation.Crypto.Semantics.Machine.NativeRecoverableCouplingExecution
+module
 
-/-! The bounded native sampler/recovery caller realizes the repaired finite
+public import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
+public import Foundation.Crypto.Logic.Polygraph.NativeCouplingRepair
+public import Foundation.Machine.Native.RecoverableCouplingExecution
+
+/-!
+# A bounded native sampler for coupling and recovery
+
+The bounded native sampler/recovery caller realizes the repaired finite
 key kernel. Canonical state reconstruction is a semantic view; a native
 adapter from full reference configurations to the two-bit request is not
-provided here. Logical continuations receive no free native runtime. -/
+provided here. Logical continuations receive no free native runtime.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativeCouplingSampler
 open Foundation.Probability
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
@@ -15,11 +24,14 @@ def pick (result : Option (Fin 5 × Bool) × Option Bool) : Fin 5 := (result.1.m
 
 def nativeLaw (bit ciphertext : Bool) : PMF (Fin 5) :=
   (Machine.evalConfigWithin Machine.NativeRecoverableCouplingExecution.code
-    (Machine.Configuration.initial (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext)) 111).map
+    (Machine.Configuration.initial (Machine.NativeRecoverableKeySampler.rawInput
+        bit ciphertext)) 111).map
       (pick ∘ Machine.NativeRecoverableCouplingExecution.observe)
 
-theorem native_law (bit ciphertext : Bool) : nativeLaw bit ciphertext = Recoverable.forward bit := by
-  have h := congrArg (fun law => law.map pick) (Machine.NativeRecoverableCouplingExecution.initial_law bit ciphertext)
+theorem native_law (bit ciphertext : Bool) : nativeLaw bit ciphertext =
+    Recoverable.forward bit := by
+  have h := congrArg (fun law => law.map pick)
+    (Machine.NativeRecoverableCouplingExecution.initial_law bit ciphertext)
   rw [PMF.map_comp, PMF.map_comp] at h
   change nativeLaw bit ciphertext = (Recoverable.forward bit).map id at h
   simpa only [PMF.map_id] using h
@@ -30,10 +42,13 @@ def referenceProgram (bit : Bool) : Program (Fin 5) := .sample (Recoverable.forw
 theorem native_realization (bit ciphertext : Bool) :
     (nativeProgram bit ciphertext).eval =
       (Machine.evalConfigWithin Machine.NativeRecoverableCouplingExecution.bounded.program
-        (Machine.Configuration.initial (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext))
-        (Machine.NativeRecoverableCouplingExecution.bounded.budget 2)).map (pick ∘ Machine.NativeRecoverableCouplingExecution.observe) := rfl
+        (Machine.Configuration.initial
+          (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext))
+        (Machine.NativeRecoverableCouplingExecution.bounded.budget 2)).map (pick ∘
+          Machine.NativeRecoverableCouplingExecution.observe) := rfl
 
-def reification (bit ciphertext : Bool) : ExactStep (nativeProgram bit ciphertext) (referenceProgram bit) :=
+def reification (bit ciphertext : Bool) : ExactStep (nativeProgram bit ciphertext)
+    (referenceProgram bit) :=
   .distribution (native_law bit ciphertext)
 
 def contextPath {A : Type} (bit ciphertext : Bool) (next : Fin 5 → Program A) :
@@ -53,7 +68,8 @@ theorem native_recovers (message bit : Bool) :
   exact Recoverable.recovers bit
 
 theorem native_target_marginal (message : Bool) :
-    (Recoverable.sourceLaw.bind (nativeForward message)).map (NativeRecoverable.targetView message) =
+    (Recoverable.sourceLaw.bind (nativeForward message)).map
+      (NativeRecoverable.targetView message) =
       NativeState.nativeLaw (sharpTableChain 2) message := by
   rw [nativeForward_eq]
   exact NativeRecoverable.target_native_law message
@@ -61,23 +77,29 @@ theorem native_target_marginal (message : Bool) :
 
 def nativeResultLaw (bit ciphertext : Bool) : PMF (Option (Fin 5 × Bool)) :=
   (Machine.evalConfigWithin Machine.NativeRecoverableCouplingExecution.code
-    (Machine.Configuration.initial (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext)) 111).map
+    (Machine.Configuration.initial (Machine.NativeRecoverableKeySampler.rawInput
+        bit ciphertext)) 111).map
       Machine.NativeRecoverableCouplingExecution.keyCiphertext
 
 theorem native_result_law (bit ciphertext : Bool) :
-    nativeResultLaw bit ciphertext = (Recoverable.forward bit).map (fun key => some (key,ciphertext)) := by
-  have h := congrArg (fun law => law.map Prod.fst) (Machine.NativeRecoverableCouplingExecution.initial_law bit ciphertext)
+    nativeResultLaw bit ciphertext = (Recoverable.forward bit).map (fun key =>
+      some (key, ciphertext)) := by
+  have h := congrArg (fun law => law.map Prod.fst)
+    (Machine.NativeRecoverableCouplingExecution.initial_law bit ciphertext)
   rw [PMF.map_comp, PMF.map_comp] at h
   exact h
 
 theorem native_result_target (message : Bool) :
-    (Recoverable.sourceLaw.bind fun bit => nativeResultLaw bit (Recoverable.sourceResult message bit).2) =
+    (Recoverable.sourceLaw.bind fun bit =>
+      nativeResultLaw bit (Recoverable.sourceResult message bit).2) =
       (Roundtrip.q message).map some := by
   have row (bit : Bool) : nativeResultLaw bit (Recoverable.sourceResult message bit).2 =
       (Recoverable.forward bit).map (fun key => some (Recoverable.targetResult message key)) := by
     rw [native_result_law]
-    change (Recoverable.forward bit).bind (fun key => PMF.pure (some (key,(Recoverable.sourceResult message bit).2))) =
-      (Recoverable.forward bit).bind (fun key => PMF.pure (some (Recoverable.targetResult message key)))
+    change (Recoverable.forward bit).bind (fun key =>
+      PMF.pure (some (key, (Recoverable.sourceResult message bit).2))) =
+      (Recoverable.forward bit).bind (fun key =>
+        PMF.pure (some (Recoverable.targetResult message key)))
     apply bind_congr_of_support
     intro key supported
     have parent := Recoverable.parent_supported bit key supported
@@ -89,11 +111,13 @@ theorem native_result_target (message : Bool) :
   exact h
 
 theorem output_finish (bit ciphertext : Bool) (inputSuffix : Machine.Tape) (coins : Fin 7 → Bool) :
-    (Machine.NativeRecoverableCouplingExecution.finish bit ciphertext inputSuffix {} coins).outputBits = [ciphertext,bit] := rfl
+    (Machine.NativeRecoverableCouplingExecution.finish bit ciphertext inputSuffix
+      {} coins).outputBits = [ciphertext, bit] := rfl
 
 theorem public_packet (bit ciphertext : Bool) :
     Machine.evalWithin Machine.NativeRecoverableCouplingExecution.code
-      (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext) 111 = PMF.pure (some [ciphertext,bit]) := by
+      (Machine.NativeRecoverableKeySampler.rawInput bit ciphertext) 111 =
+        PMF.pure (some [ciphertext, bit]) := by
   rw [Machine.NativeKeyPairOutputPacket.evalWithin_of_halts _ _ 111
     (Machine.NativeRecoverableCouplingExecution.haltsWithin _)]
   rw [Machine.evalConfigWithin_map_eq_of_equivalent _ _ _
@@ -103,7 +127,7 @@ theorem public_packet (bit ciphertext : Bool) :
   rw [Machine.NativeRecoverableCouplingExecution.full_run, PMF.map_comp]
   have h : (fun c : Machine.Configuration => some c.outputBits) ∘
       Machine.NativeRecoverableCouplingExecution.finish bit ciphertext {} {} =
-        Function.const (Fin 7 → Bool) (some [ciphertext,bit]) := by
+        Function.const (Fin 7 → Bool) (some [ciphertext, bit]) := by
     funext coins
     rw [Function.comp_apply, output_finish]
     rfl

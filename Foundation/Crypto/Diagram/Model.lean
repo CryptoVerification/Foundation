@@ -1,12 +1,20 @@
-import Foundation.Crypto.Diagram
-import Foundation.Crypto.Category
+module
 
-/-! Security is transported through the selected reconstructed tree. No
-security axiom or new interpretation of an arbitrary compiler is introduced. -/
+public import Foundation.Crypto.Category
+public import Foundation.Crypto.Diagram
+
+/-!
+# Security semantics of diagrams
+
+Security is transported through the selected reconstructed tree. No security axiom or new
+interpretation of an arbitrary compiler is introduced.
+-/
+
+@[expose] public section
+
 namespace Crypto
 
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
 
 namespace Diagram
 
@@ -14,9 +22,11 @@ variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
   {P : Crypto.Params.{a, b, p} L} {Γ : Crypto.Context P}
   {S : Crypto.Signature.{u, v} L}
 
+/-- Interpret the recovered proof as a tree of certified reductions. -/
 def tree (M : Crypto.Model P S) {X F} (d : Diagram Γ X F) :=
   M.tree (toProof d)
 
+/-- The loss expression computed from the recovered proof in the chosen model. -/
 def loss (M : Crypto.Model P S) {X F} (d : Diagram Γ X F) :=
   M.loss (toProof d)
 

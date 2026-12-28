@@ -1,27 +1,38 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitClocked
-import Foundation.Constructions.Symmetric.RandomFunctionMACNativeOptimizedRefinement
+module
 
-/-! A concrete use of mixed tensor/copy/discard to schedule segments of the
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitClocked
+public import Foundation.Symmetric.RandomFunctionMAC.NativeOptimizedRefinement
+
+/-!
+# Tensor and copy in a native continuation
+
+A concrete use of mixed tensor/copy/discard to schedule segments of the
 existing native MAC caller without restarting it. All segments use the same
 native program and external oracle; this is not the full mixed cryptographic
-rewrite presentation nor execution of different programs in parallel. -/
+rewrite presentation nor execution of different programs in parallel.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.NativeContinuation
 open Foundation.Probability
 open Foundation.Symmetric
 open CryptoOracle CryptoOracle.Interactive
 open Stateful
-set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 
-noncomputable def nativeModel {State : Type} (code : Code) (world : Oracle (Fin 8) (Fin 256) State) :=
+noncomputable def nativeModel {State : Type} (code : Code)
+    (world : Oracle (Fin 8) (Fin 256) State) :=
   Clocked.model (Reification.timedStep code (RandomFunctionMACNativeCaller.packetOracle world))
 
 theorem continuing_frame {State : Type} (code : Code) (world : Oracle (Fin 8) (Fin 256) State)
     {n m} (circuit : Circuit Clocked.signature n m)
-    (proof : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds (fun _ => True) circuit.needs)
+    (proof : CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Holds (fun _ =>
+        True) circuit.needs)
     (frame : Configuration State) (input : Bundle Clocked.Values n) :
     (Stateful.evaluate (nativeModel code world) circuit proof frame input).map Prod.fst =
-      TimedExecution.eval (Reification.timedStep code (RandomFunctionMACNativeCaller.packetOracle world))
+      TimedExecution.eval (Reification.timedStep code
+        (RandomFunctionMACNativeCaller.packetOracle world))
         (Clocked.ticks circuit) frame :=
   Clocked.state_marginal _ circuit proof frame input
 
@@ -31,7 +42,8 @@ theorem optimized_halts_queries {State : Type} (world : Oracle (Fin 8) (Fin 256)
     {n m} (circuit : Circuit Clocked.signature n m) (duration : Clocked.ticks circuit = 286)
     (state : State) (trace : List (List Bool × List Bool)) (input : Bundle Clocked.Values n)
     (final : Configuration State)
-    (supported : final ∈ ((Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world)
+    (supported : final ∈ ((Stateful.evaluate
+          (nativeModel RandomFunctionMACNativeOptimized.code world)
       circuit (Clocked.valid circuit) ⟨state, .running {}, trace⟩ input).map Prod.fst).support) :
     Reification.terminal final.control = true ∧ final.reverseTrace.length = trace.length + 4 := by
   rw [continuing_frame, duration] at supported
@@ -40,8 +52,10 @@ theorem optimized_halts_queries {State : Type} (world : Oracle (Fin 8) (Fin 256)
 theorem optimized_observation {State : Type} (world : Oracle (Fin 8) (Fin 256) State)
     {n m} (circuit : Circuit Clocked.signature n m) (duration : Clocked.ticks circuit = 286)
     (state : State) (input : Bundle Clocked.Values n) :
-    ((Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) circuit (Clocked.valid circuit)
-      ⟨state, .running {}, []⟩ input).map Prod.fst).map RandomFunctionMACNativeCaller.Native.observe =
+    ((Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) circuit
+        (Clocked.valid circuit)
+      ⟨state, .running {}, []⟩ input).map Prod.fst).map
+        RandomFunctionMACNativeCaller.Native.observe =
       RandomFunctionMACNativeCaller.target.run world state := by
   rw [continuing_frame, duration]
   exact RandomFunctionMACNativeOptimized.observation_law world state
@@ -53,9 +67,12 @@ theorem refinement {State : Type} (world : Oracle (Fin 8) (Fin 256) State)
     (oldDuration : Clocked.ticks old = 343) (newDuration : Clocked.ticks updated = 286)
     (state : State) (trace : List (List Bool × List Bool))
     (input : Bundle Clocked.Values n) (input' : Bundle Clocked.Values n') :
-    ((Stateful.evaluate (nativeModel RandomFunctionMACNativeCaller.Native.code world) old (Clocked.valid old)
-      ⟨state, .running {}, trace⟩ input).map Prod.fst).map RandomFunctionMACNativeOptimized.relocate =
-    (Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) updated (Clocked.valid updated)
+    ((Stateful.evaluate (nativeModel RandomFunctionMACNativeCaller.Native.code world) old
+        (Clocked.valid old)
+      ⟨state, .running {}, trace⟩ input).map Prod.fst).map
+        RandomFunctionMACNativeOptimized.relocate =
+    (Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) updated
+      (Clocked.valid updated)
       ⟨state, .running {}, trace⟩ input').map Prod.fst := by
   rw [continuing_frame, continuing_frame, oldDuration, newDuration]
   exact RandomFunctionMACNativeOptimized.whole_frame_refinement world state trace
@@ -68,11 +85,13 @@ def split : Circuit Clocked.signature .unit .unit :=
 
 theorem split_ticks : Clocked.ticks split = 286 := by decide_cbv
 
-theorem split_full_frame {State : Type} (world : Oracle (Fin 8) (Fin 256) State) (frame : Configuration State) :
-    (Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) split (Clocked.valid split)
+theorem split_full_frame {State : Type} (world : Oracle (Fin 8) (Fin 256) State)
+    (frame : Configuration State) :
+    (Stateful.evaluate (nativeModel RandomFunctionMACNativeOptimized.code world) split
+      (Clocked.valid split)
       frame PUnit.unit).map Prod.fst =
     TimedExecution.eval (Reification.timedStep RandomFunctionMACNativeOptimized.code
       (RandomFunctionMACNativeCaller.packetOracle world)) 286 frame := by
-  rw [continuing_frame, split_ticks]
+  erw [continuing_frame, split_ticks]
 
 end CryptoLogic.Polygraph.MixedCircuit.Examples.NativeContinuation

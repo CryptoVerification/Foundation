@@ -1,6 +1,14 @@
-import Foundation.Constructions.ElGamal.MachinePrimitives
-import Foundation.Constructions.ElGamal.MachineRepresented
-import Foundation.Crypto.Semantics.Machine.SubroutineProbability
+module
+
+public import Foundation.ElGamal.MachinePrimitives
+public import Foundation.ElGamal.MachineRepresented
+public import Foundation.Machine.SubroutineProbability
+
+/-!
+# Machine primitives for ElGamal
+-/
+
+public section
 
 namespace ElGamal.Examples
 

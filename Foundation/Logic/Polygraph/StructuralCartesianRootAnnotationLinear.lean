@@ -1,8 +1,18 @@
-import Foundation.Logic.Polygraph.StructuralCartesianExpansionAnnotation
-import Mathlib.Algebra.BigOperators.Pi
-/-! The routed root annotation is additive in the eighteen coefficients.
+module
+
+public import Foundation.Logic.Polygraph.StructuralCartesianExpansionAnnotation
+public import Mathlib.Algebra.BigOperators.Pi
+
+/-!
+# Additivity of routed root annotations
+
+The routed root annotation is additive in the eighteen coefficients.
 Its value is determined by eighteen unit-coordinate profiles. This is an
-ordinary additive decomposition, not a higher coherence or cost theorem. -/
+ordinary additive decomposition, not a higher coherence or cost theorem.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.RootAnnotation.Linear
 open CoherenceInvariant
 variable {Atom : Type}
@@ -34,7 +44,8 @@ theorem track_zero {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
   | comp one two ih₁ ih₂ => simp only [trackWeight, ih₁, ih₂, add_zero]
   | inv child ih => simp only [trackWeight, ih, neg_zero]
 
-theorem track_add (left right : Fin 18 → Int) {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
+theorem track_add (left right : Fin 18 → Int) {a b : Shape Atom} {p q : Wire a b}
+    (path : ProofTrack p q) :
     trackWeight (left + right) path = trackWeight left path + trackWeight right path := by
   induction path with
   | refl => simp only [trackWeight, add_zero]
@@ -42,7 +53,8 @@ theorem track_add (left right : Fin 18 → Int) {a b : Shape Atom} {p q : Wire a
   | comp one two ih₁ ih₂ => simp only [trackWeight, ih₁, ih₂]; abel
   | inv child ih => simp only [trackWeight, ih]; abel
 
-def annotationHom {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) : (Fin 18 → Int) →+ Weight b where
+def annotationHom {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
+    (Fin 18 → Int) →+ Weight b where
   toFun := fun coeff => trackWeight coeff path
   map_zero' := track_zero path
   map_add' := fun left right => track_add left right path
@@ -54,7 +66,8 @@ theorem profile (coeff : Fin 18 → Int) {a b : Shape Atom} {p q : Wire a b} (pa
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro i member
-  have single : (Pi.single i (coeff i) : Fin 18 → Int) = coeff i • (Pi.single i (1 : Int) : Fin 18 → Int) := by
+  have single : (Pi.single i (coeff i) : Fin 18 → Int) =
+    coeff i • (Pi.single i (1 : Int) : Fin 18 → Int) := by
     ext j
     by_cases same : i = j
     · subst j; simp

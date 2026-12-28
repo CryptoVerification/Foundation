@@ -1,20 +1,33 @@
-import Foundation.Logic.Polygraph.StructuralCartesianExpansionUnitPeak
+module
 
-/-! Four bounded local expansion diagrams retain the previous distribution
+public import Foundation.Logic.Polygraph.StructuralCartesianExpansionUnitPeak
+
+/-!
+# Bounded local expansion diagrams
+
+Four bounded local expansion diagrams retain the previous distribution
 basis. Tensor/projection boundaries have seven and one rewrite leaves, with
 one inverse association; unit boundaries have two and three forward leaves.
-No whole-normalization comparison is a generator. -/
+No whole-normalization comparison is a generator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
-inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q → ProofTrack p q → Type where
+inductive Generator : {a b : Shape Atom} → {p q : Wire a b} → ProofTrack p q →
+    ProofTrack p q → Type where
   | existing {a b} {p q : Wire a b} {first second : ProofTrack p q}
       (old : DistributionCritical.Generator first second) : Generator first second
-  | fst {a b c} (p : Wire a b) (q : Wire a c) : Generator (TensorProjectionPeak.fstExpanded p q) (TensorProjectionPeak.fstDirect p q)
-  | snd {a b c} (p : Wire a b) (q : Wire a c) : Generator (TensorProjectionPeak.sndExpanded p q) (TensorProjectionPeak.sndDirect p q)
-  | leftUnit (a : Shape Atom) : Generator (ExpansionUnitPeak.leftExpanded a) (ExpansionUnitPeak.leftCopied a)
-  | rightUnit (a : Shape Atom) : Generator (ExpansionUnitPeak.rightExpanded a) (ExpansionUnitPeak.rightCopied a)
+  | fst {a b c} (p : Wire a b) (q : Wire a c) : Generator (TensorProjectionPeak.fstExpanded p q)
+    (TensorProjectionPeak.fstDirect p q)
+  | snd {a b c} (p : Wire a b) (q : Wire a c) : Generator (TensorProjectionPeak.sndExpanded p q)
+    (TensorProjectionPeak.sndDirect p q)
+  | leftUnit (a : Shape Atom) : Generator (ExpansionUnitPeak.leftExpanded a)
+    (ExpansionUnitPeak.leftCopied a)
+  | rightUnit (a : Shape Atom) : Generator (ExpansionUnitPeak.rightExpanded a)
+    (ExpansionUnitPeak.rightCopied a)
   | placed {a b c d} (place : Placement a b c d) {p q : Wire a b} {first second : ProofTrack p q}
       (child : Generator first second) : Generator (place.track first) (place.track second)
 
@@ -27,7 +40,8 @@ def Generator.code : {a b : Shape Atom} → {p q : Wire a b} → {first second :
   | _, _, _, _, _, _, .rightUnit _ => ⟨30, by decide⟩
   | _, _, _, _, _, _, .placed _ child => child.code
 
-theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
+theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b}
+    {first second : ProofTrack p q}
     (generator : Generator first second) : stepCount first ≤ 7 ∧ stepCount second ≤ 7 := by
   induction generator with
   | existing old =>
@@ -37,7 +51,8 @@ theorem Generator.boundaries_bounded {a b : Shape Atom} {p q : Wire a b} {first 
   | leftUnit | rightUnit => change 2 ≤ 7 ∧ 3 ≤ 7; decide
   | placed place child ih => simpa only [Placement.track_count] using ih
 
-abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) := Four Generator first second
+abbrev Cell {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q) :=
+  Four Generator first second
 
 def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p q} →
     DistributionCritical.Cell first second → Cell first second
@@ -54,7 +69,8 @@ def embed {a b : Shape Atom} : {p q : Wire a b} → {first second : ProofTrack p
   | _, _, _, _, .rightInv path => .rightInv path
 
 def whisker {a b c d : Shape Atom} (place : Placement a b c d) : {p q : Wire a b} →
-    {first second : ProofTrack p q} → Cell first second → Cell (place.track first) (place.track second)
+    {first second : ProofTrack p q} → Cell first second →
+      Cell (place.track first) (place.track second)
   | _, _, _, _, .refl path => .refl _
   | _, _, _, _, .generator g => .generator (.placed place g)
   | _, _, _, _, .symm child => (whisker place child).symm
@@ -76,12 +92,16 @@ def extension : PresentedObservation.Extension Atom where
   whisker := whisker
 
 def fstCell {a b c : Shape Atom} (p : Wire a b) (q : Wire a c) :
-    Cell (TensorProjectionPeak.fstExpanded p q) (TensorProjectionPeak.fstDirect p q) := .generator (.fst p q)
+    Cell (TensorProjectionPeak.fstExpanded p q) (TensorProjectionPeak.fstDirect p q) :=
+      .generator (.fst p q)
 def sndCell {a b c : Shape Atom} (p : Wire a b) (q : Wire a c) :
-    Cell (TensorProjectionPeak.sndExpanded p q) (TensorProjectionPeak.sndDirect p q) := .generator (.snd p q)
-def leftUnitCell (a : Shape Atom) : Cell (ExpansionUnitPeak.leftExpanded a) (ExpansionUnitPeak.leftCopied a) :=
+    Cell (TensorProjectionPeak.sndExpanded p q) (TensorProjectionPeak.sndDirect p q) :=
+      .generator (.snd p q)
+def leftUnitCell (a : Shape Atom) : Cell (ExpansionUnitPeak.leftExpanded a)
+    (ExpansionUnitPeak.leftCopied a) :=
   .generator (.leftUnit a)
-def rightUnitCell (a : Shape Atom) : Cell (ExpansionUnitPeak.rightExpanded a) (ExpansionUnitPeak.rightCopied a) :=
+def rightUnitCell (a : Shape Atom) : Cell (ExpansionUnitPeak.rightExpanded a)
+    (ExpansionUnitPeak.rightCopied a) :=
   .generator (.rightUnit a)
 
 end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ExpansionCritical

@@ -1,12 +1,26 @@
-import Foundation.Constructions.Hash.NativeOracleExecution
-import Foundation.Examples.PolygraphOracle
+module
 
-/-! Exhaustive finite execution of one unchanged caller/server controller.
+import all Foundation.Hash.Native.Simulator.FreshAfterLookup
+import all Foundation.Hash.Native.Simulator.Remember
+
+public import Foundation.Examples.PolygraphOracle
+public import Foundation.Hash.Native.OracleExecution
+
+meta import Foundation.Examples.PolygraphOracle
+meta import Foundation.Hash.Native.OracleExecution
+
+/-!
+# Exhaustive checks of a finite native oracle execution
+
+Exhaustive finite execution of one unchanged caller/server controller.
 Only actual random instructions branch. Deterministic transitions are not
-charged as oracle capabilities or evaluated by a host-side table lookup. -/
+charged as oracle capabilities or evaluated by a host-side table lookup.
+-/
+
+@[expose] public section
+
 namespace Foundation.Hash.Native.NativeOracleExecution.Examples
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
-set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000
 
@@ -58,7 +72,8 @@ def timedChoice (code : Code) (frame : Configuration Unit) : Choice (Configurati
     | .random zero one => .coin zero one
     | .oracleCall caller request =>
         let response := noOracle frame.state request
-        .pure ⟨response.1, .loading caller response.2 {}, (request, response.2) :: frame.reverseTrace⟩
+        .pure ⟨response.1, .loading caller response.2 {},
+          (request, response.2) :: frame.reverseTrace⟩
 
 theorem timedChoice_law (code : Code) (frame : Configuration Unit) :
     (timedChoice code frame).law = Reification.timedStep code oracle frame := by
@@ -66,7 +81,8 @@ theorem timedChoice_law (code : Code) (frame : Configuration Unit) :
   · simp [timedChoice, Reification.timedStep, ht, Choice.law]
   · simp only [timedChoice, Reification.timedStep, ht, Bool.false_eq_true, ↓reduceIte]
     rw [← Reification.step_eq_perform]
-    cases h : transition code frame <;> simp [h, Interactive.step, Choice.law, oracle, noOracle, PMF.pure_map]
+    cases h : transition code frame <;> simp [h, Interactive.step, Choice.law, oracle,
+      noOracle, PMF.pure_map]
 
 /-- The actual cell-aware exporter with empty fallback native code. -/
 def exportNext : ResponseExport.Control → ResponseExport.Control
@@ -85,9 +101,11 @@ def exportNext : ResponseExport.Control → ResponseExport.Control
 theorem exportNext_law (control : ResponseExport.Control) :
     PMF.pure (exportNext control) = CellResponseExport.step [] control := by
   cases control with
-  | running machine => cases h : machine.halted <;> simp [exportNext, CellResponseExport.step, h, stepPMF, Machine.next, PMF.pure_map]
+  | running machine => cases h : machine.halted <;> simp [exportNext, CellResponseExport.step, h,
+    stepPMF, Machine.next, PMF.pure_map]
   | rewinding tape => simp [exportNext, CellResponseExport.step]; split <;> rfl
-  | collecting tape reversed => cases h : tape.current <;> simp [exportNext, CellResponseExport.step, h]
+  | collecting tape reversed => cases h : tape.current <;> simp [exportNext,
+    CellResponseExport.step, h]
   | reversing remaining packet => cases remaining <;> rfl
   | returned => rfl
 
@@ -110,7 +128,8 @@ theorem loadNext_law (control : NativePacketService.Control) :
   | prepared => rfl
   | executing component => rw [NativePacketService.step, ← exportNext_law, PMF.pure_map]; rfl
 
-def packetChoice (control : SimulatorQueryPacket.Control Unit) : Choice (SimulatorQueryPacket.Control Unit) :=
+def packetChoice (control : SimulatorQueryPacket.Control Unit) :
+    Choice (SimulatorQueryPacket.Control Unit) :=
   match control with
   | .admitting state machine trace request => .pure (.running (.computing
       (SimulatorQueryLoading.loadingFrame 1 1 state machine trace request)))
@@ -119,8 +138,10 @@ def packetChoice (control : SimulatorQueryPacket.Control Unit) : Choice (Simulat
         match frame.control with
         | .running machine => .pure (.running (.exporting frame (.running machine)))
         | _ => .pure (.running (.exporting frame (.returned [])))
-      else (timedChoice (SimulatorQueryPacket.code 1 1) frame).map (fun next => .running (.computing next))
-  | .running (.exporting frame exporter) => .pure (.running (.exporting frame (exportNext exporter)))
+      else (timedChoice (SimulatorQueryPacket.code 1 1) frame).map (fun next =>
+        .running (.computing next))
+  | .running (.exporting frame exporter) =>
+    .pure (.running (.exporting frame (exportNext exporter)))
 
 theorem packetChoice_law (control : SimulatorQueryPacket.Control Unit) :
     (packetChoice control).law = SimulatorQueryPacket.step 1 1 oracle control := by
@@ -130,13 +151,15 @@ theorem packetChoice_law (control : SimulatorQueryPacket.Control Unit) :
       cases component with
       | computing frame =>
           by_cases ht : Reification.terminal frame.control = true
-          · simp only [packetChoice, SimulatorQueryPacket.step, NativePacketComponent.step, ht, ↓reduceIte]
+          · simp only [packetChoice, SimulatorQueryPacket.step,
+              NativePacketComponent.step, ht, ↓reduceIte]
             cases frame.control <;> simp only [Choice.law, PMF.pure_map]
           · simp only [packetChoice, SimulatorQueryPacket.step, NativePacketComponent.step, ht,
               Bool.false_eq_true, ↓reduceIte, Choice.map_law, timedChoice_law, PMF.map_comp,
               Function.comp_def]
       | exporting frame exporter =>
-          simp only [packetChoice, Choice.law, SimulatorQueryPacket.step, NativePacketComponent.step,
+          simp only [packetChoice, Choice.law, SimulatorQueryPacket.step,
+            NativePacketComponent.step,
             ← exportNext_law, PMF.pure_map]
 
 /-- Build each four-bit raw request by native writes and head movements.
@@ -157,7 +180,8 @@ def callerCode : Code :=
     .native (.write .output true), .native (.jump 29),
     .native (.write .output false), .native .halt]
 
-abbrev Physical := PacketResponseSource.Control (SimulatorQueryPacket.Control Unit) Unit (Configuration Unit)
+abbrev Physical := PacketResponseSource.Control (SimulatorQueryPacket.Control Unit) Unit
+  (Configuration Unit)
 
 def next (control : Physical) : Choice Physical :=
   match control with
@@ -165,12 +189,15 @@ def next (control : Physical) : Choice Physical :=
       | .awaiting caller request => .pure (.processing caller frame.state frame.reverseTrace request
           (SimulatorQueryService.beginRound saved request))
       | _ => (timedChoice callerCode frame).map (.source saved)
-  | .processing caller state trace request component => match SimulatorQueryPacket.ready component with
-      | some (saved, packet) => .pure (.returning saved caller state ((request, packet) :: trace) (.loading packet {}))
+  | .processing caller state trace request component =>
+    match SimulatorQueryPacket.ready component with
+      | some (saved, packet) => .pure (.returning saved caller state ((request, packet) :: trace)
+        (.loading packet {}))
       | none => (packetChoice component).map (.processing caller state trace request)
   | .returning saved caller state trace (.prepared loaded) =>
       .pure (.source saved ⟨state, .running {caller with outputTape := loaded.outputTape}, trace⟩)
-  | .returning saved caller state trace loader => .pure (.returning saved caller state trace (loadNext loader))
+  | .returning saved caller state trace loader =>
+    .pure (.returning saved caller state trace (loadNext loader))
 
 theorem next_law (control : Physical) :
     (next control).law = SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle control := by
@@ -183,7 +210,8 @@ theorem next_law (control : Physical) :
       cases hr : SimulatorQueryPacket.ready component with
       | none => simp only [next, SimulatorQueryRound.callerStep, PacketResponseSource.step, hr,
           Choice.map_law, packetChoice_law]
-      | some pair => cases pair; simp only [next, SimulatorQueryRound.callerStep, PacketResponseSource.step, hr, Choice.law]
+      | some pair => cases pair; simp only [next, SimulatorQueryRound.callerStep,
+        PacketResponseSource.step, hr, Choice.law]
   | returning saved caller state trace loader =>
       cases loader <;>
         simp only [next, SimulatorQueryRound.callerStep, PacketResponseSource.step,
@@ -214,7 +242,8 @@ theorem paths_support (fuel : Nat) (control : Physical) (result : Physical × Na
         simp only [Choice.support, ih]
 
 def initial : Physical := .source
-  ⟨(), .running {inputTape := Tape.ofBits (SimulatorLookup.tableBits ([] : PolygraphOracle.Table 1 1))}, []⟩
+  ⟨(), .running {inputTape := Tape.ofBits (SimulatorLookup.tableBits
+        ([] : PolygraphOracle.Table 1 1))}, []⟩
   (Configuration.initial () [])
 
 /-- info: [(true, 224), (true, 224)] -/
@@ -240,7 +269,8 @@ def correctResult (control : Physical) : Bool :=
 theorem checked_paths : (paths 224 initial).all (fun result =>
     stopped result.1 && (result.2 == 224) && correctResult result.1) = true := by decide +kernel
 
-theorem checked_before : (paths 223 initial).all (fun result => !stopped result.1) = true := by decide +kernel
+theorem checked_before : (paths 223 initial).all (fun result => !stopped result.1) =
+    true := by decide +kernel
 
 theorem first_halt_exact (result : Physical × Nat)
     (hs : result ∈ (runToBoundary (SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle)
@@ -277,7 +307,8 @@ theorem whole_run (horizon : Nat) (enough : 224 ≤ horizon) :
   · exact enough
 
 theorem whole_run_correct (horizon : Nat) (enough : 224 ≤ horizon) (final : Physical)
-    (hs : final ∈ (eval (SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle) horizon initial).support) :
+    (hs : final ∈ (eval (SimulatorQueryRound.callerStep 1 1 oracle callerCode oracle)
+        horizon initial).support) :
     stopped final = true ∧ correctResult final = true := by
   rw [whole_run horizon enough, PMF.mem_support_map_iff] at hs
   obtain ⟨result, hr, rfl⟩ := hs

@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! Composition at a nonabsorbing physical exit. The first procedure samples
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# Composing procedures at a nonabsorbing boundary
+
+Composition at a nonabsorbing physical exit. The first procedure samples
 a bit; the second charges one transition to transfer it to the final state.
-This example would fail if intermediate exits were silently frozen. -/
+This example would fail if intermediate exits were silently frozen.
+-/
+
+@[expose] public section
+
 namespace Foundation.ProcedureCompositionExamples
 open Foundation.Probability TimedExecution
 

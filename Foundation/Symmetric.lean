@@ -1,30 +1,15 @@
-import Foundation.Constructions.Symmetric.BoundedRejectionPadCertificate
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteEncodedSecurity
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ConcreteSecurity
-import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMaskNativeObserverResources
-import Foundation.Constructions.Symmetric.EncryptThenMAC.NativeMaskReductionSpaceSecurity
-import Foundation.Constructions.Symmetric.EncryptThenMAC.OneUsePadInitializedInvocation
-import Foundation.Constructions.Symmetric.EncryptThenMAC.Polygraph
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrimitiveContracts
-import Foundation.Constructions.Symmetric.EncryptThenMAC.RankedExpander
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ResponseHandoffCallbackEncoded
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ResponseHandoffDelivery
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableResponseCertified
-import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorResources
-import Foundation.Constructions.Symmetric.OneTimePadProcedureModel
-import Foundation.Constructions.Symmetric.PRFCounterLogic
-import Foundation.Constructions.Symmetric.PRFCounterStorage
-import Foundation.Constructions.Symmetric.PRGMaskedStorage
-import Foundation.Constructions.Symmetric.PRGNativeQuerySecurity
-import Foundation.Constructions.Symmetric.PRGOptimizedPipeline
-import Foundation.Constructions.Symmetric.PRGOptimizedPolygraph
-import Foundation.Constructions.Symmetric.PRGPolygraphPaths
-import Foundation.Constructions.Symmetric.PRGTerminal
-import Foundation.Constructions.Symmetric.RandomFunctionMACLink
-import Foundation.Constructions.Symmetric.RandomFunctionMACNativeInterface
-import Foundation.Constructions.Symmetric.RandomFunctionMACNativeOptimizedRefinement
-import Foundation.Constructions.Symmetric.SecretPrefixMACCategory
-import Foundation.Constructions.Symmetric.SecretPrefixMACConstructedSecurity
-import Foundation.Constructions.Symmetric.SecretPrefixMACPhysicalPrefixes
+module
 
-/-! Symmetric constructions, their security proofs and execution adapters. -/
+public import Foundation.Symmetric.BoundedRejectionPadCertificate
+public import Foundation.Symmetric.EncryptThenMAC
+public import Foundation.Symmetric.OneTimePad
+public import Foundation.Symmetric.PRFCounter
+public import Foundation.Symmetric.PRG
+public import Foundation.Symmetric.RandomFunctionMAC
+public import Foundation.Symmetric.SecretPrefixMAC
+
+/-!
+# Symmetric constructions
+
+Symmetric constructions, their security proofs and execution adapters.
+-/

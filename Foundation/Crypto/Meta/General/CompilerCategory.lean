@@ -1,8 +1,16 @@
-import Foundation.Crypto.Meta.General.Normalization
+module
 
-/-! The free category of typed compiler chains, and its lifts to machines
-equipped with execution certificates. A branch transforms witnesses. A
-security reduction additionally needs a quantitative loss inequality. -/
+public import Foundation.Crypto.Meta.General.Normalization
+
+/-!
+# Categories of compilers and certified transformations
+
+The free category of typed compiler chains, and its lifts to machines equipped with execution
+certificates. A branch transforms witnesses. A security reduction additionally needs a
+quantitative loss inequality.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem Compiler CompilerChain Language Route Signature)
 
@@ -11,9 +19,10 @@ namespace CryptoLogic.General
 open CategoryTheory
 
 universe u v a b
-set_option backward.isDefEq.respectTransparency false
 
+/-- A machine viewed as an object in the category of typed compiler chains. -/
 structure MachineIndex (K : CodeSystem) where
+  /-- The underlying machine in the compiler category. -/
   machine : K.Machine
 
 namespace MachineIndex
@@ -26,6 +35,7 @@ instance category (K : CodeSystem) : Category (MachineIndex K) where
   comp_id := CompilerChain.append_nil
   assoc := CompilerChain.append_assoc
 
+/-- Interpret machines by their code types and compiler chains by the functions they run. -/
 def codes (K : CodeSystem) : MachineIndex K ⥤ Type where
   obj m := K.Code m.machine
   map f := ↾f.run
@@ -38,28 +48,40 @@ end MachineIndex
 set_option linter.checkUnivs false in
 /-- The machine is part of the object. Arrows can cross backends. -/
 structure ExecutionObject (K : CodeSystem) where
+  /-- The machine that runs programs for this object. -/
   machine : K.Machine
+  /-- A security object interpreted on the chosen machine. -/
   spec : SecurityObject.{u, v} K machine
 
 namespace ExecutionObject
 
 variable {K : CodeSystem} {X Y Z : ExecutionObject.{u, v} K}
 
+/--
+A transformation and compiler chain whose action agrees with the transported execution
+witnesses.
+-/
 structure Hom (X Y : ExecutionObject.{u, v} K) where
+  /-- The induced action on instances and adversaries. -/
   transform : CryptoLogic.AdversaryTransform X.spec.goal Y.spec.goal
+  /-- An ordered sequence of primitive compilers between the underlying machines. -/
   chain : CompilerChain K X.machine Y.machine
+  /-- Map executions of the source adversary to executions of its image. -/
   mapWitness : ∀ F A, X.spec.Witness F A →
     Y.spec.Witness (transform.mapFamily F) (transform.mapAdversaryFamily F A)
+  /-- The action on witness code is execution of the compiler chain. -/
   code_eq : ∀ F A W, (mapWitness F A W).code = chain.run W.code
 
 namespace Hom
 
+/-- Present a certified transformation as a morphism by flattening its compiler. -/
 def ofTransform (f : CertifiedTransform X.spec Y.spec) : Hom X Y where
   transform := f.transform
   chain := f.compiler.chain
   mapWitness := f.mapWitness
   code_eq F A W := (f.code_eq F A W).trans (f.compiler.chain_run W.code).symm
 
+/-- Recover a certified transformation from the morphism and its chain of primitives. -/
 def asTransform (f : Hom X Y) : CertifiedTransform X.spec Y.spec where
   transform := f.transform
   compiler := f.chain.toCompiler
@@ -75,14 +97,16 @@ theorem ext {f g : Hom X Y} (t : f.transform = g.transform) (c : f.chain = g.cha
 theorem roundTrip (f : Hom X Y) : ofTransform f.asTransform = f :=
   ext rfl (Compiler.chain_toCompiler _) HEq.rfl
 
+/-- The execution morphism with an empty compiler chain. -/
 def identity (X : ExecutionObject.{u, v} K) : Hom X X :=
   ofTransform (.id X.spec)
 
+/-- Chain two execution morphisms, transporting witnesses in the same order as the code. -/
 def comp (f : Hom X Y) (g : Hom Y Z) : Hom X Z where
   transform := (f.asTransform.comp g.asTransform).transform
   chain := f.chain.append g.chain
   mapWitness F A W := g.mapWitness _ _ (f.mapWitness F A W)
-  code_eq F A W := by rw [g.code_eq, f.code_eq, CompilerChain.run_append]
+  code_eq F A W := by erw [g.code_eq, f.code_eq, CompilerChain.run_append]
 
 end Hom
 
@@ -100,6 +124,7 @@ theorem ofTransform_comp (f : CertifiedTransform X.spec Y.spec)
       (show X ⟶ Y from Hom.ofTransform (X := X) (Y := Y) f) ≫
         (show Y ⟶ Z from Hom.ofTransform (X := Y) (Y := Z) g) := rfl
 
+/-- Forget execution specifications and retain the machine and compiler chain. -/
 def machines (K : CodeSystem) : ExecutionObject.{u, v} K ⥤ MachineIndex K where
   obj X := ⟨X.machine⟩
   map := Hom.chain
@@ -130,25 +155,33 @@ namespace CryptoLogic.General
 open CategoryTheory
 
 universe u v a b
-set_option backward.isDefEq.respectTransparency false
 
 -- The underlying execution object retains both universe levels.
 set_option linter.checkUnivs false in
 /-- The stricter category uses the same objects. Its arrows certify that
 the transformation alone transports a bound on security. -/
 structure CertifiedObject (K : CodeSystem) where
+  /-- The execution object carrying the security problem. -/
   exec : ExecutionObject.{u, v} K
 
 namespace CertifiedObject
 
 variable {K : CodeSystem} {X Y Z : CertifiedObject.{u, v} K}
 
+/--
+Bundle a security object with its machine as an object of the category of certified reductions.
+-/
 abbrev of {m : K.Machine} (X : SecurityObject.{u, v} K m) : CertifiedObject K := ⟨⟨m, X⟩⟩
 
+/-- An execution morphism equipped with a quantitative bound that preserves negligibility. -/
 structure Hom (X Y : CertifiedObject.{u, v} K) where
+  /-- A morphism of execution objects with its realizing compiler chain. -/
   implementation : X.exec ⟶ Y.exec
+  /-- The advantage transformation certified for the implementation. -/
   loss : AdvantageBound
+  /-- This advantage transformation preserves negligibility. -/
   negligible : loss.PreservesNegligible
+  /-- The implementation witnesses the claimed pointwise advantage inequality. -/
   bound : ∀ {n} (I : X.exec.spec.goal.Instance n) (A : X.exec.spec.goal.Adversary n I),
     X.exec.spec.goal.advantage n I A ≤ loss.eval n
       (Y.exec.spec.goal.advantage n (implementation.transform.mapInstance I)
@@ -156,12 +189,14 @@ structure Hom (X Y : CertifiedObject.{u, v} K) where
 
 namespace Hom
 
+/-- View a certified reduction as a morphism with its compiler in chain form. -/
 def ofReduction (f : CertifiedReduction X.exec.spec Y.exec.spec) : Hom X Y where
   implementation := ExecutionObject.Hom.ofTransform f.toTransform
   loss := f.reduction.loss
   negligible := f.negligible
   bound := f.reduction.advantage_le
 
+/-- Recover a certified reduction with the morphism's quantitative guarantee. -/
 def asReduction (f : Hom X Y) : CertifiedReduction X.exec.spec Y.exec.spec where
   reduction := ⟨f.implementation.transform.mapInstance, f.implementation.transform.reduce,
     f.loss, f.bound⟩
@@ -179,8 +214,10 @@ theorem ext {f g : Hom X Y} (i : f.implementation = g.implementation) (l : f.los
 theorem roundTrip (f : Hom X Y) : ofReduction f.asReduction = f :=
   ext f.implementation.roundTrip rfl
 
+/-- The certified morphism with identity loss and no compiler steps. -/
 def identity (X : CertifiedObject.{u, v} K) : Hom X X := ofReduction (.id X.exec.spec)
 
+/-- Compose certified morphisms, using the loss of the first on the bound from the second. -/
 def comp (f : Hom X Y) (g : Hom Y Z) : Hom X Z where
   implementation := f.implementation ≫ g.implementation
   loss := f.loss.comp g.loss
@@ -197,12 +234,14 @@ instance category (K : CodeSystem) : Category (CertifiedObject.{u, v} K) where
   comp_id f := Hom.ext (Category.comp_id f.implementation) rfl
   assoc f g h := Hom.ext (Category.assoc f.implementation g.implementation h.implementation) rfl
 
+/-- Forget quantitative bounds and keep the execution morphisms. -/
 def executions (K : CodeSystem) : CertifiedObject.{u, v} K ⥤ ExecutionObject.{u, v} K where
   obj := exec
   map := Hom.implementation
   map_id _ := rfl
   map_comp _ _ := rfl
 
+/-- Retain the security goals, admissible adversaries and quantitative reductions. -/
 def problems (K : CodeSystem) : CertifiedObject.{u, v} K ⥤ Problem.{u} where
   obj X := X.exec.spec.problem
   map f := f.asReduction.asHom
@@ -254,6 +293,7 @@ universe u v a b
 variable {K : CodeSystem} {L : Language.{a, b} K} (S : Signature.{u, v} L)
   {X Y Z : L.Object}
 
+/-- Interpret a registered route as a morphism between the certified objects at its endpoints. -/
 def interpret (r : Route L X Y) :
     CertifiedObject.of (S.interpret X) ⟶ CertifiedObject.of (S.interpret Y) :=
   (r.eval S).arrow

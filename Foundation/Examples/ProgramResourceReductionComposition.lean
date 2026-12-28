@@ -1,5 +1,13 @@
-import Foundation.Examples.ProgramResourceReduction
-import Foundation.Examples.UniformResourceReduction
+module
+
+public import Foundation.Examples.ProgramResourceReduction
+public import Foundation.Examples.UniformResourceReduction
+
+/-!
+# Composing resource bounds for program reductions
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ProgramResourceReductionComposition
 

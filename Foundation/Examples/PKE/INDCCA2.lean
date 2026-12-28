@@ -1,6 +1,14 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Notions.PKE.INDCCA2.Goal
-import Foundation.Examples.PKE.INDCPA
+module
+
+public import Foundation.Crypto.Core.SecurityBound
+public import Foundation.Examples.PKE.INDCPA
+public import Foundation.Notions.PKE.INDCCA2.Goal
+
+/-!
+# The IND-CCA2 security goal
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

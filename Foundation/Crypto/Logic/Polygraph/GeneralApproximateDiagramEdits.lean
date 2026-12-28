@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
-import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
-import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameCoherence
+module
 
-/-! Error-annotated diagram edits for arbitrary discrete endpoint state
+public import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+public import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameCoherence
+
+/-!
+# Approximate diagram edits on arbitrary discrete states
+
+Error-annotated diagram edits for arbitrary discrete endpoint state
 types. Structural and strict edits cost zero. Vertical and sequential pasting
-add discrepancy; surrounding game contexts preserve it. No runtime is inferred. -/
+add discrepancy; surrounding game contexts preserve it. No runtime is inferred.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits
 open Foundation.Probability
 open scoped ENNReal
 open GameCoherence.DiagramBridge
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 inductive Edit {a b : Observed}   :

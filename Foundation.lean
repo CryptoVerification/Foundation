@@ -1,6 +1,8 @@
-import Foundation.Logic
-import Foundation.Probability
-import Foundation.Crypto
+module
+
+public import Foundation.Crypto
+public import Foundation.Logic
+public import Foundation.Probability
 
 /-!
 # Foundation

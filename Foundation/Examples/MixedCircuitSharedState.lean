@@ -1,10 +1,18 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitStateful
+module
 
-/-! A single shared bit and its chronological read/write log. Copying a port
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitStateful
+
+/-!
+# A shared bit with a chronological history
+
+A single shared bit and its chronological read/write log. Copying a port
 value keeps one state; independently restarting both children is distinguishable.
-The example is a semantic boundary, not a new cryptographic security theorem. -/
+The example is a semantic boundary, not a new cryptographic security theorem.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.SharedState
-set_option backward.isDefEq.respectTransparency false
 open Foundation.Probability
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open Foundation.Logic.Polygraph.StructuralTransport
@@ -44,11 +52,13 @@ theorem shared_run (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model putThenRead putValid (bit, history) PUnit.unit =
       PMF.pure ((true, history ++ [(false, true), (true, true)]), (true, true)) := by
   simp [Stateful.evaluate, model, putThenRead, Wire.eval, List.append_assoc, PMF.pure_map]
+  rfl
 
 theorem reversed_run (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model readThenPut readValid (bit, history) PUnit.unit =
       PMF.pure ((true, history ++ [(true, bit), (false, true)]), (true, bit)) := by
   simp [Stateful.evaluate, model, readThenPut, Wire.eval, List.append_assoc]
+  rfl
 
 /-- The tempting fork starts the read again from the old state. -/
 noncomputable def restarted (state : Runtime) : PMF (Bool × Bool) :=
@@ -60,18 +70,24 @@ theorem restarted_run (bit : Bool) (history : List (Bool × Bool)) :
   simp [restarted, model, PMF.pure_map]
 
 theorem shared_read_true (history : List (Bool × Bool)) :
-    (Stateful.evaluate model putThenRead putValid (false, history) PUnit.unit).map (fun result => result.2.2) =
-      PMF.pure true := by rw [shared_run, PMF.pure_map]
+    (Stateful.evaluate model putThenRead putValid (false, history) PUnit.unit).map
+      (fun result => result.2.2) =
+      PMF.pure true := by
+  erw [shared_run, PMF.pure_map]
+  rfl
 
 theorem restarted_read_false (history : List (Bool × Bool)) :
-    (restarted (false, history)).map Prod.snd = PMF.pure false := by rw [restarted_run, PMF.pure_map]
+    (restarted (false, history)).map Prod.snd =
+      PMF.pure false := by rw [restarted_run, PMF.pure_map]
 
 theorem restart_not_shared (history : List (Bool × Bool)) :
     (Stateful.evaluate model putThenRead putValid (false, history) PUnit.unit).map Prod.snd ≠
       restarted (false, history) := by
   intro same
   have observed := congrArg (fun law : PMF (Bool × Bool) => law (true, true)) same
-  simp [shared_run, PMF.pure_map, restarted_run, PMF.pure_apply] at observed
+  erw [shared_run, PMF.pure_map, restarted_run] at observed
+  change PMF.pure (true, true) (true, true) = PMF.pure (true, false) (true, true) at observed
+  simp [PMF.pure_apply] at observed
 
 theorem unrestricted_exchange_false (history : List (Bool × Bool)) :
     Stateful.evaluate model putThenRead putValid (false, history) PUnit.unit ≠
@@ -91,7 +107,9 @@ theorem discardValid : Holds (fun _ => True) discardResult.needs := fun _ _ => T
 theorem discard_preserves_effects (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model discardResult discardValid (bit, history) PUnit.unit =
       PMF.pure ((true, history ++ [(false, true), (true, true)]), PUnit.unit) := by
-  simp only [discardResult, Stateful.evaluate, shared_run, PMF.pure_bind, Wire.eval]
+  simp only [discardResult, Stateful.evaluate, shared_run, Wire.eval]
+  erw [PMF.pure_bind]
+  rfl
 
 /-- Copy the already produced port value after a single effect. -/
 def copyOnce : Circuit signature .unit (.pair (.atom ()) (.atom ())) :=
@@ -109,17 +127,20 @@ theorem copy_once_run (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model copyOnce copyOnceValid (bit, history) PUnit.unit =
       PMF.pure ((true, history ++ [(false, true)]), (true, true)) := by
   simp [copyOnce, Stateful.evaluate, model, Wire.eval]
+  rfl
 
 theorem execute_twice_run (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model executeTwice executeTwiceValid (bit, history) PUnit.unit =
       PMF.pure ((true, history ++ [(false, true), (false, true)]), (true, true)) := by
   simp [executeTwice, Stateful.evaluate, model, Wire.eval, PMF.pure_map, List.append_assoc]
+  rfl
 
 theorem copying_effect_not_value (bit : Bool) (history : List (Bool × Bool)) :
     Stateful.evaluate model copyOnce copyOnceValid (bit, history) PUnit.unit ≠
       Stateful.evaluate model executeTwice executeTwiceValid (bit, history) PUnit.unit := by
   intro same
-  have lengths := congrArg (PMF.map (fun result : Runtime × (Bool × Bool) => result.1.2.length)) same
+  have lengths := congrArg (PMF.map (fun result : Runtime × (Bool × Bool) =>
+      result.1.2.length)) same
   rw [copy_once_run, execute_twice_run] at lengths
   simp only [PMF.pure_map, List.length_append, List.length_cons, List.length_nil] at lengths
   have one := congrArg (fun law : PMF Nat => law (history.length + 1)) lengths

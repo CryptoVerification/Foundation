@@ -1,7 +1,15 @@
-import Foundation.Crypto.Semantics.Machine.ChooseCheckContinuation
-import Foundation.Crypto.Semantics.Machine.ChooseSavedCheck
-import Foundation.Crypto.Semantics.Machine.ChooseAcceptedOutput
-import Foundation.Crypto.Semantics.Machine.FramedChooseDefaultOutput
+module
+
+public import Foundation.Machine.Choose.AcceptedOutput
+public import Foundation.Machine.Choose.CheckContinuation
+public import Foundation.Machine.Choose.SavedCheck
+public import Foundation.Machine.Framed.ChooseDefaultOutput
+
+/-!
+# Continuing after a message check
+-/
+
+public section
 
 namespace Examples.ChooseCheckContinuation
 
@@ -16,10 +24,12 @@ example (n : Nat) (modulus exponent generator payload : List Bool)
     (hGenerator : generator.length = modulus.length) :
     let instanceBits := modulus ++ exponent ++ generator
     let reply := false :: payload
-    let raw := Machine.encodeSecurityParameter n ++ Machine.frame instanceBits ++ Machine.frame reply
+    let raw := Machine.encodeSecurityParameter n ++ Machine.frame instanceBits ++
+      Machine.frame reply
     let decision := (Machine.FiniteBitEncoding.undelimit payload).any (fun pair =>
       decide (pair.1.length = n + 3) &&
-        (Machine.FiniteBitEncoding.undelimit pair.2).any (fun next => decide (next.1.length = n + 3)))
+        (Machine.FiniteBitEncoding.undelimit pair.2).any (fun next =>
+          decide (next.1.length = n + 3)))
     ∃ target used,
       Machine.RunsFor (Machine.ChooseCheckContinuation.withCheck
         (Machine.ChooseSavedCheck.withCore Machine.ChooseWidthDecision.program)
@@ -43,7 +53,8 @@ example (n : Nat) (modulus exponent generator payload : List Bool)
       Machine.RunsFor (if decision then Machine.ChooseAcceptedOutput.program
         else Machine.FramedChooseDefaultOutput.program)
         (Machine.Configuration.initial raw) next nextUsed ∧ next.halted = true ∧
-      next.outputBits = (if decision then reply else Machine.canonicalMessageBits generator generator []) := by
+      next.outputBits = (if decision then reply else Machine.canonicalMessageBits
+        generator generator []) := by
     cases hDecision : decision with
     | false =>
         obtain ⟨next, used, run, hHalt, hOutput⟩ :=

@@ -1,16 +1,24 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathContracts
-import Foundation.Examples.MixedCircuitMACWirePass
+module
 
-/-! A genuine erased eighteen-law wire root: identity on the unit shape
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitWirePathContracts
+public import Foundation.Examples.MixedCircuitMACWirePass
+
+/-!
+# Erasing a wire path from the eighteen-rule presentation
+
+A genuine erased eighteen-law wire root: identity on the unit shape
 normalizes by unitIdentity, while discard is already canonical. The residual
-is the empty path, not a synthetic identity rewrite. -/
+is the empty path, not a synthetic identity rewrite.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.ErasedWirePath
 open Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.StructuralTransport
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open Stateful.WiringUnion
 open WirePass
-set_option backward.isDefEq.respectTransparency false
 
 def sourceRules (_ : Unit) : Relator signature where
   inputs := .unit
@@ -34,7 +42,8 @@ def contract : PathResidual.Contract sourceRules MAC.relators where
   residual _ := .refl (sourceRules ()).right
   square _ := .refl (.comp (.step unitStep) (.refl (sourceRules ()).right))
   embed_support _ := rfl
-  residual_covered _ := by simp [sourceRules, output_needs, RewriteTrack.support, Primitive.support, Relator.support, Circuit.needs]
+  residual_covered _ := by simp [sourceRules, output_needs, RewriteTrack.support, Primitive.support,
+    Relator.support, Circuit.needs]
   square_support _ := rfl
 
 theorem residual_is_empty : contract.residual () = .refl (sourceRules ()).right := rfl
@@ -52,11 +61,13 @@ theorem framed_residual_support (stage : Nat) :
   simp [RewriteTrack.support, output_needs, sourceRules, Circuit.needs, MAC.before, MAC.signature,
     CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.MACNormalization.layout]
 
-def framedSquare (stage : Nat) := PathResidual.exactTrackSquare contract (.step (framedChange stage))
+def framedSquare (stage : Nat) := PathResidual.exactTrackSquare contract
+  (.step (framedChange stage))
 
 theorem framed_support (stage : Nat) : Homotopy.support (framedSquare stage).val = {stage} := by
   rw [(framedSquare stage).property]
-  simp [framedChange, RewriteTrack.support, Step.support, Primitive.support, Relator.support, sourceRules,
+  simp [framedChange, RewriteTrack.support, Step.support, Primitive.support,
+    Relator.support, sourceRules,
     Circuit.needs, MAC.before, MAC.signature,
     CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.MACNormalization.layout]
 
@@ -86,19 +97,26 @@ def combinedContract : PathResidual.Contract combinedRules MAC.relators where
     | inr _ => exact contract.square_support ()
 
 def mixedPath (stage : Nat) : RewriteTrack (relators := combinedRules)
-    (.tensor (MAC.before stage) (sourceRules ()).left) (.tensor (MAC.after stage) (sourceRules ()).right) :=
-  .comp (.step (.tensorLeft (.root (Primitive.rule (relators := combinedRules) (Sum.inl stage))) (sourceRules ()).left))
-    (.step (.tensorRight (MAC.after stage) (.root (Primitive.rule (relators := combinedRules) (Sum.inr ())))))
+    (.tensor (MAC.before stage) (sourceRules ()).left) (.tensor (MAC.after stage)
+      (sourceRules ()).right) :=
+  .comp (.step (.tensorLeft (.root (Primitive.rule (relators := combinedRules) (Sum.inl stage)))
+      (sourceRules ()).left))
+    (.step (.tensorRight (MAC.after stage) (.root (Primitive.rule (relators :=
+          combinedRules) (Sum.inr ())))))
 
-theorem mixed_residual (stage : Nat) : PathResidual.residualTrack combinedContract (mixedPath stage) =
-    .comp (.step (.tensorLeft (Stateful.WiringUnion.embedStep (MAC.rewrite stage)) (sourceRules ()).right))
+theorem mixed_residual (stage : Nat) : PathResidual.residualTrack combinedContract
+    (mixedPath stage) =
+    .comp (.step (.tensorLeft (Stateful.WiringUnion.embedStep (MAC.rewrite stage))
+        (sourceRules ()).right))
       (.refl (Circuit.tensor (MAC.after stage) (sourceRules ()).right)) := rfl
 
 def mixedSquare (stage : Nat) := PathResidual.exactTrackSquare combinedContract (mixedPath stage)
 
-theorem mixed_support (stage : Nat) : Homotopy.support (mixedSquare stage).val = {stage, stage + 1} := by
+theorem mixed_support (stage : Nat) : Homotopy.support (mixedSquare stage).val =
+    {stage, stage + 1} := by
   rw [(mixedSquare stage).property]
-  simp [mixedPath, combinedRules, RewriteTrack.support, Step.support, Primitive.support, Relator.support,
+  simp [mixedPath, combinedRules, RewriteTrack.support, Step.support,
+    Primitive.support, Relator.support,
     sourceRules, Circuit.needs, MAC.relators, MAC.before, MAC.after, MAC.signature,
     CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.MACNormalization.layout]
 
@@ -108,12 +126,17 @@ def copyDiscardWire : Wiring signature (.pair MAC.finish .unit) (.pair MAC.finis
 def copyDiscardPath (stage : Nat) :=
   (Placement.seqLeft (Circuit.wire copyDiscardWire)).track (mixedPath stage)
 
-def copyDiscardSquare (stage : Nat) := PathResidual.exactTrackSquare combinedContract (copyDiscardPath stage)
+def copyDiscardSquare (stage : Nat) := PathResidual.exactTrackSquare combinedContract
+  (copyDiscardPath stage)
 
-theorem copy_discard_support (stage : Nat) : Homotopy.support (copyDiscardSquare stage).val = {stage, stage + 1} := by
+theorem copy_discard_support (stage : Nat) : Homotopy.support (copyDiscardSquare stage).val =
+    {stage, stage + 1} := by
   rw [(copyDiscardSquare stage).property]
   have sourceSupport : RewriteTrack.support (mixedPath stage) = {stage, stage + 1} :=
     (mixedSquare stage).property.symm.trans (mixed_support stage)
-  simp only [copyDiscardPath, Placement.track_support, sourceSupport, Placement.needs, Circuit.needs, Finset.union_empty]
+  unfold copyDiscardPath
+  erw [Placement.track_support, sourceSupport]
+  simp only [Placement.needs,
+    Circuit.needs, Finset.union_empty]
 
 end CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.ErasedWirePath

@@ -1,10 +1,18 @@
-import Foundation.Crypto.Logic.General.ExecutionRefinement
-import Foundation.Crypto.Meta.General.CompilerCategory
-import Mathlib.CategoryTheory.Category.Preorder
+module
 
-/-! Resource conditions form a preorder under implication on actual executions.
+public import Foundation.Crypto.Logic.General.ExecutionRefinement
+public import Foundation.Crypto.Meta.General.CompilerCategory
+public import Mathlib.CategoryTheory.Category.Preorder
+
+/-!
+# The preorder of resource refinements
+
+Resource conditions form a preorder under implication on actual executions.
 Weakening and forgetting a condition leave the certified execution unchanged.
-A resource-preserving reduction gives a commuting square over its original arrow. -/
+A resource-preserving reduction gives a commuting square over its original arrow.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem)
 
@@ -12,7 +20,6 @@ namespace CryptoLogic.General
 open CategoryTheory
 
 universe u v
-set_option backward.isDefEq.respectTransparency false
 variable {K : CodeSystem} {m n : K.Machine}
     {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}
 

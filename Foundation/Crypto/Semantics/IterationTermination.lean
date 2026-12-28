@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.CostedIteration
-import Foundation.Crypto.Semantics.ProcedureReachability
+module
 
-/-! Transfer a bounded stopping proof for genuine machine steps to a
+public import Foundation.Crypto.Semantics.CostedIteration
+public import Foundation.Crypto.Semantics.ProcedureReachability
+
+/-!
+# Bounded termination of iterations
+
+Transfer a bounded stopping proof for genuine machine steps to a
 costed decomposition of those steps. Every unfinished round must make real
-positive progress; a zero-cost missing-layout return does not qualify. -/
+positive progress; a zero-cost missing-layout return does not qualify.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u
-set_option backward.isDefEq.respectTransparency false
 variable {State : Type u}
 
 theorem terminal_after (step : State → PMF State) (terminal : State → Bool)
@@ -14,10 +22,13 @@ theorem terminal_after (step : State → PMF State) (terminal : State → Bool)
     (start : State) (bound : Nat)
     (hStop : ∀ state ∈ (eval step bound start).support, terminal state = true)
     (elapsed : Nat) (hElapsed : bound ≤ elapsed)
-    (final : State) (hFinal : final ∈ (eval step elapsed start).support) : terminal final = true := by
-  rw [show elapsed = bound + (elapsed - bound) by omega, eval_add, PMF.mem_support_bind_iff] at hFinal
+    (final : State) (hFinal : final ∈ (eval step elapsed start).support) :
+      terminal final = true := by
+  rw [show elapsed = bound + (elapsed - bound) by omega, eval_add,
+    PMF.mem_support_bind_iff] at hFinal
   obtain ⟨middle, hm, hf⟩ := hFinal
-  rw [Block.eval_of_absorbing middle (hAbsorb middle (hStop middle hm)), PMF.mem_support_pure_iff] at hf
+  rw [Block.eval_of_absorbing middle (hAbsorb middle (hStop middle hm)),
+    PMF.mem_support_pure_iff] at hf
   subst final
   exact hStop middle hm
 
@@ -27,13 +38,13 @@ theorem terminal_stable (step : State → PMF State) (terminal : State → Bool)
     (hAbsorb : ∀ state, terminal state = true → step state = PMF.pure state)
     (start : State) (bound : Nat)
     (hStop : ∀ state ∈ (eval step bound start).support, terminal state = true)
-    (elapsed : Nat) (hElapsed : bound ≤ elapsed) : eval step elapsed start = eval step bound start := by
+    (elapsed : Nat) (hElapsed : bound ≤ elapsed) : eval step elapsed start =
+      eval step bound start := by
   rw [show elapsed = bound + (elapsed - bound) by omega, eval_add]
   have hBind : (eval step bound start).bind (eval step (elapsed - bound)) =
       (eval step bound start).bind PMF.pure := by
-    rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-    congr 1
-    funext state hs
+    apply Foundation.Probability.bind_congr_of_support
+    intro state hs
     exact Block.eval_of_absorbing state (hAbsorb state (hStop state hs)) _
   rw [hBind, PMF.bind_pure]
 
@@ -50,7 +61,8 @@ theorem eval_marginal (kernel : Value → PMF (Value × Nat)) (rounds : Nat) (st
   induction rounds generalizing start with
   | zero => simp [eval, TimedExecution.eval, PMF.pure_map]
   | succ rounds ih =>
-      simp only [eval, TimedExecution.eval, PMF.map_bind, PMF.map_comp, PMF.bind_map, Function.comp_def]
+      simp only [eval, TimedExecution.eval, PMF.map_bind, PMF.map_comp,
+        PMF.bind_map, Function.comp_def]
       congr 1
       funext first
       exact ih first.1
@@ -94,7 +106,8 @@ theorem unfinished_cost (step : State → PMF State) (terminal : State → Bool)
         | false => rfl
         | true =>
             have hr := reachable step kernel embed hRound (rounds + 1) start result hResult
-            rw [Block.eval_of_absorbing (embed start) (hAbsorb _ ht), PMF.mem_support_pure_iff] at hr
+            rw [Block.eval_of_absorbing (embed start) (hAbsorb _ ht),
+              PMF.mem_support_pure_iff] at hr
             rw [hr, ht] at hUnfinished
             contradiction
       rw [eval, PMF.mem_support_bind_iff] at hResult
@@ -116,9 +129,11 @@ theorem terminal_of_steps (step : State → PMF State) (terminal : State → Boo
     (hProgress : ∀ start, terminal (embed start) = false →
       ∀ result ∈ (kernel start).support, 0 < result.2)
     (start : Value) (bound rounds : Nat) (hRounds : bound ≤ rounds)
-    (hStop : ∀ state ∈ (TimedExecution.eval step bound (embed start)).support, terminal state = true)
+    (hStop : ∀ state ∈ (TimedExecution.eval step bound (embed start)).support,
+      terminal state = true)
     (final : Value)
-    (hFinal : final ∈ (TimedExecution.eval (fun value => (kernel value).map Prod.fst) rounds start).support) :
+    (hFinal : final ∈ (TimedExecution.eval (fun value =>
+          (kernel value).map Prod.fst) rounds start).support) :
     terminal (embed final) = true := by
   rw [← eval_marginal, PMF.mem_support_map_iff] at hFinal
   obtain ⟨result, hr, he⟩ := hFinal
@@ -126,7 +141,8 @@ theorem terminal_of_steps (step : State → PMF State) (terminal : State → Boo
   cases ht : terminal (embed result.1) with
   | true => rfl
   | false =>
-      have hc := unfinished_cost step terminal hAbsorb kernel embed hRound hProgress rounds start result hr ht
+      have hc := unfinished_cost step terminal hAbsorb kernel embed hRound hProgress
+        rounds start result hr ht
       have reach := reachable step kernel embed hRound rounds start result hr
       have stop := terminal_after step terminal hAbsorb (embed start) bound hStop result.2
         (hRounds.trans hc) (embed result.1) reach
@@ -141,7 +157,8 @@ variable {State : Type u} {Value : Type v} {step : State → PMF State}
 
 theorem operational_iterate (P : Procedure step Value Value) (hP : Operational P)
     (bound : Nat) (hBound : ∀ input, P.budget input ≤ bound)
-    (hReturn : ∀ input output, output ∈ (P.semantics input).support → P.exit input output = P.entry output)
+    (hReturn : ∀ input output, output ∈ (P.semantics input).support →
+      P.exit input output = P.entry output)
     (rounds : Nat) : Operational (P.iterate bound hBound hReturn rounds) := by
   intro input result hs
   rw [iterate_costed_eval] at hs
@@ -168,7 +185,8 @@ theorem operational_invariantIteration (P : Procedure step Value Value)
 /-- Reuse an ordinary machine stopping certificate for a composable
 procedure. No stopping assumption about its logical iteration is required. -/
 theorem stops_of_machine (P : Procedure step Value Value) (hP : Operational P)
-    (hReturn : ∀ start result, result ∈ (P.semantics start).support → P.exit start result = P.entry result)
+    (hReturn : ∀ start result, result ∈ (P.semantics start).support →
+      P.exit start result = P.entry result)
     (terminal : State → Bool)
     (hAbsorb : ∀ state, terminal state = true → step state = PMF.pure state)
     (hProgress : ∀ start, terminal (P.entry start) = false →

@@ -1,135 +1,138 @@
-import Foundation.Constructions.Hash.NativeSimulatorQueryLoadingResources
-import Foundation.Constructions.Hash.NativeSimulatorDispatchQueryLoading
-import Foundation.Constructions.Hash.NativeSimulatorQueryPacket
-import Foundation.Constructions.Hash.NativeSimulatorQueryPacketResources
-import Foundation.Constructions.Hash.NativeSimulatorQueryService
-import Foundation.Constructions.Hash.NativeSimulatorQueryRound
-import Foundation.Crypto.Semantics.Oracle.TerminalCopy
-import Foundation.Constructions.Hash.NativeSimulatorTerminalCheck
-import Foundation.Constructions.Hash.NativeSimulatorTerminalCheckFramed
-import Foundation.Constructions.Hash.NativeSimulatorTerminalGuard
-import Foundation.Constructions.Hash.NativeSimulatorNonterminalFresh
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorRecord
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorFilter
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorCandidate
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorStep
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorLookup
-import Foundation.Crypto.Semantics.Oracle.BackwardFieldCopy
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorExtract
-import Foundation.Constructions.Hash.NativeSimulatorPredecessorLookupExtract
-import Foundation.Crypto.Semantics.Oracle.LeftBlankRewind
-import Foundation.Crypto.Semantics.Oracle.UnaryFuel
-import Foundation.Crypto.Semantics.Oracle.ForwardConstantCheck
-import Foundation.Constructions.Hash.NativeSimulatorReconstruct
-import Foundation.Crypto.Semantics.Oracle.RightBlankSeek
-import Foundation.Crypto.Semantics.Oracle.UnaryCounterTransfer
-import Foundation.Constructions.Hash.NativeSimulatorTableCount
-import Foundation.Constructions.Hash.NativeSimulatorFuelPrepare
-import Foundation.Constructions.Hash.NativeSimulatorTerminalFuel
-import Foundation.Crypto.Semantics.Oracle.LeftBlankAllocate
-import Foundation.Crypto.Semantics.Oracle.FieldOverwrite
-import Foundation.Constructions.Hash.NativeSimulatorKeyProtect
-import Foundation.Constructions.Hash.NativeSimulatorTerminalReconstruct
-import Foundation.Constructions.Hash.MessagePrefixLoop
-import Foundation.Crypto.Semantics.Oracle.OutputSeekFlag
-import Foundation.Crypto.Semantics.Oracle.ReverseOutputCopy
-import Foundation.Crypto.Semantics.Oracle.RawTapeEquality
-import Foundation.Crypto.Semantics.Oracle.RestoreRawQuery
-import Foundation.Crypto.Semantics.Oracle.CodePrefixExecution
-import Foundation.Crypto.Semantics.Oracle.SelectiveHaltReturn
-import Foundation.Constructions.Hash.NativeSimulatorQueryLoading
-import Foundation.Crypto.Semantics.Oracle.NativeCodeTapeEquivalence
-import Foundation.Constructions.Hash.NativeSimulatorLookupContextRestore
-import Foundation.Constructions.Hash.NativeSimulatorLookupRestoredHit
-import Foundation.Constructions.Hash.NativeSimulatorLookupRestore
-import Foundation.Constructions.Hash.NativeSimulatorLookupDispatchPacket
-import Foundation.Constructions.Hash.NativeSimulatorLookupDispatch
-import Foundation.Constructions.Hash.NativeSimulatorLookupHitResponse
-import Foundation.Constructions.Hash.NativeSimulatorLookupFreshResponse
-import Foundation.Constructions.Hash.NativeSimulatorFreshAfterLookupResponse
-import Foundation.Constructions.Hash.NativeSimulatorFreshResponse
+module
+
+import Foundation.Examples.HeterogeneousWholeOracleAttack
+import Foundation.Hash.CoordinateAllocation
+import Foundation.Hash.CoordinateInvariant
+import Foundation.Hash.CoordinateRealWorld
+import Foundation.Hash.CoordinateTerminal
+import Foundation.Hash.CoupledWorlds
+import Foundation.Hash.FactoredReal
+import Foundation.Hash.FiniteHashWorld
+import Foundation.Hash.IndexedReal
+import Foundation.Hash.Indifferentiability
+import Foundation.Hash.Latent.DataLoop
+import Foundation.Hash.Latent.Graph
+import Foundation.Hash.Latent.Guessing
+import Foundation.Hash.Latent.Ideal
+import Foundation.Hash.Latent.Literals
+import Foundation.Hash.Latent.PairedStep
+import Foundation.Hash.Latent.PublicTerminal
+import Foundation.Hash.Latent.Publication
+import Foundation.Hash.Latent.Recognition
+import Foundation.Hash.Latent.Relation
+import Foundation.Hash.Latent.Resources
+import Foundation.Hash.Latent.Structure
+import Foundation.Hash.MessagePrefixLoop
+import Foundation.Hash.Native.AdaptivePublicCaller
+import Foundation.Hash.Native.AdaptivePublicExecution
+import Foundation.Hash.Native.AdaptivePublicHalt
+import Foundation.Hash.Native.AdaptivePublicResources
+import Foundation.Hash.Native.IdealResources
+import Foundation.Hash.Native.Procedure
+import Foundation.Hash.Native.PublicWorld
+import Foundation.Hash.Native.PublicWorldResources
+import Foundation.Hash.Native.PublicWorldRound
+import Foundation.Hash.Native.PublicWorldService
+import Foundation.Hash.Native.Runtime.CellExport
+import Foundation.Hash.Native.Runtime.EquivalentInput
+import Foundation.Hash.Native.Runtime.LaunchedExecution
+import Foundation.Hash.Native.Runtime.LinkedHash
+import Foundation.Hash.Native.Runtime.LoadedInput
+import Foundation.Hash.Native.Runtime.PacketService
+import Foundation.Hash.Native.Runtime.Procedure
+import Foundation.Hash.Native.Runtime.RawExecution
+import Foundation.Hash.Native.Runtime.RawExport
+import Foundation.Hash.Native.Runtime.RawExportTime
+import Foundation.Hash.Native.Runtime.RawPacket
+import Foundation.Hash.Native.Runtime.RawProcedure
+import Foundation.Hash.Native.Runtime.RawResources
+import Foundation.Hash.Native.Runtime.RawService
+import Foundation.Hash.Native.Runtime.RawServiceResources
+import Foundation.Hash.Native.Runtime.Transfer
+import Foundation.Hash.Native.Simulator.DispatchQueryLoading
+import Foundation.Hash.Native.Simulator.FreshAfterLookup
+import Foundation.Hash.Native.Simulator.FreshAfterLookupResponse
+import Foundation.Hash.Native.Simulator.FreshResponse
+import Foundation.Hash.Native.Simulator.FuelPrepare
+import Foundation.Hash.Native.Simulator.KeyComparison
+import Foundation.Hash.Native.Simulator.KeyProtect
+import Foundation.Hash.Native.Simulator.Lookup
+import Foundation.Hash.Native.Simulator.LookupCode
+import Foundation.Hash.Native.Simulator.LookupContextRestore
+import Foundation.Hash.Native.Simulator.LookupDispatch
+import Foundation.Hash.Native.Simulator.LookupDispatchPacket
+import Foundation.Hash.Native.Simulator.LookupFreshResponse
+import Foundation.Hash.Native.Simulator.LookupHitResponse
+import Foundation.Hash.Native.Simulator.LookupResources
+import Foundation.Hash.Native.Simulator.LookupRestore
+import Foundation.Hash.Native.Simulator.LookupRestoredHit
+import Foundation.Hash.Native.Simulator.LookupStages
+import Foundation.Hash.Native.Simulator.NonterminalFresh
+import Foundation.Hash.Native.Simulator.PredecessorCandidate
+import Foundation.Hash.Native.Simulator.PredecessorExtract
+import Foundation.Hash.Native.Simulator.PredecessorFilter
+import Foundation.Hash.Native.Simulator.PredecessorLookup
+import Foundation.Hash.Native.Simulator.PredecessorLookupExtract
+import Foundation.Hash.Native.Simulator.PredecessorRecord
+import Foundation.Hash.Native.Simulator.PredecessorStep
+import Foundation.Hash.Native.Simulator.QueryLoading
+import Foundation.Hash.Native.Simulator.QueryLoadingResources
+import Foundation.Hash.Native.Simulator.QueryPacket
+import Foundation.Hash.Native.Simulator.QueryPacketResources
+import Foundation.Hash.Native.Simulator.QueryRound
+import Foundation.Hash.Native.Simulator.QueryService
+import Foundation.Hash.Native.Simulator.Random
+import Foundation.Hash.Native.Simulator.Reconstruct
+import Foundation.Hash.Native.Simulator.RememberResources
+import Foundation.Hash.Native.Simulator.RememberResponse
+import Foundation.Hash.Native.Simulator.TableCount
+import Foundation.Hash.Native.Simulator.TerminalCheck
+import Foundation.Hash.Native.Simulator.TerminalCheckFramed
+import Foundation.Hash.Native.Simulator.TerminalFuel
+import Foundation.Hash.Native.Simulator.TerminalGuard
+import Foundation.Hash.Native.Simulator.TerminalReconstruct
+import Foundation.Hash.QueryIndifferentiability
+import Foundation.Hash.RealCoordinates
+import Foundation.Hash.SimulatorInvariant
+import Foundation.Hash.SimulatorOrder
+import Foundation.Hash.TrackedReal
+import Foundation.Hash.WholeExecution
+import Foundation.Oracle.BackwardFieldCopy
+import Foundation.Oracle.CodePrefixExecution
+import Foundation.Oracle.CoupledRun
+import Foundation.Oracle.FieldOverwrite
+import Foundation.Oracle.FiniteContextRequests
+import Foundation.Oracle.FiniteExtension
+import Foundation.Oracle.FiniteRequests
+import Foundation.Oracle.ForwardConstantCheck
+import Foundation.Oracle.LeftBlankAllocate
+import Foundation.Oracle.LeftBlankRewind
+import Foundation.Oracle.Native.CodeOracleIndependence
+import Foundation.Oracle.Native.CodeTapeEquivalence
+import Foundation.Oracle.OutputSeekFlag
+import Foundation.Oracle.Packet.ResponseHalt
+import Foundation.Oracle.Packet.Writer
+import Foundation.Oracle.RandomOracle.Finite
+import Foundation.Oracle.RandomOracle.FiniteCollision
+import Foundation.Oracle.RandomOracle.Reindex
+import Foundation.Oracle.RandomOracle.Values
+import Foundation.Oracle.RawTapeEquality
+import Foundation.Oracle.RestoreRawQuery
+import Foundation.Oracle.ReverseOutputCopy
+import Foundation.Oracle.RightBlankSeek
+import Foundation.Oracle.SelectiveHaltReturn
+import Foundation.Oracle.Source.PrefixStraightLine
+import Foundation.Oracle.TerminalCopy
+import Foundation.Oracle.UnaryCounterTransfer
+import Foundation.Oracle.UnaryFuel
+import Foundation.Probability.Coupling
+import Foundation.Symmetric.SecretPrefixMAC.ConstructedSecurity
+import Foundation.Symmetric.SecretPrefixMAC.PublicSecurity
+import Foundation.Symmetric.SecretPrefixMAC.Reduction
+
 -- Reproduce with: lake env lean docs/rom-axioms.lean
 -- This prints dependencies of the checked ROM and hash-security declarations.
-import Foundation.Constructions.Hash.NativeSimulatorRememberResponse
-import Foundation.Constructions.Hash.Indifferentiability
-import Foundation.Constructions.Hash.QueryIndifferentiability
-import Foundation.Constructions.Hash.WholeExecution
-import Foundation.Constructions.Hash.NativeIdealResources
-import Foundation.Constructions.Hash.NativeProcedure
-import Foundation.Constructions.Hash.NativeRuntimeProcedure
-import Foundation.Constructions.Hash.NativeRuntimePacketService
-import Foundation.Constructions.Hash.NativeRuntimeLoadedInput
-import Foundation.Constructions.Hash.NativeRuntimeLaunchedExecution
-import Foundation.Constructions.Hash.NativeRuntimeTransfer
-import Foundation.Constructions.Hash.NativeRuntimeEquivalentInput
-import Foundation.Constructions.Hash.NativeRuntimeLinkedHash
-import Foundation.Constructions.Hash.NativeRuntimeRawExecution
-import Foundation.Constructions.Hash.NativeRuntimeCellExport
-import Foundation.Constructions.Hash.NativeRuntimeRawExport
-import Foundation.Constructions.Hash.NativeRuntimeRawExportTime
-import Foundation.Constructions.Hash.NativeRuntimeRawProcedure
-import Foundation.Constructions.Hash.NativeRuntimeRawResources
-import Foundation.Constructions.Hash.NativeRuntimeRawPacket
-import Foundation.Constructions.Hash.NativeRuntimeRawService
-import Foundation.Constructions.Hash.NativeRuntimeRawServiceResources
-import Foundation.Constructions.Hash.NativePublicWorld
-import Foundation.Constructions.Hash.NativePublicWorldService
-import Foundation.Constructions.Hash.NativePublicWorldResources
-import Foundation.Examples.HeterogeneousWholeOracleAttack
-import Foundation.Constructions.Symmetric.SecretPrefixMACConstructedSecurity
-import Foundation.Constructions.Symmetric.SecretPrefixMACPublicSecurity
-import Foundation.Constructions.Hash.SimulatorInvariant
-import Foundation.Constructions.Hash.TrackedReal
-import Foundation.Constructions.Hash.IndexedReal
-import Foundation.Constructions.Hash.LatentIdeal
-import Foundation.Constructions.Hash.LatentRelation
-import Foundation.Constructions.Hash.CoordinateTerminal
-import Foundation.Constructions.Hash.CoordinateAllocation
-import Foundation.Constructions.Hash.LatentPairedStep
-import Foundation.Constructions.Hash.LatentStructure
-import Foundation.Constructions.Hash.CoordinateInvariant
-import Foundation.Constructions.Hash.LatentPublication
-import Foundation.Constructions.Hash.LatentLiterals
-import Foundation.Constructions.Hash.LatentRecognition
-import Foundation.Constructions.Hash.LatentDataLoop
-import Foundation.Constructions.Hash.LatentPublicTerminal
-import Foundation.Constructions.Hash.FiniteHashWorld
-import Foundation.Constructions.Hash.CoupledWorlds
-import Foundation.Crypto.Semantics.Oracle.RandomOracleFiniteCollision
-import Foundation.Crypto.Semantics.Oracle.FiniteExtension
-import Foundation.Crypto.Semantics.Oracle.CoupledRun
-import Foundation.Crypto.Semantics.Oracle.FiniteContextRequests
-import Foundation.Crypto.Semantics.Oracle.RandomOracleValues
-import Foundation.Constructions.Hash.LatentGuessing
-import Foundation.Constructions.Hash.LatentResources
-import Foundation.Constructions.Hash.LatentGraph
-import Foundation.Constructions.Hash.FactoredReal
-import Foundation.Constructions.Hash.RealCoordinates
-import Foundation.Constructions.Hash.CoordinateRealWorld
-import Foundation.Crypto.Semantics.Oracle.FiniteRequests
-import Foundation.Constructions.Hash.SimulatorOrder
-import Foundation.Constructions.Symmetric.SecretPrefixMACReduction
-import Foundation.Crypto.Semantics.Oracle.RandomOracleFinite
-import Foundation.Crypto.Semantics.Oracle.RandomOracleReindex
-import Foundation.Crypto.Semantics.Probability.Coupling
-import Foundation.Constructions.Hash.NativePublicWorldRound
 
-import Foundation.Crypto.Semantics.Oracle.SourcePrefixStraightLine
-import Foundation.Crypto.Semantics.Oracle.PacketResponseHalt
-import Foundation.Constructions.Hash.NativeAdaptivePublicCaller
-import Foundation.Constructions.Hash.NativeAdaptivePublicExecution
-import Foundation.Constructions.Hash.NativeAdaptivePublicHalt
-import Foundation.Constructions.Hash.NativeAdaptivePublicResources
-import Foundation.Constructions.Hash.NativeSimulatorRandom
-import Foundation.Constructions.Hash.NativeSimulatorKeyComparison
-import Foundation.Constructions.Hash.NativeSimulatorLookupCode
-import Foundation.Constructions.Hash.NativeSimulatorLookupStages
-import Foundation.Constructions.Hash.NativeSimulatorLookup
-import Foundation.Constructions.Hash.NativeSimulatorLookupResources
-import Foundation.Constructions.Hash.NativeSimulatorRememberResources
-import Foundation.Constructions.Hash.NativeSimulatorFreshAfterLookup
-import Foundation.Crypto.Semantics.Oracle.NativeCodeOracleIndependence
-import Foundation.Crypto.Semantics.Oracle.PacketWriter
 #print axioms CryptoOracle.RandomOracle.adaptive_fresh_joint
 #print axioms CryptoOracle.Program.run_observe_trace
 #print axioms Foundation.Hash.trackedReal_step_hidden_terminals
@@ -732,7 +735,7 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 #print axioms Foundation.Hash.Native.typed_compression_step
 #print axioms Foundation.Hash.Native.iterate_encoded_state_run
 #print axioms Foundation.Hash.Native.typed_prefixFree_run
-#print axioms Foundation.Hash.Native.loaded_bits
+#print axioms Machine.Tape.bits_ofPacket
 #print axioms Foundation.Hash.Native.typedHashFinish_packet
 #print axioms Foundation.Hash.Native.typed_prefixFree_output
 #print axioms Foundation.Hash.Native.typed_prefixFree_halts
@@ -1722,6 +1725,7 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 #print axioms Foundation.Hash.Native.SimulatorRemember.codeWithContinuation_native
 
 #print axioms Foundation.Hash.Native.SimulatorRemember.codeWithContinuation_length
+#print axioms Foundation.Hash.Native.SimulatorRemember.codeWithContinuation_append
 
 #print axioms Foundation.Hash.Native.SimulatorRemember.continuation_instruction
 
@@ -2837,7 +2841,6 @@ import Foundation.Crypto.Semantics.Oracle.PacketWriter
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.code_length
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.link
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.code_native
-#print axioms Foundation.Hash.Native.SimulatorKeyProtect.blank_tail
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.frontier_padding
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.finish_equivalent
 #print axioms Foundation.Hash.Native.SimulatorKeyProtect.saved_key

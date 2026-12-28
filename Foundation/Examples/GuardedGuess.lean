@@ -1,5 +1,13 @@
-import Foundation.Constructions.ElGamal.MachineNormalization
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.ElGamal.MachineNormalization
+public import Foundation.Examples.BitMachineExecution
+
+/-!
+# Guarded execution of the guessing phase
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -34,7 +42,10 @@ example (saved : List (Option Bool)) (challenge : Bool) :
   change (evalConfigWithin (guessCompile randomOutputBit)
     (packInputStart saved [some challenge] []) 405).map Configuration.outputBits =
       (evalWithin randomOutputBit [] 2).map
-        (fun output => [(match output with | some bits => taggedGuessValue bits | none => false) == challenge]) at h
+        (fun output =>
+          [(match output with
+          | some bits => taggedGuessValue bits
+          | none => false) == challenge]) at h
   rw [randomOutputBit_eval, PMF.map_comp] at h
   exact h
 

@@ -1,13 +1,20 @@
-import Foundation.Constructions.Symmetric.RandomFunctionMACProofSyntax
+module
 
-/-! Ordinary invariant/induction baseline for exactly the same complete-state
+public import Foundation.Symmetric.RandomFunctionMAC.ProofSyntax
+
+/-!
+# An inductive proof for oracle edits
+
+Ordinary invariant/induction baseline for exactly the same complete-state
 and posterior-law goals. Lemma sharing is unrestricted. This file neither
 imports the elementary edit language nor uses generated edit certificates.
 The known-coordinate invariant lemma is shared across all adaptive suffixes.
 -/
+
+public section
+
 namespace CryptoOracle.ProofEdits.Baseline
 open Foundation.Probability Foundation.Symmetric.RandomFunctionMACProofEdits
-set_option backward.isDefEq.respectTransparency false
 variable {Input Tag Result : Type} [DecidableEq Input]
 
 theorem compile_before_after [DecidableEq Tag] (attack : Program Input Tag (Input × Tag))

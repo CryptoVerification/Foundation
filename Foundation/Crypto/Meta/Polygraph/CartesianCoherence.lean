@@ -1,8 +1,17 @@
-import Foundation.Logic.Polygraph.CartesianLaws
-import Foundation.Crypto.Diagram.Normalize
+module
 
-/-! Finite schematic four-dimensional coherence for all cryptographic
-structural paths, retaining the exact code, loss and full witness values. -/
+public import Foundation.Crypto.Diagram.Normalize
+public import Foundation.Logic.Polygraph.CartesianLaws
+
+/-!
+# Cartesian coherence for cryptographic diagrams
+
+Finite schematic four-dimensional coherence for all cryptographic
+structural paths, retaining the exact code, loss and full witness values.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.Polygraph.CartesianCoherence

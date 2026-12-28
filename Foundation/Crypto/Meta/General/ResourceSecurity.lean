@@ -1,15 +1,23 @@
-import Foundation.Crypto.Meta.General.Extraction
+module
 
-/-! Concrete security and executable-output certificates for every backend.
-Resource bounds are those of the security objects; no common time unit is
-introduced. Each certificate belongs to the given interpreted proof tree. -/
+public import Foundation.Crypto.Meta.General.Extraction
+
+/-!
+# Resources and security of extracted branches
+
+Concrete security and executable-output certificates for every backend. Resource bounds are
+those of the security objects; no common time unit is introduced. Each certificate belongs to
+the given interpreted proof tree.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem Language Signature)
 
 namespace CryptoLogic.General
 
 universe u v a b
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 namespace SecurityObject
 
@@ -26,6 +34,7 @@ theorem Bounded.asymptotic {X : SecurityObject.{u, v} K m} {F ε}
 
 namespace Witness
 
+/-- Transport an execution witness across an equality of instance families. -/
 def reindex {X : SecurityObject.{u, v} K m} {F G : InstanceFamily X.goal}
     {A : AdversaryFamily X.goal F} (W : X.Witness F A) (h : F = G) :
     Sigma (fun B : AdversaryFamily X.goal G => X.Witness G B) :=
@@ -44,14 +53,18 @@ variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
 /-- A target adversary and its full backend-specific execution certificate,
 indexed by the original context position. Repeated positions are retained. -/
 structure CertifiedOutput (Γ : Context S) where
+  /-- The hypothesis served by this output. -/
   index : Fin Γ.length
+  /-- The resulting adversary for the hypothesis at `index`. -/
   adversary : AdversaryFamily (S.interpret (Γ.claim index).object).goal (Γ.claim index).family
+  /-- Evidence that the output program implements this admissible adversary. -/
   witness : (S.interpret (Γ.claim index).object).Witness (Γ.claim index).family adversary
 
 namespace CertifiedOutput
 
 variable {Γ : Context S}
 
+/-- Read the hypothesis index, machine and code from the certified output. -/
 def emitted (out : CertifiedOutput Γ) : Nat × Sigma K.Code :=
   (out.index.val, ⟨L.machine (Γ.claim out.index).object, out.witness.code⟩)
 
@@ -82,6 +95,9 @@ namespace Tree
 
 variable {Γ : Context S}
 
+/--
+Propagate the source witness to every hypothesis occurrence, retaining its resource certificate.
+-/
 def runWitnesses {X F} (t : Tree S Γ X F) (A)
     (W : (S.interpret X).Witness F A) : List (CertifiedOutput Γ) :=
   t.extract.map fun leaf => leaf.runWitness A W

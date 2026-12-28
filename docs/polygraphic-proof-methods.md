@@ -296,7 +296,7 @@ T_{S\cup\{i\},j}\circ T_{S,i}
 
 です。各辺で同じ失敗事象を繰り返し計上していた場合には、辺ごとの上界の和より小さくなり得ます。
 
-この上界は、既存の共通確率空間での比較原理によります。`Foundation/Crypto/Semantics/Probability/Coupling.lean` にも、その終点の比較はあります。今回のモデルで高次の整合性が担うのは、その原理に渡す一つの共通の実現を局所証明から構成する部分です。
+この上界は、既存の共通確率空間での比較原理によります。`Foundation/Probability/Coupling.lean` にも、その終点の比較はあります。今回のモデルで高次の整合性が担うのは、その原理に渡す一つの共通の実現を局所証明から構成する部分です。
 
 共通の失敗事象があることは、可換性だけからは従いません。失敗が別々の事象なら、その和を評価する必要が残ります。また、計算量的な識別困難性の仮定だけから、小さい失敗確率を持つカップリングが得られるとも限りません。上記の式は、共通の同時分布と失敗事象を証明できた統計的な比較に対するものです。
 
@@ -330,13 +330,13 @@ T_{S\cup\{i\},j}\circ T_{S,i}
 
 `executionJoint` は、先に値を取り出す集合が異なるすべての実験について、一回の実行とその乱数を共有する同時分布を構成します。各実験の分布が正しく、同じ標本上で結果と順序付きの公開履歴が一致し、全辺の状態変換を同時に満たすことを証明します。`public_correct` と `prefetchPath` は、既存の遅延生成のオラクル実行と、厳密なゲーム変形の証明へ接続します。実際に実行するために入力集合全体の関数を先に生成する必要はありません。
 
-実装の表は連想リストなので、格納順序が異なれば保持する物理状態と検索時間も変わります。`Foundation/Constructions/Hash/PolygraphLookup.lean` は、共通の実現の値と実際の検索応答を対応させ、その最初の停止までの遷移数も保持します。問い合わせが高々 `q` 回のプログラムが残す表について、一回の検索は `q(9n+8κ+18)+12n+7κ+19` 遷移以下です。`n` は出力幅、`κ` はペイロード幅です。表と入力の符号化は済んでいると仮定します。
+実装の表は連想リストなので、格納順序が異なれば保持する物理状態と検索時間も変わります。`Foundation/Hash/PolygraphLookup.lean` は、共通の実現の値と実際の検索応答を対応させ、その最初の停止までの遷移数も保持します。問い合わせが高々 `q` 回のプログラムが残す表について、一回の検索は `q(9n+8κ+18)+12n+7κ+19` 遷移以下です。`n` は出力幅、`κ` はペイロード幅です。表と入力の符号化は済んでいると仮定します。
 
 これは、局所的な図式を使って実行全体の前後で証明を変形し、その結果を既存のオラクルと有限命令の実行へ渡す例です。具体的な定理と実行例の所在は [実装文書](polygraphic-security.md#ランダムオラクルと実際の表検索への接続) にまとめています。
 
 ### 同じ実現へ生成・挿入と費用を加える
 
-`Foundation/Constructions/Hash/PolygraphOracle.lean` は、新しい値の生成・挿入までを含む一回の問い合わせの物理的な到着分布を、累積費用を持つオラクルへ接続します。更新後の表と応答には同じ乱数を使います。物理テープは返された状態のまま次の問い合わせへ再利用できます。
+`Foundation/Hash/PolygraphOracle.lean` は、新しい値の生成・挿入までを含む一回の問い合わせの物理的な到着分布を、累積費用を持つオラクルへ接続します。更新後の表と応答には同じ乱数を使います。物理テープは返された状態のまま次の問い合わせへ再利用できます。
 
 `coupledCost` は、前節の共通の実現に、その実行履歴から再構成する費用を持たせます。費用付きの実行と共通の状態の立方体の両周辺分布を保ち、適応的に選ばれる最終の表にも同じ値の対応が成立します。空の表から高々 `q` 回の問い合わせを行うとき、累積費用は `q{q(15n+12κ+26)+21n+12κ+40}` 以下です。`n > 0` は応答のビット数、`κ` はペイロードのビット数です。各段では、問い合わせの受入れ、検索、生成・挿入、応答の読出しを数えます。
 
@@ -400,7 +400,7 @@ Lean の `failure_lower_bound` と `failure_optimal` が、この二方向を証
 
 ## 経路の列挙と局所図式の共有を比較する定理
 
-2026年10月16日に、比較する証明書の形式と大きさを明示し、暗号の安全性命題に適用しました。一般定理は `Foundation/Logic/Polygraph/ScheduleCertificate.lean`、暗号への適用は `Foundation/Constructions/Symmetric/RandomFunctionMACSchedules.lean`、具体例は `Foundation/Examples/ScheduleCertificate.lean` にあります。本節の数値は、本リポジトリで定義した証明書の構造に関するものです。
+2026年10月16日に、比較する証明書の形式と大きさを明示し、暗号の安全性命題に適用しました。一般定理は `Foundation/Logic/Polygraph/ScheduleCertificate.lean`、暗号への適用は `Foundation/Symmetric/RandomFunctionMAC/Schedules.lean`、具体例は `Foundation/Examples/ScheduleCertificate.lean` にあります。本節の数値は、本リポジトリで定義した証明書の構造に関するものです。
 
 ### 同じ命題を証明する二つの形式
 
@@ -650,7 +650,7 @@ nix develop path:. -c lake env lean Foundation/Examples/AffineTransportCertifica
 
 ### 適応的な認証符号の三経路と帰着
 
-`Foundation/Constructions/Symmetric/RandomFunctionMACProofEdits.lean` の経路は次の三つです。
+`Foundation/Symmetric/RandomFunctionMAC/ProofEdits.lean` の経路は次の三つです。
 
 - `before` は署名の問い合わせ前に履歴を記録し、最後の検証前に未署名判定を行います。
 - `after` は署名の応答後に履歴を記録し、最後の検証後に未署名判定を行います。
@@ -687,8 +687,8 @@ nix develop path:. -c lake env lean Foundation/Examples/AffineTransportCertifica
 再現するには次を実行します。
 
 ```sh
-nix develop path:. -c lake build Foundation.Examples.OracleProofEdits
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 ```
 
 検証結果：全体ビルドは4,209ジョブで成功しました。公理依存の監査は512宣言すべての出力を確認し、未出力の宣言はありませんでした。依存は `propext`、`Classical.choice`、`Quot.sound` の範囲です。追加した3モジュールに未証明の穴・独自公理・新規警告はありません。ビルドでは既存の別モジュールの警告が再表示されます。実行ログは `/tmp/foundation-oracle-proof-edits-build.log` と `/tmp/foundation-oracle-proof-edits-audit.log` です。
@@ -759,7 +759,7 @@ nix develop path:. -c python3 docs/experiments/bench_oracle_proof_edits.py --run
 
 ## 同じ認証符号の呼出し側のネイティブ実装と段階的な実行証明
 
-2026年10月17日の継続実装の初期段階の記録です。対象は引き続き8メッセージ・256タグ・3回の署名を持つ適応的な攻撃です。`Foundation/Constructions/Symmetric/RandomFunctionMACNativeCaller.lean` に、この例の呼出し側の有限コードを追加しました。以下ではコードの実装、段階ごとの普遍的な実行証明、限られた具体的な経路の検査を区別します。この段階では機械全体の普遍的な証明は未完了でした。後続の「同じ呼出し側全体の普遍的な実行証明」で、この部分を更新しています。
+2026年10月17日の継続実装の初期段階の記録です。対象は引き続き8メッセージ・256タグ・3回の署名を持つ適応的な攻撃です。`Foundation/Symmetric/RandomFunctionMAC/NativeCaller.lean` に、この例の呼出し側の有限コードを追加しました。以下ではコードの実装、段階ごとの普遍的な実行証明、限られた具体的な経路の検査を区別します。この段階では機械全体の普遍的な証明は未完了でした。後続の「同じ呼出し側全体の普遍的な実行証明」で、この部分を更新しています。
 
 ### 符号化した参照プログラムと実際の命令列
 
@@ -773,9 +773,9 @@ nix develop path:. -c python3 docs/experiments/bench_oracle_proof_edits.py --run
 
 ### 同じ機械の実行に対して証明した時間と状態
 
-`Foundation/Crypto/Semantics/Oracle/NativeDeterministic.lean` は、既存の命令列の決定的な部分を検査します。呼出し・乱数・存在しない命令・停止後の追加実行は受理しません。`run_sound` は、受理した部分について、任意のオラクル状態と既存の問い合わせ列を保持し、元の対話機械の実際の遷移と一致することを証明します。検査器を実行することは証明の構成であり、機械の新しい実行命令ではありません。
+`Foundation/Oracle/Native/Deterministic.lean` は、既存の命令列の決定的な部分を検査します。呼出し・乱数・存在しない命令・停止後の追加実行は受理しません。`run_sound` は、受理した部分について、任意のオラクル状態と既存の問い合わせ列を保持し、元の対話機械の実際の遷移と一致することを証明します。検査器を実行することは証明の構成であり、機械の新しい実行命令ではありません。
 
-`Foundation/Crypto/Semantics/Oracle/NativeFixedResponse.lean` の `fixed_response_call` は、要求長を `r` ビット、応答長を `w` ビットとすると、一回の実際の呼出しから復帰までが `2r + 3w + 6` 遷移であることを証明します。要求の回収・転送、オラクルへの呼出し、応答の書込み・巻戻しを含みます。オラクル内部の計算は一回の能力呼出しとして区別され、サーバ内部の機械実行時間をこの式へ含めたとは主張しません。
+`Foundation/Oracle/Native/FixedResponse.lean` の `fixed_response_call` は、要求長を `r` ビット、応答長を `w` ビットとすると、一回の実際の呼出しから復帰までが `2r + 3w + 6` 遷移であることを証明します。要求の回収・転送、オラクルへの呼出し、応答の書込み・巻戻しを含みます。オラクル内部の計算は一回の能力呼出しとして区別され、サーバ内部の機械実行時間をこの式へ含めたとは主張しません。
 
 `RandomFunctionMACNativeExecution.lean` は、同じ251命令のコードに対して次を証明します。
 
@@ -797,8 +797,8 @@ nix develop path:. -c python3 docs/experiments/bench_oracle_proof_edits.py --run
 再現には次を実行します。
 
 ```sh
-nix develop path:. -c lake build Foundation.Examples.RandomFunctionMACNativeCaller
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 ```
 
 本節の定式化・実装・検証にはAIによる支援を使用しました。
@@ -813,13 +813,13 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 | モジュール | 証明する内容 |
 |---|---|
-| `Crypto/Semantics/Oracle/NativeDeterministicHalt.lean` | 停止までの決定的な実行を検査します。実際に停止するまでの遷移数を返し、元の対話機械の実行に接続します。 |
-| `Crypto/Semantics/Oracle/NativeCompareBlock.lean` | 任意の二つのビット列について、比較命令の実行と判定を構造帰納法で証明します。 |
-| `Crypto/Semantics/Oracle/NativeTrace.lean` | 実行途中の問い合わせ記録が後続の実行でも残ることと、任意の到達可能な途中状態が全体実行へ延長できることを証明します。 |
-| `Constructions/Symmetric/RandomFunctionMACNativeStages.lean` | 二回目以降の要求生成、タグ保存とヘッド移動、各応答からの復帰、候補の選択を証明します。 |
-| `Constructions/Symmetric/RandomFunctionMACNativeComparison.lean` | 最後の8ビット比較と停止を、同じコードの実際の配置に適用します。 |
-| `Constructions/Symmetric/RandomFunctionMACNativeCorrectness.lean` | 段階ごとの実行を合成し、全体の停止、問い合わせ回数、参照ゲームとの分布の一致、安全性を証明します。 |
-| `Constructions/Symmetric/RandomFunctionMACNativeRequests.lean` | 到達可能な各呼出し待ち状態で、要求が正しい3ビットのメッセージであることを証明します。 |
+| `Oracle/NativeDeterministicHalt.lean` | 停止までの決定的な実行を検査します。実際に停止するまでの遷移数を返し、元の対話機械の実行に接続します。 |
+| `Oracle/NativeCompareBlock.lean` | 任意の二つのビット列について、比較命令の実行と判定を構造帰納法で証明します。 |
+| `Oracle/NativeTrace.lean` | 実行途中の問い合わせ記録が後続の実行でも残ることと、任意の到達可能な途中状態が全体実行へ延長できることを証明します。 |
+| `Symmetric/RandomFunctionMACNativeStages.lean` | 二回目以降の要求生成、タグ保存とヘッド移動、各応答からの復帰、候補の選択を証明します。 |
+| `Symmetric/RandomFunctionMACNativeComparison.lean` | 最後の8ビット比較と停止を、同じコードの実際の配置に適用します。 |
+| `Symmetric/RandomFunctionMACNativeCorrectness.lean` | 段階ごとの実行を合成し、全体の停止、問い合わせ回数、参照ゲームとの分布の一致、安全性を証明します。 |
+| `Symmetric/RandomFunctionMACNativeRequests.lean` | 到達可能な各呼出し待ち状態で、要求が正しい3ビットのメッセージであることを証明します。 |
 
 パスはすべてリポジトリの `Foundation/` を基準とします。主要な定理は `RandomFunctionMACNativeCaller.Native` 名前空間にあります。
 
@@ -836,8 +836,8 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 再現には次を実行します。
 
 ```sh
-nix develop path:. -c lake build
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 ```
 
 全体ビルドは4,226ジョブで成功しました。公理依存の監査は635宣言について全出力を照合しました。未出力の宣言と標準外の公理依存はありません。依存は `propext`、`Classical.choice`、`Quot.sound` の範囲です。追加した7モジュールに未証明の穴・独自公理・新規警告はありません。全体ビルドには以前からあるモジュールの警告が再表示されます。以前の比較実験の入力6ファイルは、保存したハッシュと一致しています。ログは `/tmp/foundation-mac-whole-build.log` と `/tmp/foundation-mac-whole-audit.log` です。
@@ -860,7 +860,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 再補完では元の秘密関数との対応を回復できない
 
-`Foundation/Crypto/Semantics/Oracle/PosteriorCoupling.lean` は、履歴に応じたキャッシュと整合する有限関数の分布 `reserve` を定義します。履歴の型は任意であり、適応的な実行の結果・実際のキャッシュ・順序を持つ問い合わせと応答の列をすべて含められます。キャッシュにない座標だけを独立な一様関数から補います。キャッシュにある座標は、その記録を優先します。
+`Foundation/Oracle/PosteriorCoupling.lean` は、履歴に応じたキャッシュと整合する有限関数の分布 `reserve` を定義します。履歴の型は任意であり、適応的な実行の結果・実際のキャッシュ・順序を持つ問い合わせと応答の列をすべて含められます。キャッシュにない座標だけを独立な一様関数から補います。キャッシュにある座標は、その記録を優先します。
 
 次の二つの同時分布を比較します。
 
@@ -905,8 +905,8 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 再現コマンドは次のとおりです。
 
 ```sh
-nix develop path:. -c lake build
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 nix develop path:. -c lake build Foundation.Examples.RandomFunctionMACPosterior Foundation.Examples.OraclePosteriorCells Foundation.Examples.OraclePosteriorBaseline
 ```
 
@@ -920,7 +920,7 @@ nix develop path:. -c lake build Foundation.Examples.RandomFunctionMACPosterior 
 
 | モジュール | 役割 |
 |---|---|
-| `Crypto/Semantics/Oracle/Refresh.lean` | 再抽選の条件付き分布、経路の解釈、元の関数を残した同時分布、未変更の座標と最後に再抽選した座標の一致確率を扱います。図式の構文をインポートしません。 |
+| `Oracle/Refresh.lean` | 再抽選の条件付き分布、経路の解釈、元の関数を残した同時分布、未変更の座標と最後に再抽選した座標の一致確率を扱います。図式の構文をインポートしません。 |
 | `Crypto/Logic/Polygraph/OracleRefreshCells.lean` | 隣接する操作の交換と文脈だけから比較図式 `Cell` を生成します。重複の削除は別の有向な変形 `Improvement` として扱います。 |
 | `Crypto/Logic/Polygraph/OracleRefreshGames.lean` | 制限した図式を既存の有向なゲーム変換と四次元の比較へ解釈します。 |
 | `Crypto/Meta/Polygraph/OracleRefreshCertificate.lean` | 隣接交換の位置を並べた証明書から、型付きの比較図式を復元して終点を検査します。 |
@@ -970,8 +970,8 @@ nix develop path:. -c lake build Foundation.Examples.RandomFunctionMACPosterior 
 再現コマンドは次のとおりです。
 
 ```sh
-nix develop path:. -c lake build
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 nix develop path:. -c lake build Foundation.Examples.OracleRefreshCells Foundation.Examples.OracleRefreshBaseline
 ```
 
@@ -985,8 +985,8 @@ nix develop path:. -c lake build Foundation.Examples.OracleRefreshCells Foundati
 
 | モジュール | 内容 |
 |---|---|
-| `Crypto/Semantics/Oracle/RefreshInteraction.lean` | キャッシュ・署名履歴・逆順の問い合わせ列・秘密関数からなる明示的な状態、各操作の解釈、問い合わせ済み座標の検査、状態の不変条件を定義します。 |
-| `Crypto/Semantics/Oracle/InteractionRules.lean` | 局所的な独立性の計算と、交換に関する共通の確率的な補題を提供します。図式の構文はインポートしません。 |
+| `Oracle/RefreshInteraction.lean` | キャッシュ・署名履歴・逆順の問い合わせ列・秘密関数からなる明示的な状態、各操作の解釈、問い合わせ済み座標の検査、状態の不変条件を定義します。 |
+| `Oracle/InteractionRules.lean` | 局所的な独立性の計算と、交換に関する共通の確率的な補題を提供します。図式の構文はインポートしません。 |
 | `Crypto/Logic/Polygraph/OracleInteractionCells.lean` | 許可された隣接交換と文脈だけから比較図式を生成し、条件付き分布・任意の後続計算・過去の文脈を保持した同時分布へ接続します。 |
 | `Crypto/Meta/Polygraph/OracleInteractionCertificate.lean` | 交換位置から図式を復元すると同時に、問い合わせ済み座標の検査を行います。 |
 | `Examples/OracleInteractionBaseline.lean` | 通常の文脈への合同性と共通の局所補題で、同じ混合した操作の列を比較します。図式・証明書をインポートしません。 |
@@ -1038,8 +1038,8 @@ nix develop path:. -c lake build Foundation.Examples.OracleRefreshCells Foundati
 再現コマンドは次の順で実行します。単独の公理監査は、依存モジュールを構築する全体ビルドの完了後に行います。
 
 ```sh
-nix develop path:. -c lake build
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 nix develop path:. -c lake build Foundation.Examples.OracleInteractionMAC Foundation.Examples.OracleInteractionBaseline
 ```
 
@@ -1053,11 +1053,11 @@ nix develop path:. -c lake build Foundation.Examples.OracleInteractionMAC Founda
 
 | モジュール | 証明する範囲 |
 |---|---|
-| `Crypto/Semantics/Oracle/NativeCompactRequest.lean` | 3ビットを読み込んだ機械から、28命令のテープ操作と1命令のジャンプで要求を拡張します。キャッシュ用の入力テープを完全に保持します。 |
-| `Constructions/Symmetric/RandomFunctionMACNativeInterface.lean` | 8種類のメッセージの単射な符号化と、256種類のタグと8ビット列の全単射を証明します。一様なビット列の復号が一様なタグになることも証明します。符号化は対応の記述であり、実行時間の代用品ではありません。 |
-| `Constructions/Hash/NativeCompactMACQuery.lean` | 実際の要求の読込み・拡張・キャッシュ検索・必要な乱数生成・登録・停止を、一つの固定した拡張コードで実行します。既存サーバとの対応は、観測値だけでなく完全な終了フレームの分布の一致です。 |
-| `Constructions/Hash/NativeCompactMACPacket.lean` | 最初のネイティブな停止から、実際のテープを走査して8ビットの応答を取り出す21遷移を続けます。更新済みのキャッシュと応答が同じ値を用いることを証明します。 |
-| `Constructions/Hash/NativeCompactMACService.lean` | 応答を同じ呼出し側へ書き戻し、完全な呼出し側フレームを再開します。キャッシュを保持したサーバと呼出し側の同時分布、実際の帰還時刻、その時刻での到達可能性を証明します。 |
+| `Oracle/NativeCompactRequest.lean` | 3ビットを読み込んだ機械から、28命令のテープ操作と1命令のジャンプで要求を拡張します。キャッシュ用の入力テープを完全に保持します。 |
+| `Symmetric/RandomFunctionMACNativeInterface.lean` | 8種類のメッセージの単射な符号化と、256種類のタグと8ビット列の全単射を証明します。一様なビット列の復号が一様なタグになることも証明します。符号化は対応の記述であり、実行時間の代用品ではありません。 |
+| `Symmetric/RandomFunctionMAC/CompactQuery.lean` | 実際の要求の読込み・拡張・キャッシュ検索・必要な乱数生成・登録・停止を、一つの固定した拡張コードで実行します。既存サーバとの対応は、観測値だけでなく完全な終了フレームの分布の一致です。 |
+| `Symmetric/RandomFunctionMAC/CompactPacket.lean` | 最初のネイティブな停止から、実際のテープを走査して8ビットの応答を取り出す21遷移を続けます。更新済みのキャッシュと応答が同じ値を用いることを証明します。 |
+| `Symmetric/RandomFunctionMAC/CompactService.lean` | 応答を同じ呼出し側へ書き戻し、完全な呼出し側フレームを再開します。キャッシュを保持したサーバと呼出し側の同時分布、実際の帰還時刻、その時刻での到達可能性を証明します。 |
 
 ### 固定したコード、保持したフレーム、実際の帰還時刻
 
@@ -1111,8 +1111,8 @@ nix develop path:. -c lake build Foundation.Examples.OracleInteractionMAC Founda
 次の順序で再現できます。公理依存の監査は、依存モジュールの構築後に実行します。
 
 ```sh
-nix develop path:. -c lake build
-nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
+nix develop .#default -c lake test
+nix develop .#default -c python3 scripts/audit_axioms.py
 ```
 
 全体ビルドは4,250ジョブで成功しました。公理依存の監査は853宣言すべての出力を照合し、未出力の宣言と標準外の公理依存はありません。依存は標準の `propext`・`Classical.choice`・`Quot.sound` の範囲です。追加した7モジュールに新規警告、未証明の穴、独自公理はありません。既存の比較実験の入力6ファイルは、二つの記録のハッシュと一致しています。
@@ -1127,9 +1127,9 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 | モジュール | 証明する範囲 |
 |---|---|
-| `Constructions/Hash/NativeCompactMACRound.lean` | 呼出し側の実際の要求の送出、一回のサーバ実行、呼出し側の再開を合成します。返された完全な物理フレームから、次の回に使えるテーブル配置の証明とタグを得ます。 |
-| `Constructions/Hash/NativeCompactMACExecution.lean` | 実際の応答に依存する二回目の要求、最初の要求の繰り返し、候補のコピー、メッセージ7への最後の要求、比較と停止を、一つの固定した実行系で合成します。 |
-| `Constructions/Hash/NativeCompactMACExecutionCorrectness.lean` | 全実行の停止、正確に4件増える呼出し側の問い合わせ記録、保持したキャッシュの配置、時間上限、報告された時間での実際の到達可能性を証明します。 |
+| `Symmetric/RandomFunctionMAC/CompactRound.lean` | 呼出し側の実際の要求の送出、一回のサーバ実行、呼出し側の再開を合成します。返された完全な物理フレームから、次の回に使えるテーブル配置の証明とタグを得ます。 |
+| `Symmetric/RandomFunctionMAC/CompactExecution.lean` | 実際の応答に依存する二回目の要求、最初の要求の繰り返し、候補のコピー、メッセージ7への最後の要求、比較と停止を、一つの固定した実行系で合成します。 |
+| `Symmetric/RandomFunctionMAC/CompactExecutionCorrectness.lean` | 全実行の停止、正確に4件増える呼出し側の問い合わせ記録、保持したキャッシュの配置、時間上限、報告された時間での実際の到達可能性を証明します。 |
 | `Examples/RandomFunctionMACNativeBackend.lean` | 終端マーカーを持つ空のキャッシュから、実際の初期呼出し側を実行する具体的な定理を与えます。 |
 
 ### 実際の要求送出と、次の回へ渡すキャッシュ
@@ -1190,10 +1190,10 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 | モジュール | 証明する範囲 |
 |---|---|
-| `Constructions/Hash/NativeCompactMACQueryLaw.lean` | 一回の物理的な問い合わせの結果を、実際の更新後テーブルとタグへ射影した同時分布を証明します。 |
-| `Constructions/Hash/NativeCompactMACObservation.lean` | 全4回の契約を合成し、実際の終了テープ、完全な呼出し側のフレーム、問い合わせ記録の分布を、独立に記述した遅延評価の参照実行へ対応させます。 |
-| `Constructions/Hash/NativeCompactMACTypedOracle.lean` | メッセージの単射な符号化と、タグと8ビット列の全単射により、元の型付きテーブルとバックエンドのテーブルを対応させます。任意の適応的な型付きプログラムへ持ち上げます。 |
-| `Constructions/Hash/NativeCompactMACGame.lean` | 参照実行を元の `target` のゲームへ対応させ、実際のテープのビット列・判定・全問い合わせ記録の分布を証明します。 |
+| `Symmetric/RandomFunctionMAC/CompactQueryLaw.lean` | 一回の物理的な問い合わせの結果を、実際の更新後テーブルとタグへ射影した同時分布を証明します。 |
+| `Symmetric/RandomFunctionMAC/CompactObservation.lean` | 全4回の契約を合成し、実際の終了テープ、完全な呼出し側のフレーム、問い合わせ記録の分布を、独立に記述した遅延評価の参照実行へ対応させます。 |
+| `Symmetric/RandomFunctionMAC/CompactTypedOracle.lean` | メッセージの単射な符号化と、タグと8ビット列の全単射により、元の型付きテーブルとバックエンドのテーブルを対応させます。任意の適応的な型付きプログラムへ持ち上げます。 |
+| `Symmetric/RandomFunctionMAC/CompactGame.lean` | 参照実行を元の `target` のゲームへ対応させ、実際のテープのビット列・判定・全問い合わせ記録の分布を証明します。 |
 | `Examples/RandomFunctionMACNativeBackendSecurity.lean` | 空のキャッシュから2,091遷移で観測する物理的な理想ゲームを定義し、元の理想ゲームとの一致と `1 / 256` の成功確率上界を導きます。既存の鍵付きゲームと明示的な識別プログラムの仮定も、この物理的な理想ゲームへ接続します。 |
 
 ### 一回の問い合わせで、最終テーブルとタグを同時に保存する
@@ -1246,7 +1246,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 | モジュール | 内容 |
 |---|---|
-| `Crypto/Semantics/Oracle/InteractionEncoding.lean` | 内部の符号化、復号、符号化した状態上の実際の操作を定義し、検索・更新・一様再抽選・任意の操作列の分布の対応を証明します。 |
+| `Oracle/InteractionEncoding.lean` | 内部の符号化、復号、符号化した状態上の実際の操作を定義し、検索・更新・一様再抽選・任意の操作列の分布の対応を証明します。 |
 | `Examples/OracleInteractionEncodingBaseline.lean` | 通常の補題共有と既存の交換位置の検査器だけで、符号化の変更を含む証明の修復を行います。図式やセルのモジュールをインポートしません。 |
 | `Examples/OracleInteractionEncodingComparison.lean` | 同じ課題を図式でも証明し、全証明書について通常の方法から同じ修復を得られることを示します。8入力・256タグの非自明な符号化と、公開応答の復号漏れの反例を含みます。 |
 | `Examples/OracleInteractionAdaptiveEncoding.lean` | 秘密値から符号化を選ぶ場合の境界を示します。選択結果を捨てると情報が失われ、選択結果を保持すれば元の秘密との対応を復元できます。 |
@@ -1364,7 +1364,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 追加した6モジュールを公開インポートと公理監査へ追加し、全体ビルドは4,269ジョブで成功しました。その完了後の単独の公理監査では、既存985宣言と追加46宣言の計1,031宣言すべての出力を照合しました。未出力の宣言と標準外の公理依存はありません。依存は `propext`、`Classical.choice`、`Quot.sound` の範囲です。追加モジュールに新規警告、未証明の穴、独自公理はありません。
 
-再現コマンドは `nix develop path:. -c lake build`、その完了後に `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。検証範囲、46宣言の一覧、6入力ファイルのハッシュ、間接的な依存、先行研究の確認範囲は [`docs/experiments/oracle-selected-coupling-repair.json`](experiments/oracle-selected-coupling-repair.json) に保存しました。一時ログは `/tmp/foundation-selected-repair-build.log` と `/tmp/foundation-selected-repair-audit.log` です。
+再現コマンドは `nix develop .#default -c lake test`、その完了後に `nix develop .#default -c python3 scripts/audit_axioms.py` です。検証範囲、46宣言の一覧、6入力ファイルのハッシュ、間接的な依存、先行研究の確認範囲は [`docs/experiments/oracle-selected-coupling-repair.json`](experiments/oracle-selected-coupling-repair.json) に保存しました。一時ログは `/tmp/foundation-selected-repair-build.log` と `/tmp/foundation-selected-repair-audit.log` です。
 
 ## 修復証明書の検査と、最後の検証を含むゲームへの接続
 
@@ -1417,7 +1417,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 直前の整合性・最小修正の入力6ファイル、内部符号化の比較の入力4ファイル、交換検査器の比較の入力10ファイル、二つの性能比較の各入力6ファイルのハッシュは保存した記録と一致しました。今回、古い性能比較を再計測したわけではありません。
 
-再現コマンドは全体ビルド `nix develop path:. -c lake build`、その完了後の公理監査 `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。4入力ファイルのハッシュ、22宣言の一覧、検査の計算例、物理観測の範囲は [`docs/experiments/oracle-checked-coupling-repair-game.json`](experiments/oracle-checked-coupling-repair-game.json) に記録しました。一時ログは `/tmp/foundation-repair-game-build.log` と `/tmp/foundation-repair-game-audit.log` です。
+再現コマンドは全体ビルド `nix develop .#default -c lake test`、その完了後の公理監査 `nix develop .#default -c python3 scripts/audit_axioms.py` です。4入力ファイルのハッシュ、22宣言の一覧、検査の計算例、物理観測の範囲は [`docs/experiments/oracle-checked-coupling-repair-game.json`](experiments/oracle-checked-coupling-repair-game.json) に記録しました。一時ログは `/tmp/foundation-repair-game-build.log` と `/tmp/foundation-repair-game-audit.log` です。
 
 ## 内部表現が異なる実際のゲームから対応の図を導く
 
@@ -1427,7 +1427,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 | モジュール | 内容 |
 |---|---|
-| `Crypto/Semantics/Oracle/RandomOracleRepresentation.lean` | 入力ごとの全単射で値を格納し、検索時に復号する遅延生成オラクルと、任意の適応的プログラムに対する対応を証明します。公開する応答と格納する値は異なる型でも構いません。 |
+| `Oracle/RandomOracleRepresentation.lean` | 入力ごとの全単射で値を格納し、検索時に復号する遅延生成オラクルと、任意の適応的プログラムに対する対応を証明します。公開する応答と格納する値は異なる型でも構いません。 |
 | `Examples/RandomFunctionMACRepresentationGame.lean` | 同じ認証符号の署名履歴に応じて内部表現を選び、別のオラクルで最終検証を実行します。各頂点の実際のゲーム、格納値から導く辺の分布、二つのゲームの分布が異なることを証明します。 |
 | `Examples/RandomFunctionMACRepresentationRepair.lean` | 修復証明書を内部表現の変更として解釈し、導いた辺の変更箇所と費用、各頂点の実際のゲームの分布と復号後の全ゲームの分布を保証します。 |
 
@@ -1471,7 +1471,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 直前の修復証明書とゲームへの接続の入力4ファイル、整合性と最小修正の入力6ファイル、内部符号化比較の入力4ファイル、交換検査器の比較の入力10ファイル、二つの性能比較の各入力6ファイルのハッシュは保存済みの記録と一致しました。新しい一般的な表現対応の意味論モジュールの依存に図式の実装はありません。認証符号の具体例には元のゲームの間接的な依存があります。
 
-再現コマンドは全体ビルド `nix develop path:. -c lake build`、その完了後の公理監査 `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。3入力ファイルのハッシュ、24宣言、通常の比較対象、主張しない範囲は [`docs/experiments/oracle-operational-representation-repair.json`](experiments/oracle-operational-representation-repair.json) に保存しました。一時ログは `/tmp/foundation-representation-build.log` と `/tmp/foundation-representation-audit.log` です。
+再現コマンドは全体ビルド `nix develop .#default -c lake test`、その完了後の公理監査 `nix develop .#default -c python3 scripts/audit_axioms.py` です。3入力ファイルのハッシュ、24宣言、通常の比較対象、主張しない範囲は [`docs/experiments/oracle-operational-representation-repair.json`](experiments/oracle-operational-representation-repair.json) に保存しました。一時ログは `/tmp/foundation-representation-build.log` と `/tmp/foundation-representation-audit.log` です。
 
 ## 有限の図に対する最小修復の自動探索
 
@@ -1531,13 +1531,13 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 直前の操作として定義した表現変更の入力3ファイル、修復証明書と全ゲームへの接続の入力4ファイル、整合性と最小修正の入力6ファイル、内部符号化比較の入力4ファイル、交換検査器の比較の入力10ファイル、二つの性能比較の各入力6ファイルのハッシュは保存した記録と一致しました。古い性能比較の再計測ではありません。
 
-再現コマンドは全体ビルド `nix develop path:. -c lake build`、その完了後の公理監査 `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。3入力ファイルのハッシュ、20宣言、計算例、指数的な探索の範囲、追加で確認した一次資料の読了範囲は [`docs/experiments/oracle-optimal-coupling-repair-search.json`](experiments/oracle-optimal-coupling-repair-search.json) に保存しました。一時ログは `/tmp/foundation-search-build.log` と `/tmp/foundation-search-audit.log` です。
+再現コマンドは全体ビルド `nix develop .#default -c lake test`、その完了後の公理監査 `nix develop .#default -c python3 scripts/audit_axioms.py` です。3入力ファイルのハッシュ、20宣言、計算例、指数的な探索の範囲、追加で確認した一次資料の読了範囲は [`docs/experiments/oracle-optimal-coupling-repair-search.json`](experiments/oracle-optimal-coupling-repair-search.json) に保存しました。一時ログは `/tmp/foundation-search-build.log` と `/tmp/foundation-search-audit.log` です。
 
 ## 通常の確率プログラムによる実現と、投稿主張の再評価
 
 最小修復の探索を実装した後、その存在と費用の契約に高次元の図式が必要かを改めて比較しました。現在の恒等・ビット反転の断片では、通常の一回のコインと決定的な出力からなるプログラムでも、すべての実現可能な辺の対応を実現できます。この結果により、この断片の実現能力だけを高次元に固有の投稿主張とすることは避けます。
 
-追加したモジュールは `Foundation/Crypto/Semantics/Probability/SelectedCouplingOrdinaryProgram.lean` です。図式のセルや経路の構文を使わず、既存の `CryptoOracle.Program` を出力します。
+追加したモジュールは `Foundation/Oracle/SelectedCoupling.lean` です。図式のセルや経路の構文を使わず、既存の `CryptoOracle.Program` を出力します。
 
 ### 形式的に比較した契約
 
@@ -1581,7 +1581,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 直前の探索の入力3ファイル、操作的な表現変更の入力3ファイル、修復証明書と全ゲームの入力4ファイル、整合性と最小修正の入力6ファイル、内部符号化の入力4ファイル、交換検査器比較の入力10ファイル、二つの性能比較の各入力6ファイルのハッシュは保存した記録と一致しました。
 
-再現コマンドは全体ビルド `nix develop path:. -c lake build`、その完了後の公理監査 `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。入力ファイルのハッシュ、6宣言、比較の範囲、原典の読了範囲と取得したHTMLのハッシュは [`docs/experiments/oracle-ordinary-program-comparison.json`](experiments/oracle-ordinary-program-comparison.json) に記録しました。一時ログは `/tmp/foundation-ordinary-program-build.log` と `/tmp/foundation-ordinary-program-audit.log` です。
+再現コマンドは全体ビルド `nix develop .#default -c lake test`、その完了後の公理監査 `nix develop .#default -c python3 scripts/audit_axioms.py` です。入力ファイルのハッシュ、6宣言、比較の範囲、原典の読了範囲と取得したHTMLのハッシュは [`docs/experiments/oracle-ordinary-program-comparison.json`](experiments/oracle-ordinary-program-comparison.json) に記録しました。一時ログは `/tmp/foundation-ordinary-program-build.log` と `/tmp/foundation-ordinary-program-audit.log` です。
 
 ## 対応を選ぶ時点を保存する仕様と、実際の問い合わせでの費用差
 
@@ -1631,7 +1631,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 直前の通常のプログラム比較の入力1ファイル、探索の入力3ファイル、操作的な表現変更の入力3ファイル、修復証明書と全ゲームの入力4ファイル、整合性と最小修正の入力6ファイル、内部符号化の入力4ファイル、交換検査器の入力10ファイル、二つの性能比較の各入力6ファイルのハッシュは保存済みの記録と一致しました。
 
-再現コマンドは全体ビルド `nix develop path:. -c lake build`、その完了後の公理監査 `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。2入力ファイルのハッシュ、25宣言、事前方策の情報制約、費用の意味、文献の確認範囲は [`docs/experiments/oracle-causal-coupling-repair.json`](experiments/oracle-causal-coupling-repair.json) に記録しました。一時ログは `/tmp/foundation-causal-build.log` と `/tmp/foundation-causal-audit.log` です。
+再現コマンドは全体ビルド `nix develop .#default -c lake test`、その完了後の公理監査 `nix develop .#default -c python3 scripts/audit_axioms.py` です。2入力ファイルのハッシュ、25宣言、事前方策の情報制約、費用の意味、文献の確認範囲は [`docs/experiments/oracle-causal-coupling-repair.json`](experiments/oracle-causal-coupling-repair.json) に記録しました。一時ログは `/tmp/foundation-causal-build.log` と `/tmp/foundation-causal-audit.log` です。
 
 
 ## 情報の公開時点を検査する局所交換と、その依存条件の修復
@@ -1640,7 +1640,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 言語と検査の保証
 
-`Foundation/Crypto/Semantics/Oracle/InformationSchedule.lean` は、秘密のビットの集合、公開済みの変数集合、確定した選択を状態に保持します。`signature key` は、その選択が参照する変数の宣言済みの依存集合です。方策の入力型は、その集合上のビットだけを受け取ります。既に確定した別の選択を参照する一般の方策は含みません。公開操作は証明上の可視性の注釈であり、物理的なオラクル呼出しではありません。
+`Foundation/Oracle/InformationSchedule.lean` は、秘密のビットの集合、公開済みの変数集合、確定した選択を状態に保持します。`signature key` は、その選択が参照する変数の宣言済みの依存集合です。方策の入力型は、その集合上のビットだけを受け取ります。既に確定した別の選択を参照する一般の方策は含みません。公開操作は証明上の可視性の注釈であり、物理的なオラクル呼出しではありません。
 
 `scan` は、各選択の時点で必要な変数がすべて公開済みかを検査します。生の実行関数は未公開の入力に既定値を与える全域関数ですが、そのような実行を有効な証明として受理しません。実際の状態の公開集合と検査の初期集合が一致するという前提の下で、`run_seen` と `Certificate.validates_final_seen` が最終の公開集合を保証します。
 
@@ -1688,7 +1688,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 全体ビルドは4,290ジョブで成功しました。完了後の単独監査では1,196宣言すべての公理依存の出力を照合しました。情報の公開時点の6モジュールは43宣言、局所的な再確認の2モジュールは25宣言を追加しています。未出力の宣言、標準外の公理依存、追加した8モジュールの新規警告、未証明の穴、独自公理はありません。既存の比較を記録した10ファイルの入力ハッシュも一致しています。
 
-範囲と入力のハッシュは [`oracle-information-schedule-comparison.json`](experiments/oracle-information-schedule-comparison.json) と [`oracle-information-schedule-local-repair.json`](experiments/oracle-information-schedule-local-repair.json) に保存しました。再現コマンドは全体ビルド `nix develop path:. -c lake build` と、その完了後の `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。一時ログは `/tmp/foundation-local-repair-build.log` と `/tmp/foundation-local-repair-audit.log` です。
+範囲と入力のハッシュは [`oracle-information-schedule-comparison.json`](experiments/oracle-information-schedule-comparison.json) と [`oracle-information-schedule-local-repair.json`](experiments/oracle-information-schedule-local-repair.json) に保存しました。再現コマンドは全体ビルド `nix develop .#default -c lake test` と、その完了後の `nix develop .#default -c python3 scripts/audit_axioms.py` です。一時ログは `/tmp/foundation-local-repair-build.log` と `/tmp/foundation-local-repair-audit.log` です。
 
 
 ## 実際の問い合わせ構文からの影響範囲の抽出と、元の継続を保持した再利用
@@ -1697,7 +1697,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 問い合わせ先の集合と、分布の等価性
 
-`Foundation/Crypto/Semantics/Oracle/QueryFootprint.lean` は、既存の `Program` 構文から問い合わせ先の有限集合を取り出します。`footprint` は全体の問い合わせ先の集合です。`footprintAt position` は、先頭を位置0と数える特定の問い合わせ位置での集合です。局所的な乱数の生成では問い合わせ位置を進めません。オラクルの応答の型が有限であることを仮定します。
+`Foundation/Oracle/Query/Footprint.lean` は、既存の `Program` 構文から問い合わせ先の有限集合を取り出します。`footprint` は全体の問い合わせ先の集合です。`footprintAt position` は、先頭を位置0と数える特定の問い合わせ位置での集合です。局所的な乱数の生成では問い合わせ位置を進めません。オラクルの応答の型が有限であることを仮定します。
 
 抽出は、各問い合わせのすべての応答分岐と、局所的な乱数の両分岐を考慮します。特定のオラクルで確率0になる分岐も含む、保守的な抽出です。無限の応答型、一般の非停止のループは対象に含めません。また、抽出器は応答分岐を列挙し得ます。プログラムの長さに対する多項式時間、全経路を列挙しない実行、検査時間の改善は保証していません。具体例の集合の等式は、分岐の計算を補題で簡約して証明しました。
 
@@ -1709,7 +1709,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 実際に格納方法を変えたオラクルへの適用
 
-`Foundation/Crypto/Semantics/Oracle/RepresentationLocality.lean` は、公開応答とは別の型の値を格納する既存の遅延生成オラクルに適用します。入力ごとの全単射が、変更集合の外で一致するという仮定を使います。`run_unaffected_positions` は、抽出した位置が空なら、同じ格納済みキャッシュから実行した全出力の分布が等しいことを保証します。復号してからの一致だけを述べる定理ではありません。
+`Foundation/Oracle/RepresentationLocality.lean` は、公開応答とは別の型の値を格納する既存の遅延生成オラクルに適用します。入力ごとの全単射が、変更集合の外で一致するという仮定を使います。`run_unaffected_positions` は、抽出した位置が空なら、同じ格納済みキャッシュから実行した全出力の分布が等しいことを保証します。復号してからの一致だけを述べる定理ではありません。
 
 二つの表現で初期キャッシュを別々に符号化する場合は、その初期キャッシュについても一致の証明が必要です。`table_eq_of_agree` と `encoded_run_unaffected_patch` は、その条件を明示して扱います。問い合わせない入力の値であっても、初期キャッシュの格納値が最初から違えば、内部状態を含む分布は無条件には等しくなりません。
 
@@ -1717,7 +1717,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 元の継続を保持して区間を切り出す構成
 
-`Foundation/Crypto/Semantics/Oracle/QueryPrefix.lean` の `pauseAfter count program` は、元のプログラムの先頭から最大 `count` 回の問い合わせを実行し、残りのプログラムを結果として返す構文です。`count = 0` では乱数も生成せず、元のプログラムをそのまま返します。途中で元のプログラムが終了した場合は、その結果を返す構文を残します。
+`Foundation/Oracle/Query/Prefix.lean` の `pauseAfter count program` は、元のプログラムの先頭から最大 `count` 回の問い合わせを実行し、残りのプログラムを結果として返す構文です。`count = 0` では乱数も生成せず、元のプログラムをそのまま返します。途中で元のプログラムが終了した場合は、その結果を返す構文を残します。
 
 `pauseAfter_resume` は、残した構文を続けて実行するよう合成すれば、元のプログラムの構文そのものに等しいことを証明します。`pauseAfter_continuation` は、保持した内部状態から再開し、先頭の問い合わせ記録を追加すると、元の全実行の分布に一致することを証明します。
 
@@ -1753,7 +1753,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 一般定理の依存先を含む11モジュールに、図式の実装は入りません。実際の認証符号の例には既存の図式への間接的な依存もあります。以前の比較を記録した12ファイルの入力ハッシュは、すべて保存した記録と一致しました。
 
-定理名、仮定、入力のハッシュ、先行研究の確認範囲は [`oracle-query-footprint-locality.json`](experiments/oracle-query-footprint-locality.json) に記録しました。再現コマンドは `nix develop path:. -c lake build` と、その完了後の `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。一時ログは `/tmp/foundation-query-footprint-build.log` と `/tmp/foundation-query-footprint-audit.log` です。
+定理名、仮定、入力のハッシュ、先行研究の確認範囲は [`oracle-query-footprint-locality.json`](experiments/oracle-query-footprint-locality.json) に記録しました。再現コマンドは `nix develop .#default -c lake test` と、その完了後の `nix develop .#default -c python3 scripts/audit_axioms.py` です。一時ログは `/tmp/foundation-query-footprint-build.log` と `/tmp/foundation-query-footprint-audit.log` です。
 
 
 ## 実行途中に実際の履歴から選ぶ格納表現の切替え
@@ -1762,7 +1762,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 再符号化と、元の残りの計算への接続
 
-`Foundation/Crypto/Semantics/Oracle/RepresentationSwitch.lean` は、古い格納型と新しい格納型を別々に扱います。各入力について、公開応答から各格納型への全単射を受け取ります。`recode old new` は、各キャッシュ項目を古い全単射で復号し、新しい全単射で符号化します。入力、項目の順序、項目数は変えません。
+`Foundation/Oracle/RepresentationSwitch.lean` は、古い格納型と新しい格納型を別々に扱います。各入力について、公開応答から各格納型への全単射を受け取ります。`recode old new` は、各キャッシュ項目を古い全単射で復号し、新しい全単射で符号化します。入力、項目の順序、項目数は変えません。
 
 `recode_roundtrip` は逆方向へ戻すと元のキャッシュになることを保証します。`recode_comp` は、中間の表現を経由した再符号化と、最後の表現への直接の再符号化が一致することを保証します。これらは任意の保存済みリストについての定理で、空キャッシュや新しい項目だけに制限しません。
 
@@ -1802,7 +1802,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 追加した2モジュールを公開インポートと公理依存の監査へ組み込み、全体ビルドは4,296ジョブで成功しました。完了後の単独監査では、既存1,240宣言と追加21宣言の計1,261宣言すべての出力を照合しました。未出力の宣言、標準外の公理依存、追加モジュールの新規警告、未証明の穴、独自公理はありません。以前の比較を記録した13ファイルの入力ハッシュも一致しています。
 
-定理名、仮定、選択関数の範囲、原典の確認範囲、入力のハッシュは [`oracle-representation-switch.json`](experiments/oracle-representation-switch.json) に保存しました。再現コマンドは `nix develop path:. -c lake build` と、その完了後の `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。一時ログは `/tmp/foundation-switch-build.log` と `/tmp/foundation-switch-audit.log` です。
+定理名、仮定、選択関数の範囲、原典の確認範囲、入力のハッシュは [`oracle-representation-switch.json`](experiments/oracle-representation-switch.json) に保存しました。再現コマンドは `nix develop .#default -c lake test` と、その完了後の `nix develop .#default -c python3 scripts/audit_axioms.py` です。一時ログは `/tmp/foundation-switch-build.log` と `/tmp/foundation-switch-audit.log` です。
 
 
 ## 任意の局所交換図式の通常の手順への変換と、最小交換回数の一致
@@ -1860,7 +1860,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 通常の再実行の一般補題は、Foundationの他のモジュールへ依存せず、Mathlibのリストの補題を使います。通常の情報検査器の推移的な依存4モジュールにも、図式の実装はありません。比較用の変換器自体は、図式を入力に取るため、図式の実装をインポートします。
 
-定理名、交換回数の尺度、適用範囲、原典の確認範囲、入力のハッシュは [`oracle-cell-compilation-counts.json`](experiments/oracle-cell-compilation-counts.json) に保存しました。再現コマンドは `nix develop path:. -c lake build` と、その完了後の `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。一時ログは `/tmp/foundation-cell-compilation-build.log` と `/tmp/foundation-cell-compilation-audit.log` です。
+定理名、交換回数の尺度、適用範囲、原典の確認範囲、入力のハッシュは [`oracle-cell-compilation-counts.json`](experiments/oracle-cell-compilation-counts.json) に保存しました。再現コマンドは `nix develop .#default -c lake test` と、その完了後の `nix develop .#default -c python3 scripts/audit_axioms.py` です。一時ログは `/tmp/foundation-cell-compilation-build.log` と `/tmp/foundation-cell-compilation-audit.log` です。
 
 
 ## 有限な符号化宣言から逆変換と実行の対応を生成する処理
@@ -1879,7 +1879,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 ### 宣言を直接実行するゲームとの一致
 
-`Foundation/Crypto/Semantics/Oracle/GeneratedRepresentationEdit.lean` は、検査済みの宣言を前節の実行途中の切替えへ接続します。固定の全単射 `pack` は、有限なコード番号を実際の格納型へ詰める既存のインターフェースです。新しい宣言に固有の逆方向の関数を、このインターフェースとして利用者が与える仕様ではありません。
+`Foundation/Oracle/GeneratedRepresentationEdit.lean` は、検査済みの宣言を前節の実行途中の切替えへ接続します。固定の全単射 `pack` は、有限なコード番号を実際の格納型へ詰める既存のインターフェースです。新しい宣言に固有の逆方向の関数を、このインターフェースとして利用者が与える仕様ではありません。
 
 `rawOracle` は、宣言の意味を直接定義します。新しい問い合わせでは応答を抽選し、宣言した前向きの関数で保存します。再問い合わせでは、格納値をコード番号へ戻し、有限な逆方向の探索で公開応答を返します。`rawRecode` は既存のキャッシュを、宣言した関数に従って変換します。これらの関数は、検査に失敗する宣言についても意味を持ちます。そのような意味を持つことと、元のゲームを実装することは別です。
 
@@ -1919,7 +1919,7 @@ nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean
 
 追加した3モジュールを公開インポートと公理依存の監査へ組み込み、全体ビルドは4,302ジョブで成功しました。完了後の単独監査では、既存1,284宣言と追加31宣言の計1,315宣言すべての出力を照合しました。未出力の宣言、標準外の公理依存、追加モジュールの新規警告、未証明の穴、独自公理はありません。以前の比較を記録した15ファイルの入力ハッシュも一致しています。
 
-有限な符号化の生成器自体はFoundationの他のモジュールに依存せず、Mathlibの有限集合とリストの補題を使います。条件、定理名、実行確認の期待値、入力のハッシュは [`oracle-generated-representation-edit.json`](experiments/oracle-generated-representation-edit.json) に保存しました。再現コマンドは `nix develop path:. -c lake build` と、その完了後の `nix develop path:. -c lake env lean Foundation/Examples/PolygraphAudit.lean` です。一時ログは `/tmp/foundation-generated-edit-build.log` と `/tmp/foundation-generated-edit-audit.log` です。
+有限な符号化の生成器自体はFoundationの他のモジュールに依存せず、Mathlibの有限集合とリストの補題を使います。条件、定理名、実行確認の期待値、入力のハッシュは [`oracle-generated-representation-edit.json`](experiments/oracle-generated-representation-edit.json) に保存しました。再現コマンドは `nix develop .#default -c lake test` と、その完了後の `nix develop .#default -c python3 scripts/audit_axioms.py` です。一時ログは `/tmp/foundation-generated-edit-build.log` と `/tmp/foundation-generated-edit-audit.log` です。
 
 
 ## 検査範囲を限定した表現変更の生成と変更後の証明の再利用
@@ -3468,7 +3468,7 @@ SSProveの出版版PDFは今回取得できました。上記の節と定理の�
 
 2026年10月17日には、元の認証符号の呼出し側で、後から上書きされるタグの保存を一方の分岐だけ省く実装を追加しました。同じメッセージへの再問い合わせを含む4回の呼出しはすべて残ります。既存のキャッシュ構文も外部呼出しを残すため、問い合わせ回数の削減としては扱っていません。新しい呼出し側の正しさは、任意の型付きの状態付き確率的オラクルについて証明し、繰り返しの応答が同じという仮定を要求しません。
 
-[呼出し側の命令](../Foundation/Constructions/Symmetric/RandomFunctionMACNativeOptimized.lean)、[継続する時間付き実行](../Foundation/Constructions/Symmetric/RandomFunctionMACNativeOptimizedExecution.lean)、[全フレームの対応](../Foundation/Constructions/Symmetric/RandomFunctionMACNativeOptimizedRefinement.lean)を分離しました。命令数は251から252へ増えます。一様な停止上限は343遷移から286遷移へ減ります。全テープ・オラクル状態・ビット履歴を残し、最終命令位置を1だけずらす対応を証明しました。すべての到達可能な待機状態で要求が元の形式を持つことも証明しています。時間にはパケットの受渡しが含まれ、オラクル内部と鍵の初期生成は含まれません。
+[呼出し側の命令](../Foundation/Symmetric/RandomFunctionMAC/NativeOptimized.lean)、[継続する時間付き実行](../Foundation/Symmetric/RandomFunctionMAC/NativeOptimizedExecution.lean)、[全フレームの対応](../Foundation/Symmetric/RandomFunctionMAC/NativeOptimizedRefinement.lean)を分離しました。命令数は251から252へ増えます。一様な停止上限は343遷移から286遷移へ減ります。全テープ・オラクル状態・ビット履歴を残し、最終命令位置を1だけずらす対応を証明しました。すべての到達可能な待機状態で要求が元の形式を持つことも証明しています。時間にはパケットの受渡しが含まれ、オラクル内部と鍵の初期生成は含まれません。
 
 [具体的な資源改善の契約](../Foundation/Examples/RandomFunctionMACNativeOptimization.lean)は、既存の固定した攻撃と元のコードを対象にします。一般のプログラムを最適化する定理ではありません。定数ゼロ応答の検証では、元の偽・真の分岐が285・343遷移、新しい両分岐が286遷移です。すべての実行が速くなるとは主張しません。同じオラクルで旧342遷移・新285遷移以内の停止が成立しないことも証明しました。これは型付きオラクルに一様な上限の証拠であり、あらゆるアルゴリズムに対する最適性ではありません。
 
@@ -3485,7 +3485,7 @@ SSProveの出版版PDFは今回取得できました。上記の節と定理の�
 
 ## 共有状態の交換と、時系列の履歴を保持する条件を分離しました
 
-2026年10月17日には、[操作名の履歴の境界](../Foundation/Crypto/Semantics/Oracle/StatefulDiagramHistoryBoundary.lean)を定式化しました。既存の状態付きの実行に、実行した操作名の時系列のリストを付けます。これは要求・応答の全内容を記録する新しいネイティブ実装ではなく、そのような履歴でも観測可能になる操作名の部分だけを扱う意味論です。操作列は固定されており、適応的に操作列自体を選ぶ一般の制御構造への拡張はまだありません。
+2026年10月17日には、[操作名の履歴の境界](../Foundation/Oracle/Stateful/DiagramHistoryBoundary.lean)を定式化しました。既存の状態付きの実行に、実行した操作名の時系列のリストを付けます。これは要求・応答の全内容を記録する新しいネイティブ実装ではなく、そのような履歴でも観測可能になる操作名の部分だけを扱う意味論です。操作列は固定されており、適応的に操作列自体を選ぶ一般の制御構造への拡張はまだありません。
 
 `history_eq_of_recorded_eq` は、記録した状態と履歴の同時分布が等しければ、操作名の列も等しいことを証明します。`independent_exchange_boundary` は、読み書きが干渉しない二処理の交換について、全状態の分布は同じでも、異なる二操作の時系列の履歴を含む分布は異なることを証明します。任意の前後の処理と任意の確率的な局所作用を扱います。`distinguishing_history` は、元の操作列かを調べる一つの真偽値の観測によって、一方が確率1で真、他方が確率1で偽になることを証明します。確率的な状態の独立性だけでは、観測者が時系列を読む場合の同じ観測の保証を結論できません。
 
@@ -3741,7 +3741,7 @@ SSProveの出版版PDFは今回取得できました。上記の節と定理の�
 
 ただし、秘密のオラクル状態と監査用の履歴は、呼出し側の機械命令が直接読める入力ではありません。今回の変換は、それらの全データを呼出し側のテープへ書き出すものではありません。状態・履歴との関係を証明の側で保持し、機械上では各出力の成功ビットを実際に書き込みます。数学的な復元写像や値の列の生成を、新しい単位時間の機械命令として扱いません。
 
-[命令列の構成](../Foundation/Crypto/Semantics/Oracle/NativeVerdictPacket.lean)と[実行証明](../Foundation/Crypto/Semantics/Oracle/NativeVerdictPacketExecution.lean)は、既存の分岐、一セルの移動、書込み、ジャンプ、停止だけを使います。元の成功ビットは、入口で出力テープの現在セルにあります。空白は偽として扱います。真・偽の分岐それぞれについて、生成した全出力のビットを、元のセルの右側へ一セルずつ書き込みます。出力数mに対して、命令列は正確に4m+4命令、両分岐の実行は正確に2m+3遷移です。m=0の場合も明示的な分岐・ジャンプ・停止の3遷移を数えます。内部状態や問い合わせ履歴は読み書きせず、オラクルを再実行しません。
+[命令列の構成](../Foundation/Oracle/Native/VerdictPacket.lean)と[実行証明](../Foundation/Oracle/Native/VerdictPacketExecution.lean)は、既存の分岐、一セルの移動、書込み、ジャンプ、停止だけを使います。元の成功ビットは、入口で出力テープの現在セルにあります。空白は偽として扱います。真・偽の分岐それぞれについて、生成した全出力のビットを、元のセルの右側へ一セルずつ書き込みます。出力数mに対して、命令列は正確に4m+4命令、両分岐の実行は正確に2m+3遷移です。m=0の場合も明示的な分岐・ジャンプ・停止の3遷移を数えます。内部状態や問い合わせ履歴は読み書きせず、オラクルを再実行しません。
 
 [元の混合解析との正しさ](../Foundation/Examples/MixedCircuitMACAnalysisNative.lean)は、入口の実際のテープとオラクル状態・履歴から元の全出力を定義します。命令列が書いた出力ビットの列は、その全出力に元の混合図を適用した結果の、全端子の成功ビットの列と一致します。出力の幅と読み取るセル位置を明示しており、図の解析そのものを読取り写像の中で再実行する方式ではありません。
 
@@ -3769,9 +3769,9 @@ SSProveの出版版PDFは今回取得できました。上記の節と定理の�
 
 2026年10月17日には、最適化後の実際の認証符号の呼出し側に、前段階の混合解析の出力命令列を連結しました。停止後に数学的な関数でテープや制御を初期化する方式ではありません。元の停止命令を、配置した解析コードへの実際のジャンプへ置き換えます。解析後には、一セルずつの移動命令で出力ヘッドを元の成功ビットのセルへ戻します。
 
-[検査済みの停止からの復帰](../Foundation/Crypto/Semantics/Oracle/NativeHaltReturnChecked.lean)は、既存の決定的な実行検査が受理した末尾処理について、その最後の停止を実際のジャンプへ変えた実行を導きます。元の命令をフェッチしたことと、実際の停止に到達したことを、受理した実行から使います。範囲外への落下や未検証のジャンプを、正常な復帰として扱いません。証明中の `resumeAt` は、このジャンプ後の状態を記述します。ホストによる無料のリセットではありません。
+[検査済みの停止からの復帰](../Foundation/Oracle/Native/HaltReturnChecked.lean)は、既存の決定的な実行検査が受理した末尾処理について、その最後の停止を実際のジャンプへ変えた実行を導きます。元の命令をフェッチしたことと、実際の停止に到達したことを、受理した実行から使います。範囲外への落下や未検証のジャンプを、正常な復帰として扱いません。証明中の `resumeAt` は、このジャンプ後の状態を記述します。ホストによる無料のリセットではありません。
 
-[解析とヘッド復帰](../Foundation/Crypto/Semantics/Oracle/NativeVerdictRestore.lean)は、前段階の出力命令列に、出力数m個の移動命令と明示的な停止を連結します。出力命令列の停止も実際の復帰ジャンプへ置き換えます。このブロックの命令数は5m+5、実行は正確に3m+4遷移です。終了時のヘッドは元の成功ビットの位置にあります。元のセルとその左側、入力テープ、オラクル状態、問い合わせ履歴を保持します。出力テープの右側は、新しいmビットと、元の右側からmセルを除いた残りです。この配置の等式も証明しました。
+[解析とヘッド復帰](../Foundation/Oracle/Native/VerdictRestore.lean)は、前段階の出力命令列に、出力数m個の移動命令と明示的な停止を連結します。出力命令列の停止も実際の復帰ジャンプへ置き換えます。このブロックの命令数は5m+5、実行は正確に3m+4遷移です。終了時のヘッドは元の成功ビットの位置にあります。元のセルとその左側、入力テープ、オラクル状態、問い合わせ履歴を保持します。出力テープの右側は、新しいmビットと、元の右側からmセルを除いた残りです。この配置の等式も証明しました。
 
 右側の保存済みデータの無条件な保持は主張しません。このコードでは、元の呼出し側が停止する地点から、新たな解析の出力としてその領域を使用します。元の右側の作業データは明示した通り上書きします。空白へ初期化した領域を無料で与える仮定は不要です。任意の汚れたテープから同じ配置の定理を使えます。一方、将来の別の継続が古い右側データを必要とする場合、その継続に対する保存・受渡しの契約は別途必要です。
 

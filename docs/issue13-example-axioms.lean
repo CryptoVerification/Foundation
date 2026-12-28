@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.SecretPrefixMACWholeReduction
 
 #print axioms Foundation.Examples.ServiceCaller.capacity

@@ -1,4 +1,14 @@
-import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.PolynomiallyBounded
+
+/-!
+# Polynomial resource bounds under composition
+
+Compose quantitative cost estimates and establish polynomial growth of the resulting bound.
+-/
+
+public section
 
 namespace ResourcePolynomialBound
 

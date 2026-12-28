@@ -1,9 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
-import Foundation.Probability.Predicate
+module
 
-/-! Stochastic maps with a writer for elapsed transitions. The cost remains
+public import Foundation.Crypto.Semantics.Procedure
+public import Foundation.Probability.Predicate
+
+/-!
+# The category of kernels with elapsed time
+
+Stochastic maps with a writer for elapsed transitions. The cost remains
 jointly distributed with the result. Composition of machine procedures
-additionally requires a physical handoff and a reachable budget bound. -/
+additionally requires a physical handoff and a reachable budget bound.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 

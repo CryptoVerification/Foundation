@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitNeighborRows.Row15
+module
+
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitNeighborRows.Row15
+
+/-!
+# Neighbor certificate for row 16
+-/
+
+public section
 
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.EightBitTable
-set_option maxRecDepth 65536
-set_option maxHeartbeats 0
-set_option Elab.async false
 
+set_option maxRecDepth 65536 in
+-- A row splits into 33 kernel checks. The first rows require the most reductions.
+set_option maxHeartbeats 1600000 in
+set_option Elab.async false in
 theorem neighborRow_16_checked : neighborRowCheck 16 := by
   unfold neighborRowCheck
   intro b

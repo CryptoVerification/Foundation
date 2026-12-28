@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.StateCube
-import Foundation.Crypto.Semantics.Oracle.RandomOracleValues
+module
 
-/-! Coherent exposure of a retained finite random function, connected to the
+public import Foundation.Crypto.Logic.Polygraph.StateCube
+public import Foundation.Oracle.RandomOracle.Values
+
+/-!
+# Coherent exposure of a finite random oracle
+
+Coherent exposure of a retained finite random function, connected to the
 existing adaptive lazy oracle. Cache order is representation data; the public
 transcript is retained. The finite function is a coupling witness, not an
-instruction to enumerate an exponentially large domain in an implementation. -/
+instruction to enumerate an exponentially large domain in an implementation.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.RandomOracle.Cube
 
 open Foundation.Probability Foundation.Logic.Polygraph
 open CryptoLogic.Polygraph.StateCube
-set_option backward.isDefEq.respectTransparency false
 
 variable {Input Output Result : Type} [DecidableEq Input]
 

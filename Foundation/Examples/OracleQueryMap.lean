@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.Oracle.QueryReification
+module
 
-/-! An adaptive second query depends on the decoded first response. The
-deterministic example checks final state, both responses, and query order. -/
+public import Foundation.Oracle.Query.Reification
+
+/-!
+# Mapping a query that depends on an earlier reply
+
+An adaptive second query depends on the decoded first response. The
+deterministic example checks final state, both responses, and query order.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.QueryMapExamples
 open Foundation.Probability
 

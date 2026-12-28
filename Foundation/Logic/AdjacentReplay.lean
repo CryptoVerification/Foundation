@@ -1,12 +1,22 @@
-import Mathlib.Data.List.Basic
+module
 
-/-! Ordinary adjacent-swap scripts for any Boolean independence relation.
-These lemmas do not mention diagrams, probability, or cryptographic games. -/
+public import Mathlib.Data.List.Basic
+
+/-!
+# Replaying adjacent swaps under an independence relation
+
+Ordinary adjacent-swap scripts for any Boolean independence relation.
+These lemmas do not mention diagrams, probability, or cryptographic games.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.AdjacentReplay
 variable {Letter : Type} (independent : Letter → Letter → Bool)
 
 def swapAt : Nat → List Letter → Option (List Letter)
-  | 0, first :: second :: rest => if independent first second then some (second :: first :: rest) else none
+  | 0, first :: second :: rest => if independent first second then
+    some (second :: first :: rest) else none
   | position + 1, first :: rest => (swapAt position rest).map (first :: ·)
   | _, _ => none
 
@@ -31,8 +41,10 @@ theorem replay_cons (action : Letter) (positions : List Nat) (word : List Letter
       | none => simp [replay, swapAt, swapped]
       | some middle => simp [replay, swapAt, swapped, ih]
 
-theorem swapAt_inverse (symmetric : ∀ first second, independent first second = independent second first)
-    (position : Nat) (word target : List Letter) (checked : swapAt independent position word = some target) :
+theorem swapAt_inverse (symmetric : ∀ first second, independent first second =
+    independent second first)
+    (position : Nat) (word target : List Letter) (checked : swapAt independent position word =
+      some target) :
     swapAt independent position target = some word := by
   induction position generalizing word target with
   | zero =>
@@ -58,7 +70,8 @@ theorem swapAt_inverse (symmetric : ∀ first second, independent first second =
               subst target
               simp only [swapAt, ih rest tail middle, Option.map_some]
 
-theorem replay_reverse (symmetric : ∀ first second, independent first second = independent second first)
+theorem replay_reverse (symmetric : ∀ first second, independent first second =
+    independent second first)
     (positions : List Nat) (word target : List Letter)
     (checked : replay independent word positions = some target) :
     replay independent target positions.reverse = some word := by
@@ -70,6 +83,7 @@ theorem replay_reverse (symmetric : ∀ first second, independent first second =
       | some middle =>
           simp only [replay, first, Option.bind_some] at checked
           rw [List.reverse_cons, replay_append, ih middle checked]
-          simp only [Option.bind_some, replay, swapAt_inverse independent symmetric position word middle first]
+          simp only [Option.bind_some, replay,
+            swapAt_inverse independent symmetric position word middle first]
 
 end Foundation.Logic.AdjacentReplay

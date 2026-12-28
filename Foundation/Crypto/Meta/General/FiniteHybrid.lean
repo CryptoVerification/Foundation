@@ -1,18 +1,26 @@
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Category
-import Foundation.Crypto.Semantics.Security.ThreeGames
-import Mathlib.Data.List.OfFn
+module
 
-/-! Fixed finite hybrids. A single proof supplies the executable
+public import Foundation.Crypto.Category
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Machine.ThreeGames
+public import Mathlib.Data.List.OfFn
+
+/-!
+# Finite hybrid bounds and executable plans
+
+Fixed finite hybrids. A single proof supplies the executable
 plan, the quantitative bound, and a native execution witness for each
-adjacent edge. The games are parameters only of the interpretation. -/
+adjacent edge. The games are parameters only of the interpretation.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem Language Signature)
 
 namespace CryptoLogic.General.FiniteHybrid
 
 open Backends Foundation.Probability
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
 
 abbrev Object := Nat × Nat
@@ -202,7 +210,7 @@ theorem emitted_halts (length : Nat) (A)
     (he : entry ∈ Crypto.Proof.run (proof length) W.code) (input : List Bool) :
     ∃ i, i < length + 1 ∧ entry = (i, ⟨Kind.native, W.code⟩) ∧
       Machine.HaltsWithin W.code input (W.resources input.length) := by
-  rw [run, List.mem_map] at he
+  erw [run, List.mem_map] at he
   obtain ⟨i, hi, rfl⟩ := he
   exact ⟨i, List.mem_range.mp hi, rfl, W.executes.2 input⟩
 

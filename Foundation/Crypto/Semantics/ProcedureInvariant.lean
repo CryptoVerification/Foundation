@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.ProcedureStage
-import Foundation.Crypto.Semantics.ProcedureIteration
+module
 
-/-! Carry proved layout and admissibility invariants through probabilistic
+public import Foundation.Crypto.Semantics.ProcedureIteration
+public import Foundation.Crypto.Semantics.ProcedureStage
+
+/-!
+# Invariants across procedure boundaries
+
+Carry proved layout and admissibility invariants through probabilistic
 execution contracts. Certification adds proof data, never machine steps.
-The original physical return and joint outcome/time law are preserved. -/
+The original physical return and joint outcome/time law are preserved.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 
 namespace CertifiedDistribution
 variable {Value : Type u}
@@ -23,6 +31,19 @@ theorem erase (distribution : PMF Value) (predicate : Value → Prop)
   simp only [PMF.pure_bindOnSupport, Function.comp_def]
   exact PMF.bindOnSupport_pure distribution
 
+/-- Read a certified value from its underlying data. The distribution provides an inhabitant
+when the predicate fails, a case that cannot occur on the image of the forgetful map. -/
+noncomputable def read {predicate : Value → Prop} (d : PMF (Subtype predicate))
+    (x : Value) : Subtype predicate := by
+  classical
+  exact if h : predicate x then ⟨x, h⟩ else d.support_nonempty.choose
+
+/-- Reading a certified value recovers it independently of the chosen fallback. -/
+@[simp] theorem read_val {predicate : Value → Prop} (d : PMF (Subtype predicate))
+    (x : Subtype predicate) : read d x.val = x := by
+  classical
+  simp [read, x.property]
+
 end CertifiedDistribution
 namespace Procedure
 variable {State : Type u} {Input : Type v} {Output : Type w} {step : State → PMF State}
@@ -36,7 +57,8 @@ noncomputable def certify (P : Procedure step Input Output) (predicate : Output 
     (CertifiedDistribution.lift (P.costed input) (fun result => predicate result.1)
       (fun result hs => h input result.1 (P.result_support input result hs))).map
         (fun result => (⟨result.val.1, result.property⟩, result.val.2))
-  have hErase : ∀ input, (outcomes input).map (fun result => (result.1.val, result.2)) = P.costed input := by
+  have hErase : ∀ input, (outcomes input).map (fun result => (result.1.val, result.2)) =
+    P.costed input := by
     intro input
     simp only [outcomes, PMF.map_comp, Function.comp_def]
     exact CertifiedDistribution.erase _ _ _
@@ -62,7 +84,8 @@ noncomputable def certify (P : Procedure step Input Output) (predicate : Output 
 output or a declared worst-case execution time. -/
 theorem certify_costed (P : Procedure step Input Output) (predicate : Output → Prop)
     (h : ∀ input output, output ∈ (P.semantics input).support → predicate output) (input : Input) :
-    ((P.certify predicate h).costed input).map (fun result => (result.1.val, result.2)) = P.costed input := by
+    ((P.certify predicate h).costed input).map (fun result => (result.1.val, result.2)) =
+      P.costed input := by
   simp only [certify, PMF.map_comp, Function.comp_def]
   exact CertifiedDistribution.erase _ _ _
 
@@ -70,21 +93,24 @@ theorem certify_semantics (P : Procedure step Input Output) (predicate : Output 
     (h : ∀ input output, output ∈ (P.semantics input).support → predicate output) (input : Input) :
     ((P.certify predicate h).semantics input).map Subtype.val = P.semantics input := by
   rw [← (P.certify predicate h).correct, PMF.map_comp, Function.comp_def]
-  have he := congrArg (fun distribution => distribution.map Prod.fst) (certify_costed P predicate h input)
+  have he := congrArg (fun distribution => distribution.map Prod.fst)
+    (certify_costed P predicate h input)
   simpa only [PMF.map_comp, Function.comp_def, P.correct] using he
 
 variable {Value : Type v}
 /-- Restrict both inputs and outputs to a preserved invariant. Closure is
 needed only for supported outputs of inputs that satisfy the invariant. -/
 noncomputable def restrictInvariant (P : Procedure step Value Value) (predicate : Value → Prop)
-    (hClosed : ∀ input, predicate input → ∀ output ∈ (P.semantics input).support, predicate output) :
+    (hClosed : ∀ input, predicate input → ∀ output ∈ (P.semantics input).support,
+      predicate output) :
     Procedure step {value // predicate value} {value // predicate value} :=
   (P.reindex Subtype.val).certify predicate (fun input => hClosed input.val input.property)
 
 theorem restrictInvariant_semantics (P : Procedure step Value Value) (predicate : Value → Prop)
     (hClosed : ∀ input, predicate input → ∀ output ∈ (P.semantics input).support, predicate output)
     (input : {value // predicate value}) :
-    ((P.restrictInvariant predicate hClosed).semantics input).map Subtype.val = P.semantics input.val :=
+    ((P.restrictInvariant predicate hClosed).semantics input).map Subtype.val =
+      P.semantics input.val :=
   certify_semantics _ _ _ input
 
 variable (P : Procedure step Value Value) (predicate : Value → Prop)
@@ -92,6 +118,11 @@ variable (P : Procedure step Value Value) (predicate : Value → Prop)
     (bound : Nat) (hBound : ∀ input, predicate input → P.budget input ≤ bound)
     (hReturn : ∀ input, predicate input → ∀ output ∈ (P.semantics input).support,
       P.exit input output = P.entry output)
+
+include hBound in
+theorem restrictInvariant_budget (input : {value // predicate value}) :
+    (P.restrictInvariant predicate hClosed).budget input ≤ bound :=
+  hBound input.val input.property
 
 include hReturn in
 theorem restrictInvariant_return (input output : {value // predicate value})
@@ -106,11 +137,12 @@ theorem restrictInvariant_return (input output : {value // predicate value})
 code, and budgets need hold only on admissible inputs. -/
 noncomputable def invariantIteration (count : Nat) :=
   (P.restrictInvariant predicate hClosed).iterate bound
-    (fun input => hBound input.val input.property)
+    (restrictInvariant_budget P predicate hClosed bound hBound)
     (restrictInvariant_return P predicate hClosed hReturn) count
 
 theorem invariantIteration_semantics (count : Nat) (input : {value // predicate value}) :
-    ((invariantIteration P predicate hClosed bound hBound hReturn count).semantics input).map Subtype.val =
+    ((invariantIteration P predicate hClosed bound hBound hReturn count).semantics
+      input).map Subtype.val =
       eval P.semantics count input.val := by
   induction count generalizing input with
   | zero => simp [invariantIteration, iterate_semantics_zero, eval, PMF.pure_map]
@@ -118,7 +150,8 @@ theorem invariantIteration_semantics (count : Nat) (input : {value // predicate 
       unfold invariantIteration
       rw [iterate_semantics_succ, PMF.map_bind]
       change ((P.restrictInvariant predicate hClosed).semantics input).bind
-        (fun output => ((invariantIteration P predicate hClosed bound hBound hReturn count).semantics output).map Subtype.val) = _
+        (fun output => ((invariantIteration P predicate hClosed bound hBound hReturn
+              count).semantics output).map Subtype.val) = _
       simp only [ih]
       change ((P.restrictInvariant predicate hClosed).semantics input).bind
         (eval P.semantics count ∘ Subtype.val) = _
@@ -151,7 +184,8 @@ theorem invariantIteration_final (count : Nat) (input : {value // predicate valu
   rw [iterate_entry] at hRun
   change eval step horizon (P.entry input.val) = (all.semantics input).map (all.exit input) at hRun
   rw [hRun]
-  change (all.semantics input).map (fun output => (restricted.iterate bound _ _ count).exit input output) = _
+  change (all.semantics input).map (fun output =>
+    (restricted.iterate bound _ _ count).exit input output) = _
   simp only [iterate_exit]
   rw [← hSem, PMF.map_comp]
   rfl

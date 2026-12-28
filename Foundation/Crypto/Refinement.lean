@@ -1,9 +1,18 @@
-import Foundation.Crypto.Category
-import Foundation.Logic.Polygraph.Occurrences
+module
 
-/-! Directed comparison of proof diagrams at one fixed interpretation.
-Keep the order and multiplicity of occurrences, the typed code outputs,
-and the inequality on concrete loss functions as separate obligations. -/
+public import Foundation.Crypto.Category
+public import Foundation.Logic.Polygraph.Occurrences
+
+/-!
+# Refinements by derived rules
+
+Directed comparison of proof diagrams at one fixed interpretation. Keep the order and
+multiplicity of occurrences, the typed code outputs, and the inequality on concrete loss
+functions as separate obligations.
+-/
+
+@[expose] public section
+
 namespace Crypto.Model
 open CryptoLogic
 
@@ -11,18 +20,25 @@ open CategoryTheory
 open scoped ENNReal
 
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
 
-variable {K : CodeSystem} {L : Language.{a,b} K}
-  {P : Params.{a,b,p} L} {S : Signature.{u,v} L}
+variable {K : CodeSystem} {L : Language.{a, b} K}
+  {P : Params.{a, b, p} L} {S : Signature.{u, v} L}
   {Γ Δ Θ : Crypto.Context P} {A : Claim P}
 
+/-- A proof whose conclusion is specified as a single bundled claim. -/
 abbrev ProofAt (Γ : Crypto.Context P) (A : Claim P) :=
   Foundation.Logic.Derivation (presentation P) Γ A
 
+/--
+`Refinement M d e` means that `d` has the same emitted code and ordered hypothesis occurrences
+as `e`, with loss at most that of `e` in model `M`.
+-/
 structure Refinement (M : Model P S) (d e : ProofAt Γ A) : Prop where
+  /-- Both proof plans emit the same ordered programs on every input. -/
   codes : ∀ x, (Proof.plan d).emit x = (Proof.plan e).emit x
+  /-- Both proofs use the same ordered hypothesis occurrences. -/
   occurrences : d.occurrences = e.occurrences
+  /-- The first proof gives a bound no larger than the second. -/
   bound : M.loss d ≤ M.loss e
 
 variable {M : Model P S} {d e f : ProofAt Γ A}
@@ -45,7 +61,7 @@ theorem Refinement.cut (h : Refinement M d e)
     Refinement M (d.substitute r) (e.substitute s) := by
   constructor
   · intro x
-    rw [Proof.plan_substitute, Proof.plan_substitute,
+    erw [Proof.plan_substitute, Proof.plan_substitute,
       Plan.emit_substitute, Plan.emit_substitute, h.codes]
     exact congrArg (List.flatMap · ((Proof.plan e).emit x))
       (funext fun i => (arguments i.1).codes i.2)

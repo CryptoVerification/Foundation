@@ -1,4 +1,12 @@
-import Foundation.Crypto.Core.Family
+module
+
+public import Foundation.Crypto.Core.Family
+
+/-!
+# Uniformity of program families
+-/
+
+@[expose] public section
 
 universe u v
 

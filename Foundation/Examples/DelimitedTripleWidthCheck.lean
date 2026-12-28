@@ -1,6 +1,26 @@
-import Foundation.Crypto.Semantics.Machine.DelimitedTripleWidthCheck
+module
+
+public import Foundation.Machine.Delimited.TripleWidthCheck
+
+/-!
+# A three-column counter for a delimited field
+-/
+
+public section
 
 namespace Foundation.Examples.DelimitedTripleWidthCheck
+
+open Machine.FiniteBitEncoding
+
+-- Check the empty field, a dangling marker, a wrong width and an untouched suffix.
+example : matchesWidth [false] 0 = true := by decide
+example : matchesWidth [true] 0 = false := by decide
+example : matchesWidth [true, true, false] 0 = false := by decide
+example : matchesWidth [true, true, false, true] 1 = true := by decide
+
+example (raw : List Bool) (width : Nat) (h : matchesWidth raw width = true) :
+    ∃ field tail, delimit field ++ tail = raw ∧ field.length = width :=
+  matchesWidth_eq_true.mp h
 
 /-- Three concatenated two-bit instance fields act as a six-cell counter
 for one two-bit delimited element. The actual bits may be mixed. -/

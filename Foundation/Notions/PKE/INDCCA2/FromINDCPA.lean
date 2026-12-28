@@ -1,7 +1,15 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Crypto.Core.Relation.ReducesTo
-import Foundation.Notions.PKE.INDCPA.Goal
-import Foundation.Notions.PKE.INDCCA2.Goal
+module
+
+public import Foundation.Crypto.Core.Relation.ReducesTo
+public import Foundation.Crypto.Core.SecurityBound
+public import Foundation.Notions.PKE.INDCCA2.Goal
+public import Foundation.Notions.PKE.INDCPA.Goal
+
+/-!
+# Embedding IND-CPA adversaries into the IND-CCA2 experiment
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -1,3 +1,11 @@
+module
+
+/-!
+# The digital signature interface
+-/
+
+@[expose] public section
+
 /-- The syntax of a digital signature scheme with an abstract computation type. -/
 structure SignatureScheme (M : Type → Type) where
   PublicKey : Type

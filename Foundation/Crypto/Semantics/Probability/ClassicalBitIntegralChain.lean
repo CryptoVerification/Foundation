@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitGridComplex
+module
 
-/-! Integer support transfer for the common-face proof. Integer affine
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitGridComplex
+
+/-!
+# Integer support transfer along a grid chain
+
+Integer support transfer for the common-face proof. Integer affine
 functionals of a grid chain have width at most one; their barycentric
-inequalities therefore constrain every vertex with positive weight. -/
+inequalities therefore constrain every vertex with positive weight.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -12,18 +21,18 @@ integer upper bound while assigning positive weight above that bound. -/
 theorem integral_support_le {Point : Type*} [Fintype Point]
     (a : Point → ℝ) (f : Point → ℤ) (K : ℤ)
     (ha : ∀ i, 0 ≤ a i) (hs : ∑ i, a i = 1)
-    (hw : ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j+1)
+    (hw : ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j + 1)
     (hm : ∑ i, a i * (f i : ℝ) ≤ (K : ℝ)) (i : Point) (hi : a i ≠ 0) : f i ≤ K := by
   by_contra h
-  have hfi : K+1 ≤ f i := by omega
-  have hlow (j : Point) : 0 ≤ a j * ((f j : ℝ)-(K : ℝ)) := by
+  have hfi : K + 1 ≤ f i := by omega
+  have hlow (j : Point) : 0 ≤ a j * ((f j : ℝ) - (K : ℝ)) := by
     by_cases hj : a j = 0
     · simp [hj]
     · have hwidth := hw i hi j hj
       have hfj : K ≤ f j := by omega
       have hfj' : (K : ℝ) ≤ f j := by exact_mod_cast hfj
       exact mul_nonneg (ha j) (sub_nonneg.mpr hfj')
-  have hsum : (∑ j, a j * ((f j : ℝ)-(K : ℝ))) ≤ 0 := by
+  have hsum : (∑ j, a j * ((f j : ℝ) - (K : ℝ))) ≤ 0 := by
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hs, one_mul]
     linarith
@@ -36,9 +45,9 @@ theorem integral_support_le {Point : Type*} [Fintype Point]
 theorem integral_support_ge {Point : Type*} [Fintype Point]
     (a : Point → ℝ) (f : Point → ℤ) (K : ℤ)
     (ha : ∀ i, 0 ≤ a i) (hs : ∑ i, a i = 1)
-    (hw : ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j+1)
+    (hw : ∀ i, a i ≠ 0 → ∀ j, a j ≠ 0 → f i ≤ f j + 1)
     (hm : (K : ℝ) ≤ ∑ i, a i * (f i : ℝ)) (i : Point) (hi : a i ≠ 0) : K ≤ f i := by
-  have hw' (u : Point) (hu : a u ≠ 0) (v : Point) (hv : a v ≠ 0) : -f u ≤ -f v+1 := by
+  have hw' (u : Point) (hu : a u ≠ 0) (v : Point) (hv : a v ≠ 0) : -f u ≤ -f v + 1 := by
     have h := hw v hv u hu
     omega
   have hm' : (∑ j, a j * ((-f j : ℤ) : ℝ)) ≤ ((-K : ℤ) : ℝ) := by
@@ -62,17 +71,17 @@ theorem cubeVertex_sorted (o : Fin 6) (t : Fin 4) : cubeSorted o (cubeVertex o t
 /-- For any pair of coordinate axes the chain differences lie on one side
 of zero. This is stronger than bounding each coordinate independently. -/
 theorem cube_difference_one_sided (o : Fin 6) (i j : Fin 3) :
-    (∀ t, 0 ≤ cubeVertex o t i-cubeVertex o t j ∧
-      cubeVertex o t i-cubeVertex o t j ≤ 1) ∨
-    (∀ t, -1 ≤ cubeVertex o t i-cubeVertex o t j ∧
-      cubeVertex o t i-cubeVertex o t j ≤ 0) := by
+    (∀ t, 0 ≤ cubeVertex o t i - cubeVertex o t j ∧
+      cubeVertex o t i - cubeVertex o t j ≤ 1) ∨
+    (∀ t, -1 ≤ cubeVertex o t i - cubeVertex o t j ∧
+      cubeVertex o t i - cubeVertex o t j ≤ 0) := by
   fin_cases o <;> fin_cases i <;> fin_cases j
   all_goals first
     | (left; intro t; fin_cases t <;> dsimp [cubeVertex, cubeAxisOrder] <;> norm_num; done)
     | (right; intro t; fin_cases t <;> dsimp [cubeVertex, cubeAxisOrder] <;> norm_num)
 
 theorem cube_difference_width (o : Fin 6) (s t : Fin 4) (i j : Fin 3) :
-    cubeVertex o s i-cubeVertex o s j ≤ cubeVertex o t i-cubeVertex o t j+1 := by
+    cubeVertex o s i - cubeVertex o s j ≤ cubeVertex o t i - cubeVertex o t j + 1 := by
   rcases cube_difference_one_sided o i j with h | h
   · linarith [(h s).2, (h t).1]
   · linarith [(h s).2, (h t).1]
@@ -83,7 +92,8 @@ theorem cube_binary_member (o : Fin 6) (z : Fin 3 → ℝ)
   have make (t : Fin 4)
       (h0 : z (cubeAxisOrder o 0) = cubeVertex o t (cubeAxisOrder o 0))
       (h1 : z (cubeAxisOrder o 1) = cubeVertex o t (cubeAxisOrder o 1))
-      (h2 : z (cubeAxisOrder o 2) = cubeVertex o t (cubeAxisOrder o 2)) : ∃ t, z = cubeVertex o t := by
+      (h2 : z (cubeAxisOrder o 2) = cubeVertex o t (cubeAxisOrder o 2)) :
+        ∃ t, z = cubeVertex o t := by
     refine ⟨t, ?_⟩
     funext j
     obtain ⟨k, hk⟩ := (cubeAxisOrder_bijective o).2 j
@@ -112,12 +122,12 @@ theorem cube_binary_member (o : Fin 6) (z : Fin 3 → ℝ)
 /-- Integer points satisfying a translated chain's box and order inequalities
 are actual chain vertices. -/
 theorem integral_chain_region_member (o : Fin 6) (b m : Fin 3 → ℤ)
-    (hb : ∀ j, b j ≤ m j ∧ m j ≤ b j+1)
-    (hs : cubeSorted o (fun j => (m j : ℝ)-(b j : ℝ))) :
-    ∃ t, ∀ j, (m j : ℝ) = (b j : ℝ)+cubeVertex o t j := by
-  have hbinary (j : Fin 3) : ((m j : ℝ)-(b j : ℝ)) = 0 ∨ ((m j : ℝ)-(b j : ℝ)) = 1 := by
+    (hb : ∀ j, b j ≤ m j ∧ m j ≤ b j + 1)
+    (hs : cubeSorted o (fun j => (m j : ℝ) - (b j : ℝ))) :
+    ∃ t, ∀ j, (m j : ℝ) = (b j : ℝ) + cubeVertex o t j := by
+  have hbinary (j : Fin 3) : ((m j : ℝ) - (b j : ℝ)) = 0 ∨ ((m j : ℝ) - (b j : ℝ)) = 1 := by
     have h := hb j
-    have he : m j = b j ∨ m j = b j+1 := by omega
+    have he : m j = b j ∨ m j = b j + 1 := by omega
     rcases he with h | h
     · left; rw [h]; ring
     · right; rw [h]; push_cast; ring
@@ -171,29 +181,30 @@ theorem gridIntegralCoordinate_injective (n : ℕ) :
 theorem gridChain_integral_coordinate (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)
     (t : Fin 4) (j : Fin 3) :
-    (gridIntegralCoordinate (v t) j : ℝ) = ((base j).val : ℝ)+cubeVertex o t j := by
+    (gridIntegralCoordinate (v t) j : ℝ) = ((base j).val : ℝ) + cubeVertex o t j := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   have h := hv t j
-  change ((v t).val j).val / (n : ℝ) = (((base j).val : ℝ)+cubeVertex o t j)/n at h
+  change ((v t).val j).val / (n : ℝ) = (((base j).val : ℝ) + cubeVertex o t j)/n at h
   have hh := (div_left_inj' (ne_of_gt hN)).mp h
   simpa only [gridIntegralCoordinate, Int.cast_natCast] using hh
 
 theorem gridChain_coordinate_width (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)
     (s t : Fin 4) (j : Fin 3) :
-    gridIntegralCoordinate (v s) j ≤ gridIntegralCoordinate (v t) j+1 := by
-  have hreal : (gridIntegralCoordinate (v s) j : ℝ) ≤ (gridIntegralCoordinate (v t) j : ℝ)+1 := by
-    rw [gridChain_integral_coordinate n hn base o v hv, gridChain_integral_coordinate n hn base o v hv]
+    gridIntegralCoordinate (v s) j ≤ gridIntegralCoordinate (v t) j + 1 := by
+  have hreal : (gridIntegralCoordinate (v s) j : ℝ) ≤ (gridIntegralCoordinate (v t) j : ℝ) + 1 := by
+    rw [gridChain_integral_coordinate n hn base o v hv,
+      gridChain_integral_coordinate n hn base o v hv]
     linarith [(cubeVertex_bounds o s j).2, (cubeVertex_bounds o t j).1]
   exact_mod_cast hreal
 
 theorem gridChain_difference_width (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)
     (s t : Fin 4) (i j : Fin 3) :
-    gridIntegralCoordinate (v s) i-gridIntegralCoordinate (v s) j ≤
-      gridIntegralCoordinate (v t) i-gridIntegralCoordinate (v t) j+1 := by
-  have hreal : ((gridIntegralCoordinate (v s) i-gridIntegralCoordinate (v s) j : ℤ) : ℝ) ≤
-      ((gridIntegralCoordinate (v t) i-gridIntegralCoordinate (v t) j : ℤ) : ℝ)+1 := by
+    gridIntegralCoordinate (v s) i - gridIntegralCoordinate (v s) j ≤
+      gridIntegralCoordinate (v t) i - gridIntegralCoordinate (v t) j + 1 := by
+  have hreal : ((gridIntegralCoordinate (v s) i - gridIntegralCoordinate (v s) j : ℤ) : ℝ) ≤
+      ((gridIntegralCoordinate (v t) i - gridIntegralCoordinate (v t) j : ℤ) : ℝ) + 1 := by
     push_cast
     rw [gridChain_integral_coordinate n hn base o v hv,
       gridChain_integral_coordinate n hn base o v hv,
@@ -208,11 +219,11 @@ theorem gridChain_region_member (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)
     (w : OrderedGridVertex n)
     (hb : ∀ j, ((base j).val : ℤ) ≤ gridIntegralCoordinate w j ∧
-      gridIntegralCoordinate w j ≤ ((base j).val : ℤ)+1)
-    (hs : cubeSorted o (fun j => (gridIntegralCoordinate w j : ℝ)-((base j).val : ℝ))) :
+      gridIntegralCoordinate w j ≤ ((base j).val : ℤ) + 1)
+    (hs : cubeSorted o (fun j => (gridIntegralCoordinate w j : ℝ) - ((base j).val : ℝ))) :
     w ∈ Finset.univ.image v := by
   let b : Fin 3 → ℤ := fun j => (base j).val
-  have hs' : cubeSorted o (fun j => (gridIntegralCoordinate w j : ℝ)-(b j : ℝ)) := by
+  have hs' : cubeSorted o (fun j => (gridIntegralCoordinate w j : ℝ) - (b j : ℝ)) := by
     simpa only [b, Int.cast_natCast] using hs
   obtain ⟨t, ht⟩ := integral_chain_region_member o b (gridIntegralCoordinate w) hb hs'
   have heq : gridIntegralCoordinate w = gridIntegralCoordinate (v t) := by

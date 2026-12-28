@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.ResourceGrowth
-import Foundation.Crypto.Semantics.Simulation
-import Foundation.Crypto.Semantics.Invariant
+module
 
-/-! An analysis counter records per-transition allocation allowances.
+public import Foundation.Crypto.Semantics.Invariant
+public import Foundation.Crypto.Semantics.ResourceGrowth
+public import Foundation.Crypto.Semantics.Simulation
+
+/-!
+# Counting allocations at each transition
+
+An analysis counter records per-transition allocation allowances.
 The physical machine and its random branches are unchanged. The counter
-is not inserted into runtime code or charged as a free runtime operation. -/
+is not inserted into runtime code or charged as a free runtime operation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.AllocationCounter
 universe u
 variable {State : Type u}
@@ -31,7 +40,8 @@ theorem endpoint (physical : State → PMF State) (size : State → Nat) (charge
     (fuel : Nat) (start : State) (result : State × Nat)
     (h : result ∈ (eval (step physical charge) fuel (start, 0)).support) :
     size result.1 ≤ size start + result.2 := by
-  apply eval_preserves (step physical charge) (fun current => size current.1 ≤ size start + current.2)
+  apply eval_preserves (step physical charge) (fun current => size current.1 ≤
+    size start + current.2)
     _ fuel (start, 0) result (by simp) h
   intro current hCurrent next hNext
   rw [step, PMF.mem_support_map_iff] at hNext
@@ -47,7 +57,8 @@ theorem physical_prefix (physical : State → PMF State) (size : State → Nat) 
     (hLocal : ∀ start next, next ∈ (physical start).support → size next ≤ size start + charge start)
     (elapsed : Nat) (start intermediate : State)
     (h : intermediate ∈ (eval physical elapsed start).support) :
-    ∃ allocated, (intermediate, allocated) ∈ (eval (step physical charge) elapsed (start, 0)).support ∧
+    ∃ allocated, (intermediate, allocated) ∈ (eval (step physical charge) elapsed
+      (start, 0)).support ∧
       size intermediate ≤ size start + allocated := by
   rw [← physical_eval physical charge elapsed start 0, PMF.mem_support_map_iff] at h
   obtain ⟨result, hr, he⟩ := h

@@ -1,16 +1,24 @@
-import Foundation.Crypto.Logic.Polygraph.FiniteMaximalStep
-import Foundation.Crypto.Semantics.Machine.NativeFiveKeyRealization
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
+module
 
-/-! Directed statistical transformations retain the full labelled key and
+public import Foundation.Crypto.Logic.Polygraph.FiniteMaximalStep
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
+public import Foundation.Machine.Native.FiveKeyRealization
+
+/-!
+# Statistical transformations with retained native state
+
+Directed statistical transformations retain the full labelled key and
 ciphertext view of the 930-step native execution. Conditional kernels are
-explicit and event independent. Other machine registers are not retained. -/
+explicit and event independent. Other machine registers are not retained.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.NativeRetained
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open GameCoherence
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 abbrev Result := Fin 5 × Bool
@@ -19,9 +27,10 @@ abbrev Vertex := OrderedGridVertex 32
 def nativeLaw (v : Vertex) (message : Bool) : PMF Result :=
   ((Machine.evalConfigWithin Machine.NativePreparedKeyDecision.code
     (Machine.Configuration.initial (Machine.NativePreparedKeyDecision.rawInput v message)) 930).map
-      Machine.NativePreparedInternalResult.observe).map (fun result => result.getD (0,false))
+      Machine.NativePreparedInternalResult.observe).map (fun result => result.getD (0, false))
 
-theorem nativeLaw_eq (v : Vertex) (message : Bool) : nativeLaw v message = tableEightBitLaw v message := by
+theorem nativeLaw_eq (v : Vertex) (message : Bool) : nativeLaw v message =
+    tableEightBitLaw v message := by
   unfold nativeLaw
   rw [Machine.NativePreparedInternalResult.initial_law, PMF.map_comp]
   exact PMF.map_id _
@@ -34,7 +43,8 @@ def transition (u v : Vertex) (message : Bool) (event : Result → Prop) :
   FiniteMaximal.step (nativeLaw u message) (nativeLaw v message) event
 
 theorem loss_eq (u v : Vertex) (message : Bool) (event : Result → Prop) :
-    (transition u v message event).loss = ENNReal.ofReal (tableEightBitJointDistance u v message) := by
+    (transition u v message event).loss =
+      ENNReal.ofReal (tableEightBitJointDistance u v message) := by
   change ENNReal.ofReal (finiteVariation (nativeLaw u message) (nativeLaw v message)) = _
   rw [nativeLaw_eq, nativeLaw_eq, table_finiteVariation_eq]
 

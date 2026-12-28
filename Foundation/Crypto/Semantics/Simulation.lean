@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.TimedExecution
+module
 
-/-! Full-state distributional simulation of arbitrary probabilistic machines.
-An observation may forget private state; it does not run as a machine step. -/
+public import Foundation.Crypto.Semantics.TimedExecution
+
+/-!
+# Simulation of full-state distributions
+
+Full-state distributional simulation of arbitrary probabilistic machines.
+An observation may forget private state; it does not run as a machine step.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution
 universe u v
 variable {Source : Type u} {Target : Type v}

@@ -1,15 +1,27 @@
-import Foundation.Crypto.Logic.General.QuantitativeReduction
-import Foundation.Crypto.Semantics.Machine.ResourceReduction
-import Foundation.Examples.ResourceSecurity
+module
 
-/-! A concrete guarded compiler and a halt suffix, represented by a
+public import Foundation.Crypto.Logic.General.QuantitativeReduction
+public import Foundation.Examples.ResourceSecurity
+public import Foundation.Machine.ResourceReduction
+
+meta import Foundation.Crypto.Logic.General.QuantitativeReduction
+meta import Foundation.Examples.ResourceSecurity
+meta import Foundation.Machine.ResourceReduction
+
+/-!
+# A resource certificate for a guarded compiler
+
+A concrete guarded compiler and a halt suffix, represented by a
 composite arrow. The final example keeps an additive constant in the
-finite quantitative calculus. -/
+finite quantitative calculus.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.MultiExamples
 
 open Machine Machine.Examples General.Backends CategoryTheory
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 300000
 
 /-- Interpret a resource-indexed machine proof in the chosen native
@@ -47,7 +59,8 @@ noncomputable def guardedResourceCertificate :
     (fun _ h => h)
 
 noncomputable def appendResourceCertificate (R : ResourceBounds) (poly : R.Polynomial) :
-    (Reduction.id (ThreeGames.goal firstGame lastGame)).ResourceProgramReduction protocol protocol R R :=
+    (Reduction.id (ThreeGames.goal firstGame lastGame)).ResourceProgramReduction
+      protocol protocol R R :=
   (appendCertificate firstGame lastGame).uniformResources R R poly.1
     (fun _ h m => le_of_eq (congrFun h m)) (fun _ h => h)
 
@@ -119,7 +132,8 @@ noncomputable def model : Crypto.Signature language where
     intro X Y e
     cases e with
     | guard =>
-        exact (quantitative guardedResourceCertificate).promote AdvantageBound.id_preservesNegligible
+        exact (quantitative guardedResourceCertificate).promote
+          AdvantageBound.id_preservesNegligible
     | append X =>
         exact (quantitative (appendResourceCertificate _ (polynomial X))).promote
           AdvantageBound.id_preservesNegligible

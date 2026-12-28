@@ -1,18 +1,28 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitFairRecovery
-import Foundation.Crypto.Logic.Polygraph.ApproximateRecovery
-import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
+module
 
-/-! The finitely fair replacement kernels are genuine directed game paths.
+public import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
+public import Foundation.Crypto.Logic.Polygraph.ApproximateRecovery
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitFairRecovery
+
+/-!
+# Game paths for recovery with fair bits
+
+The finitely fair replacement kernels are genuine directed game paths.
 Both endpoint distributions stay exact, with explicitly changed local losses.
-The positive-error recovery cell is not a native runtime certificate. -/
+The positive-error recovery cell is not a native runtime certificate.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.FairRecoveryGame
 open Foundation.Probability GameCoherence
-open Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
+open Foundation.Crypto.Semantics.Probability
+open ClassicalBitRepair
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
-local instance sourceFintype (event : Fin 5 → Prop) : Fintype (RecoveryRigidity.sourceGame event).Outcome :=
+local instance sourceFintype (event : Fin 5 → Prop) :
+    Fintype (RecoveryRigidity.sourceGame event).Outcome :=
   inferInstanceAs (Fintype (Fin 5))
 
 def countedStep (p q : PMF (Fin 5)) (event : Fin 5 → Prop) (kernel : Fin 5 → PMF (Fin 5))
@@ -29,7 +39,8 @@ def countedStep (p q : PMF (Fin 5)) (event : Fin 5 → Prop) (kernel : Fin 5 →
   loss := ENNReal.ofReal budget
   bound := by
     have h := (FiniteRecoveryError.failure_identity_joint p kernel).symm.trans exactBudget
-    have finite : eventProb (p.bind fun x => (kernel x).map fun y => (x,y)) (fun pair => pair.1 ≠ pair.2) ≠ ∞ :=
+    have finite : eventProb (p.bind fun x => (kernel x).map fun y => (x, y)) (fun pair =>
+      pair.1 ≠ pair.2) ≠ ∞ :=
       ne_of_lt ((eventProb_le_one _ _).trans_lt (by simp))
     have eq := congrArg ENNReal.ofReal h
     rw [ENNReal.ofReal_toReal finite] at eq
@@ -53,11 +64,12 @@ def stationaryStep (event : Fin 5 → Prop) :
     loss := ENNReal.ofReal (26421 / 1048576)
     bound := by
       change eventProb _ (fun _ => False) ≤ _
-      simp [eventProb] }
+      simp }
 
 def stationary (event : Fin 5 → Prop) := GameCoherence.Path.step (stationaryStep event)
 
-theorem roundtrip_loss (event : Fin 5 → Prop) : (roundtrip event).loss = ENNReal.ofReal (26421 / 1048576) := by
+theorem roundtrip_loss (event : Fin 5 → Prop) : (roundtrip event).loss =
+    ENNReal.ofReal (26421 / 1048576) := by
   change ENNReal.ofReal (6961 / 524288) + ENNReal.ofReal (12499 / 1048576) = _
   rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
   congr 1
@@ -66,8 +78,8 @@ theorem roundtrip_loss (event : Fin 5 → Prop) : (roundtrip event).loss = ENNRe
 theorem discrepancy (event : Fin 5 → Prop) :
     FiniteKernelVariation.distance (RecoveryRigidity.sourceGame event).program.eval
       (roundtrip event).kernel (stationary event).kernel = 13037041 / 536870912 := by
-  change FiniteKernelVariation.distance (Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.keyLaw
-    Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.RecoveryRigidity.source)
+  change FiniteKernelVariation.distance (ClassicalBitRepair.RecoveryRigidity.keyLaw
+    ClassicalBitRepair.RecoveryRigidity.source)
     (fun x => (FairRecovery.forward x).bind FairRecovery.reverse) (fun x => PMF.pure x) = _
   simp only [FiniteKernelVariation.distance, FiniteKernelVariation.variation_pure]
   have h := FairRecovery.recovery_error
@@ -76,7 +88,8 @@ theorem discrepancy (event : Fin 5 → Prop) :
   exact h
 
 def recoveryCell (event : Fin 5 → Prop) :
-    ApproximateGameCoherence.Cell4 (roundtrip event) (stationary event) (13037041 / 536870912 : ℝ) :=
+    ApproximateGameCoherence.Cell4 (roundtrip event) (stationary event)
+      (13037041 / 536870912 : ℝ) :=
   .generator ⟨by rw [discrepancy], roundtrip_loss event⟩
 
 def recoveryEdit (event : Fin 5 → Prop) :

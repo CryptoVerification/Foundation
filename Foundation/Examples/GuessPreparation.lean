@@ -1,6 +1,14 @@
-import Foundation.Constructions.ElGamal.MachineNormalization
-import Foundation.Crypto.Semantics.Machine.GuessBodyPreparation
-import Foundation.Crypto.Semantics.Machine.GuessInputPreparation
+module
+
+public import Foundation.ElGamal.MachineNormalization
+public import Foundation.Machine.Guess.BodyPreparation
+public import Foundation.Machine.Guess.InputPreparation
+
+/-!
+# Preparing the guessing phase
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -53,7 +61,8 @@ example (E : FiniteBitEncoding Bool) (source : Program) (input : List Bool)
 -- choose response, DDH tuple or product are malformed. The bound is coarse
 -- and linear in physical storage; every configuration is actually retained.
 example (input output : Tape) :
-    ∃ finish used, used ≤ 1000000000000000000000000000 * (input.cells + output.cells) + 1000000000000000000000000000 ∧
+    ∃ finish used, used ≤ 1000000000000000000000000000 * (input.cells + output.cells) +
+      1000000000000000000000000000 ∧
       RunsFor prepareGuessBody
         ({ inputTape := input, outputTape := output } : Configuration) finish used ∧
       finish.halted = true := prepareGuessBody_terminates_from_anyTape _ _
@@ -63,7 +72,8 @@ example (input output : Tape) :
 example (input output : Tape) (finish : Configuration)
     (trace : PaddedRunsFor prepareGuessBody
       ({ inputTape := input, outputTape := output } : Configuration) finish
-      (1000000000000000000000000000 * (input.cells + output.cells) + 1000000000000000000000000000)) :
+      (1000000000000000000000000000 * (input.cells + output.cells) +
+          1000000000000000000000000000)) :
     finish.halted = true := prepareGuessBody_haltsFrom_anyTape _ _ _ trace
 
 -- The same bounded native execution retains a blank current output cell
@@ -71,9 +81,11 @@ example (input output : Tape) (finish : Configuration)
 example (input : Tape) (before : List (Option Bool)) (blanks : Nat) :
     ∃ finish used after remaining,
       used ≤ 1000000000000000000000000000 * (input.cells +
-        ({ left := before, right := List.replicate blanks none } : Tape).cells) + 1000000000000000000000000000 ∧
+        ({ left := before, right := List.replicate blanks none } : Tape).cells) +
+          1000000000000000000000000000 ∧
       RunsFor prepareGuessBody
-        ({ inputTape := input, outputTape := { left := before, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := before, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := after, right := List.replicate remaining none } :=
   prepareGuessBody_terminates_with_output_layout _ _ _
@@ -86,7 +98,8 @@ example (input : Tape) (before : List (Option Bool)) (blanks : Nat) :
       used ≤ 1000000000000 * (input.cells +
         ({ left := before, right := List.replicate blanks none } : Tape).cells) + 1000000000000 ∧
       RunsFor prepareGuessPrefix
-        ({ inputTape := input, outputTape := { left := before, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := before, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧ finish.inputTape.current = some true ∧
       finish.outputTape = { left := after, right := List.replicate remaining none } :=
   prepareGuessPrefix_terminates_with_output_layout _ _ _
@@ -119,7 +132,8 @@ example (before : List (Option Bool)) (output : Tape)
 -- including nonblank data in what a valid protocol would call scratch.
 example (input output : Tape) :
     ∃ finish used,
-      used ≤ 1000000000000000000000000000000000000000000000000000000 * (input.cells + output.cells) +
+      used ≤ 1000000000000000000000000000000000000000000000000000000 *
+        (input.cells + output.cells) +
         1000000000000000000000000000000000000000000000000000000 ∧
       RunsFor prepareGuessInput
         ({ inputTape := input, outputTape := output } : Configuration) finish used ∧
@@ -132,10 +146,12 @@ example (savedInput savedOutput : List (Option Bool)) (inputBlanks outputBlanks 
     ∃ finish used afterInput remainingInput afterOutput remainingOutput,
       used ≤ 1000000 *
         (({ left := none :: savedInput, right := List.replicate inputBlanks none } : Tape).cells +
-         ({ left := savedOutput, right := List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
+         ({ left := savedOutput, right :=
+               List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
       RunsFor frameSavedMessage
         ({ inputTape := { left := none :: savedInput, right := List.replicate inputBlanks none },
-           outputTape := { left := savedOutput, right := List.replicate outputBlanks none } } : Configuration)
+           outputTape := { left := savedOutput, right := List.replicate outputBlanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧
       finish.inputTape = { left := afterInput, right := List.replicate remainingInput none } ∧
       finish.outputTape = { left := afterOutput, right := List.replicate remainingOutput none } :=
@@ -167,7 +183,8 @@ example (before right : List (Option Bool)) (output : Tape) (moves : Nat) :
       finish.halted = true ∧ finish.outputTape = output ∧
       finish.inputTape.current :: finish.inputTape.right =
         (retained.reverse ++ some false :: right ++ List.replicate padding none).drop count :=
-  restoreStoredInput_terminates_after_input_moves _ before (some false) right output moves (by decide)
+  restoreStoredInput_terminates_after_input_moves _ before
+    (some false) right output moves (by decide)
 
 -- The first retained block here is empty, so the current input cell is
 -- blank. The four remaining blocks include another empty block. Actual
@@ -178,9 +195,11 @@ example (beforeInput beforeOutput : List (Option Bool)) (outputBlanks : Nat) :
         right := [some false, none, some true, none, none, some false, none] }
     ∃ finish used afterInput inputRemaining afterOutput outputRemaining,
       used ≤ 1000000 * (input.cells +
-        ({ left := beforeOutput, right := List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
+        ({ left := beforeOutput, right :=
+              List.replicate outputBlanks none } : Tape).cells) + 1000000 ∧
       RunsFor appendStoredGuessProduct
-        ({ inputTape := input, outputTape := { left := beforeOutput, right := List.replicate outputBlanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := beforeOutput, right := List.replicate outputBlanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.inputTape = { left := afterInput, right := List.replicate inputRemaining none } ∧
       finish.outputTape = { left := afterOutput, right := List.replicate outputRemaining none } :=
@@ -214,7 +233,8 @@ example (before beforeOutput : List (Option Bool))
       canonical selected product none (List.replicate inputBlanks none) output
     ∃ finish used afterInput remainingInput afterOutput remainingOutput,
       used ≤ 1000000000000000000000000000000000000000000000000000000 *
-        (start.inputTape.cells + output.cells) + 1000000000000000000000000000000000000000000000000000000 ∧
+        (start.inputTape.cells + output.cells) +
+          1000000000000000000000000000000000000000000000000000000 ∧
       RunsFor prepareGuessInput start finish used ∧ finish.halted = true ∧
       finish.inputTape = { left := afterInput, right := List.replicate remainingInput none } ∧
       finish.outputTape = { left := afterOutput, right := List.replicate remainingOutput none } :=

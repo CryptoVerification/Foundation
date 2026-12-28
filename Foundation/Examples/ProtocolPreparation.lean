@@ -1,11 +1,19 @@
-import Foundation.Crypto.Semantics.Machine.ProtocolPrefix
-import Foundation.Crypto.Semantics.Machine.Encoding
-import Foundation.Crypto.Semantics.Machine.OppositeCall
-import Foundation.Crypto.Semantics.Machine.ChoosePreparation
-import Foundation.Crypto.Semantics.Machine.DDHChooseCall
-import Foundation.Crypto.Semantics.Machine.ChooseInvocation
-import Foundation.Examples.MachinePolynomialTime
-import Foundation.Crypto.Semantics.Machine.PPT
+module
+
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Machine.Choose.Invocation
+public import Foundation.Machine.Choose.Preparation
+public import Foundation.Machine.DDHChooseCall
+public import Foundation.Machine.Encoding
+public import Foundation.Machine.OppositeCall
+public import Foundation.Machine.PPT
+public import Foundation.Machine.ProtocolPrefix
+
+/-!
+# Preparing a protocol request
+-/
+
+public section
 
 namespace Foundation.Examples.ProtocolPreparation
 
@@ -63,7 +71,8 @@ example (input output : Tape) :
 
 example (n : Nat) (instanceBits requestTail : List Bool) :
     evalConfigWithin prepareDDHPublicPrefix
-      (Configuration.initial (encodeSecurityParameter n ++ frame instanceBits ++ true :: requestTail))
+      (Configuration.initial (encodeSecurityParameter n ++ frame instanceBits ++
+          true :: requestTail))
       (prepareDDHPublicPrefixSteps n instanceBits) =
       PMF.pure (prepareDDHPublicPrefixFinish n instanceBits requestTail) :=
   prepareDDHPublicPrefix_eval _ _ _
@@ -171,7 +180,8 @@ example (p : Program) (start finish other : Configuration) (used : Nat)
 
 example (before : List (Option Bool)) (field : List Bool) :
     ∃ finish used saved rest outputPrefix blanks,
-      used ≤ 220 * (({ Tape.ofBits field with left := before } : Tape).cells + ({} : Tape).cells) + 300 ∧
+      used ≤ 220 * (({ Tape.ofBits field with left := before } : Tape).cells +
+        ({} : Tape).cells) + 300 ∧
       RunsFor assembleChooseField
         ({ inputTape := { Tape.ofBits field with left := before } } : Configuration) finish used ∧
       finish.halted = true ∧
@@ -215,7 +225,8 @@ example (source : Program) (q : Nat → Nat)
       used ≤ 20000000 * (input.length + 1) ∧
       (evalConfigWithin (GuardedCompiler.chooseCompile source) (Configuration.initial input)
         (used + GuardedCompiler.rawTraceBudget q sourceInput.length + 1)).map Configuration.halted =
-      (evalConfigWithin source (GuardedCompiler.preparedSource sourceInput) (q sourceInput.length)).map
+      (evalConfigWithin source (GuardedCompiler.preparedSource sourceInput)
+        (q sourceInput.length)).map
         (fun _ => true) := by
   obtain ⟨used, sourceInput, _beforeInput, _beforeOutput, hBound, hLaw⟩ :=
     GuardedCompiler.chooseCompile_evalObservation_anyInput source q hSource input
@@ -281,12 +292,14 @@ example (source : Program) (input : List Bool)
       (GuardedCompiler.packInputStart savedInput savedOutput input).swapTapes
       (GuardedCompiler.rawTraceBudget q input.length) =
       (evalConfigWithin source (GuardedCompiler.preparedSource input) (q input.length)).map
-        (fun c => (GuardedCompiler.rawResultFrom source input savedInput savedOutput c).swapTapes) :=
+        (fun c => (GuardedCompiler.rawResultFrom source input savedInput
+            savedOutput c).swapTapes) :=
   GuardedCompiler.rawCompileOpposite_configuration_eval _ _ _ _ _ halts
 
 example (source : Program) (input : List Bool)
     (savedInput savedDDH : List (Option Bool)) (c : Configuration) :
-    ((GuardedCompiler.rawResultFrom source input savedInput savedDDH c).swapTapes).inputTape.left.drop
+    ((GuardedCompiler.rawResultFrom source input savedInput savedDDH
+        c).swapTapes).inputTape.left.drop
       c.outputBits.length = savedDDH :=
   GuardedCompiler.rawCompileOpposite_preserves_saved_data _ _ _ _ _
 
@@ -322,14 +335,16 @@ example : prepareDDHChooseCall.length = 118 := rfl
 example : prepareDDHChooseCallSteps 1 [false] [true, false] [false, true] = 228 := rfl
 example : evalConfigWithin prepareDDHChooseCall
     (Configuration.initial (encodeSecurityParameter 1 ++ frame [false] ++
-      frame (FiniteBitEncoding.delimit [true, false] ++ FiniteBitEncoding.delimit [] ++ [true]))) 228 =
+      frame (FiniteBitEncoding.delimit [true, false] ++ FiniteBitEncoding.delimit
+            [] ++ [true]))) 228 =
     PMF.pure (prepareDDHChooseCallFinish 1 [false] [true, false] [false, true]) :=
   prepareDDHChooseCall_triple_eval _ _ _ _ _
 
 -- DDH data are restored exactly and saved behind a real blank separator.
 example (n : Nat) (instanceBits key tail : List Bool) :
     (prepareDDHChooseCallFinish n instanceBits key tail).inputTape.bits =
-      encodeSecurityParameter n ++ frame instanceBits ++ frame (FiniteBitEncoding.delimit key ++ tail) := by
+      encodeSecurityParameter n ++ frame instanceBits ++
+        frame (FiniteBitEncoding.delimit key ++ tail) := by
   simp [prepareDDHChooseCallFinish, Tape.bits, List.filterMap_append, List.append_assoc]
 
 -- The source-call fixture retains physical blank padding. Cell equivalence
@@ -357,19 +372,24 @@ example : (GuardedCompiler.chooseCompile Machine.Examples.randomOutputBit).lengt
 example : GuardedCompiler.chooseTraceBudget (fun _ => 2) 0 [] [] [false] = 1243 := rfl
 example : HaltsWithin (GuardedCompiler.chooseCompile Machine.Examples.randomOutputBit)
     (encodeSecurityParameter 0 ++ frame [] ++ frame [false, false]) 1243 :=
-  GuardedCompiler.chooseCompile_haltsWithin Machine.Examples.randomOutputBit 0 [] [] false [] (fun _ => 2)
+  GuardedCompiler.chooseCompile_haltsWithin Machine.Examples.randomOutputBit 0 []
+    [] false [] (fun _ => 2)
     (Machine.Examples.randomOutputBit_haltsWithin_any _)
 
 -- Both fair source outcomes are retained by the actual wrapper. The saved
 -- DDH input is present in the observed tape on either branch.
 example :
     (evalConfigWithin (GuardedCompiler.chooseCompile Machine.Examples.randomOutputBit)
-      (Configuration.initial (encodeSecurityParameter 0 ++ frame [] ++ frame [false, false])) 1243).map
+      (Configuration.initial (encodeSecurityParameter 0 ++ frame [] ++
+          frame [false, false])) 1243).map
       (fun c => (c.halted, c.inputTape.bits)) =
     (evalConfigWithin Machine.Examples.randomOutputBit
-      (GuardedCompiler.preparedSource (encodeSecurityParameter 0 ++ frame [] ++ frame [false])) 2).map
-      (fun c => (true, encodeSecurityParameter 0 ++ frame [] ++ frame [false, false] ++ c.outputBits)) :=
-  GuardedCompiler.chooseCompile_evalResult Machine.Examples.randomOutputBit 0 [] [] false [] (fun _ => 2)
+      (GuardedCompiler.preparedSource (encodeSecurityParameter 0 ++ frame [] ++
+          frame [false])) 2).map
+      (fun c => (true, encodeSecurityParameter 0 ++ frame [] ++ frame [false,
+            false] ++ c.outputBits)) :=
+  GuardedCompiler.chooseCompile_evalResult Machine.Examples.randomOutputBit 0 []
+    [] false [] (fun _ => 2)
     (Machine.Examples.randomOutputBit_haltsWithin_any _)
 
 end Foundation.Examples.ProtocolPreparation

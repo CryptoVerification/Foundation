@@ -1,6 +1,14 @@
-import Foundation.Notions.Signature.StrongEUFCMA.FromEUFCMA
-import Foundation.Examples.Signature.EUFCMA
-import Foundation.Examples.Signature.StrongEUFCMA
+module
+
+public import Foundation.Examples.Signature.EUFCMA
+public import Foundation.Examples.Signature.StrongEUFCMA
+public import Foundation.Notions.Signature.StrongEUFCMA.FromEUFCMA
+
+/-!
+# Relating signature security goals
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

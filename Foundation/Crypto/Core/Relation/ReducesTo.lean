@@ -1,4 +1,15 @@
-import Foundation.Crypto.Core.Reduction
+module
+
+public import Foundation.Crypto.Core.Reduction
+
+/-!
+# Existence of a reduction
+
+The proposition `ReducesTo` forgets the choice of reduction. Identity and composition give
+reflexivity and transitivity.
+-/
+
+@[expose] public section
 
 universe u v w
 

@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Resource.ProgramReduction
-import Foundation.Examples.UniformReduction
-import Foundation.Crypto.Semantics.Security.Reduction
+module
+
+public import Foundation.Crypto.Semantics.Resource.ProgramReduction
+public import Foundation.Crypto.Semantics.Security.Reduction
+public import Foundation.Examples.UniformReduction
+
+/-!
+# Resource bounds for a program reduction
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ProgramResourceReduction
 

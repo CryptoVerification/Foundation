@@ -2,61 +2,55 @@
 The explicit infinite-support frame is a semantic inherited register; no
 bounded native generator, encoding contract, or new caller runtime is inferred.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
-ROOT = Path(__file__).resolve().parents[2]
+
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Logic.Polygraph.GeneralInfiniteCorrelatedRecovery'
-DECLARATIONS = ['Foundation.Probability.GeneralKernelVariation.mapped', 'Foundation.Probability.GeneralKernelVariation.mapped_eq', 'Foundation.Probability.GeneralKernelVariation.frame', 'Foundation.Probability.GeneralKernelVariation.frame_eq', 'CryptoLogic.Polygraph.Experiment.general_left_discrepancy', 'CryptoLogic.Polygraph.Experiment.general_right_discrepancy', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.left', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.right', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.parallel', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.exchange', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.left', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.right', 'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.parallel', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.lift_distance', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftCell', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftEdit', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftSeq', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.stochasticTagged', 'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.compatible_stochasticTagged', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.sourceFrame', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.targetFrame', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.native_ciphertext', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.native_compatible', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.stationary_compatible', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framedCell', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framed_distance', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framed_lower', 'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framedEdit', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric_supported', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric_support_infinite', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.context', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.context_first', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_first', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_support_infinite', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_ciphertext', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infiniteCell', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infiniteEdit', 'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infinite_lower']
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
-
+DECLARATIONS = [
+    'Foundation.Probability.GeneralKernelVariation.mapped',
+    'Foundation.Probability.GeneralKernelVariation.mapped_eq',
+    'Foundation.Probability.GeneralKernelVariation.frame',
+    'Foundation.Probability.GeneralKernelVariation.frame_eq',
+    'CryptoLogic.Polygraph.Experiment.general_left_discrepancy',
+    'CryptoLogic.Polygraph.Experiment.general_right_discrepancy',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.left',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.right',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.parallel',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateGameCoherence.Cell4.exchange',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.left',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.right',
+    'CryptoLogic.Polygraph.Experiment.GeneralApproximateDiagramEdits.Edit.parallel',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.lift_distance',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftCell',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftEdit',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.liftSeq',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.stochasticTagged',
+    'CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames.compatible_stochasticTagged',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.sourceFrame',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.targetFrame',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.native_ciphertext',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.native_compatible',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.stationary_compatible',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framedCell',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framed_distance',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framed_lower',
+    'CryptoLogic.Polygraph.Experiment.GeneralNativeCorrelatedRecovery.framedEdit',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric_supported',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.geometric_support_infinite',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.context',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.context_first',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_first',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_support_infinite',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.source_ciphertext',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infiniteCell',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infiniteEdit',
+    'CryptoLogic.Polygraph.Experiment.GeneralInfiniteCorrelatedRecovery.infinite_lower',
+]
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-approximate-diagram-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in DECLARATIONS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in DECLARATIONS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -91,8 +85,7 @@ def main():
         'native_finite_tape_encoding_or_runtime_for_new_register_claimed': False,
         'whole_grid_compatibility_optimality_or_security_improvement_claimed': False,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 if __name__ == '__main__':

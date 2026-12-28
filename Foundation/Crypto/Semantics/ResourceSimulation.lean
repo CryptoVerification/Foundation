@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.ResourceEnvelope
-import Foundation.Crypto.Semantics.ProcedureSimulation
+module
 
-/-! Transfer whole-prefix retained-data bounds along exact distributional
+public import Foundation.Crypto.Semantics.ProcedureSimulation
+public import Foundation.Crypto.Semantics.ResourceEnvelope
+
+/-!
+# Transporting storage bounds along simulations
+
+Transfer whole-prefix retained-data bounds along exact distributional
 simulations. Data encoding overhead is an explicit monotone bound, never an
 inferred property of observational equivalence. Only reachable target states
-are covered; arbitrary states outside the embedding are not claimed safe. -/
+are covered; arbitrary states outside the embedding are not claimed safe.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth.Envelope
 universe u v w x
 variable {Source : Type u} {Target : Type v}
@@ -60,9 +69,11 @@ theorem transport_resource (P : Procedure sourceStep Input Output)
     (hStep : ∀ state, targetStep (embed state) = (sourceStep state).map embed)
     (targetSize : Target → Nat) (units : Nat → Nat) (hUnits : Monotone units)
     (hData : ∀ source, targetSize (embed source) ≤ units (E.retained source))
-    (input : Input) (elapsed : Nat) (hElapsed : elapsed ≤ (P.transport targetStep embed hStep).budget input)
+    (input : Input) (elapsed : Nat) (hElapsed : elapsed ≤
+      (P.transport targetStep embed hStep).budget input)
     (target : Target)
-    (h : target ∈ (eval targetStep elapsed ((P.transport targetStep embed hStep).entry input)).support) :
+    (h : target ∈ (eval targetStep elapsed
+        ((P.transport targetStep embed hStep).entry input)).support) :
     targetSize target ≤ units (E.bound (E.extent (P.entry input) + P.budget input * E.increment)) :=
   E.transport_peak targetStep embed targetSize units hUnits hData hStep
     (P.budget input) elapsed hElapsed (P.entry input) target h

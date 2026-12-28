@@ -1,5 +1,13 @@
-import Foundation.Constructions.ElGamal.ConcreteReduction
-import Foundation.Examples.ElGamal.Concrete
+module
+
+public import Foundation.ElGamal.ConcreteReduction
+public import Foundation.Examples.ElGamal.Concrete
+
+/-!
+# The concrete ElGamal reduction
+-/
+
+@[expose] public section
 
 namespace ElGamal.ConcreteReductionExamples
 

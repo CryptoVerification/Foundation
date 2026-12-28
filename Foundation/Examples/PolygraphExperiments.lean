@@ -1,11 +1,25 @@
-import Foundation.Crypto.Meta.Polygraph.UniformHybrid
-import Foundation.Constructions.Symmetric.EncryptThenMAC.Polygraph
-import Foundation.Constructions.Symmetric.PRGPolygraphPaths
-import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
+module
 
-/-! Exact, statistical, computational, and hybrid interfaces are exercised
+public import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
+public import Foundation.Crypto.Meta.Polygraph.UniformHybrid
+public import Foundation.Symmetric.EncryptThenMAC.Polygraph
+public import Foundation.Symmetric.PRG.PolygraphPaths
+
+meta import Foundation.Crypto.Logic.Polygraph.ExperimentInterpretation
+meta import Foundation.Crypto.Meta.Polygraph.UniformHybrid
+meta import Foundation.Symmetric.EncryptThenMAC.Polygraph
+meta import Foundation.Symmetric.PRG.PolygraphPaths
+
+/-!
+# Interpreting proof diagrams in experiment models
+
+Exact, statistical, computational, and hybrid interfaces are exercised
 separately. In particular an exact rewrite cannot be fabricated from a positive
-statistical error, and a code compiler cannot be supplied as a security proof. -/
+statistical error, and a code compiler cannot be supplied as a security proof.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Examples
 
 open Foundation.Probability Foundation.Logic.Polygraph
@@ -36,8 +50,10 @@ noncomputable def swapSamples (p q : PMF Bool) : Experiment.ExactPath
   .step (.independent p q (fun a b => .pure (a, b)))
 
 example (p q : PMF Bool) :
-    (Experiment.Program.bind (.sample p) (fun a => .bind (.sample q) (fun b => .pure (a, b)))).eval =
-    (Experiment.Program.bind (.sample q) (fun b => .bind (.sample p) (fun a => .pure (a, b)))).eval :=
+    (Experiment.Program.bind (.sample p) (fun a => .bind (.sample q) (fun b =>
+          .pure (a, b)))).eval =
+    (Experiment.Program.bind (.sample q) (fun b => .bind (.sample p) (fun a =>
+          .pure (a, b)))).eval :=
   (swapSamples p q).sound
 
 -- Output code order comes from the pure diagram, without any game argument.
@@ -46,7 +62,8 @@ example (p q : PMF Bool) :
 #eval (Crypto.Diagram.run (FiniteHybrid.proof 3) ([.halt])).map Prod.fst
 
 example (games : Nat → ThreeGames.Game) (ε : Fin 4 → Nat → ℝ≥0∞) (n : Nat) :
-    (Crypto.Diagram.loss (General.FiniteHybrid.interpretation games) (FiniteHybrid.proof 3)).eval ε n =
+    (Crypto.Diagram.loss (General.FiniteHybrid.interpretation games)
+      (FiniteHybrid.proof 3)).eval ε n =
       ∑ i, ε i n := FiniteHybrid.loss games 3 ε n
 
 example (ε δ : ℝ≥0∞) :

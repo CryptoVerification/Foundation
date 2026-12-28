@@ -1,8 +1,16 @@
-import Foundation.Logic.Category
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
 
-/-! Finite products in the polygraphic context category. Concatenation
-uses the original wiring and retains every occurrence of a hypothesis. -/
+public import Foundation.Logic.Category
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+
+/-!
+# Finite products of contexts
+
+Finite products in the polygraphic context category. Concatenation uses the original wiring and
+retains every occurrence of a hypothesis.
+-/
+
+@[expose] public section
 
 namespace Foundation.Logic.Context
 
@@ -11,13 +19,14 @@ open Polygraph (Cell Wiring)
 open Polygraph.Context (append append_left append_right)
 
 universe j r
-set_option backward.isDefEq.respectTransparency false
 
 variable {T : Presentation.{j, r}} {Γ Δ Θ : Context T}
 
+/-- The cone projecting a context to the singleton context at each position. -/
 def coordinates (Γ : Context T) : Fan (fun i => singleton (Γ.claim i)) :=
   Fan.mk Γ (Cell.projection Γ)
 
+/-- A context is the product of the singleton contexts of its judgments. -/
 def coordinatesLimit (Γ : Context T) : IsLimit (coordinates Γ) :=
   Fan.IsLimit.mk _ (fun s => Cell.tuple s.proj)
     (fun s i => Cell.tuple_projection s.proj i)
@@ -25,10 +34,11 @@ def coordinatesLimit (Γ : Context T) : IsLimit (coordinates Γ) :=
       change m = Cell.tuple s.proj
       exact (Cell.tuple_eta m).symm.trans (congrArg Cell.tuple (funext h)))
 
-private def relabel {A B : T.Judgment} (h : A = B) (d : Derivation T Γ A) :
+/-- Transport a derivation to an equal conclusion while keeping its context fixed. -/
+def relabel {A B : T.Judgment} (h : A = B) (d : Derivation T Γ A) :
     Derivation T Γ B := h ▸ d
 
-private theorem relabel_cancel {A B : T.Judgment} (h : A = B) (d : Derivation T Γ A) :
+theorem relabel_cancel {A B : T.Judgment} (h : A = B) (d : Derivation T Γ A) :
     relabel h.symm (relabel h d) = d := by cases h; rfl
 
 private theorem sub_slot (f : Θ ⟶ Γ) (i : Fin Γ.length) {A : T.Judgment}
@@ -36,10 +46,13 @@ private theorem sub_slot (f : Θ ⟶ Γ) (i : Fin Γ.length) {A : T.Judgment}
     (h ▸ Derivation.hypothesis (Γ := Γ) i : Derivation T Γ A).substitute f.forest =
       relabel h (f.forest i) := by cases h; rfl
 
+/-- Project a concatenated context to its left part. -/
 def fst (Γ Δ : Context T) : append Γ Δ ⟶ Γ := Cell.ofDiagram (.wiring (Wiring.left Γ Δ))
 
+/-- Project a concatenated context to its right part. -/
 def snd (Γ Δ : Context T) : append Γ Δ ⟶ Δ := Cell.ofDiagram (.wiring (Wiring.right Γ Δ))
 
+/-- Combine two arrows from a common source into a single arrow with concatenated outputs. -/
 def pair (f : Θ ⟶ Γ) (g : Θ ⟶ Δ) : Θ ⟶ append Γ Δ :=
   Cell.ofForest <| Fin.addCases (motive := fun i => Derivation T Θ ((append Γ Δ).claim i))
     (fun i => relabel (append_left Γ Δ i).symm (f.forest i))
@@ -78,6 +91,7 @@ theorem pair_eta (m : Θ ⟶ append Γ Δ) :
   · rw [pair, Cell.forest_ofForest, Fin.addCases_left, forest_fst, relabel_cancel]
   · rw [pair, Cell.forest_ofForest, Fin.addCases_right, forest_snd, relabel_cancel]
 
+/-- Concatenation with the two coordinate projections is a binary product of contexts. -/
 def appendLimit (Γ Δ : Context T) : IsLimit (BinaryFan.mk (fst Γ Δ) (snd Γ Δ)) :=
   BinaryFan.isLimitMk (fun s => pair s.fst s.snd)
     (fun _ => pair_fst _ _) (fun _ => pair_snd _ _)

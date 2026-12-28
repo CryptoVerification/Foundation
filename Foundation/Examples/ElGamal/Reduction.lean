@@ -1,10 +1,18 @@
-import Foundation.Constructions.ElGamal.ToDDH
-import Foundation.Examples.ElGamal.Basic
+module
 
-namespace Foundation.Constructions.ElGamal.ReductionExamples
+public import Foundation.ElGamal.ToDDH
+public import Foundation.Examples.ElGamal.Basic
+
+/-!
+# The ElGamal security reduction
+-/
+
+@[expose] public section
+
+namespace Foundation.Examples.ElGamal.Reduction
 
 open Foundation.Notions.PKE.Examples (Plain)
-open Foundation.Constructions.ElGamal.Examples (dummyInstance)
+open Foundation.Examples.ElGamal (dummyInstance)
 
 /-- The second stage observes both ciphertext components, so this checks the
 challenge builder as well as the sequencing of the two stages. -/
@@ -24,4 +32,4 @@ example (X Y T : Bool) :
     dummyDistinguisher.distinguish X Y T = (X && Y && T) := by
   cases X <;> cases Y <;> cases T <;> rfl
 
-end Foundation.Constructions.ElGamal.ReductionExamples
+end Foundation.Examples.ElGamal.Reduction

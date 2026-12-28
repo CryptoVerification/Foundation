@@ -1,8 +1,22 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitSimplexCertificate
+module
 
-/-! Extract at most four signed ciphers from a zero-containing convex hull.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitSimplexCertificate
+public import Mathlib.Analysis.Convex.Caratheodory
+
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.LinearAlgebra.Dimension.Constructions
+
+/-!
+# Four-point convex certificates for signed ciphers
+
+Extract at most four signed ciphers from a zero-containing convex hull.
 The input zero-in-convex-hull condition is not a boundary nonextension proof.
-Existence uses mathlib's Carathéodory theorem, not an executable search. -/
+Existence uses mathlib's Carathéodory theorem, not an executable search.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators

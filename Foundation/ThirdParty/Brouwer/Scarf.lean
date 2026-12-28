@@ -1,9 +1,25 @@
 /-
 Copyright (c) 2025 Math_XMUM. Licensed under the MIT License; see LICENSE.
 Vendored from math-xmum/Brouwer at f9dc162170e8711f78059a87edcd38ffc44a1bfb.
-Local change: import paths only. This is prior work, not a new theorem here.
+Only the module header and imports have changed. The proofs are from the cited source.
 -/
-import Mathlib
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Data.Int.Star
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+/-!
+# Scarf’s lemma for a family of linear orders
+-/
+
+@[expose] public section
 --import LLMlean
 
 section fiberlemma

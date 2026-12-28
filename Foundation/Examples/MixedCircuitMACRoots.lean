@@ -1,15 +1,23 @@
-import Foundation.Examples.MixedCircuitMAC
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitRootResolution
-import Mathlib.Order.WellFounded
+module
 
-/-! Root overlap and termination evidence for the existing MAC catalogue,
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitRootResolution
+public import Foundation.Examples.MixedCircuitMAC
+public import Mathlib.Order.WellFounded
+
+/-!
+# Overlap and termination of MAC roots
+
+Root overlap and termination evidence for the existing MAC catalogue,
 under arbitrary mixed sequence/tensor contexts. Pure wiring remains fixed;
-this is not yet a combined structural-and-cryptographic critical-pair basis. -/
+this is not yet a combined structural-and-cryptographic critical-pair basis.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
 namespace Examples.MAC
-set_option backward.isDefEq.respectTransparency false
 
 def boxCount : {n m : Port signature} → Circuit signature n m → Nat
   | _, _, .wire _ => 0
@@ -37,7 +45,8 @@ theorem terminating (n m : Port signature) :
       omega)
     (measure (fun circuit : Circuit signature n m => boxCount circuit)).wf
 
-theorem no_box_step (label : MACNormalization.Atom) {b : Circuit signature (signature.inputs label) (signature.outputs label)}
+theorem no_box_step (label : MACNormalization.Atom) {b : Circuit signature (signature.inputs label)
+    (signature.outputs label)}
     (change : Step relators (.box label) b) : False := by
   cases label <;> cases change with
   | root primitive => cases primitive
@@ -64,10 +73,12 @@ theorem roots_rigid : RootRigid relators := by
   cases primitive with
   | rule stage => exact root_unique stage other
 
-def resolve {n m} {a b c : Circuit signature n m} (first : Step relators a b) (second : Step relators a c) :
+def resolve {n m} {a b c : Circuit signature n m} (first : Step relators a b)
+    (second : Step relators a c) :
     Resolution first second := first.resolve roots_rigid second
 
-def localJoin {n m} {a b c : Circuit signature n m} (first : Step relators a b) (second : Step relators a c) :
+def localJoin {n m} {a b c : Circuit signature n m} (first : Step relators a b)
+    (second : Step relators a c) :
     LocalJoin first second := first.localJoin roots_rigid second
 
 end Examples.MAC

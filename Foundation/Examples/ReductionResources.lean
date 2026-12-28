@@ -1,9 +1,17 @@
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
-import Foundation.Examples.Relations
-import Foundation.Examples.PKE.Relation
-import Foundation.Examples.Signature.Relation
-import Foundation.Examples.ElGamal.Relation
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.AdvantageBound
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Foundation.Examples.ElGamal.Relation
+public import Foundation.Examples.PKE.Relation
+public import Foundation.Examples.Relations
+public import Foundation.Examples.Signature.Relation
+
+/-!
+# Resource usage in a reduction
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -58,7 +66,7 @@ example : Foundation.Notions.PKE.RelationExamples.dummyReduction.loss.PreservesN
 example : Foundation.Notions.Signature.RelationExamples.dummyReduction.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
 
-example : Foundation.Constructions.ElGamal.Relations.R.loss.PreservesNegligible :=
+example : Foundation.Examples.ElGamal.Relations.R.loss.PreservesNegligible :=
   AdvantageBound.id_preservesNegligible
 
 end Foundation.Examples.ReductionResources

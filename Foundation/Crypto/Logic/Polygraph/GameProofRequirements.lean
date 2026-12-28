@@ -1,9 +1,18 @@
-import Mathlib.Data.Finset.Lattice.Union
-import Mathlib.Data.Multiset.AddSub
+module
 
-/-! Pure, directed game-proof syntax with declared condition IDs and symbolic
+public import Mathlib.Data.Finset.Lattice.Union
+public import Mathlib.Data.Multiset.AddSub
+
+/-!
+# Syntax and requirements of directed game proofs
+
+Pure, directed game-proof syntax with declared condition IDs and symbolic
 error charges. Metadata never evaluates a PMF. A charge is a multiset, so
-reusing one statistical assumption twice counts its error twice. -/
+reusing one statistical assumption twice counts its error twice.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 variable {Vertex Atom Requirement Budget : Type} [DecidableEq Requirement]
 
@@ -18,12 +27,14 @@ inductive Plan (layout : Layout Vertex Atom Requirement Budget) : Vertex → Ver
   | atom (label : Atom) : Plan layout (layout.source label) (layout.target label)
   | seq {a b c} : Plan layout a b → Plan layout b c → Plan layout a c
 
-def Plan.needs (layout : Layout Vertex Atom Requirement Budget) : {a b : Vertex} → Plan layout a b → Finset Requirement
+def Plan.needs (layout : Layout Vertex Atom Requirement Budget) : {a b : Vertex} →
+    Plan layout a b → Finset Requirement
   | _, _, .identity _ => ∅
   | _, _, .atom label => layout.needs label
   | _, _, .seq first second => first.needs layout ∪ second.needs layout
 
-def Plan.charges (layout : Layout Vertex Atom Requirement Budget) : {a b : Vertex} → Plan layout a b → Multiset Budget
+def Plan.charges (layout : Layout Vertex Atom Requirement Budget) : {a b : Vertex} →
+    Plan layout a b → Multiset Budget
   | _, _, .identity _ => 0
   | _, _, .atom label => layout.charges label
   | _, _, .seq first second => first.charges layout + second.charges layout

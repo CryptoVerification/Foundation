@@ -1,16 +1,27 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofComputational
-import Foundation.Constructions.Symmetric.PRGPolygraph
+module
 
-/-! Generated comparison for a real PRG reduction branch. Exact uniform-pad
+public import Foundation.Crypto.Logic.Polygraph.GameProofComputational
+public import Foundation.Symmetric.PRG.Polygraph
+
+meta import Foundation.Crypto.Logic.Polygraph.GameProofComputational
+meta import Foundation.Symmetric.PRG.Polygraph
+
+/-!
+# A generated computational comparison for PRG encryption
+
+Generated comparison for a real PRG reduction branch. Exact uniform-pad
 rewriting and computational replacement retain emitted masking code and its
 original execution certificate. The direct compiler omits an identity node;
-it is not a new cryptographic assumption or an optimized machine. -/
+it is not a new cryptographic assumption or an optimized machine.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.PRGComputational
 open Foundation (Bits)
 open Foundation.Probability Foundation.Symmetric
 open CryptoLogic.General.Backends
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 inductive Vertex where | half | masked | prg deriving DecidableEq, Repr
 inductive Atom where | uniform | replace | direct deriving DecidableEq, Repr
@@ -35,7 +46,8 @@ def strategy : Strategy layout .prg where
   terminal := by intro label; cases label <;> decide
   next := fun | .half => .step Atom.uniform | .masked => .step Atom.replace | .prg => .done
 
-def diamonds : {a b c : Vertex} → (first : Transition layout a b) → (second : Transition layout a c) →
+def diamonds : {a b c : Vertex} → (first : Transition layout a b) →
+    (second : Transition layout a c) →
     LocalDiamond layout relators first second := by
   intro a b c first second
   rcases first with ⟨one, rfl, rfl⟩
@@ -49,10 +61,12 @@ def diamonds : {a b c : Vertex} → (first : Transition layout a b) → (second 
   · exact ⟨.prg, .identity _, .identity _, .refl _⟩
 
 def condition (G : Foundation.Symmetric.Generator) (side : Bool) (_ : Unit) : Prop :=
-  ∀ n messages observer, Foundation.Symmetric.Generator.Polygraph.halfGap G side n messages observer = Foundation.Symmetric.Generator.Polygraph.maskedGap G side n messages observer
+  ∀ n messages observer, Foundation.Symmetric.Generator.Polygraph.halfGap G side n messages
+    observer = Foundation.Symmetric.Generator.Polygraph.maskedGap G side n messages observer
 
 theorem conditions (G : Foundation.Symmetric.Generator) (side : Bool) (needed : Finset Unit) :
-    Holds (condition G side) needed := fun _ _ => Foundation.Symmetric.Generator.Polygraph.halfGap_eq G side
+    Holds (condition G side) needed := fun _ _ =>
+      Foundation.Symmetric.Generator.Polygraph.halfGap_eq G side
 
 noncomputable def object (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool) :
     ∀ vertex : Vertex, General.SecurityObject.{0, 0} system
@@ -62,7 +76,8 @@ noncomputable def object (G : Foundation.Symmetric.Generator) (time : Nat → Na
   | .prg => Foundation.Symmetric.Generator.Polygraph.object G time .prg
 
 noncomputable def uniformGiven (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
-    (proof : condition G side ()) : General.CertifiedReduction (object G time side .half) (object G time side .masked) :=
+    (proof : condition G side ()) : General.CertifiedReduction (object G time side .half)
+      (object G time side .masked) :=
   {Foundation.Symmetric.Generator.Polygraph.uniformRewrite G time side with
     reduction := {
       mapInstance := id
@@ -71,8 +86,10 @@ noncomputable def uniformGiven (G : Foundation.Symmetric.Generator) (time : Nat 
       advantage_le := by intro n messages observer; exact (proof n messages observer).le}}
 
 noncomputable def directGiven (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
-    (proof : condition G side ()) : General.CertifiedReduction (object G time side .half) (object G time side .prg) :=
-  {(uniformGiven G time side proof).comp (Foundation.Symmetric.Generator.Polygraph.replacement G time side) with
+    (proof : condition G side ()) : General.CertifiedReduction (object G time side .half)
+      (object G time side .prg) :=
+  {(uniformGiven G time side proof).comp
+    (Foundation.Symmetric.Generator.Polygraph.replacement G time side) with
     compiler := .primitive (.mask side)
     code_eq := by intro F A W; rfl}
 
@@ -107,24 +124,28 @@ theorem comparison (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (si
 
 theorem family_eq (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
     (plan : Plan layout .half .prg) (family) :
-    (Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.mapFamily family = family :=
+    (Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.mapFamily
+      family = family :=
   (comparison G time side plan).families family
 
 theorem loss_eq (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
     (plan : Plan layout .half .prg) (n : Nat) (ε : ℝ≥0∞) :
-    (Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.loss.eval n ε = ε :=
+    (Computational.evaluate (baseModel G time side) plan
+      (conditions G side _)).reduction.loss.eval n ε = ε :=
   (comparison G time side plan).loss n ε
 
 theorem emitted_code (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
     (plan : Plan layout .half .prg) (program : Machine.Program) :
-    (Computational.evaluate (baseModel G time side) plan (conditions G side _)).compiler.run program =
+    (Computational.evaluate (baseModel G time side) plan
+      (conditions G side _)).compiler.run program =
       Machine.Masking.compile side program :=
   (comparison G time side plan).programs program
 
 theorem resources (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : Bool)
     (plan : Plan layout .half .prg) (family observer)
     (witness : (object G time side .half).Witness family observer) :
-    ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).mapWitness family observer witness).resources =
+    ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).mapWitness family
+      observer witness).resources =
       () :=
   (comparison G time side plan).resources family observer witness
 
@@ -137,12 +158,15 @@ theorem halts (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (side : 
     Machine.Masking.HaltsWithin (Machine.Masking.compile side witness.code)
       (Machine.Masking.initial (Machine.Masking.compile side witness.code) (G.header n (family n))
         (family n).1.toList (family n).2.toList challenge.toList) (G.reductionTime time n) := by
-  have execution := (Computational.evaluate (baseModel G time side) plan (conditions G side _)).toTransform.compiler_executes
+  have execution := (Computational.evaluate (baseModel G time side) plan
+    (conditions G side _)).toTransform.compiler_executes
     family observer witness
   change (object G time side .prg).execution.ExecutesWithin
-    ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.mapFamily family)
-    ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).compiler.run witness.code) _ at execution
-  rw [family_eq, emitted_code] at execution
+    ((Computational.evaluate (baseModel G time side) plan
+        (conditions G side _)).reduction.mapFamily family)
+    ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).compiler.run
+      witness.code) _ at execution
+  erw [family_eq, emitted_code] at execution
   exact execution n challenge
 
 theorem time_polynomial (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
@@ -155,11 +179,14 @@ theorem branch_bound (G : Foundation.Symmetric.Generator) (time : Nat → Nat) (
     (hypothesis : (object G time side .prg).Bounded family ε) :
     (object G time side .half).Bounded family ε := by
   have target : (object G time side .prg).Bounded
-      ((Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.mapFamily family) ε := by
-    rw [family_eq]
+      ((Computational.evaluate (baseModel G time side) plan
+          (conditions G side _)).reduction.mapFamily family) ε := by
+    erw [family_eq]
     exact hypothesis
-  have result := Computational.bounded (baseModel G time side) plan (conditions G side _) family ε target
-  have profile : (fun n => (Computational.evaluate (baseModel G time side) plan (conditions G side _)).reduction.loss.eval n (ε n)) = ε :=
+  have result := Computational.bounded (baseModel G time side) plan
+    (conditions G side _) family ε target
+  have profile : (fun n => (Computational.evaluate (baseModel G time side) plan
+      (conditions G side _)).reduction.loss.eval n (ε n)) = ε :=
     funext (fun n => loss_eq G time side plan n (ε n))
   rw [profile] at result
   exact result
@@ -169,7 +196,7 @@ theorem branch_secure (G : Foundation.Symmetric.Generator) (time : Nat → Nat) 
     (hypothesis : (object G time side .prg).Secure family) :
     (object G time side .half).Secure family := by
   apply Computational.secure (baseModel G time side) plan (conditions G side _) family
-  rw [family_eq]
+  erw [family_eq]
   exact hypothesis
 
 /-- The full encryption theorem permits any terminal proof in each branch.
@@ -178,19 +205,23 @@ class, and the final rule is the existing checked triangle inequality. -/
 theorem encryption_bound (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
     (leftPlan rightPlan : Plan layout .half .prg) (family ε)
     (hypothesis : (Foundation.Symmetric.Generator.Polygraph.object G time .prg).Bounded family ε) :
-    (Foundation.Symmetric.Generator.Polygraph.object G time .encryption).Bounded family (fun n => 2 * ε n) := by
+    (Foundation.Symmetric.Generator.Polygraph.object G time .encryption).Bounded family
+      (fun n => 2 * ε n) := by
   have first := branch_bound G time false leftPlan family ε hypothesis
   have second := branch_bound G time true rightPlan family ε hypothesis
   intro observer admissible n
-  have triangle := (Foundation.Symmetric.Generator.Polygraph.triangle G time).advantage_le family observer n
-  exact triangle.trans ((add_le_add (first observer admissible n) (second observer admissible n)).trans_eq (two_mul _).symm)
+  have triangle := (Foundation.Symmetric.Generator.Polygraph.triangle G
+    time).advantage_le family observer n
+  exact triangle.trans ((add_le_add (first observer admissible n)
+      (second observer admissible n)).trans_eq (two_mul _).symm)
 
 theorem encryption_secure (G : Foundation.Symmetric.Generator) (time : Nat → Nat)
     (leftPlan rightPlan : Plan layout .half .prg) (family)
     (hypothesis : (Foundation.Symmetric.Generator.Polygraph.object G time .prg).Secure family) :
     (Foundation.Symmetric.Generator.Polygraph.object G time .encryption).Secure family :=
   (Foundation.Symmetric.Generator.Polygraph.triangle G time).secure family
-    (branch_secure G time false leftPlan family hypothesis) (branch_secure G time true rightPlan family hypothesis)
+    (branch_secure G time false leftPlan family hypothesis)
+      (branch_secure G time true rightPlan family hypothesis)
 
 /-- A regenerated higher diagram also repairs the computational certificate;
 only its declared changed conditions require new proofs. -/
@@ -205,7 +236,8 @@ theorem repaired_comparison (G : Foundation.Symmetric.Generator) (time : Nat →
         (proof.restrict ((generated plan).endpoint_needs layout relators).1))
       (Computational.evaluate (baseModel G time side) direct
         (proof.restrict ((generated plan).endpoint_needs layout relators).2)) :=
-  Computational.repaired_comparison (model G time side) (generated plan) changed cached unchanged rechecked
+  Computational.repaired_comparison (model G time side) (generated plan) changed
+    cached unchanged rechecked
 
 /-- info: (1, 1) -/
 #guard_msgs in

@@ -1,14 +1,21 @@
-import Foundation.Crypto.Compile
+module
 
-/-! Executable proof syntax with finite lists of premises, including the
-empty list. A premise always has a typed compiler. A rule with no premises
-makes no reduction requests. Its justification lives in the interpretation. -/
+public import Foundation.Crypto.Compile
+
+/-!
+# Rules with finitely many premises
+
+Executable proof syntax with finite lists of premises, including the empty list. A premise
+always has a typed compiler. A rule with no premises makes no reduction requests. Its
+justification lives in the interpretation.
+-/
+
+@[expose] public section
 
 namespace Crypto.Terminal
 
 open CategoryTheory
 universe j r s a b p u v
-set_option backward.isDefEq.respectTransparency false
 
 /-- Concatenate in positional order, retaining repeated occurrences. -/
 def collect {n : Nat} {α : Type u} (xs : Fin n → List α) : List α := (List.ofFn xs).flatten
@@ -26,23 +33,30 @@ theorem collect_flatMap {n : Nat} {α : Type u} {β : Type v}
 theorem collect_zero {α : Type u} (xs : Fin 0 → List α) : collect xs = [] := by
   simp [collect]
 
-theorem collect_succ {α : Type u} {n : Nat} (xs : Fin (n+1) → List α) :
+theorem collect_succ {α : Type u} {n : Nat} (xs : Fin (n + 1) → List α) :
     collect xs = xs 0 ++ collect (fun i => xs i.succ) := by
   rw [collect, List.ofFn_succ, List.flatten_cons]
   rfl
 
+/-- A finite-arity rule system with a typed compiler from each conclusion to each premise. -/
 structure Rules (K : CodeSystem) {J : Type j} (machine : J → K.Machine) where
+  /-- Labels of rules, including those with no premises. -/
   Name : Type r
+  /-- The number of ordered premises for each rule. -/
   arity : Name → Nat
+  /-- The judgment at a specified position in the rule's input context. -/
   premise : (r : Name) → Fin (arity r) → J
+  /-- The judgment proved by the rule. -/
   conclusion : Name → J
+  /-- Transform code at the conclusion into code for the chosen premise. -/
   compiler : ∀ r i, Compiler K (machine (conclusion r)) (machine (premise r i))
 
 namespace Rules
 
 variable {K : CodeSystem} {J : Type j} {m : J → K.Machine}
-  (R : Rules.{j,r} K m)
+  (R : Rules.{j, r} K m)
 
+/-- Forget the compilers to obtain a presentation of the underlying inference rules. -/
 abbrev syntaxOf : Foundation.Logic.Presentation where
   Judgment := J
   Rule := R.Name
@@ -50,19 +64,25 @@ abbrev syntaxOf : Foundation.Logic.Presentation where
   premise := R.premise
   conclusion := R.conclusion
 
+/-- An ordered context of judgments for this rule system. -/
 abbrev Ctx := Foundation.Logic.Context R.syntaxOf
+
+/-- A derivation of `a` from the hypotheses in `Γ`, allowing rules with no premises. -/
 abbrev Proof (Γ : R.Ctx) (a : J) := Foundation.Logic.Derivation R.syntaxOf Γ a
+
+/-- Output code whose type is fixed by the receiving hypothesis. -/
 abbrev Code (Γ : R.Ctx) := Σ i : Fin Γ.length, K.Code (m (Γ.claim i))
 
 /-- The original inference rules and extra rules can coexist. -/
-def extend (S : Rules.{j,s} K m) : Rules K m where
+def extend (S : Rules.{j, s} K m) : Rules K m where
   Name := R.Name ⊕ S.Name
   arity := Sum.elim R.arity S.arity
   premise := fun n => match n with | .inl r => R.premise r | .inr s => S.premise s
   conclusion := Sum.elim R.conclusion S.conclusion
   compiler := fun n => match n with | .inl r => R.compiler r | .inr s => S.compiler s
 
-def inclusion (S : Rules.{j,s} K m) :
+/-- Translate proofs into the extended system by retaining the rules of the first summand. -/
+def inclusion (S : Rules.{j, s} K m) :
     Foundation.Logic.Translation R.syntaxOf (R.extend S).syntaxOf where
   judgment := id
   rule r := Foundation.Logic.Derivation.apply (T := (R.extend S).syntaxOf)
@@ -71,6 +91,7 @@ def inclusion (S : Rules.{j,s} K m) :
       (T := (R.extend S).syntaxOf)
       (Γ := (R.syntaxOf.ruleContext r).map (U := (R.extend S).syntaxOf) id) i
 
+/-- A system with a single nullary rule concluding `a`. -/
 def fact (K : CodeSystem) (m : J → K.Machine) (a : J) : Rules K m where
   Name := Unit
   arity _ := 0
@@ -80,16 +101,19 @@ def fact (K : CodeSystem) (m : J → K.Machine) (a : J) : Rules K m where
 
 variable {R} {Γ Δ : R.Ctx} {a : J}
 
+/-- Prove the conclusion of a nullary rule in any context. -/
 def close (R : Rules K m) (r : R.Name) (h : R.arity r = 0) {Γ : R.Ctx} :
     R.Proof Γ (R.conclusion r) :=
   Foundation.Logic.Derivation.cutRule (T := R.syntaxOf) (Γ := Γ) r
     (fun i => (Nat.not_lt_zero i.val (h ▸ i.isLt)).elim)
 
+/-- Run the branches of a proof in premise order and emit code at its hypothesis leaves. -/
 def emit : {a : J} → R.Proof Γ a → K.Code (m a) → List (R.Code Γ)
   | _, .hypothesis i, code => [⟨i, code⟩]
   | _, .apply r children, code =>
     collect fun i => emit (children i) ((R.compiler r i).run code)
 
+/-- Return the emitted code with each hypothesis position represented by a natural number. -/
 def run (d : R.Proof Γ a) (code : K.Code (m a)) : List (Nat × Sigma K.Code) :=
   (emit d code).map fun x => (x.1.val, ⟨_, x.2⟩)
 
@@ -112,7 +136,7 @@ theorem emit_substitute (d : R.Proof Γ a) (f : ∀ i, R.Proof Δ (Γ.claim i))
   rw [Foundation.Logic.Derivation.substitute_apply, emit, emit, collect_flatMap]
   exact congrArg collect (funext fun i => ih i _)
 
-theorem emit_inclusion (S : Rules.{j,s} K m) (d : R.Proof Γ a) (code : K.Code (m a)) :
+theorem emit_inclusion (S : Rules.{j, s} K m) (d : R.Proof Γ a) (code : K.Code (m a)) :
     emit ((R.inclusion S).translate d) code = emit d code := by
   refine Foundation.Logic.Derivation.rec
     (motive := fun a d => ∀ p : K.Code (m a),
@@ -139,10 +163,12 @@ end Rules
 
 section Ordinary
 
-variable {K : CodeSystem} {L : Language.{a,b} K} {P : Params.{a,b,p} L}
+variable {K : CodeSystem} {L : Language.{a, b} K} {P : Params.{a, b, p} L}
 
+/-- The machine on which the code of the given claim runs. -/
 abbrev machine (P : Params L) (a : Claim P) := L.machine a.object
 
+/-- Regard the unary and binary rules of a cryptographic language as finite-arity rules. -/
 abbrev ordinary (P : Params L) : Rules K (machine P) where
   Name := Crypto.Rule P
   arity := (presentation P).arity

@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.GuessCompletion
+module
+
+public import Foundation.Machine.Guess.Completion
+
+/-!
+# Completing the guessing phase
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.GuessCompletion
 
@@ -37,7 +45,8 @@ def demoProductReturn (challenge : Bool) : Configuration :=
 def demoBudget : Nat :=
   guessFromProductBudget (fun _ => 4) 0 [] [] [] [] [] [] [] [] [] [] +
     (completedGuessTerminalBudget (fun _ => 4) (guessFromProductRequest 0 [] [] [] []) [] [] []
-      (true :: (FiniteBitEncoding.delimit [] ++ FiniteBitEncoding.delimit [] ++ [])) [] {} {} {} + 1)
+      (true :: (FiniteBitEncoding.delimit [] ++ FiniteBitEncoding.delimit [] ++
+          [])) [] {} {} {} + 1)
 
 /-- The full native wrapper starts from the retained multiply return and
 uses the real randomized source distribution. The final source configuration
@@ -46,7 +55,8 @@ example (challenge : Bool) :
     (evalConfigWithin (completedGuessFromProductCompile randomTaggedGuess)
       ((demoProductReturn challenge).resumeAt 0) demoBudget).map
         (fun c => (c.halted, c.outputBits)) =
-      (evalConfigWithin randomTaggedGuess (preparedSource (guessFromProductRequest 0 [] [] [] [])) 4).map
+      (evalConfigWithin randomTaggedGuess (preparedSource
+          (guessFromProductRequest 0 [] [] [] [])) 4).map
         (fun c => (true, [taggedGuessValue c.outputBits == challenge])) := by
   simpa [demoProductReturn, demoSavedInput, demoBudget, Configuration.outputBits,
     Tape.bits, List.reverse_nil, List.map_nil, List.nil_append, List.append_nil] using
@@ -69,11 +79,13 @@ example (challenge : Bool) (c : Configuration)
 example (inputBlanks outputBlanks : Nat) (finish : Configuration)
     (run : PaddedRunsFor (storedGuessCallCompile randomTaggedGuess)
       ({ inputTape := { left := [some false], right := List.replicate inputBlanks none },
-         outputTape := { left := [some true, some false, some true], right := List.replicate outputBlanks none } } : Configuration)
+         outputTape := { left := [some true, some false, some true], right :=
+             List.replicate outputBlanks none } } : Configuration)
       finish (storedGuessFreshBudget 4 0
         (sourceStorage {
           inputTape := { left := [some false], right := List.replicate inputBlanks none },
-          outputTape := { left := [some true, some false, some true], right := List.replicate outputBlanks none } }))) :
+          outputTape := { left := [some true, some false, some true], right :=
+                List.replicate outputBlanks none } }))) :
     finish.halted = true := by
   exact storedGuessCallCompile_haltsFrom_fresh_tapes randomTaggedGuess 4 0
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
@@ -132,9 +144,11 @@ example (multiplyRequest : List Bool) (beforeOutput before : List (Option Bool))
     let saved := selected.reverse.map some ++ none :: canonical.reverse.map some ++
       none :: reply.reverse.map some ++ none :: original.reverse.map some ++ none :: before
     let returned := returnedFrameResult [.halt] multiplyRequest beforeOutput saved multiplyResult
-    ∀ finish, PaddedRunsFor (completedGuessFromProductCompile randomTaggedGuess) (returned.resumeAt 0) finish
+    ∀ finish, PaddedRunsFor (completedGuessFromProductCompile randomTaggedGuess)
+      (returned.resumeAt 0) finish
       (completedGuessRetainedBudget 4 0 (sourceStorage returned)) → finish.halted = true :=
-  completedGuessFromProductCompile_returnedFrameResult_haltsFrom_retained [.halt] randomTaggedGuess 4 0
+  completedGuessFromProductCompile_returnedFrameResult_haltsFrom_retained
+    [.halt] randomTaggedGuess 4 0
     (fun request => by simpa using randomTaggedGuess_haltsWithin request)
     _ _ _ _ _ _ _ _
 

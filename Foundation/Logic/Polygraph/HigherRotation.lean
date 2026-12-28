@@ -1,7 +1,16 @@
-import Foundation.Logic.Polygraph.Higher
+module
 
-/-! Rotate explicitly supplied higher squares using only proof-groupoid laws.
-No cancellation of stochastic continuations is asserted. -/
+public import Foundation.Logic.Polygraph.Higher
+
+/-!
+# Rotating higher squares
+
+Rotate explicitly supplied higher squares using only proof-groupoid laws.
+No cancellation of stochastic continuations is asserted.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Four
 universe u v w
 variable {A : Type u} {R : A → A → Type v}

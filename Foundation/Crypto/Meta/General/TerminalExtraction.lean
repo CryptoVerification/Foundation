@@ -1,8 +1,16 @@
-import Foundation.Crypto.Terminal.Model
+module
 
-/-! A terminal-aware extraction has two lists. Only hypothesis occurrences
-emit reductions. Every terminal occurrence retains a full execution packet
-for its own input, even when no reductions are emitted. -/
+public import Foundation.Crypto.Terminal.Model
+
+/-!
+# Extraction for rules with no premises
+
+A terminal-aware extraction has two lists. Only hypothesis occurrences emit reductions. Every
+terminal occurrence retains a full execution packet for its own input, even when no reductions
+are emitted.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem)
 
@@ -10,9 +18,8 @@ namespace Crypto.Terminal
 open CryptoLogic
 
 universe j r u v w
-set_option backward.isDefEq.respectTransparency false
 variable {K : Crypto.CodeSystem} {J : Type j} {m : J → K.Machine}
-  {R : Rules.{j,r} K m} {X : ∀ a, Experiment.{u,v} K (m a)}
+  {R : Rules.{j, r} K m} {X : ∀ a, Experiment.{u, v} K (m a)}
 
 theorem collect_mem {α : Type w} {k : Nat} {xs : Fin k → List α}
     (i : Fin k) {x : α} (h : x ∈ xs i) : x ∈ collect xs :=
@@ -23,27 +30,37 @@ theorem collect_empty {α : Type w} {k : Nat} (h : k = 0) (xs : Fin k → List �
   subst k
   exact collect_zero xs
 
-structure Output (X : ∀ a, Experiment.{u,v} K (m a)) (Γ : R.Ctx) where
+/-- A hypothesis position together with the adversary and witness reaching it. -/
+structure Output (X : ∀ a, Experiment.{u, v} K (m a)) (Γ : R.Ctx) where
+  /-- The hypothesis reached by a branch that remains open. -/
   index : Fin Γ.length
+  /-- The adversary and execution witness delivered to that hypothesis. -/
   packet : (X (Γ.claim index)).Packet
 
+/-- Project the code from the packet at a hypothesis position. -/
 def Output.emitted {Γ : R.Ctx} (out : Output X Γ) : R.Code Γ :=
   ⟨out.index, out.packet.2.code⟩
 
-structure Endpoint (R : Rules.{j,r} K m) (X : ∀ a, Experiment.{u,v} K (m a)) where
+/-- A visit to a nullary rule, with the packet that reached its conclusion. -/
+structure Endpoint (R : Rules.{j, r} K m) (X : ∀ a, Experiment.{u, v} K (m a)) where
+  /-- The rule closing this branch. -/
   rule : R.Name
+  /-- The closing rule has no premises. -/
   nullary : R.arity rule = 0
+  /-- The execution data at the conclusion of the closing rule. -/
   packet : (X (R.conclusion rule)).Packet
 
 namespace Semantics
 
 variable (M : Semantics R X) {Γ : R.Ctx} {a : J}
 
+/-- Collect packets at hypothesis leaves. Nullary rules contribute no code outputs. -/
 def outputs : {a : J} → R.Proof Γ a → (X a).Packet → List (Output X Γ)
   | _, .hypothesis i, p => [⟨i, p⟩]
   | _, .apply r children, p =>
     collect fun i => outputs (children i) ((M.branch r i).map p)
 
+/-- Collect packets at nullary rules in the traversal order of the proof. -/
 def endpoints : {a : J} → R.Proof Γ a → (X a).Packet → List (Endpoint R X)
   | _, .hypothesis _, _ => []
   | _, .apply r children, p =>
@@ -116,8 +133,8 @@ open CryptoLogic
 
 open General
 universe a b p u v
-variable {K : CodeSystem} {L : Crypto.Language.{a,b} K}
-  {P : Params.{a,b,p} L} {S : Crypto.Signature.{u,v} L} (M : Model P S)
+variable {K : CodeSystem} {L : Crypto.Language.{a, b} K}
+  {P : Params.{a, b, p} L} {S : Crypto.Signature.{u, v} L} (M : Model P S)
 
 /-- A derivation built only from ordinary rules does not silently acquire
 terminal witnesses when interpreted in the new calculus. -/
@@ -127,7 +144,7 @@ theorem ordinary_endpoints {Γ : Crypto.Context P} {a : Claim P}
   cases (ordinarySemantics M).endpoints d p with
   | nil => rfl
   | cons endpoint _ =>
-    obtain ⟨r,h,_⟩ := endpoint
+    obtain ⟨r, h, _⟩ := endpoint
     cases r <;> contradiction
 
 theorem ordinary_run_ne_nil {Γ : Crypto.Context P} {X F}

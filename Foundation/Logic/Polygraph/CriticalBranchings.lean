@@ -1,9 +1,18 @@
-import Foundation.Logic.Polygraph.FiniteCoherence
+module
 
-/-! Exhaustive typed classification of forks of association/unit rewrites.
+public import Foundation.Logic.Polygraph.FiniteCoherence
+
+/-!
+# Typed classification of critical branchings
+
+Exhaustive typed classification of forks of association/unit rewrites.
 Root overlaps use the five critical diagrams. Variable overlaps use the five
 naturality forms; disjoint positions use exchange. Overlaps inside the same
-context are classified recursively. No confluence oracle is used here. -/
+context are classified recursively. No confluence oracle is used here.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Composition.Finite
 
 universe u v

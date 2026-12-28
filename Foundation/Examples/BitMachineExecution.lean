@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.Execution
-import Foundation.Examples.BitMachine
+module
+
+public import Foundation.Examples.BitMachine
+public import Foundation.Machine.Execution
+
+/-!
+# Running a bit machine
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -28,11 +36,10 @@ theorem randomOutputBit_eval :
   unfold evalWithin
   change (((PMF.pure (Configuration.initial [])).bind
       (stepPMF randomOutputBit)).bind (stepPMF randomOutputBit)).map
-      (fun c => if c.halted then some c.outputBits else none) = _
+        Machine.Configuration.output? = _
   rw [PMF.pure_bind, randomOutputBit_stepPMF, PMF.bind_map, PMF.map_bind]
   have hbranch (b : Bool) :
-      (stepPMF randomOutputBit (randomNext b)).map
-          (fun c => if c.halted then some c.outputBits else none) =
+      (stepPMF randomOutputBit (randomNext b)).map Machine.Configuration.output? =
         PMF.pure (some [b]) := by
     cases b <;> simp [PMF.pure_map, stepPMF, next, Instruction.next,
       randomOutputBit, randomNext,

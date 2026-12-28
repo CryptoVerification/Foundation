@@ -1,9 +1,21 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitRepairStability
+module
 
-/-! Local four-point certificates for a mandatory jump of classical bit ciphers.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitRepairStability
+
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+
+/-!
+# Four-point certificates on a simplex
+
+Local four-point certificates for a mandatory jump of classical bit ciphers.
 This file verifies a supplied zero-barycenter certificate. It does not extract
 that certificate from a nonnull boundary or assert a cryptographic reduction
-must preserve key labels and that boundary. -/
+must preserve key labels and that boundary.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -113,7 +125,8 @@ def sharpTetrahedron (i : Fin 4) : PerfectCipher (Fin 4) where
 
 theorem sharpTetrahedron_barycenter (k : Fin 4) :
     (∑ i : Fin 4, (1 / 4 : ℝ) * (sharpTetrahedron i).signed k) = 0 := by
-  fin_cases k <;> norm_num [sharpTetrahedron, Fin.sum_univ_four, fin4_two_ne_zero, fin4_three_ne_zero]
+  fin_cases k <;> norm_num [sharpTetrahedron, Fin.sum_univ_four,
+    fin4_two_ne_zero, fin4_three_ne_zero]
 
 theorem sharpTetrahedron_joint_bound (i j : Fin 4) (message : Bool) :
     jointTV (sharpTetrahedron i).toCipher (sharpTetrahedron j).toCipher message ≤ 2 / 3 := by

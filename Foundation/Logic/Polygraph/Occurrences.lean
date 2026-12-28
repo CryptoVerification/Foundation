@@ -1,13 +1,23 @@
-import Foundation.Logic.Polygraph.Presentation
-import Mathlib.Data.List.FinRange
+module
 
-/-! Ordered leaf occurrences, including repeated uses of the same assumption.
-Substitution expands each occurrence, rather than taking a set of indices. -/
+public import Foundation.Logic.Polygraph.Presentation
+public import Mathlib.Data.List.FinRange
+
+/-!
+# Hypothesis occurrences in diagrams
+
+Ordered leaf occurrences, including repeated uses of the same assumption. Substitution expands
+each occurrence, rather than taking a set of indices.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Derivation
 
 universe j r
 variable {T : Presentation.{j, r}} {Γ Δ : Context T}
 
+/-- List the hypothesis positions visited at the leaves, preserving order and repetition. -/
 def occurrences {A} : Derivation T Γ A → List (Fin Γ.length)
   | .hypothesis i => [i]
   | .apply rule children => (List.finRange (T.arity rule)).flatMap

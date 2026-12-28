@@ -1,5 +1,16 @@
-import Foundation.Crypto.Semantics.Asymptotic.Negligible
-import Foundation.Crypto.Semantics.Security.Bound
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.Negligible
+public import Foundation.Crypto.Semantics.Security.Bound
+
+/-!
+# Asymptotic security for an adversary class
+
+Security on an instance family requires a negligible advantage for each admissible adversary
+family.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

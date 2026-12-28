@@ -1,8 +1,19 @@
-import Foundation.Crypto.Semantics.Oracle.StatefulDiagramExchangeDecision
+module
 
-/-! A concrete obstruction to normalizing partial independence by descending
+public import Foundation.Oracle.Stateful.DiagramExchangeDecision
+
+meta import Foundation.Oracle.Stateful.DiagramExchangeDecision
+
+/-!
+# An obstruction to normalizing stateful proof paths
+
+A concrete obstruction to normalizing partial independence by descending
 adjacent swaps. All statements concern the actual read/write exchange rule;
-this is not an impossibility result for other normalization strategies. -/
+this is not an impossibility result for other normalization strategies.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.StatefulDiagram
 variable {Slot Op : Type} [DecidableEq Slot]
 
@@ -19,7 +30,8 @@ def descendingSwaps (signature : Op → Interface Slot) (rank : Op → Nat) : Li
       else []) ++ (descendingSwaps signature rank rest).map (List.cons first)
 
 /-- Finite iteration of the explicitly oriented steps. -/
-inductive DescendingPath (signature : Op → Interface Slot) (rank : Op → Nat) : List Op → List Op → Prop where
+inductive DescendingPath (signature : Op → Interface Slot) (rank : Op → Nat) :
+    List Op → List Op → Prop where
   | refl (word) : DescendingPath signature rank word word
   | step {one two three} : two ∈ descendingSwaps signature rank one →
       DescendingPath signature rank two three → DescendingPath signature rank one three
@@ -96,7 +108,8 @@ theorem peak_not_joinable : ¬ ∃ common,
 
 theorem descending_not_locally_confluent : ¬ ∀ (word left right : List (Fin 3)),
     left ∈ descendingSwaps signature rank word → right ∈ descendingSwaps signature rank word →
-      ∃ common, DescendingPath signature rank left common ∧ DescendingPath signature rank right common := by
+      ∃ common, DescendingPath signature rank left common ∧
+        DescendingPath signature rank right common := by
   intro confluent
   apply peak_not_joinable
   exact confluent [2, 1, 0] [1, 2, 0] [2, 0, 1]
@@ -125,7 +138,8 @@ def terminalAlignment : Exchange signature [1, 2, 0] [2, 0, 1] :=
 
 theorem terminalAlignment_count : terminalAlignment.swapCount signature = 2 := by decide_cbv
 
-theorem impossible_order_rejected : (alignExchange signature [2, 1, 0] [0, 1, 2]).isSome = false := by
+theorem impossible_order_rejected : (alignExchange signature [2, 1, 0]
+    [0, 1, 2]).isSome = false := by
   decide_cbv
 
 /-- info: (true, false, 2) -/

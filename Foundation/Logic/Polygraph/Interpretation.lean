@@ -1,12 +1,21 @@
-import Foundation.Logic.Polygraph.Presentation
+module
 
-/-! Direct compositional evaluation, independently of proof reconstruction.
-Every existing rule model supplies an interpretation of logical diagrams. -/
+public import Foundation.Logic.Polygraph.Presentation
+
+/-!
+# Interpreting raw diagrams
+
+Direct compositional evaluation, independently of proof reconstruction. Every existing rule
+model supplies an interpretation of logical diagrams.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 
 universe j r v
-set_option backward.isDefEq.respectTransparency false
 
+/-- An interpretation in `M` of every hypothesis position of `Γ`. -/
 abbrev Environment {T : Presentation.{j, r}} (M : Model.{j, r, v} T)
     (Γ : Logic.Context T) := ∀ i, M.Carrier (Γ.claim i)
 
@@ -14,6 +23,7 @@ namespace Diagram
 
 variable {T : Presentation.{j, r}}
 
+/-- Evaluate a raw diagram by its constructors on an input environment. -/
 def eval (M : Model.{j, r, v} T) : {Γ Δ : Logic.Context T} →
     Diagram T Γ Δ → Environment M Γ → Environment M Δ
   | _, _, .identity _, env => env

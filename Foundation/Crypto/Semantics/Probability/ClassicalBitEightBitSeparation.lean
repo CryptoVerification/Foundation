@@ -1,10 +1,17 @@
-/- Concrete finite comparison using the sliced exhaustive neighbor certificates.
-Build completion and axiom audits are recorded by the verification runner. -/
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSlicedNeighborChecks
+module
 
-/-! Kernel-checked finite separation on the actual N=32 grid edges.
-Distances retain the secret key label; they are not adversarial advantage. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitSlicedNeighborChecks
+
+/-!
+# Distances on the grid with retained key labels
+
+Sliced neighbor certificates establish separation on the edges of the `N = 32` grid.
+The distance includes the secret key label. It measures the joint law of key and ciphertext.
+-/
+
+public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators
 noncomputable section
@@ -21,15 +28,16 @@ theorem gridChain_nat_difference (n : ℕ) (hn : 0 < n) (base : Fin 3 → Fin n)
     (o : Fin 6) (v : Fin 4 → OrderedGridVertex n) (hv : gridChain n base o v)
     (s t : Fin 4) (hst : s.val ≤ t.val) (j : Fin 3) :
     ((v s).val j).val ≤ ((v t).val j).val ∧
-      ((v t).val j).val ≤ ((v s).val j).val+1 := by
+      ((v t).val j).val ≤ ((v s).val j).val + 1 := by
   have hreal : (gridIntegralCoordinate (v s) j : ℝ) ≤ (gridIntegralCoordinate (v t) j : ℝ) := by
     rw [gridChain_integral_coordinate n hn base o v hv,
       gridChain_integral_coordinate n hn base o v hv]
     linarith [cubeVertex_monotone_step o s t hst j]
-  have hlo : gridIntegralCoordinate (v s) j ≤ gridIntegralCoordinate (v t) j := by exact_mod_cast hreal
+  have hlo : gridIntegralCoordinate (v s) j ≤ gridIntegralCoordinate
+    (v t) j := by exact_mod_cast hreal
   have hhi := gridChain_coordinate_width n hn base o v hv t s j
   change (((v s).val j).val : ℤ) ≤ (((v t).val j).val : ℤ) at hlo
-  change (((v t).val j).val : ℤ) ≤ (((v s).val j).val : ℤ)+1 at hhi
+  change (((v t).val j).val : ℤ) ≤ (((v s).val j).val : ℤ) + 1 at hhi
   constructor
   · exact_mod_cast hlo
   · exact_mod_cast hhi
@@ -39,21 +47,21 @@ theorem neighbor_mask_exists (d : Fin 3 → ℕ) (hd : ∀ j, d j ≤ 1) :
   have h0 := hd 0
   have h1 := hd 1
   have h2 := hd 2
-  refine ⟨⟨d 0+2*d 1+4*d 2, by omega⟩, ?_⟩
+  refine ⟨⟨d 0 + 2 * d 1 + 4 * d 2, by omega⟩, ?_⟩
   intro j
   fin_cases j <;> dsimp [neighborIncrement] <;> omega
 
 theorem table_chain_oriented_distance (base : Fin 3 → Fin 32) (o : Fin 6)
     (v : Fin 4 → OrderedGridVertex 32) (hv : gridChain 32 base o v)
     (s t : Fin 4) (hst : s.val ≤ t.val) :
-    (∑ k : Fin 5, |tableCounts (v s) k-tableCounts (v t) k|) ≤ 148 := by
-  let d := fun j => ((v t).val j).val-((v s).val j).val
+    (∑ k : Fin 5, |tableCounts (v s) k - tableCounts (v t) k|) ≤ 148 := by
+  let d := fun j => ((v t).val j).val - ((v s).val j).val
   have hd (j : Fin 3) : d j ≤ 1 := by
     have h := gridChain_nat_difference 32 (by omega) base o v hv s t hst j
     dsimp [d]
     omega
   obtain ⟨mask, hmask⟩ := neighbor_mask_exists d hd
-  have hidx (j : Fin 3) : ((v s).val j).val+neighborIncrement mask j = ((v t).val j).val := by
+  have hidx (j : Fin 3) : ((v s).val j).val + neighborIncrement mask j = ((v t).val j).val := by
     rw [hmask j]
     have h := gridChain_nat_difference 32 (by omega) base o v hv s t hst j
     dsimp [d]
@@ -67,11 +75,11 @@ theorem table_chain_oriented_distance (base : Fin 3 → Fin 32) (o : Fin 6)
 
 theorem table_chain_distance (base : Fin 3 → Fin 32) (o : Fin 6)
     (v : Fin 4 → OrderedGridVertex 32) (hv : gridChain 32 base o v) (s t : Fin 4) :
-    (∑ k : Fin 5, |tableCounts (v s) k-tableCounts (v t) k|) ≤ 148 := by
+    (∑ k : Fin 5, |tableCounts (v s) k - tableCounts (v t) k|) ≤ 148 := by
   rcases le_total s.val t.val with h | h
   · exact table_chain_oriented_distance base o v hv s t h
   · calc
-      _ = ∑ k : Fin 5, |tableCounts (v t) k-tableCounts (v s) k| :=
+      _ = ∑ k : Fin 5, |tableCounts (v t) k - tableCounts (v s) k| :=
         Finset.sum_congr rfl (fun k _ => abs_sub_comm _ _)
       _ ≤ 148 := table_chain_oriented_distance base o v hv t s h
 
@@ -113,11 +121,11 @@ theorem table_approximate_separation (c : OrderedGridVertex 32 → Cipher (Fin 4
     (h0 : ∀ v, ∑ k, (c v).weight k * error0 (c v) k ≤ δ v)
     (h1 : ∀ v, ∑ k, (c v).weight k * error1 (c v) k ≤ δ v)
     (hp : ∀ v, |bias (signedContrast (c v))| ≤ ε v)
-    (hm : ∀ v, ε v+2*δ v ≤ 1 / 8)
+    (hm : ∀ v, ε v + 2 * δ v ≤ 1 / 8)
     (hb : ∀ v, (∃ k, (gridVertexPosition 32 (by omega) v).val k = 0) →
       repair (signedContrast (c v)) = tableFourVector v) :
     ∃ u v, faceEdge (orderedGridComplex 32) u v ∧
-      implementationDistance (tableFiveCipher u).toCipher (tableFiveCipher v).toCipher+1 / 384 ≤
+      implementationDistance (tableFiveCipher u).toCipher (tableFiveCipher v).toCipher + 1 / 384 ≤
         implementationDistance (c u) (c v) := by
   obtain ⟨u, v, he, hl⟩ := table_approximate_four_key_obstruction c ε δ h0 h1 hp hm hb
   refine ⟨u, v, he, ?_⟩

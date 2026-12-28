@@ -1,5 +1,16 @@
-import Foundation.Crypto.Core.Bound
-import Foundation.Crypto.Core.Family
+module
+
+public import Foundation.Crypto.Core.Bound
+public import Foundation.Crypto.Core.Family
+
+/-!
+# Quantitative reductions
+
+A reduction translates instances and adversaries and bounds the change in advantage. Composition
+also determines the induced map on families of instances.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -7,9 +18,13 @@ universe u w t
 
 /-- Turn a `P` adversary into a `Q` adversary with a quantitative advantage bound. -/
 structure Reduction (P : CryptoGoal.{u}) (Q : CryptoGoal.{w}) where
+  /-- Translate each source instance at the same security parameter. -/
   mapInstance : ∀ {n}, P.Instance n → Q.Instance n
+  /-- Turn a source adversary into an adversary for the translated instance. -/
   reduce : ∀ {n} (I : P.Instance n), P.Adversary n I → Q.Adversary n (mapInstance I)
+  /-- Transform a bound on target advantage into a bound on source advantage. -/
   loss : AdvantageBound
+  /-- The transformed target advantage bounds the original advantage. -/
   advantage_le : ∀ {n} (I : P.Instance n) (A : P.Adversary n I),
     P.advantage n I A ≤ loss.eval n (Q.advantage n (mapInstance I) (reduce I A))
 

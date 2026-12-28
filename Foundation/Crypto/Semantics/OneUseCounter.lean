@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Invariant
-import Foundation.Crypto.Semantics.Simulation
+module
 
-/-! Ghost counting of a one-use event in any probabilistic machine. The
-counter is proof instrumentation, not a hidden runtime operation or resource. -/
+public import Foundation.Crypto.Semantics.Invariant
+public import Foundation.Crypto.Semantics.Simulation
+
+/-!
+# Counting an event that occurs at most once
+
+Ghost counting of a one-use event in any probabilistic machine. The
+counter is proof instrumentation, not a hidden runtime operation or resource.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.OneUseCounter
 universe u
 variable {State : Type u}
@@ -31,7 +40,8 @@ theorem at_most_one (step : State → PMF State) (used event : State → Bool)
     (hStatus : ∀ start next, next ∈ (step start).support →
       used next = (used start || event start))
     (fuel : Nat) (start : State) (result : State × Nat)
-    (hResult : result ∈ (eval (countedStep step event) fuel (start, 0)).support) : result.2 ≤ 1 := by
+    (hResult : result ∈ (eval (countedStep step event) fuel (start, 0)).support) :
+      result.2 ≤ 1 := by
   have h := eval_preserves (countedStep step event)
     (fun frame => frame.2 + allowance (used frame.1) ≤ 1)
     (preserves step used event hEvent hStatus) fuel (start, 0) result

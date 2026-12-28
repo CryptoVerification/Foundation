@@ -1,14 +1,22 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.GeneratedBlockMaskResources
-import Foundation.Constructions.Symmetric.OneTimePadNative
+module
 
-/-! Fully instantiate the uniform implementation interface using actual
+public import Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMaskResources
+public import Foundation.Symmetric.OneTimePad.Native
+
+/-!
+# Instantiating a generated block mask
+
+Fully instantiate the uniform implementation interface using actual
 native random-bit generation. This recovers the previously checked pad
-experiment at every horizon, without an extra operational transition. -/
+experiment at every horizon, without an extra operational transition.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.GeneratedBlockMask
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def implementation (width : Nat → Nat) :
     GeneratedBlockMask.PRG.Implementation (OneTimePad.Native.generator width) where
@@ -28,7 +36,8 @@ variable {State : Type u} (width : Nat → Nat) (n : Nat) (oracle : BitOracle St
     (trace : List (List Bool × List Bool)) (message : Bits (width n))
 
 theorem ciphertext_same (horizon : Nat) :
-    GeneratedBlockMask.ciphertext ((implementation width).native n) oracle state trace message () horizon =
+    GeneratedBlockMask.ciphertext ((implementation width).native n) oracle state
+      trace message () horizon =
       ReusableBlockPad.ciphertext oracle state trace message horizon := rfl
 
 theorem uniform_budget :
@@ -36,7 +45,7 @@ theorem uniform_budget :
       ((implementation width).halt n) ((implementation width).tape n)
       ((implementation width).read n) ((implementation width).read_exit n)
       oracle state trace message).budget () = 55 * width n + 41 := by
-  rw [Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask.budget]
+  erw [Foundation.Symmetric.EncryptThenMAC.GeneratedBlockMask.budget]
   change (5 * width n + 2) + 50 * width n + 39 = _
   omega
 

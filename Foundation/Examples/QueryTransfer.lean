@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Oracle.QueryTransfer
+module
 
-/-! A finite source program performs one real call, receives a random
+public import Foundation.Oracle.Query.Transfer
+
+/-!
+# Transferring a query from a finite source program
+
+A finite source program performs one real call, receives a random
 two-bit response, resumes and halts. The caller input tape and previous
-transcript are arbitrary. All request and response transfer steps are charged. -/
+transcript are arbitrary. All request and response transfer steps are charged.
+-/
+
+@[expose] public section
+
 namespace Foundation.QueryTransferExamples
 open Foundation.Probability
 open CryptoOracle.Interactive
@@ -12,8 +21,9 @@ def code : Code := [.call, .native .halt]
 noncomputable def oracle (state : Nat) (_ : List Bool) : PMF (Nat × List Bool) :=
   sampleBit.map (fun bit => (state + 1, [bit, !bit]))
 
-def machine (request : List Bool) (before after : List (Option Bool)) (input : Machine.Tape) : Machine.Configuration :=
-  { inputTape := input, outputTape := RequestExport.packetTape before after request }
+def machine (request : List Bool) (before after : List (Option Bool)) (input : Machine.Tape) :
+    Machine.Configuration :=
+  { inputTape := input, outputTape := Machine.Tape.ofPacket request before after }
 
 theorem response_length (state : Nat) (request : List Bool) :
     ∀ answer ∈ (oracle state request).support, answer.2.length ≤ 2 := by
@@ -37,7 +47,8 @@ theorem budget (state : Nat) (request : List Bool) (before after : List (Option 
 
 def final (state : Nat) (request : List Bool) (input : Machine.Tape)
     (trace : List (List Bool × List Bool)) (bit : Bool) : Configuration Nat :=
-  ⟨state + 1, .running { pc := 1, inputTape := input, outputTape := ResponseLoading.loaded [bit, !bit], halted := true },
+  ⟨state + 1, .running { pc := 1, inputTape := input, outputTape :=
+      Machine.Tape.ofPacket [bit, !bit], halted := true },
     (request, [bit, !bit]) :: trace⟩
 
 theorem run (state : Nat) (request : List Bool) (before after : List (Option Bool))
@@ -47,7 +58,8 @@ theorem run (state : Nat) (request : List Bool) (before after : List (Option Boo
     sampleBit.map (final state request input trace) := by
   have hResume (bit : Bool) :
       TimedExecution.eval (Reification.timedStep code oracle) 1
-        (QueryTransfer.resumed (machine request before after input).advance trace request (state + 1, [bit, !bit])) =
+        (QueryTransfer.resumed (machine request before after input).advance trace request
+          (state + 1, [bit, !bit])) =
       PMF.pure (final state request input trace bit) := by
     simp [TimedExecution.eval, QueryTransfer.resumed, machine, Machine.Configuration.advance,
       Reification.timedStep, Reification.terminal, Reification.perform, Reification.action,

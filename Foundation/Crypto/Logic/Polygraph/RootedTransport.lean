@@ -1,20 +1,30 @@
-import Foundation.Probability.Events
+module
 
-/-! Quantitative compatibility for prescribed deterministic state transports.
+public import Foundation.Probability.Events
+
+/-!
+# Quantitative compatibility for rooted transport
+
+Quantitative compatibility for prescribed deterministic state transports.
 States may have different types, and transports need not be injective.
 A chosen directed path from the root supplies each canonical state. Every
 joint realization with the same root law must fail on every incompatible
 root; the canonical realization attains that lower bound while preserving
 all vertex laws. This measures compatibility of chosen witnesses, not the
-security advantage of the experiments. -/
+security advantage of the experiments.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.RootedTransport
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 universe u v w
 
-inductive Path {Vertex : Type u} (Edge : Vertex → Vertex → Type v) : Vertex → Vertex → Type (max u v) where
+inductive Path {Vertex : Type u} (Edge : Vertex → Vertex → Type v) :
+    Vertex → Vertex → Type (max u v) where
   | nil (vertex : Vertex) : Path Edge vertex vertex
-  | snoc {root source target : Vertex} : Path Edge root source → Edge source target → Path Edge root target
+  | snoc {root source target : Vertex} : Path Edge root source → Edge source target →
+    Path Edge root target
 
 namespace Path
 variable {Vertex : Type u} {Edge : Vertex → Vertex → Type v} {State : Vertex → Type w}
@@ -42,7 +52,8 @@ structure Model (Vertex : Type u) (State : Vertex → Type w) where
   root : Vertex
   move : ∀ source target, Edge source target → State source → State target
   law : ∀ vertex, PMF (State vertex)
-  preserve : ∀ {source target} (edge : Edge source target), (law source).map (move _ _ edge) = law target
+  preserve : ∀ {source target} (edge : Edge source target),
+    (law source).map (move _ _ edge) = law target
   route : ∀ vertex, Path Edge root vertex
   route_root : ∀ state, Path.run move (route root) state = state
 
@@ -55,7 +66,8 @@ def canonical (state : State M.root) : Assignment (State := State) :=
   fun vertex => Path.run M.move (M.route vertex) state
 
 def Compatible (assignment : Assignment (State := State)) : Prop :=
-  ∀ source target (edge : M.Edge source target), assignment target = M.move _ _ edge (assignment source)
+  ∀ source target (edge : M.Edge source target), assignment target =
+    M.move _ _ edge (assignment source)
 
 def Bad (state : State M.root) : Prop := ¬M.Compatible (M.canonical state)
 
@@ -73,7 +85,8 @@ theorem reconstruct (assignment : Assignment (State := State)) (h : M.Compatible
 theorem bad_forces_failure (assignment : Assignment (State := State))
     (h : M.Bad (assignment M.root)) : ¬M.Compatible assignment := by
   intro compatible
-  have same : assignment = M.canonical (assignment M.root) := funext (M.reconstruct assignment compatible)
+  have same : assignment = M.canonical (assignment M.root) :=
+    funext (M.reconstruct assignment compatible)
   exact h (same ▸ compatible)
 
 theorem route_law {source target : Vertex} (path : Path M.Edge source target) :
@@ -101,7 +114,8 @@ theorem joint_failure : eventProb M.joint (fun assignment => ¬M.Compatible assi
 transports hold simultaneously. Only its root marginal is needed here. -/
 theorem failure_lower_bound (candidate : PMF (Assignment (State := State)))
     (root_law : candidate.map (fun assignment => assignment M.root) = M.law M.root) :
-    eventProb (M.law M.root) M.Bad ≤ eventProb candidate (fun assignment => ¬M.Compatible assignment) := by
+    eventProb (M.law M.root) M.Bad ≤ eventProb candidate (fun assignment =>
+      ¬M.Compatible assignment) := by
   rw [← root_law, eventProb_map]
   exact eventProb_mono _ (fun assignment => M.bad_forces_failure assignment)
 
@@ -109,7 +123,8 @@ theorem failure_lower_bound (candidate : PMF (Assignment (State := State)))
 marginal. Thus this is an optimum, not merely an obstruction estimate. -/
 theorem failure_optimal :
     (∀ vertex, M.joint.map (fun assignment => assignment vertex) = M.law vertex) ∧
-    eventProb M.joint (fun assignment => ¬M.Compatible assignment) = eventProb (M.law M.root) M.Bad ∧
+    eventProb M.joint (fun assignment => ¬M.Compatible assignment) =
+      eventProb (M.law M.root) M.Bad ∧
     ∀ candidate : PMF (Assignment (State := State)),
       (∀ vertex, candidate.map (fun assignment => assignment vertex) = M.law vertex) →
       eventProb M.joint (fun assignment => ¬M.Compatible assignment) ≤
@@ -142,7 +157,8 @@ theorem compatible_joint_iff :
 /-- When compatible, the joint law is forced by the root law. -/
 theorem joint_unique (candidate : PMF (Assignment (State := State)))
     (root_law : candidate.map (fun assignment => assignment M.root) = M.law M.root)
-    (compatible : ∀ assignment ∈ candidate.support, M.Compatible assignment) : candidate = M.joint := by
+    (compatible : ∀ assignment ∈ candidate.support, M.Compatible assignment) :
+      candidate = M.joint := by
   have rebuild : candidate.map (fun assignment => M.canonical (assignment M.root)) = candidate := by
     calc
       _ = candidate.map id := by
@@ -154,7 +170,8 @@ theorem joint_unique (candidate : PMF (Assignment (State := State)))
   calc
     candidate = candidate.map (fun assignment => M.canonical (assignment M.root)) := rebuild.symm
     _ = (candidate.map (fun assignment => assignment M.root)).map M.canonical :=
-      (PMF.map_comp (fun assignment : Assignment (State := State) => assignment M.root) candidate M.canonical).symm
+      (PMF.map_comp (fun assignment : Assignment (State := State) =>
+          assignment M.root) candidate M.canonical).symm
     _ = M.joint := by rw [root_law]; rfl
 
 /-- The optimum is independent of the chosen root-to-vertex routes.

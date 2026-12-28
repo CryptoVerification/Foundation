@@ -1,6 +1,14 @@
+module
+
 import Foundation
 
-/-! A downstream client of the default import. No machine or scheme is needed. -/
+/-!
+# Combining two hypotheses
+
+Use the default import to construct a proof, recover its diagram and check its program order.
+The model only enters the soundness argument.
+-/
+
 namespace Foundation.Examples.Start
 
 open Crypto
@@ -11,6 +19,7 @@ variable {K : CodeSystem} {L : Language K} {X Y Z : L.Object}
 abbrev inputs (L : Language K) (Y Z : L.Object) : Context (.unit L) :=
   .two ⟨Y, ()⟩ ⟨Z, ()⟩
 
+/-- Use the first assumption on the left and the second on the right. -/
 def combine (r : L.Binary X Y Z) : Proof (inputs L Y Z) X () :=
   .binary r (.hyp 0) (.hyp 1)
 
@@ -38,6 +47,7 @@ example {S : Signature L} (M : Model (.unit L) S) (r : L.Binary X Y Z)
 /-- Two uses of a single hypothesis still request two programs. -/
 abbrev single (L : Language K) (Y : L.Object) : Context (.unit L) := .one ⟨Y, ()⟩
 
+/-- Supply the same assumption to both branches of a binary rule. -/
 def twice (r : L.Binary X Y Y) : Proof (single L Y) X () :=
   .binary r (.hyp 0) (.hyp 0)
 

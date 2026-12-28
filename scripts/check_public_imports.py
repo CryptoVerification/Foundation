@@ -7,10 +7,13 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = "Foundation.All"
 EXAMPLES = "Foundation.Examples"
+# Lean accepts apostrophes, question marks and exclamation marks after the first letter.
+IDENTIFIER = r"[^\W\d][\w'?!]*"
 
 # These modules can compile a proof without any interpretation of security.
 SYNTAX = {
@@ -25,6 +28,11 @@ SYNTAX = {
 BASIC = ("Foundation.Bits", "Foundation.Logic", "Foundation.Probability", "Foundation.ThirdParty")
 CORE = (*BASIC, "Foundation.Crypto.Core")
 NOTIONS = (*CORE, "Foundation.Notions", "Foundation.Assumptions")
+SEMANTICS = (*NOTIONS, "Foundation.Crypto.Semantics")
+MACHINE = (*SEMANTICS, "Foundation.Machine")
+ORACLE = (*MACHINE, "Foundation.Oracle")
+# Only the interpretation and application layers may use both execution models.
+MODELS = (*NOTIONS, "Foundation.Crypto", "Foundation.Machine", "Foundation.Oracle")
 LAYERS = {
     "Foundation.Logic": ("Foundation.Logic",),
     "Foundation.Bits": ("Foundation.Bits",),
@@ -33,8 +41,13 @@ LAYERS = {
     "Foundation.Crypto.Core": CORE,
     "Foundation.Notions": NOTIONS,
     "Foundation.Assumptions": NOTIONS,
-    "Foundation.Crypto.Semantics": (*NOTIONS, "Foundation.Crypto.Semantics"),
-    "Foundation.Crypto": (*NOTIONS, "Foundation.Crypto"),
+    "Foundation.Crypto.Semantics": SEMANTICS,
+    "Foundation.Machine": MACHINE,
+    "Foundation.Oracle": ORACLE,
+    "Foundation.Crypto": MODELS,
+    "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
+    "Foundation.Hash": (*MODELS, "Foundation.Hash"),
+    "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
 }
 
 # Each subject must be usable on its own, even when All reaches some of its
@@ -47,47 +60,83 @@ SUBJECTS = {
     "Foundation.Polygraph": ("Foundation.Logic.Polygraph",),
     "Foundation.Games": ("Foundation.Crypto.Logic.Polygraph", "Foundation.Crypto.Meta.Polygraph",
                          "Foundation.Crypto.Semantics.Probability"),
-    "Foundation.Machine": ("Foundation.Crypto.Semantics.Machine",),
-    "Foundation.Oracle": ("Foundation.Crypto.Semantics.Oracle",),
-    "Foundation.Symmetric": ("Foundation.Constructions.Symmetric",),
-    "Foundation.ElGamal": ("Foundation.Constructions.ElGamal",),
-    "Foundation.Hash": ("Foundation.Constructions.Hash",),
+    "Foundation.Machine": ("Foundation.Machine",),
+    "Foundation.Oracle": ("Foundation.Oracle",),
+    "Foundation.Symmetric": ("Foundation.Symmetric",),
+    "Foundation.Hash.Native": ("Foundation.Hash.Native",),
+    "Foundation.Machine.Binary": ("Foundation.Machine.Binary",),
+    "Foundation.Machine.Native": ("Foundation.Machine.Native",),
+    "Foundation.Oracle.OneUse": ("Foundation.Oracle.OneUse",),
+    "Foundation.Symmetric.EncryptThenMAC": ("Foundation.Symmetric.EncryptThenMAC",),
+    "Foundation.Symmetric.OneTimePad": ("Foundation.Symmetric.OneTimePad",),
+    "Foundation.Symmetric.PRFCounter": ("Foundation.Symmetric.PRFCounter",),
+    "Foundation.Symmetric.PRG": ("Foundation.Symmetric.PRG",),
+    "Foundation.Symmetric.RandomFunctionMAC": ("Foundation.Symmetric.RandomFunctionMAC",),
+    "Foundation.Symmetric.SecretPrefixMAC": ("Foundation.Symmetric.SecretPrefixMAC",),
+    "Foundation.ElGamal": ("Foundation.ElGamal",),
+    "Foundation.Hash": ("Foundation.Hash",),
 }
 
 OPTIONAL = (
-    "Foundation.Crypto.Semantics.Machine", "Foundation.Crypto.Semantics.Oracle",
-    "Foundation.Constructions", "Foundation.Assumptions", "Foundation.Notions", LIBRARY,
+    "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
+    "Foundation.Symmetric", "Foundation.Assumptions", "Foundation.Notions",
+    "Foundation.Probability.Measurable", LIBRARY,
 )
 
 
-def additional_targets():
-    targets = [line.strip() for line in (ROOT / "docs/additional-build-targets.txt").read_text().splitlines()
-               if line.strip() and not line.startswith("#")]
-    if any(not re.fullmatch(r"Foundation(\.[a-zA-Z_][a-zA-Z_0-9]*)+", t) for t in targets):
-        raise ValueError("Invalid additional target")
+def test_targets(path=ROOT / "lakefile.toml"):
+    """Keep Lake, the import checks and the full lint run on the same library roots."""
+    config = tomllib.loads(path.read_text(encoding="utf-8"))
+    driver = config.get("testDriver")
+    libs = [lib for lib in config.get("lean_lib", []) if lib.get("name") == driver]
+    if not driver or len(libs) != 1:
+        raise ValueError("Expected one Lean library as the Lake test driver")
+    targets = libs[0].get("roots")
+    if not isinstance(targets, list) or not targets or any(
+            not isinstance(t, str) or not re.fullmatch(rf"Foundation(\.{IDENTIFIER})+", t)
+            for t in targets):
+        raise ValueError("Invalid test roots")
     if len(set(targets)) != len(targets):
-        raise ValueError("Duplicate additional target")
+        raise ValueError("Duplicate test root")
     return targets
 
 
-def read_imports():
-    sources = [ROOT / "Foundation.lean"] + sorted((ROOT / "Foundation").rglob("*.lean"))
-    inputs = "".join(f"{p.relative_to(ROOT)}\n" for p in sources)
+def sources(root=ROOT):
+    """Map one file to one module name before using the names in Lean audit commands."""
+    files = {"Foundation": root / "Foundation.lean"}
+    for path in sorted((root / "Foundation").rglob("*.lean")):
+        parts = path.relative_to(root).with_suffix("").parts
+        if any(not re.fullmatch(IDENTIFIER, part) for part in parts):
+            raise ValueError(f"Invalid local module path: {path}")
+        files[".".join(parts)] = path
+    return files
+
+
+def read_imports(files):
+    inputs = "".join(f"{p}\n" for p in files.values())
     proc = subprocess.run(["lean", "-DwarningAsError=true", "--run", "scripts/lean_imports.lean"],
                           input=inputs, text=True, capture_output=True, cwd=ROOT)
     if proc.returncode or proc.stderr:
         raise ValueError(proc.stdout[-1200:] + proc.stderr)
     lines = proc.stdout.splitlines()
-    if len(lines) != len(sources):
+    if len(lines) != len(files):
         raise ValueError("Incomplete module header output")
-    graph = {}
-    for path, line in zip(sources, lines):
-        mod = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+    graph, exports = {}, {}
+    for mod, line in zip(files, lines):
         deps = json.loads(line)
-        if not isinstance(deps, list) or not all(isinstance(m, str) for m in deps):
+        if not isinstance(deps, list) or not all(
+                isinstance(d, list) and len(d) == 2 and isinstance(d[0], str)
+                and d[1] in ("public", "private", "meta") for d in deps):
             raise ValueError(f"Invalid import data for {mod}")
-        graph[mod] = deps
-    return graph
+        # A program used in a proof and a #guard can need both import and meta import.
+        # Both are dependencies, but a meta import alone cannot re-export a program.
+        kinds = Counter((name, kind == "meta") for name, kind in deps)
+        repeated = [name for (name, _), count in kinds.items() if count > 1]
+        if repeated:
+            raise ValueError(f"Duplicate imports in {mod}: {repeated}")
+        graph[mod] = list(dict.fromkeys(name for name, _ in deps))
+        exports[mod] = [name for name, kind in deps if kind == "public"]
+    return graph, exports
 
 
 def reachable(graph, roots):
@@ -121,9 +170,6 @@ def mathlib_roots(imports, graph, targets):
 def check_layers(graph, default):
     """Report the exact importing file when a dependency crosses a boundary."""
     for module, deps in graph.items():
-        repeated = [n for n, count in Counter(deps).items() if count > 1]
-        if repeated:
-            raise ValueError(f"Duplicate imports in {module}: {repeated}")
         for dep in deps:
             edge = f"{module} -> {dep}"
             if not within(module, EXAMPLES) and within(dep, EXAMPLES):
@@ -134,15 +180,15 @@ def check_layers(graph, default):
                 if within(module, layer) and not any(within(dep, p) for p in allowed):
                     raise ValueError(f"Dependency outside {layer} layer: {edge}")
             if module in default and any(within(dep, p) for p in OPTIONAL):
-                raise ValueError(f"Default import includes a concrete backend or scheme: {edge}")
+                raise ValueError(f"Default import includes an optional module: {edge}")
 
 
-def check(graph, targets):
+def check(graph, targets, exports):
     for root in (LIBRARY, EXAMPLES):
         if root not in targets:
             raise ValueError(f"Missing build target {root}")
     default = reachable(graph, ["Foundation"])
-    public = reachable(graph, [LIBRARY])
+    public = reachable(exports, [LIBRARY])
     examples = reachable(graph, [EXAMPLES])
     reachable(graph, targets)
     check_layers(graph, default)
@@ -155,25 +201,32 @@ def check(graph, targets):
     for root, subjects in SUBJECTS.items():
         group = {m for m in graph if any(within(m, subject) for subject in subjects)}
         if group:
-            absent = sorted(group - reachable(graph, [root]))
+            absent = sorted(group - reachable(exports, [root]))
             if absent:
                 raise ValueError(f"Missing from {root}: {absent}")
-    return {"default_modules": len(default) - 1, "public_modules": len(public) - 1,
-            "example_modules": len(examples - public), "additional_targets": targets,
-            "covered": len(graph) - 1}
+    # Count the root file just as Lake and the declaration audit do.
+    return {"default_modules": len(default), "public_modules": len(public),
+            "example_modules": len(examples - public), "test_targets": targets,
+            "covered": len(graph)}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mathlib-for", nargs="+", metavar="MODULE",
                         help="Also list the mathlib cache roots for these local modules.")
+    parser.add_argument("--sources-for", nargs="+", metavar="MODULE",
+                        help="Also list local source paths, including non-public dependencies.")
     args = parser.parse_args()
     try:
-        imports = read_imports()
+        files = sources()
+        imports, exports = read_imports(files)
         graph = local_graph(imports)
-        report = check(graph, additional_targets())
+        report = check(graph, test_targets(), local_graph(exports))
         if args.mathlib_for:
             report["mathlib_roots"] = mathlib_roots(imports, graph, args.mathlib_for)
+        if args.sources_for:
+            report["local_sources"] = sorted(str(files[m].relative_to(ROOT))
+                                            for m in reachable(graph, args.sources_for))
         print(json.dumps(report, indent=2))
     except ValueError as error:
         sys.exit(str(error))

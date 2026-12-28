@@ -1,17 +1,25 @@
-import Foundation.Crypto.Meta.General.ResourceSecurity
-import Foundation.Crypto.Logic.General.ExecutionRefinement
+module
 
-/-! Directed resource improvement of implementations of a fixed adversary
+public import Foundation.Crypto.Logic.General.ExecutionRefinement
+public import Foundation.Crypto.Meta.General.ResourceSecurity
+
+/-!
+# Resource improvements for a fixed transformation
+
+Directed resource improvement of implementations of a fixed adversary
 transformation. Resource orders remain backend-specific. Postcomposition
 requires resource monotonicity: execution/realization certificates alone do
 not imply it. Unlike structural tracks, improvement is not closed by inverse.
-All certificates refer to the code actually emitted by the implementation. -/
+All certificates refer to the code actually emitted by the implementation.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem Compiler)
 
 namespace CryptoLogic.General.ResourceImprovement
 
 universe u v
-set_option backward.isDefEq.respectTransparency false
 variable {K : CodeSystem} {m n k l : K.Machine}
   {X : SecurityObject.{u, v} K m} {Y : SecurityObject.{u, v} K n}
   {Z : SecurityObject.{u, v} K k} {V : SecurityObject.{u, v} K l}
@@ -48,7 +56,8 @@ def comp (I : Implementation X Y f) (J : Implementation Y Z g) :
     Implementation X Z (composeSemantic f g) where
   compiler := .comp I.compiler J.compiler
   mapWitness := fun F A W => J.mapWitness _ _ (I.mapWitness F A W)
-  code_eq := by intros; rw [J.code_eq, I.code_eq]; rfl
+  code_eq := fun F A W =>
+    (J.code_eq _ _ (I.mapWitness F A W)).trans (congrArg J.compiler.run (I.code_eq F A W))
 
 /-- The old quantitative reduction can be equipped with the new code and its
 own full execution evidence without changing its adversary or loss bound. -/

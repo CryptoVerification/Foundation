@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.LossRefinement
 
 #print axioms AdvantageBound.eq_iff

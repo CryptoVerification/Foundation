@@ -1,18 +1,26 @@
-import Foundation.Crypto.Logic.Polygraph.MaskedTransport
-import Mathlib.Data.List.FinRange
+module
 
-/-! Proof-generating checks for one precise symbolic fragment. An affine
+public import Foundation.Crypto.Logic.Polygraph.MaskedTransport
+public import Mathlib.Data.List.FinRange
+
+/-!
+# Checking affine transport over binary inputs
+
+Proof-generating checks for one precise symbolic fragment. An affine
 expression uses constants, inputs, and XOR (= addition in ZMod 2). Testing
 zero and the basis vectors is complete, and returns an actual incompatible
 root when the test fails. Arbitrary multiplication is kept in a separate
 syntax: a complete checker for that syntax would decide formula validity.
 These are exact reductions and syntax-node counts, not complexity-class
-separations or machine-time claims. -/
+separations or machine-time claims.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.AffineTransportCertificate
 
 open Foundation.Probability MaskedTransport RootedTransport
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 abbrev Assignment (n : Nat) := Fin n → Bit
 
@@ -186,7 +194,8 @@ theorem evaluateCount_eq {n : Nat} (expression : Affine n) (state : Assignment n
   induction expression with
   | constant value => rfl
   | input index => rfl
-  | add left right ihl ihr => simp [evaluateCount, ihl, ihr, eval, formula, Formula.eval, Formula.nodes]
+  | add left right ihl ihr => simp [evaluateCount, ihl, ihr, eval, formula,
+    Formula.eval, Formula.nodes]
 
 /-- Count all n+1 probes, even when a failed probe permits early exit. This
 charges expression payload visits, unlike the earlier certificate-slot count.
@@ -201,7 +210,8 @@ theorem probeVisits_eq {n : Nat} (expression : Affine n) :
 
 /-- Instrument the actual early-exit search, charging every visited node of
 the expression payload on every probe that is really evaluated. -/
-def searchCount {n : Nat} (expression : Affine n) : List (Assignment n) → Option (Assignment n) × Nat
+def searchCount {n : Nat} (expression : Affine n) : List (Assignment n) →
+    Option (Assignment n) × Nat
   | [] => (none, 0)
   | state :: rest =>
       let value := expression.evaluateCount state

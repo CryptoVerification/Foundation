@@ -1,53 +1,20 @@
 """Replay normalized-boundary and canonical-subcomplex theorems in Lean."""
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from lean_support import ROOT, verify
+
 MODULE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitNormalizedBoundary'
 NAMESPACE = 'Foundation.Crypto.Semantics.Probability.ClassicalBitRepair.'
-THEOREMS = ['normalized_boundary_forces_zero', 'interpolate_inclusion',
-            'interpolate_ne_zero_of_face_hulls', 'normalized_subcomplex_forces_zero',
-            'normalized_subcomplex_perfect_edge', 'normalized_subcomplex_approximate_edge',
-            'normalized_cone_perfect_edge', 'normalized_cone_approximate_edge']
-
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
+DECLARATIONS = [
+    'normalized_boundary_forces_zero', 'interpolate_inclusion', 'interpolate_ne_zero_of_face_hulls',
+    'normalized_subcomplex_forces_zero', 'normalized_subcomplex_perfect_edge',
+    'normalized_subcomplex_approximate_edge', 'normalized_cone_perfect_edge',
+    'normalized_cone_approximate_edge',
+]
 
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-normalized-boundary-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + NAMESPACE + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        quoted = re.escape("'" + NAMESPACE + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        unexpected = set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}
-        if unexpected:
-            raise RuntimeError('Unexpected axioms: ' + repr(unexpected))
-    stem = ROOT / 'Foundation/Crypto/Semantics/Probability'
-    modules = ['ClassicalBitNormalizedBoundary', 'ClassicalBitSimplicialInterpolation',
-               'ClassicalBitBoundaryCertificate', 'ClassicalBitConvexCertificate',
-               'ClassicalBitSimplexCertificate', 'ClassicalBitRepairStability', 'ClassicalBitRepair']
-    sources = [Path(__file__).resolve()] + [stem / (name + '.lean') for name in modules] + [
-        ROOT / 'lakefile.toml', ROOT / 'lean-toolchain', ROOT / 'lake-manifest.json']
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS, NAMESPACE)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -64,8 +31,7 @@ def main():
         'concrete_boundary_nonnullity_checked': False,
         'Foundation_bounded_machine_realization_checked': False,
         'newness_established': False,
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 

@@ -1,16 +1,27 @@
-import Foundation.Logic.SharedInferenceEvaluation
-import Foundation.Examples.GameProofMACNormalization
+module
 
-/-! A controlled sharing experiment using an actual retained-state MAC local
+public import Foundation.Examples.GameProofMACNormalization
+public import Foundation.Logic.SharedInferenceEvaluation
+
+meta import Foundation.Examples.GameProofMACNormalization
+meta import Foundation.Logic.SharedInferenceEvaluation
+
+/-!
+# Sharing repeated subproofs in a MAC game
+
+A controlled sharing experiment using an actual retained-state MAC local
 comparison. The very same finite reference certificate is interpreted as a
 higher diagram or as ordinary kernel/loss equalities. Repeated doubling is a
 stress family, not a minimal cryptographic proof: a one-node reflexivity
-certificate also proves the final boundary in both interpretations. -/
+certificate also proves the final boundary in both interpretations.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.SharedMAC
 open Foundation.Logic
 open Foundation.Logic.SharedInference
 open Foundation.Logic.Polygraph.ScheduleCertificate
-set_option backward.isDefEq.respectTransparency false
 
 inductive Rule where
   | root
@@ -34,11 +45,13 @@ abbrev theory : Presentation where
     | .trans first _ last => (first, last)
 
 def route (stage : Nat) : Bool → Plan MACNormalization.layout (.stage (stage + 1)) .finish
-  | false => .seq (.atom (MACNormalization.Atom.schedule stage)) (.atom (MACNormalization.Atom.eliminate stage))
+  | false => .seq (.atom (MACNormalization.Atom.schedule stage))
+    (.atom (MACNormalization.Atom.eliminate stage))
   | true => MACNormalization.direct (stage + 1)
 
 def geometric (stage : Nat) : Foundation.Logic.Model theory where
-  Carrier := fun claim => Cell MACNormalization.layout MACNormalization.relators (route stage claim.1) (route stage claim.2)
+  Carrier := fun claim => Cell MACNormalization.layout MACNormalization.relators
+    (route stage claim.1) (route stage claim.2)
   operation := fun rule children => match rule with
     | .root => .rule stage
     | .refl choice => .refl (route stage choice)
@@ -46,25 +59,31 @@ def geometric (stage : Nat) : Foundation.Logic.Model theory where
     | .trans _ _ _ => .trans (children 0) (children 1)
 
 noncomputable def realization (orders : Nat → Schedule 8) (stage : Nat) (choice : Bool) :=
-  evaluate (MACNormalization.baseModel orders) (route stage choice) (MACNormalization.conditions orders _)
+  evaluate (MACNormalization.baseModel orders) (route stage choice)
+    (MACNormalization.conditions orders _)
 
 /-- This cache stores ordinary propositions about conditional kernels and
 assigned losses. It does not store a syntactic Cell or enumerate paths. -/
-noncomputable def ordinary (orders : Nat → Schedule 8) (stage : Nat) : Foundation.Logic.Model theory where
-  Carrier := fun claim => Comparison (realization orders stage claim.1) (realization orders stage claim.2)
+noncomputable def ordinary (orders : Nat → Schedule 8) (stage : Nat) :
+    Foundation.Logic.Model theory where
+  Carrier := fun claim => Comparison (realization orders stage claim.1)
+    (realization orders stage claim.2)
   operation := fun rule children => match rule with
     | .root => ((MACNormalization.model orders).comparison stage
-        (MACNormalization.conditions orders _) (MACNormalization.conditions orders _) (MACNormalization.conditions orders _)).sound
+        (MACNormalization.conditions orders _) (MACNormalization.conditions orders _)
+          (MACNormalization.conditions orders _)).sound
     | .refl _ => ⟨fun _ => rfl, rfl⟩
     | .symm _ _ => ⟨fun state => ((children 0).kernel_eq state).symm, (children 0).loss_eq.symm⟩
-    | .trans _ _ _ => ⟨fun state => ((children 0).kernel_eq state).trans ((children 1).kernel_eq state),
+    | .trans _ _ _ => ⟨fun state => ((children 0).kernel_eq state).trans
+      ((children 1).kernel_eq state),
         (children 0).loss_eq.trans (children 1).loss_eq⟩
 
 /-- Every geometric value can be erased to the ordinary comparison, using
 the same checked local MAC model. No new game equivalence is assumed. -/
 noncomputable def erasure (orders : Nat → Schedule 8) (stage : Nat) :
     Foundation.Logic.Model.Hom (geometric stage) (ordinary orders stage) where
-  map _ cell := evaluateCell_sound (MACNormalization.model orders) cell (MACNormalization.conditions orders _)
+  map _ cell := evaluateCell_sound (MACNormalization.model orders) cell
+    (MACNormalization.conditions orders _)
   preserves _ _ := Subsingleton.elim _ _
 
 def nodes : Nat → List (Node theory)
@@ -87,7 +106,8 @@ theorem run_nodes (n : Nat) : run (nodes n) [] = some (claims n) := by
   | zero => rfl
   | succ n ih =>
     rw [nodes, run_append (T := theory), ih]
-    change (if parentsValid (T := theory) (claims n) [n + 2, n + 2] [(false, false), (false, false)] then
+    change (if parentsValid (T := theory) (claims n) [n + 2, n + 2] [(false, false),
+        (false, false)] then
       some (claims n ++ [(false, false)]) else none) = some (claims (n + 1))
     simp only [parentsValid, claims_last, decide_true, Bool.true_and, if_true, ← claims_succ]
 
@@ -97,7 +117,8 @@ theorem accepted (n : Nat) : check (certificate n) = some (false, false) := by
   exact claims_last n
 
 theorem higher_certificate (stage n : Nat) :
-    Nonempty (Cell MACNormalization.layout MACNormalization.relators (route stage false) (route stage false)) :=
+    Nonempty (Cell MACNormalization.layout MACNormalization.relators (route stage false)
+      (route stage false)) :=
   sound (geometric stage) (certificate n) (accepted n)
 
 theorem ordinary_certificate (orders : Nat → Schedule 8) (stage n : Nat) :
@@ -114,7 +135,8 @@ theorem reference_count (n : Nat) : (certificate n).referenceCount = 2 * n + 3 :
   change ((nodes n).map (fun node => node.parents.length)).sum = _
   induction n with
   | zero => rfl
-  | succ n ih => simp only [nodes, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, List.length_cons, List.length_nil, ih]; omega
+  | succ n ih => simp only [nodes, List.map_append, List.sum_append, List.map_singleton,
+    List.sum_singleton, List.length_cons, List.length_nil, ih]; omega
 
 theorem lookup_steps (n : Nat) : (certificate n).lookupSteps = n * n + 5 * n + 4 := by
   change ((nodes n).map (fun node => (node.parents.map (· + 1)).sum)).sum = _
@@ -146,7 +168,8 @@ theorem sizeCache_last (n : Nat) : (sizeCache n)[n + 2]? = some (expandedNodes n
     rw [← sizeCache_length]
     exact List.getElem?_concat_length
 
-theorem run_sizes (n : Nat) : runValues (fun (_ : Rule) children => 1 + children.sum) (nodes n) [] = some (sizeCache n) := by
+theorem run_sizes (n : Nat) : runValues (fun (_ : Rule) children => 1 + children.sum) (nodes n) [] =
+    some (sizeCache n) := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -160,7 +183,8 @@ theorem run_sizes (n : Nat) : runValues (fun (_ : Rule) children => 1 + children
     rfl
 
 theorem expanded_count (n : Nat) : (certificate n).expandedSize = some (expandedNodes n) := by
-  change (runValues (fun (_ : Rule) children => 1 + children.sum) (nodes n) []).bind (fun cache => cache[n + 2]?) = _
+  change (runValues (fun (_ : Rule) children => 1 + children.sum) (nodes n) []).bind (fun cache =>
+    cache[n + 2]?) = _
   rw [run_sizes]
   exact sizeCache_last n
 
@@ -179,14 +203,16 @@ def render : Rule → String
   | .root => "R"
   | .refl route => "I" ++ toString route
   | .symm first second => "S" ++ toString first ++ ":" ++ toString second
-  | .trans first middle last => "T" ++ toString first ++ ":" ++ toString middle ++ ":" ++ toString last
+  | .trans first middle last => "T" ++ toString first ++ ":" ++ toString middle ++
+    ":" ++ toString last
 
 /-- Both interpretations consume exactly this shared input, including all
 rule parameters, decimal parent indices, and the output index. The common
 local-lemma library and semantic game parameters are external to this input. -/
 def encodedBytes (n : Nat) : Nat := ((certificate n).encode render).utf8ByteSize
 
-/-- info: [(0, 3, 3, some 4), (1, 4, 5, some 9), (4, 7, 11, some 79), (16, 19, 35, some 327679), (64, 67, 131, some 92233720368547758079)] -/
+/-- info: [(0, 3, 3, some 4), (1, 4, 5, some 9), (4, 7, 11, some 79), (16, 19, 35, some 327679),
+(64, 67, 131, some 92233720368547758079)] -/
 #guard_msgs (whitespace := lax) in
 #eval [0, 1, 4, 16, 64].map (fun n => (n, (certificate n).nodeCount, (certificate n).referenceCount,
   (certificate n).expandedSize))

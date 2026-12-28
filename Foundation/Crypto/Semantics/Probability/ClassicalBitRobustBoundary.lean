@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitBrouwerObstruction
+module
 
-/-! The concrete boundary obstruction tolerates coordinate errors up to 1/18.
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitBrouwerObstruction
+
+/-!
+# A boundary obstruction with error tolerance
+
+The concrete boundary obstruction tolerates coordinate errors up to 1/18.
 This permits dyadic approximations; it does not certify a particular mesh or
-its projective barycentric parameterization. -/
+its projective barycentric parameterization.
+-/
+
+public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -128,7 +137,8 @@ theorem robust_sharp_parameterized_approximate_edge {Vertex : Type*} [Fintype Ve
   let F := (interpolate K (fun v => repair (signedContrast (c v)))).comp weights
   obtain ⟨x, hx⟩ := robust_sharp_extension_forces_zero F
     (fun x => interpolate_bias K _ hbias (weights x)) hboundary
-  obtain ⟨cell, hcell, hmem⟩ := interpolate_cover K (fun v => repair (signedContrast (c v))) (weights x)
+  obtain ⟨cell, hcell, hmem⟩ := interpolate_cover K (fun v =>
+    repair (signedContrast (c v))) (weights x)
   change interpolate K (fun v => repair (signedContrast (c v))) (weights x) = 0 at hx
   rw [hx] at hmem
   obtain ⟨u, _, v, _, huv, hdist⟩ := approximate_cell_edge_jump c cell (faceEdge K) hcell

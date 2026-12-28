@@ -1,21 +1,37 @@
-import Foundation.Logic.Polygraph.Rewriting
-import Mathlib.Tactic.Common
+module
 
-/-! Convergent rewriting of typed composition expressions. Edges may themselves
-be multi-input diagrams. Only association and units are oriented here; no
-cryptographic reduction, tensor interchange, or contraction is oriented. -/
+public import Foundation.Logic.Polygraph.Rewriting
+public import Mathlib.Tactic.Common
+
+/-!
+# Normalization of typed composition
+
+Convergent rewriting of typed composition expressions. Edges may themselves be multi-input
+diagrams. Only association and units are oriented here; no cryptographic reduction, tensor
+interchange, or contraction is oriented.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Composition
 
 universe u v
 variable {O : Type u} (E : O → O → Type v)
 
+/-- A typed expression built from identities, generating arrows and binary composition. -/
 inductive Expr : O → O → Type (max u v) where
+  /-- An empty composite at the chosen object. -/
   | identity (a) : Expr a a
+  /-- A single generating edge. -/
   | atom {a b} : E a b → Expr a b
+  /-- Compose two expressions at their common endpoint. -/
   | seq {a b c} : Expr a b → Expr b c → Expr a c
 
+/-- A composable list of generating arrows with specified endpoints. -/
 inductive Chain : O → O → Type (max u v) where
+  /-- The empty chain at `a`. -/
   | nil (a) : Chain a a
+  /-- Attach one generating edge to the start of a chain. -/
   | cons {a b c} : E a b → Chain b c → Chain a c
 
 variable {E}
@@ -23,6 +39,7 @@ variable {E}
 namespace Chain
 variable {a b c d : O}
 
+/-- Concatenate two chains whose intermediate endpoints agree. -/
 def append : {a b c : O} → Chain E a b → Chain E b c → Chain E a c
   | _, _, _, .nil _, ys => ys
   | _, _, _, .cons e xs, ys => .cons e (append xs ys)
@@ -38,6 +55,7 @@ theorem append_assoc (xs : Chain E a b) (ys : Chain E b c) (zs : Chain E c d) :
   | nil => rfl
   | cons e xs ih => exact congrArg (cons e) (ih ys)
 
+/-- Form a right-associated expression, using an identity only for the empty chain. -/
 def reflect : {a b : O} → Chain E a b → Expr E a b
   | _, _, .nil a => .identity a
   | _, _, .cons e (.nil _) => .atom e
@@ -48,6 +66,7 @@ end Chain
 namespace Expr
 variable {a b c d : O}
 
+/-- List the generating arrows in order, forgetting parentheses and identity arrows. -/
 def flatten : {a b : O} → Expr E a b → Chain E a b
   | _, _, .identity a => .nil a
   | _, _, .atom e => .cons e (.nil _)
@@ -58,28 +77,37 @@ def flatten : {a b : O} → Expr E a b → Chain E a b
   | nil => rfl
   | cons e xs ih => cases xs <;> simp_all [Chain.reflect, flatten, Chain.append]
 
+/-- Recover the canonical expression from the flattened chain. -/
 def normal (e : Expr E a b) : Expr E a b := e.flatten.reflect
 
 @[simp] theorem normal_idempotent (e : Expr E a b) : normal (normal e) = normal e := by
   simp [normal]
 
+/-- Count the identity, atom and composition nodes of the expression. -/
 def size : {a b : O} → Expr E a b → Nat
   | _, _, .identity _ | _, _, .atom _ => 1
   | _, _, .seq f g => size f + size g + 1
 
 theorem size_pos (e : Expr E a b) : 0 < e.size := by cases e <;> simp [size]
 
+/-- Sum the sizes of the left subexpressions over all composition nodes. -/
 def weight : {a b : O} → Expr E a b → Nat
   | _, _, .identity _ | _, _, .atom _ => 0
   | _, _, .seq f g => weight f + weight g + size f
 
+/-- One directed reassociation or unit deletion, possibly inside a larger composition. -/
 inductive Step : {a b : O} → Expr E a b → Expr E a b → Type (max u v) where
+  /-- Reassociate three successive expressions to the right. -/
   | assoc {a b c d : O} (f : Expr E a b) (g : Expr E b c) (h : Expr E c d) :
       Step (.seq (.seq f g) h) (.seq f (.seq g h))
+  /-- Remove an initial identity. -/
   | leftUnit {a b : O} (f : Expr E a b) : Step (.seq (.identity a) f) f
+  /-- Remove a final identity. -/
   | rightUnit {a b : O} (f : Expr E a b) : Step (.seq f (.identity b)) f
+  /-- Rewrite the first expression of a composite. -/
   | left {a b c : O} {f f' : Expr E a b} (s : Step f f') (g : Expr E b c) :
       Step (.seq f g) (.seq f' g)
+  /-- Rewrite the second expression of a composite. -/
   | right {a b c : O} (f : Expr E a b) {g g' : Expr E b c} (s : Step g g') :
       Step (.seq f g) (.seq f g')
 
@@ -128,16 +156,20 @@ theorem reflect_irreducible (xs : Chain E a b) {g : Expr E a b}
 theorem normal_irreducible (f : Expr E a b) {g : Expr E a b}
     (step : Step f.normal g) : False := reflect_irreducible f.flatten step
 
+/-- A sequence of directed composition rewrites. -/
 abbrev Path (f g : Expr E a b) := RewritePath (@Step O E a b) f g
 
+/-- Lift a rewrite path through the left argument of composition. -/
 def Path.left {f f' : Expr E a b} (p : Path f f') (g : Expr E b c) :
     Path (.seq f g) (.seq f' g) :=
   p.map (S := fun x y => Step x y) (fun f => Expr.seq f g) (fun s => Step.left s g)
 
+/-- Lift a rewrite path through the right argument of composition. -/
 def Path.right (f : Expr E a b) {g g' : Expr E b c} (p : Path g g') :
     Path (.seq f g) (.seq f g') :=
   p.map (S := fun x y => Step x y) (fun g => Expr.seq f g) (fun s => Step.right f s)
 
+/-- Rewrite the composite of the two reflected chains to the reflection of their concatenation. -/
 def appendPath {a b c : O} (xs : Chain E a b) (ys : Chain E b c) :
     Path (.seq xs.reflect ys.reflect) (xs.append ys).reflect := by
   cases xs with

@@ -1,15 +1,23 @@
-import Foundation.Logic.Polygraph.CartesianContext
-import Foundation.Logic.Polygraph.Higher
+module
 
-/-! A finite schematic basis relative to the existing reconstruction
+public import Foundation.Logic.Polygraph.CartesianContext
+public import Foundation.Logic.Polygraph.Higher
+
+/-!
+# A schematic coherence basis for cartesian diagrams
+
+A finite schematic basis relative to the existing reconstruction
 presentation. There are three root squares, one reconstruction loop, and five
 one-hole reconstruction naturality squares. No generator is indexed by an
 arbitrary structural step or path. This is not a presentation solely by
-primitive copy/delete/symmetry gates: `reconstruct` remains a term schema. -/
+primitive copy/delete/symmetry gates: `reconstruct` remains a term schema.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Cartesian
 
 universe j r
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 
 abbrev Vertex {Γ Δ : Logic.Context T} (F : Forest Γ Δ) :=

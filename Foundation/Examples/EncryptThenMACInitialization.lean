@@ -1,4 +1,14 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacyInitialization
+module
+
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.Initialization
+
+meta import Foundation.Symmetric.EncryptThenMAC.Privacy.Initialization
+
+/-!
+# Initializing Encrypt-then-MAC
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.InitializationExamples
 open Machine PrivacyMachine
@@ -39,7 +49,8 @@ def start : Frame Nat := ⟨37,
 -- The prefix claim is universal over the probability distribution, not
 -- just the two fixed-coin execution checks above.
 example (fuel : Nat) (hFuel : fuel ≤ 28) (frame : Frame Nat)
-    (hFrame : frame ∈ (eval haltCode (fun state _ => PMF.pure (state + 1, [])) fuel start).support) :
+    (hFrame : frame ∈ (eval haltCode (fun state _ =>
+          PMF.pure (state + 1, [])) fuel start).support) :
     Timing.sourceBoundary frame = false := by
   exact initialization_before_source haltCode _ (fun _ => 2) 0 fuel _ 37 _ _ hFuel frame hFrame
 

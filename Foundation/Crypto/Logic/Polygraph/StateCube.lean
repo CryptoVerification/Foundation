@@ -1,9 +1,18 @@
-import Foundation.Logic.Polygraph.StateCube
-import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+module
 
-/-! One common probability space generated from coherent retained-state maps.
+public import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+public import Foundation.Logic.Polygraph.StateCube
+
+/-!
+# A common law for a cube of retained states
+
+One common probability space generated from coherent retained-state maps.
 Correct individual marginal laws alone do not supply the local squares.
-The common bad event is a separate hypothesis, never inferred from coherence. -/
+The common bad event is a separate hypothesis, never inferred from coherence.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph
 
 open Foundation.Logic.Polygraph Foundation.Probability

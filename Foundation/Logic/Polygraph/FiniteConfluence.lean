@@ -1,8 +1,17 @@
-import Foundation.Logic.Polygraph.CriticalBranchings
+module
 
-/-! Homotopical confluence from the finite local basis. Induction decreases
+public import Foundation.Logic.Polygraph.CriticalBranchings
+
+/-!
+# Homotopical confluence from a finite basis
+
+Homotopical confluence from the finite local basis. Induction decreases
 the weight of the source expression. Normalization is used to choose a common
-terminal suffix, but no normalization comparison is assumed as a generator. -/
+terminal suffix, but no normalization comparison is assumed as a generator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Composition.Finite
 
 universe u v

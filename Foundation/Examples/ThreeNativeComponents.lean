@@ -1,13 +1,21 @@
-import Foundation.Crypto.Semantics.Machine.OutputAppend
-import Foundation.Crypto.Semantics.Machine.TypedCompositionRelation
+module
 
-/-! Three real native components on arbitrary inherited tapes. Two
+public import Foundation.Machine.OutputAppend
+public import Foundation.Machine.TypedCompositionRelation
+
+/-!
+# Linking three native components
+
+Three real native components on arbitrary inherited tapes. Two
 applications of the same linker append three fixed bits. Input preparation
 is the explicit entry contract; no seed loading or string concatenation is
-performed for free at a runtime handoff. -/
+performed for free at a runtime handoff.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ThreeNativeComponents
 open Machine Foundation.Probability TimedExecution
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable def firstLink (a b : Bool) :
     TypedNativeComposition.Link (OutputAppend.native a) (OutputAppend.native b) :=
@@ -35,7 +43,8 @@ theorem first_budget (a b : Bool) (input : List Bool × Tape) :
 
 theorem first_semantics (a b : Bool) (input : List Bool × Tape) :
     (firstLink a b).native.execution.semantics input =
-      PMF.pure {(OutputAppend.finish (input.1 ++ [a]) input.2 b).resumeAt 8 with halted := true} := by
+      PMF.pure {(OutputAppend.finish (input.1 ++ [a]) input.2 b).resumeAt
+        8 with halted := true} := by
   rw [TypedNativeComposition.Link.semantics, OutputAppend.semantics]
   simp only [PMF.pure_bind]
   change ((OutputAppend.native b).execution.semantics (input.1 ++ [a], input.2)).map _ = _
@@ -66,7 +75,8 @@ theorem budget (a b c : Bool) (input : List Bool × Tape) :
     (link a b c).native.execution.budget input = 11 := rfl
 
 def finish (a b c : Bool) (input : List Bool × Tape) : Configuration :=
-  {pc := 14, inputTape := input.2, outputTape := ResponseExport.endTape (input.1 ++ [a, b, c]), halted := true}
+  {pc := 14, inputTape := input.2, outputTape :=
+    ResponseExport.endTape (input.1 ++ [a, b, c]), halted := true}
 
 theorem semantics (a b c : Bool) (input : List Bool × Tape) :
     (link a b c).native.execution.semantics input = PMF.pure (finish a b c input) := by

@@ -1,20 +1,28 @@
-import Foundation.Crypto.Logic.General.ObservedExecution
-import Foundation.Crypto.Logic.General.OneUseContractObservedBackend
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Semantics.Oracle.OneUseCallerInitialization
+module
 
-/-! Registration of arbitrary-width, caller-certified one-use execution.
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Logic.General.ObservedExecution
+public import Foundation.Crypto.Logic.General.OneUseContractObservedBackend
+public import Foundation.Oracle.OneUse.CallerInitialization
+
+/-!
+# Observations of certified one-use executions
+
+Registration of arbitrary-width, caller-certified one-use execution.
 The emitted code is a finite caller instruction list. Runtime inputs, logical
 bounds, and observations are analysis data, never compiler instructions.
 Observers describe a mathematical game; their host evaluation is not charged
 as an instruction. The execution predicate charges actual native key generation
-and the complete caller. It does not claim bit-encoded storage bounds. -/
+and the complete caller. It does not claim bit-encoded storage bounds.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.OneUseObservedBackend
 open Foundation (Bits)
 open Foundation.Probability CryptoOracle.Interactive
 open OneUseSourceRounds
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure Profile (P : CryptoGoal.{u}) (State : Type v) where
   width : Nat → Nat
@@ -34,7 +42,8 @@ def ExecutesWithin (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
   PolynomiallyBounded r.horizon ∧ ∀ n side,
     (6 * r.width n + 5 + r.cap n ≤ r.horizon n) ∧
     (∃ certificates : ∀ key : Bits (r.width n),
-      CallerCertificate r.stateSize code (r.oracle n (F n) side) key.toList [] (r.caller n (F n) side),
+      CallerCertificate r.stateSize code (r.oracle n (F n) side) key.toList []
+        (r.caller n (F n) side),
       (∀ key, (certificates key).physicalBudget ≤ r.cap n) ∧
       (∀ key, (certificates key).logicalBound = r.logicalBound n)) ∧
     (∀ (key : Bits (r.width n)) (source : Boundary State),
@@ -45,9 +54,11 @@ def ExecutesWithin (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
 noncomputable def nativeGame (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
     (n : Nat) (side : Bool) : PMF Bool :=
   (TimedExecution.eval (OneUseInitialization.step Machine.OneTimePad.keygen
-    Machine.OneTimePad.Prepared.listProcedure.code code (r.oracle n (F n) side) (r.caller n (F n) side))
+    Machine.OneTimePad.Prepared.listProcedure.code code (r.oracle n (F n) side)
+      (r.caller n (F n) side))
     (r.horizon n) (.initializing (.generating
-      (Machine.Configuration.initial (List.replicate (r.width n) true))))).map (r.readPhysical n (F n) side)
+      (Machine.Configuration.initial (List.replicate (r.width n) true))))).map
+        (r.readPhysical n (F n) side)
 
 noncomputable def logicalGame (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
     (n : Nat) (side : Bool) : PMF Bool :=
@@ -76,7 +87,8 @@ noncomputable def toContract : OneUseContractObservedBackend.Profile P State whe
   readPhysical := r.readPhysical
   keyGame := fun code n publicInstance side key =>
     (TimedExecution.eval (callerStep code (r.oracle n publicInstance side) key.toList [])
-      (r.logicalBound n) ⟨false, r.caller n publicInstance side⟩).map (r.readLogical n publicInstance side)
+      (r.logicalBound n) ⟨false, r.caller n publicInstance side⟩).map
+        (r.readLogical n publicInstance side)
 
 theorem toContract_executes (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code)
     (hExec : r.ExecutesWithin F code) :
@@ -96,13 +108,17 @@ theorem toContract_executes (F : InstanceFamily P) (code : CryptoOracle.Interact
           (.active (embed (OneUseProgramInitialization.store key) source))) =
       (TimedExecution.eval (callerStep code (r.oracle n (F n) side) key.toList [])
         (r.logicalBound n) ⟨false, r.caller n (F n) side⟩).map (r.readLogical n (F n) side)
-    simp only [hBound key, hRead]
+    rw [hBound key]
+    congr 1
+    exact funext (hRead key)
 
-theorem toContract_nativeGame (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code) (n side) :
+theorem toContract_nativeGame (F : InstanceFamily P)
+    (code : CryptoOracle.Interactive.Code) (n side) :
     r.toContract.nativeGame Machine.OneTimePad.Prepared.listProcedure.code F code n side =
       r.nativeGame F code n side := rfl
 
-theorem toContract_logicalGame (F : InstanceFamily P) (code : CryptoOracle.Interactive.Code) (n side) :
+theorem toContract_logicalGame (F : InstanceFamily P)
+    (code : CryptoOracle.Interactive.Code) (n side) :
     r.toContract.logicalGame F code n side = r.logicalGame F code n side := rfl
 
 end Profile

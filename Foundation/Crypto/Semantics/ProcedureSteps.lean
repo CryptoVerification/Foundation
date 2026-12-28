@@ -1,7 +1,16 @@
-import Foundation.Crypto.Semantics.ProcedureIteration
+module
 
-/-! Instantiate repeated contracts with actual transitions. The resulting
-value and accumulated cost equal the original machine's finite execution. -/
+public import Foundation.Crypto.Semantics.ProcedureIteration
+
+/-!
+# Iterating individual transition contracts
+
+Instantiate repeated contracts with actual transitions. The resulting
+value and accumulated cost equal the original machine's finite execution.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u
 variable {State : Type u} (step : State → PMF State)
@@ -14,7 +23,8 @@ noncomputable def transition : Procedure step State State :=
 
 theorem transition_bound (start : State) : (transition step).budget start ≤ 1 := Nat.le_refl 1
 
-theorem transition_return (start result : State) (_ : result ∈ ((transition step).semantics start).support) :
+theorem transition_return (start result : State)
+    (_ : result ∈ ((transition step).semantics start).support) :
     (transition step).exit start result = (transition step).entry result := rfl
 
 noncomputable def steps (rounds : Nat) :=
@@ -47,8 +57,10 @@ theorem steps_costed (rounds : Nat) (start : State) :
       unfold steps
       rw [iterate_costed_succ]
       change ((step start).map (fun next => (next, 1))).bind
-        (fun first => ((steps step rounds).costed first.1).map (fun second => (second.1, first.2 + second.2))) = _
-      simp only [PMF.bind_map, Function.comp_def, ih, PMF.map_comp, TimedExecution.eval, PMF.map_bind]
+        (fun first => ((steps step rounds).costed first.1).map (fun second =>
+            (second.1, first.2 + second.2))) = _
+      simp only [PMF.bind_map, Function.comp_def, ih, PMF.map_comp,
+        TimedExecution.eval, PMF.map_bind]
       congr 1
       funext next
       simp only [Nat.one_add]

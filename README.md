@@ -7,7 +7,10 @@ Lean 4 で暗号の安全性を証明するライブラリです。ひとつの�
 二つの仮定から結論を導く例です。`r` が登録済みの二前提規則で、`.hyp 0` と `.hyp 1` がそれぞれ左と右の仮定を選びます。
 
 ```lean
+module
+
 import Foundation
+
 open Crypto
 
 variable {K : CodeSystem} {L : Language K} {X Y Z : L.Object}
@@ -49,9 +52,38 @@ example (r : L.Binary X Y Z) (p : K.Code (L.machine X)) :
 
 同じ仮定を共有してもプログラムは二つ残ります。型付きのコード生成を試す例なので、安全性の仮定は不要です。
 
+## 確率核を射として合成する
+
+`Stoch.of X` は型 `X` を標本空間とする対象です。`X` から `Y` への確率核をそのまま射に使えます。射の合成 `≫` は、最初の分布から得た値を次の核に渡す `PMF.bind` に計算されるので、等式は `rfl` で証明できます。
+
+```lean
+module
+
+import Foundation.Probability
+
+open CategoryTheory Foundation.Probability
+
+variable {X Y Z : Type}
+
+example (p : Kernel X Y) : Stoch.of X ⟶ Stoch.of Y := p
+
+example (p : Stoch.of X ⟶ Stoch.of Y) (q : Stoch.of Y ⟶ Stoch.of Z) (x : X) :
+    (p ≫ q) x = (p x).bind q := rfl
+
+example (p : PMF X) (q : PMF Y) (r : PMF Z) (R : X → Y → Prop) (S : Y → Z → Prop)
+    (h : RelLift R p q) (k : RelLift S q r) :
+    RelLift (Relation.Comp R S) p r :=
+  h.comp k
+```
+
+最後の例では、分布 `p` と `q` の間に関係 `R` を満たすカップリングがあり、`q` と `r` の間に関係 `S` を満たすカップリングがあると仮定しています。`h.comp k` は共通の中間分布 `q` を介して両端を結びます。
+
+mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](Foundation/Probability/Category.lean) です。
+可測空間上の Markov 核を使うときは [`Foundation.Probability.Measurable`](Foundation/Probability/Measurable.lean) を読み込みます。`Stoch.measurable` は離散空間を可測空間として扱う忠実関手です。出力型が可算なら、`Stoch.homEquiv` で二つの圏の射を相互に変換できます。
+
 ## import を選ぶ
 
-以前の `import Foundation` で具体的な機械や暗号方式も使っていた場合は、下の表から対応する入口を追加してください。まとめて使う場合は `import Foundation.All` で読み込めます。
+ファイルの先頭に `module` と書き、使う分野を `import` します。証明に必要な論理と確率論は `import Foundation` でそろいます。具体的な機械や暗号方式もまとめて使う場合は `import Foundation.All` を選びます。
 
 | 用途 | import |
 |---|---|
@@ -59,6 +91,8 @@ example (r : L.Binary X Y Z) (p : K.Code (L.machine X)) :
 | 述語論理、文脈の圏、モデル | `Foundation.Logic` |
 | 固定長ビット列とリスト変換 | `Foundation.Bits` |
 | 確率核、期待値、Markov 圏、完全秘匿性 | `Foundation.Probability` |
+| 条件付き分布、カップリング、関係の持ち上げ | `Foundation.Probability.Conditional`、`Foundation.Probability.Coupling`、`Foundation.Probability.Relation` |
+| 離散確率核と可測空間上の Markov 核の対応 | `Foundation.Probability.Measurable` |
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
 | 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
@@ -67,8 +101,12 @@ example (r : L.Binary X Y Z) (p : K.Code (L.machine X)) :
 | 証明図式とゲーム比較 | `Foundation.Polygraph`、`Foundation.Games` |
 | 帰着規則と実行モデルの接続 | `Foundation.Backends` |
 | 具体的な実行モデル | `Foundation.Machine`、`Foundation.Oracle` |
+| PRG 暗号の定義だけを使う | `Foundation.Symmetric.PRG.Encryption` |
+| PRG 暗号の定義、証明、実装を使う | `Foundation.Symmetric.PRG` |
 | 方式ごとの証明 | `Foundation.Symmetric`、`Foundation.Hash`、`Foundation.ElGamal` |
 | 使用例を除く全機能 | `Foundation.All` |
+
+方式を一つだけ使うときは、`Foundation.Symmetric` の下にある `PRG`、`PRFCounter`、`OneTimePad`、`RandomFunctionMAC`、`SecretPrefixMAC`、`EncryptThenMAC` のいずれかを選べます。
 
 [構成と依存関係](docs/architecture.md) に、各層の役割と新しい証明を追加する場所をまとめています。
 
@@ -93,7 +131,16 @@ python3 scripts/verify.py --quick --fetch-cache
 lake env lean Foundation/Examples/Trace.lean
 ```
 
-2回目からは `python3 scripts/verify.py --quick` で、依存関係と入門例、README のコードを確認できます。`lake build` は標準入口をビルドします。全機能と使用例は `lake --wfail build Foundation.All Foundation.Examples` で検査できます。CI と同じく、警告があれば失敗します。公理依存の監査を含む手順は [検証ガイド](docs/verification.md) を参照してください。
+2回目からは `python3 scripts/verify.py --quick` で、依存関係と入門例、このページのコードを確認できます。
+
+| コマンド | 対象 |
+|---|---|
+| `lake build` | 標準入口 `Foundation` |
+| `lake test` | 全機能と使用例のビルド、各例の `#guard` などの検査 |
+| `lake lint` | 標準入口とその依存先の lint |
+| `lake --wfail lint Foundation.All Foundation.Examples` | 全機能と使用例の lint |
+
+CI はビルド時の警告もエラーとして扱います。[開発ガイド](docs/architecture.md) は新しいモジュールの書き方を、[検証ガイド](docs/verification.md) は公理依存の監査まで含む手順を説明します。
 
 ## ドキュメント
 

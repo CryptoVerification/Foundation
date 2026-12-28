@@ -1,5 +1,13 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Assumptions.DDH.DDH
+module
+
+public import Foundation.Assumptions.DDH.DDH
+public import Foundation.Crypto.Core.SecurityBound
+
+/-!
+# Parameters for DDH challenges
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

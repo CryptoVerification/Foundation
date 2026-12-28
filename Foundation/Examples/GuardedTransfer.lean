@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.GuardedTransfer
+module
+
+public import Foundation.Machine.Guarded.Transfer
+
+/-!
+# Transferring data under tape guards
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -52,8 +60,7 @@ example (source : Program) (input : List Bool) (steps : Nat)
   preparedSource_all_branches_halted source input steps halts
 
 example (source : Program) (input : List Bool) (steps : Nat) :
-    (evalConfigWithin source (preparedSource input) steps).map
-        (fun c => if c.halted then some c.outputBits else none) =
+    (evalConfigWithin source (preparedSource input) steps).map Machine.Configuration.output? =
       evalWithin source input steps := preparedSource_evalOutput source input steps
 
 /-- Surrounding random instructions do not become an assumption that the

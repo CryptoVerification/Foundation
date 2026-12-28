@@ -1,8 +1,16 @@
-import Foundation.Crypto.Semantics.Machine.DelimitedInput
-import Foundation.Crypto.Semantics.Machine.DelimitedOutput
-import Foundation.Crypto.Semantics.Machine.DelimitedCopy
-import Foundation.Crypto.Semantics.Machine.FramedOutput
-import Foundation.Constructions.ElGamal.MachineRepresented
+module
+
+public import Foundation.ElGamal.MachineRepresented
+public import Foundation.Machine.Delimited.Copy
+public import Foundation.Machine.Delimited.Input
+public import Foundation.Machine.Delimited.Output
+public import Foundation.Machine.Framed.Output
+
+/-!
+# Protocol messages with delimiters
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -110,7 +118,8 @@ example (output : Tape) :
 
 example (input output : Tape) (finish : Configuration)
     (trace : PaddedRunsFor copyDelimited
-      ({ inputTape := input, outputTape := output } : Configuration) finish (10 * input.cells + 12)) :
+      ({ inputTape := input, outputTape := output } : Configuration) finish
+        (10 * input.cells + 12)) :
     finish.halted = true := copyDelimited_haltsFrom_anyTape _ _ _ trace
 
 -- No field-validity premise is needed to track the original retained cells.
@@ -126,7 +135,8 @@ example (input : Tape) (before : List (Option Bool)) (blanks : Nat) :
     ∃ finish used after remaining,
       used ≤ 8 * input.cells + 4 ∧
       RunsFor writeDelimited
-        ({ inputTape := input, outputTape := { left := before, right := List.replicate blanks none } } : Configuration)
+        ({ inputTape := input, outputTape :=
+          { left := before, right := List.replicate blanks none } } : Configuration)
         finish used ∧ finish.halted = true ∧
       finish.outputTape = { left := after, right := List.replicate remaining none } :=
   writeDelimited_terminates_with_output_layout _ _ _
@@ -139,10 +149,12 @@ example (input : Tape) (before : List (Option Bool)) (blanks : Nat) :
       used ≤ 6 * input.cells + 2 ∧
       RunsFor copyBitstring
         ({ inputTape := input,
-           outputTape := { left := none :: before, right := List.replicate blanks none } } : Configuration)
+           outputTape := { left := none :: before, right := List.replicate blanks none } } :
+             Configuration)
         finish used ∧ finish.halted = true ∧ finish.inputTape.current = none ∧
       finish.outputTape =
-        { left := bits.reverse.map some ++ none :: before, right := List.replicate remaining none } :=
+        { left := bits.reverse.map some ++ none :: before, right :=
+          List.replicate remaining none } :=
   copyBitstring_terminates_with_retained_output input (none :: before) blanks
 
 end Machine.Examples

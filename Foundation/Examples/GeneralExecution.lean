@@ -1,8 +1,22 @@
-import Foundation.Constructions.Symmetric.PRGBackend
-import Foundation.Crypto.Compile
-import Foundation.Crypto.Bounds
-import Foundation.Examples.PRGEncryption
-import Foundation.Examples.WholeOracleAttack
+module
+
+public import Foundation.Crypto.Bounds
+public import Foundation.Crypto.Compile
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Examples.WholeOracleAttack
+public import Foundation.Symmetric.PRG.Backend
+
+meta import Foundation.Crypto.Bounds
+meta import Foundation.Crypto.Compile
+meta import Foundation.Examples.PRGEncryption
+meta import Foundation.Examples.WholeOracleAttack
+meta import Foundation.Symmetric.PRG.Backend
+
+/-!
+# Instantiating an execution interface
+-/
+
+@[expose] public section
 
 open Crypto (Compiler Language Signature)
 
@@ -10,7 +24,6 @@ namespace CryptoLogic.General.Examples
 
 open Backends Foundation.Symmetric
 
-set_option backward.isDefEq.respectTransparency false
 
 -- A masking target cannot be supplied to an interactive source compiler.
 #guard_msgs (drop info) in
@@ -86,14 +99,16 @@ theorem mixed_run (code : Machine.Program) :
 
 /-- info: true -/
 #guard_msgs in
-#eval (Crypto.Proof.run mixed [.randomBit .output, .halt]).map (fun (i, code) => (i, summary code)) ==
+#eval (Crypto.Proof.run mixed [.randomBit .output, .halt]).map (fun (i, code) =>
+  (i, summary code)) ==
   [(0, Kind.native, false, 2), (1, Kind.masking, true, 2)]
 
 /-- Substitute a one-step identity proof at each open position. -/
 def replacement : Foundation.Logic.Polygraph.Forest mixedContext mixedContext :=
   fun i => Crypto.Proof.unary (P := parameters) (Γ := mixedContext)
     (F := (mixedContext.claim i).family) (.identity (mixedContext.claim i).object)
-    (Foundation.Logic.Derivation.hypothesis (T := Crypto.presentation parameters) (Γ := mixedContext) i)
+    (Foundation.Logic.Derivation.hypothesis (T := Crypto.presentation parameters)
+      (Γ := mixedContext) i)
 
 def substituted : Crypto.Proof mixedContext .plain () :=
   mixed.substitute replacement
@@ -151,10 +166,13 @@ def time : Nat → Nat := fun _ => 2
 noncomputable def objects : ∀ X : Object, General.SecurityObject system (machine X)
   | .plain => prgNativeObject G time
   | .masked => prgMaskingObject G (G.reductionTime time)
-  | .oracleSource => runtimeObject (CryptoOracle.Examples.wholeInterface.runtime (fun _ => 25) (fun _ => 2))
-  | .oracleTarget => runtimeObject (CryptoOracle.Examples.wholeInterface.runtime (fun _ => 100) (fun _ => 5))
+  | .oracleSource => runtimeObject (CryptoOracle.Examples.wholeInterface.runtime
+    (fun _ => 25) (fun _ => 2))
+  | .oracleTarget => runtimeObject (CryptoOracle.Examples.wholeInterface.runtime (fun _ =>
+      100) (fun _ => 5))
 
-noncomputable def retainAndMask : CertifiedBinaryReduction (objects .plain) (objects .plain) (objects .masked) where
+noncomputable def retainAndMask : CertifiedBinaryReduction (objects .plain) (objects .plain)
+    (objects .masked) where
   left := (CertifiedReduction.id (objects .plain)).toTransform
   right := PRG.transform G time true
   leftLoss := AdvantageBound.id
@@ -166,7 +184,8 @@ noncomputable def retainAndMask : CertifiedBinaryReduction (objects .plain) (obj
 noncomputable def signature : Signature language where
   interpret := objects
   unary := fun e => match e with
-    | .relax => Interactive.reduction CryptoOracle.Examples.wholeRelax AdvantageBound.id_preservesNegligible
+    | .relax => Interactive.reduction CryptoOracle.Examples.wholeRelax
+      AdvantageBound.id_preservesNegligible
   unary_compiler := by intro X Y e; cases e; rfl
   binary := fun e => match e with | .retainAndMask => retainAndMask
   left_compiler := by intro X Y Z e; cases e; rfl
@@ -184,11 +203,13 @@ noncomputable def interpretation : Crypto.Model parameters signature :=
     (by intro _ _ _ e; cases e; rfl)
     (by intro _ _ _ e; cases e; rfl)
 
-noncomputable def sourceWitness : (objects .plain).Witness family (fun _ _ => Foundation.Probability.sampleBit) :=
+noncomputable def sourceWitness : (objects .plain).Witness family (fun _ _ =>
+    Foundation.Probability.sampleBit) :=
   PRG.nativeWitness (Foundation.Symmetric.Examples.randomWitness G family)
 
 /-- The source and both targets are concretely inhabited. -/
-example : (objects .plain).adversaries.admissible family (fun _ _ => Foundation.Probability.sampleBit) :=
+example : (objects .plain).adversaries.admissible family (fun _ _ =>
+    Foundation.Probability.sampleBit) :=
   sourceWitness.admissible
 
 example : (retainAndMask.right.mapWitness family _ sourceWitness).code =

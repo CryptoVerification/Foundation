@@ -1,11 +1,19 @@
-import Foundation.Logic.Polygraph.CartesianCoherence
+module
 
-/-! Explicit cartesian structural paths. Copying and deletion act on logical
+public import Foundation.Logic.Polygraph.CartesianCoherence
+
+/-!
+# Structural paths for the cartesian laws
+
+Explicit cartesian structural paths. Copying and deletion act on logical
 assumptions; they do not copy randomness, machine states, or executions.
-Every path below can be compared by Cartesian.coherent. -/
+Every path below can be compared by Cartesian.coherent.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph
 universe j r v
-set_option backward.isDefEq.respectTransparency false
 variable {T : Presentation.{j, r}}
 
 namespace Wiring
@@ -52,7 +60,8 @@ def interchange (f : Diagram T Γ Δ) (g : Diagram T Δ Θ)
   Diagram.connect _ _ ((Cell.ofDiagram_eq_iff _ _).mp
     (by
       simpa only [Cell.seq_ofDiagram, Cell.tensor_ofDiagram] using
-        (Cell.tensor_seq (Cell.ofDiagram f) (Cell.ofDiagram g) (Cell.ofDiagram f') (Cell.ofDiagram g'))))
+        (Cell.tensor_seq (Cell.ofDiagram f) (Cell.ofDiagram g) (Cell.ofDiagram f')
+          (Cell.ofDiagram g'))))
 
 private theorem cast_index {I : Type} {J : Type j} (C : J → Sort v)
     (A : I → J) (f : ∀ i, C (A i)) {i k : I} {B : J}
@@ -105,7 +114,9 @@ def discardNatural (d : Diagram T Γ Δ) :
 
 def wiringComp (w : Wiring Γ Δ) (v : Wiring Δ Θ) :
     Diagram.Cell3 (.seq (.wiring w) (.wiring v)) (.wiring (w.comp v)) :=
-  Diagram.connect _ _ (forest_of_eval fun M env => by
+  Diagram.connect _ _ (by
+    apply forest_of_eval
+    intro M env
     funext i
     exact cast_comp M.Carrier (w.agrees (v.index i)) (v.agrees i) (env (w.index (v.index i))))
 

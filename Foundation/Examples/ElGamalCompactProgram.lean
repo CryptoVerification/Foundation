@@ -1,4 +1,15 @@
-import Foundation.Constructions.ElGamal.PrimeOrderCompactCode
+module
+
+meta import Foundation.ElGamal.PrimeOrderCompactCode
+meta import Foundation.Machine.CompactProgram
+
+public import Foundation.ElGamal.PrimeOrderCompactCode
+
+/-!
+# Compact ElGamal programs
+-/
+
+public section
 
 namespace ElGamal.PrimeOrderRepresentation.CompactExamples
 

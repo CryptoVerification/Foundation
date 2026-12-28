@@ -3,63 +3,75 @@
 Flagged input is decoded, erased, physically copied back and rewound before
 calling the existing cipher/decision code. Standard output packet laws are checked.
 """
-from pathlib import Path
-import hashlib
 import json
-import re
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
-MODULE = 'Foundation.Crypto.Semantics.Machine.NativePreparedKeyDecision'
-THEOREMS = ['Machine.NativeBoundedFlaggedTransfer.preload_cons', 'Machine.NativeBoundedFlaggedTransfer.preload_append', 'Machine.NativeBoundedFlaggedTransfer.preload_erasedBefore', 'Machine.NativeBoundedFlaggedTransfer.erasedBefore_add', 'Machine.NativeBoundedFlaggedTransfer.pair_run', 'Machine.NativeBoundedFlaggedTransfer.pair_stops', 'Machine.NativeBoundedFlaggedTransfer.copies_length', 'Machine.NativeBoundedFlaggedTransfer.copies_stops', 'Machine.NativeBoundedFlaggedTransfer.copies_run', 'Machine.NativeFixedWordRewind.stops_swap', 'Machine.NativeFixedWordRewind.left_actions', 'Machine.NativeFixedWordRewind.input_stops', 'Machine.NativeFixedWordRewind.output_stops', 'Machine.NativeFixedWordRewind.output_length', 'Machine.NativeFixedWordRewind.output_run', 'Machine.NativeFlaggedRequestPreparation.terminal_run', 'Machine.NativeFlaggedRequestPreparation.terminal_stops', 'Machine.NativeFlaggedRequestPreparation.decode_stops', 'Machine.NativeFlaggedRequestPreparation.decode_run', 'Machine.NativeFlaggedRequestPreparation.stops', 'Machine.NativeFlaggedRequestPreparation.code_length', 'Machine.NativeFlaggedRequestPreparation.run', 'Machine.NativeFixedRawTransfer.one_run', 'Machine.NativeFixedRawTransfer.one_stops', 'Machine.NativeFixedRawTransfer.code_length', 'Machine.NativeFixedRawTransfer.stops', 'Machine.NativeFixedRawTransfer.run', 'Machine.NativeFixedRawTransfer.back_stops', 'Machine.NativeFixedRawTransfer.back_run', 'Machine.NativeFixedRawTransfer.restored_stops', 'Machine.NativeFixedRawTransfer.restored_length', 'Machine.NativeFixedRawTransfer.restored_run', 'Machine.NativeKeyPairOutputPacket.caller_packet', 'Machine.NativeKeyPairOutputPacket.kernel_packet', 'Machine.NativeKeyPairOutputPacket.framed_packet', 'Machine.NativeKeyPairOutputPacket.evalWithin_of_halts', 'Machine.NativePreparedKeyDecision.request_length', 'Machine.NativePreparedKeyDecision.rawInput_length', 'Machine.NativePreparedKeyDecision.readDecision_control', 'Machine.NativePreparedKeyDecision.readDecision_equivalent', 'Machine.NativePreparedKeyDecision.preparation_stops', 'Machine.NativePreparedKeyDecision.preparation_length', 'Machine.NativePreparedKeyDecision.source_stops', 'Machine.NativePreparedKeyDecision.stops', 'Machine.NativePreparedKeyDecision.blankBlock_erasedBefore', 'Machine.NativePreparedKeyDecision.preparation_run', 'Machine.NativePreparedKeyDecision.erasedBefore_blank', 'Machine.NativePreparedKeyDecision.blankBlock_equivalent', 'Machine.NativePreparedKeyDecision.entry_equivalent', 'Machine.NativePreparedKeyDecision.handoff', 'Machine.NativePreparedKeyDecision.source_decision', 'Machine.NativePreparedKeyDecision.framed_law', 'Machine.NativePreparedKeyDecision.initial_law', 'Machine.NativePreparedKeyDecision.haltsWithin', 'Machine.NativePreparedKeyDecision.polynomial_time', 'Machine.NativePreparedKeyDecision.acceptance_law', 'Machine.NativePreparedKeyDecision.first_acceptance', 'Machine.NativePreparedKeyDecision.second_acceptance', 'Machine.NativePreparedKeyDecision.gap_attained', 'Machine.NativePreparedKeyDecision.edge_bound', 'Machine.NativePreparedKeyDecision.outputBits_control', 'Machine.NativePreparedKeyDecision.source_packet', 'Machine.NativePreparedKeyDecision.framed_packet', 'Machine.NativePreparedKeyDecision.initial_packet', 'Machine.NativePreparedKeyDecision.evalWithin_law', 'Machine.NativePreparedKeyDecision.no_timeout', 'Machine.NativePreparedKeyDecision.evalWithin_acceptance', 'Machine.NativePreparedKeyDecision.evalWithin_gap_attained']
+from lean_support import ROOT, verify
 
-
-def run(command):
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        raise RuntimeError(result.stdout + result.stderr)
-    return result.stdout + result.stderr
-
-
-def local_sources(module):
-    pending = [module]
-    found = set()
-    while pending:
-        current = pending.pop()
-        path = ROOT / (current.replace('.', '/') + '.lean')
-        if path in found:
-            continue
-        if not path.is_file():
-            raise RuntimeError('Missing local dependency: ' + str(path))
-        found.add(path)
-        for line in path.read_text().splitlines():
-            if line.startswith('import '):
-                pending.extend(name for name in line.split()[1:] if name.startswith('Foundation.'))
-    return sorted(found)
+MODULE = 'Foundation.Machine.Native.PreparedKeyDecision'
+DECLARATIONS = [
+    'Machine.NativeBoundedFlaggedTransfer.preload_cons',
+    'Machine.NativeBoundedFlaggedTransfer.preload_append',
+    'Machine.NativeBoundedFlaggedTransfer.preload_erasedBefore',
+    'Machine.NativeBoundedFlaggedTransfer.erasedBefore_add',
+    'Machine.NativeBoundedFlaggedTransfer.pair_run',
+    'Machine.NativeBoundedFlaggedTransfer.pair_stops',
+    'Machine.NativeBoundedFlaggedTransfer.copies_length',
+    'Machine.NativeBoundedFlaggedTransfer.copies_stops',
+    'Machine.NativeBoundedFlaggedTransfer.copies_run', 'Machine.NativeFixedWordRewind.stops_swap',
+    'Machine.NativeFixedWordRewind.left_actions', 'Machine.NativeFixedWordRewind.input_stops',
+    'Machine.NativeFixedWordRewind.output_stops', 'Machine.NativeFixedWordRewind.output_length',
+    'Machine.NativeFixedWordRewind.output_run',
+    'Machine.NativeFlaggedRequestPreparation.terminal_run',
+    'Machine.NativeFlaggedRequestPreparation.terminal_stops',
+    'Machine.NativeFlaggedRequestPreparation.decode_stops',
+    'Machine.NativeFlaggedRequestPreparation.decode_run',
+    'Machine.NativeFlaggedRequestPreparation.stops',
+    'Machine.NativeFlaggedRequestPreparation.code_length',
+    'Machine.NativeFlaggedRequestPreparation.run', 'Machine.NativeFixedRawTransfer.one_run',
+    'Machine.NativeFixedRawTransfer.one_stops', 'Machine.NativeFixedRawTransfer.code_length',
+    'Machine.NativeFixedRawTransfer.stops', 'Machine.NativeFixedRawTransfer.run',
+    'Machine.NativeFixedRawTransfer.back_stops', 'Machine.NativeFixedRawTransfer.back_run',
+    'Machine.NativeFixedRawTransfer.restored_stops',
+    'Machine.NativeFixedRawTransfer.restored_length', 'Machine.NativeFixedRawTransfer.restored_run',
+    'Machine.NativeKeyPairOutputPacket.caller_packet',
+    'Machine.NativeKeyPairOutputPacket.kernel_packet',
+    'Machine.NativeKeyPairOutputPacket.framed_packet',
+    'Machine.NativeKeyPairOutputPacket.evalWithin_of_halts',
+    'Machine.NativePreparedKeyDecision.request_length',
+    'Machine.NativePreparedKeyDecision.rawInput_length',
+    'Machine.NativePreparedKeyDecision.readDecision_control',
+    'Machine.NativePreparedKeyDecision.readDecision_equivalent',
+    'Machine.NativePreparedKeyDecision.preparation_stops',
+    'Machine.NativePreparedKeyDecision.preparation_length',
+    'Machine.NativePreparedKeyDecision.source_stops', 'Machine.NativePreparedKeyDecision.stops',
+    'Machine.NativePreparedKeyDecision.blankBlock_erasedBefore',
+    'Machine.NativePreparedKeyDecision.preparation_run',
+    'Machine.NativePreparedKeyDecision.erasedBefore_blank',
+    'Machine.NativePreparedKeyDecision.blankBlock_equivalent',
+    'Machine.NativePreparedKeyDecision.entry_equivalent',
+    'Machine.NativePreparedKeyDecision.handoff',
+    'Machine.NativePreparedKeyDecision.source_decision',
+    'Machine.NativePreparedKeyDecision.framed_law', 'Machine.NativePreparedKeyDecision.initial_law',
+    'Machine.NativePreparedKeyDecision.haltsWithin',
+    'Machine.NativePreparedKeyDecision.polynomial_time',
+    'Machine.NativePreparedKeyDecision.acceptance_law',
+    'Machine.NativePreparedKeyDecision.first_acceptance',
+    'Machine.NativePreparedKeyDecision.second_acceptance',
+    'Machine.NativePreparedKeyDecision.gap_attained',
+    'Machine.NativePreparedKeyDecision.edge_bound',
+    'Machine.NativePreparedKeyDecision.outputBits_control',
+    'Machine.NativePreparedKeyDecision.source_packet',
+    'Machine.NativePreparedKeyDecision.framed_packet',
+    'Machine.NativePreparedKeyDecision.initial_packet',
+    'Machine.NativePreparedKeyDecision.evalWithin_law',
+    'Machine.NativePreparedKeyDecision.no_timeout',
+    'Machine.NativePreparedKeyDecision.evalWithin_acceptance',
+    'Machine.NativePreparedKeyDecision.evalWithin_gap_attained',
+]
 
 
 def main():
-    run(['lake', 'build', MODULE])
-    with tempfile.TemporaryDirectory(prefix='foundation-native-controlled-cipher-') as directory:
-        probe = Path(directory) / 'AxiomProbe.lean'
-        probe.write_text('import ' + MODULE + '\n' + ''.join(
-            '#print axioms ' + name + '\n' for name in THEOREMS))
-        output = run(['lake', 'env', 'lean', str(probe)])
-    axioms = {}
-    for name in THEOREMS:
-        quoted = re.escape("'" + name + "'")
-        match = re.search(quoted + r' depends on axioms:\s*\[([^\]]*)\]', output)
-        if match:
-            axioms[name] = sorted(x.strip() for x in match.group(1).split(',') if x.strip())
-        elif re.search(quoted + r' does not depend on any axioms', output):
-            axioms[name] = []
-        else:
-            raise RuntimeError('Missing axiom result for ' + name + ': ' + output)
-        if set(axioms[name]) - {'propext', 'Classical.choice', 'Quot.sound'}:
-            raise RuntimeError('Unexpected axioms for ' + name)
-    sources = local_sources(MODULE) + [Path(__file__).resolve()] + [
-        ROOT / name for name in ['lakefile.toml', 'lean-toolchain', 'lake-manifest.json']]
+    axioms, sources = verify(__file__, MODULE, DECLARATIONS)
     print(json.dumps({
         'target_module': MODULE, 'targeted_lake_build_passed': True,
         'lean_toolchain': (ROOT / 'lean-toolchain').read_text().strip(),
@@ -91,8 +103,7 @@ def main():
         'sharp_second_acceptance': '91/128',
         'private_key_read_by_decision_code': True,
         'novelty_and_necessity_assessment_owner': 'user',
-        'source_sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in sources},
+        'source_sha256': sources,
     }, indent=2))
 
 

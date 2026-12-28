@@ -1,4 +1,15 @@
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mathlib.Data.ENNReal.Basic
+
+/-!
+# Quantitative security goals
+
+A `CryptoGoal` specifies instances, adversaries and the advantage being measured. Reindexing
+changes the instance space by pulling back this data.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -6,8 +17,11 @@ universe u
 
 /-- A security goal with an advantage for each adversary and instance. -/
 structure CryptoGoal where
+  /-- Public instances indexed by the security parameter. -/
   Instance : Nat → Type u
+  /-- Adversaries for a particular instance at parameter `n`. -/
   Adversary : (n : Nat) → Instance n → Type u
+  /-- Success advantage of the chosen adversary on that instance. -/
   advantage : (n : Nat) → (I : Instance n) → Adversary n I → ℝ≥0∞
 
 namespace CryptoGoal

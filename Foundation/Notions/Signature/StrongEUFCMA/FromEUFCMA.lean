@@ -1,7 +1,15 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Crypto.Core.Relation.ReducesTo
-import Foundation.Notions.Signature.EUFCMA.Goal
-import Foundation.Notions.Signature.StrongEUFCMA.Goal
+module
+
+public import Foundation.Crypto.Core.Relation.ReducesTo
+public import Foundation.Crypto.Core.SecurityBound
+public import Foundation.Notions.Signature.EUFCMA.Goal
+public import Foundation.Notions.Signature.StrongEUFCMA.Goal
+
+/-!
+# Embedding EUF-CMA success in strong EUF-CMA success
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

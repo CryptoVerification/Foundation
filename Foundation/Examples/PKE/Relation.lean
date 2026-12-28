@@ -1,6 +1,14 @@
-import Foundation.Notions.PKE.INDCCA2.FromINDCPA
-import Foundation.Examples.PKE.INDCPA
-import Foundation.Examples.PKE.INDCCA2
+module
+
+public import Foundation.Examples.PKE.INDCCA2
+public import Foundation.Examples.PKE.INDCPA
+public import Foundation.Notions.PKE.INDCCA2.FromINDCPA
+
+/-!
+# Relating security goals for public-key encryption
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

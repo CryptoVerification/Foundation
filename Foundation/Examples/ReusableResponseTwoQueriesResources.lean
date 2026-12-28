@@ -1,9 +1,18 @@
-import Foundation.Examples.ReusableResponseTwoQueries
-import Foundation.Constructions.Symmetric.EncryptThenMAC.ReusableResponseEncoded
+module
 
-/-! Every actual prefix of the two-query witness has a complete finite-code
+public import Foundation.Examples.ReusableResponseTwoQueries
+public import Foundation.Symmetric.EncryptThenMAC.ReusableResponseEncoded
+
+/-!
+# Resource bounds for every prefix of two queries
+
+Every actual prefix of the two-query witness has a complete finite-code
 and runtime bit bound. Arbitrary initial keys, requests, states and histories
-are counted, including intermediate copying and response delivery. -/
+are counted, including intermediate copying and response delivery.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.ReusableResponseTwoQueries
 open Machine Foundation.Probability TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC

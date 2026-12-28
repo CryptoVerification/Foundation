@@ -1,14 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.OracleProofEdits
+module
 
-/-! Elementary proof edits under explicit cache facts. A fact list is a
+public import Foundation.Crypto.Logic.Polygraph.OracleProofEdits
+
+/-!
+# Contexts for elementary oracle edits
+
+Elementary proof edits under explicit cache facts. A fact list is a
 conjunction of observations, not an overwriting table: even facts about the
 same message are retained. Inconsistent facts describe unreachable states.
 Every primitive rule changes only adjacent commands or one query response.
 There is no semantic-equality generator or recursive-suffix primitive.
 -/
+
+@[expose] public section
+
 namespace CryptoOracle.ProofEdits
 open Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 
 variable {Input Tag Result : Type} [DecidableEq Input]
 
@@ -34,7 +41,8 @@ theorem Knows.query {facts : List (Input × Tag)} {table : RandomOracle.Table In
 
 /-- Finite elementary schemata with a cache-fact index. Query contexts add
 the observed answer; history operations do not change the cache facts. -/
-inductive LocalEdit : List (Input × Tag) → Command Input Tag Result → Command Input Tag Result → Type where
+inductive LocalEdit : List (Input × Tag) → Command Input Tag Result →
+    Command Input Tag Result → Type where
   | refl (facts p) : LocalEdit facts p p
   | symm {facts p q} : LocalEdit facts p q → LocalEdit facts q p
   | trans {facts p q r} : LocalEdit facts p q → LocalEdit facts q r → LocalEdit facts p r
@@ -57,7 +65,8 @@ inductive LocalEdit : List (Input × Tag) → Command Input Tag Result → Comma
   | record (facts message) {p q} :
       LocalEdit facts p q → LocalEdit facts (.record message p) (.record message q)
   | fresh (facts message) {p q : Bool → Command Input Tag Result} :
-      (∀ bit, LocalEdit facts (p bit) (q bit)) → LocalEdit facts (.fresh message p) (.fresh message q)
+      (∀ bit, LocalEdit facts (p bit) (q bit)) →
+        LocalEdit facts (.fresh message p) (.fresh message q)
   | coin (facts) {p q : Bool → Command Input Tag Result} :
       (∀ bit, LocalEdit facts (p bit) (q bit)) → LocalEdit facts (.coin p) (.coin q)
 
@@ -145,7 +154,8 @@ def Edit.expand {p q : Command Input Tag Result} (edit : Edit p q)
   | .recallQuery message next =>
       .query facts message (fun tag => (next tag).recallLocalEdit
         ((message, tag) :: facts) message tag (by simp))
-  | .query message edits => .query facts message (fun tag => (edits tag).expand ((message, tag) :: facts))
+  | .query message edits => .query facts message (fun tag =>
+    (edits tag).expand ((message, tag) :: facts))
   | .record message previous => .record facts message (previous.expand facts)
   | .fresh message edits => .fresh facts message (fun bit => (edits bit).expand facts)
   | .coin edits => .coin facts (fun bit => (edits bit).expand facts)
@@ -174,7 +184,8 @@ theorem LocalEdit.posterior_square [Fintype Input] [Fintype Tag] [Nonempty Tag]
 theorem LocalEdit.sampling_square [Fintype Input] [Fintype Tag] [Nonempty Tag]
     {facts : List (Input × Tag)} {p q : Command Input Tag Result} (edit : LocalEdit facts p q)
     (signed : List Input) (table : RandomOracle.Table Input Tag) (valid : Knows facts table) :
-    (uniform (Input → Tag)).bind (fun function => p.run (RandomOracle.eager function) signed table) =
+    (uniform (Input → Tag)).bind (fun function =>
+      p.run (RandomOracle.eager function) signed table) =
       q.run RandomOracle.oracle signed table := by
   have projected := congrArg (PMF.map Prod.fst) (edit.posterior_square signed table valid)
   simpa [PMF.map, Function.comp_def] using projected

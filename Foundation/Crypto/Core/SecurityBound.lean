@@ -1,5 +1,16 @@
-import Foundation.Crypto.Core.Reduction
-import Foundation.Logic.Predicate
+module
+
+public import Foundation.Crypto.Core.Reduction
+public import Foundation.Logic.Predicate
+
+/-!
+# Uniform and family-specific security bounds
+
+Compare an advantage with a prescribed bound over all instances or on one fixed instance family.
+The transport lemmas describe how these bounds behave under reduction.
+-/
+
+@[expose] public section
 
 open Foundation.Logic
 

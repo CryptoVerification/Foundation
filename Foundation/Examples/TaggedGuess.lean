@@ -1,4 +1,12 @@
-import Foundation.Constructions.ElGamal.MachineNormalization
+module
+
+public import Foundation.ElGamal.MachineNormalization
+
+/-!
+# Tagging a guess
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -49,7 +57,8 @@ example (pre suffix : Program) (returnPc : Nat)
     evalConfigWithin (Program.withSubroutine pre finishTaggedGuess suffix returnPc)
       ((finishTaggedGuessStart beforeInput beforeOutput challenge bits).rebasePc pre.length)
       (readTaggedGuessBudget bits + 7) =
-      PMF.pure ((finishTaggedGuessFinish beforeInput beforeOutput challenge bits).resumeAt returnPc) :=
+      PMF.pure ((finishTaggedGuessFinish beforeInput beforeOutput challenge
+          bits).resumeAt returnPc) :=
   finishTaggedGuess_withSubroutine_eval _ _ _ _ _ _ _
 
 end Machine.Examples

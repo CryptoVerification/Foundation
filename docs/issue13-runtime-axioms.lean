@@ -1,9 +1,11 @@
+module
+
+import Foundation.Crypto.Logic.General.Backends
 import Foundation.Examples.GeneralExecution
 import Foundation.Examples.HeterogeneousWholeOracleAttack
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Constructions.Symmetric.SecretPrefixMACMergeCompression
-import Foundation.Constructions.Symmetric.SecretPrefixMACSource
 import Foundation.Examples.ServiceCaller
+import Foundation.Symmetric.SecretPrefixMAC.MergeCompression
+import Foundation.Symmetric.SecretPrefixMAC.Source
 
 #print axioms CryptoOracle.WholeRuntime.Witness.admissible
 #print axioms CryptoOracle.WholeRuntime.admissible_iff_nonempty

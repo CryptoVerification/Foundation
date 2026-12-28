@@ -1,10 +1,18 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherence
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
 
-/-! The category of directed game paths modulo the existing exact four-cells.
+public import Foundation.Crypto.Logic.Polygraph.GameCoherence
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+
+/-!
+# The category of directed game paths
+
+The category of directed game paths modulo the existing exact four-cells.
 An arrow must be realized by an actual path. Its loss and its conditional law
 on **every** input are retained. The forgetful functor lands in the category
-of states and state-preserving kernels, before almost-sure identification. -/
+of states and state-preserving kernels, before almost-sure identification.
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence
 
@@ -12,7 +20,6 @@ open Foundation.Probability CategoryTheory
 open scoped ENNReal
 
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -105,7 +112,7 @@ end Path
 theorem loss_comp (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).loss = f.loss + g.loss := rfl
 
 /-- State-preservation is part of the codomain of this functor. -/
-def states : Observed.{u} ⥤ Under (Stoch.of PUnit.{u+1}) where
+def states : Observed.{u} ⥤ Under (Stoch.of PUnit.{u + 1}) where
   obj X := Under.mk X.program.state
   map f := Under.homMk f.kernel (by
     funext _

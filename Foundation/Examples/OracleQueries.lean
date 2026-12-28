@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Oracle.QuerySecurity
+module
+
+public import Foundation.Oracle.Query.Security
+
+/-!
+# Counting oracle queries
+-/
+
+@[expose] public section
 
 namespace CryptoOracle.Examples
 

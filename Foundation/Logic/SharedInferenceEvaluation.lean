@@ -1,11 +1,19 @@
-import Foundation.Logic.SharedInference
+module
 
-/-! Evaluate a finite reference certificate without unfolding it to a tree.
+public import Foundation.Logic.SharedInference
+
+/-!
+# Evaluating shared inference certificates
+
+Evaluate a finite reference certificate without unfolding it to a tree.
 The homomorphism theorem proves that the numerical size evaluation equals
 the size of the expanded tree, even when that tree is not materialized.
-Evaluation alone does not validate arity or judgments: use `check` first. -/
+Evaluation alone does not validate arity or judgments: use `check` first.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.SharedInference
-set_option backward.isDefEq.respectTransparency false
 universe j r u v
 variable {T : Presentation.{j, r}} {A : Type u} {B : Type v}
 
@@ -22,11 +30,13 @@ def runValues (operation : T.Rule → List A → A) : List (Node T) → List A �
       let children ← gather cache node.parents
       runValues operation nodes (cache ++ [operation node.rule children])
 
-def Certificate.eval (certificate : Certificate T) (operation : T.Rule → List A → A) : Option A := do
+def Certificate.eval (certificate : Certificate T) (operation : T.Rule →
+    List A → A) : Option A := do
   let cache ← runValues operation certificate.nodes []
   cache[certificate.output]?
 
-theorem runValues_append (operation : T.Rule → List A → A) (first second : List (Node T)) (cache : List A) :
+theorem runValues_append (operation : T.Rule → List A → A) (first second : List
+    (Node T)) (cache : List A) :
     runValues operation (first ++ second) cache =
       (runValues operation first cache).bind (runValues operation second) := by
   induction first generalizing cache with
@@ -61,7 +71,8 @@ theorem runValues_map (source : T.Rule → List A → A) (target : T.Rule → Li
       change runValues target nodes (cache.map f ++ [target node.rule (children.map f)]) =
         (runValues source nodes (cache ++ [source node.rule children])).map (List.map f)
       rw [preserves]
-      simpa only [List.map_append, List.map_singleton] using ih (cache ++ [source node.rule children])
+      simpa only [List.map_append, List.map_singleton] using
+        ih (cache ++ [source node.rule children])
 
 theorem Certificate.eval_map (certificate : Certificate T) (source : T.Rule → List A → A)
     (target : T.Rule → List B → B) (f : A → B)
@@ -90,6 +101,7 @@ def Certificate.expandedSize (certificate : Certificate T) : Option Nat :=
 minimal-proof or runtime claim and need not allocate the expanded tree. -/
 theorem Certificate.expandedSize_correct (certificate : Certificate T) :
     certificate.expandedSize = (certificate.eval Tree.node).map Tree.nodeCount :=
-  certificate.eval_map Tree.node (fun _ children => 1 + children.sum) Tree.nodeCount (fun _ _ => by rw [Tree.nodeCount])
+  certificate.eval_map Tree.node (fun _ children => 1 + children.sum) Tree.nodeCount
+    (fun _ _ => by rw [Tree.nodeCount])
 
 end Foundation.Logic.SharedInference

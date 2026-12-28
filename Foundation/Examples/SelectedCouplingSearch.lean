@@ -1,12 +1,20 @@
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingSearch
-import Foundation.Examples.SelectedCouplingRepair
+module
 
-/-! Computed optimal repairs, including nonuniform weights and impossible
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingSearch
+public import Foundation.Examples.SelectedCouplingRepair
+
+/-!
+# Computing optimal repairs of selected couplings
+
+Computed optimal repairs, including nonuniform weights and impossible
 loop requests. The generic fan cost is proved for every n, not extrapolated
-from the closed examples. -/
+from the closed examples.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.Fan.SearchExample
 open Graph
-set_option backward.isDefEq.respectTransparency false
 
 def vertices (n : Nat) : List (Fan.Vertex n) :=
   (List.finRange n).map Sum.inl ++ [Sum.inr false, Sum.inr true]
@@ -23,13 +31,15 @@ theorem enumeration_size (n : Nat) : (Search.cuts (vertices n)).length = 2 ^ (n 
 theorem selected_cost (n : Nat) (certificate : Certificate.Repair (Fan.Vertex n))
     (solved : Search.solve (Fan.graph n) (vertices n) Fan.weight none = some certificate) :
     (Fan.graph n).cutCost Fan.weight certificate.cut = n := by
-  have accepted := Search.solve_accepted (Fan.graph n) (vertices n) Fan.weight none certificate solved
+  have accepted := Search.solve_accepted (Fan.graph n) (vertices n) Fan.weight
+    none certificate solved
   have sound := Certificate.sound (Fan.graph n) 7 (fun _ => false) Fan.weight none
     ((Fan.graph n).cutCost Fan.weight certificate.cut) certificate accepted
   have coherent := (tag_selected_joint_iff (Fan.graph n) 7 _).mp sound.1
   have changed : Certificate.repaired (Fan.graph n) (fun _ => false) certificate none = true := by
     have difference := sound.2.1
-    change Certificate.repaired (Fan.graph n) (fun _ => false) certificate none ≠ false at difference
+    change Certificate.repaired (Fan.graph n) (fun _ => false) certificate none ≠
+      false at difference
     exact Bool.eq_true_of_not_eq_false difference
   have lower := Fan.repair_lower_bound n _ coherent changed
   have price : repairCost Fan.weight Fan.initial
@@ -49,14 +59,16 @@ theorem always_finds (n : Nat) :
       (Fan.graph n).cutCost Fan.weight certificate.cut = n := by
   cases solved : Search.solve (Fan.graph n) (vertices n) Fan.weight none with
   | none =>
-      have impossible := (Search.solve_none_iff (Fan.graph n) (vertices n) (covers n) Fan.weight none).mp solved
+      have impossible := (Search.solve_none_iff (Fan.graph n) (vertices n)
+        (covers n) Fan.weight none).mp solved
       cases impossible
   | some certificate => exact ⟨certificate, rfl, selected_cost n certificate solved⟩
 
 /-- Ground computation exercises enumeration, filtering, scoring and choice. -/
 theorem computed_three :
     (Search.solve (Fan.graph 3) (vertices 3) Fan.weight none).map
-      (fun certificate => (Fan.graph 3).cutCost Fan.weight certificate.cut) = some 3 := by decide_cbv
+      (fun certificate => (Fan.graph 3).cutCost Fan.weight certificate.cut) =
+        some 3 := by decide_cbv
 
 def weighted : Fan.Edge 1 → Nat
   | none => 0

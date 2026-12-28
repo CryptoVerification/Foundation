@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Machine.ProgramRanking
+module
 
-/-! A ranked native program with branch-dependent actual stopping times.
+public import Foundation.Machine.ProgramRanking
+
+/-!
+# A ranked program with branch-dependent time
+
+A ranked native program with branch-dependent actual stopping times.
 The same fixed code takes three transitions on false and four on true;
-its ranked certificate retains that joint law instead of padding both to four. -/
+its ranked certificate retains that joint law instead of padding both to four.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RankedVariableTime
 open Machine Foundation.Probability TimedExecution
 
@@ -40,7 +49,8 @@ def ranking : Program.Ranking assertions code where
     fin_cases pc
     all_goals
       cases hc : start.outputTape.current with
-      | none => simp_all [code, rank, assertions, Program.Assertions.Holds, Instruction.precondition,
+      | none => simp_all [code, rank, assertions, Program.Assertions.Holds,
+        Instruction.precondition,
           Instruction.next, Configuration.updateTape, Configuration.advance, Configuration.tape]
       | some bit => cases bit <;>
           simp_all [code, rank, assertions, Program.Assertions.Holds, Instruction.precondition,
@@ -69,7 +79,8 @@ theorem boundary_law (input : Tape) :
   simp only [stepPMF, Machine.next, initial, code, List.getElem?_cons_zero, Bool.false_eq_true,
     ↓reduceIte, Instruction.next, Configuration.updateTape, Configuration.advance]
   rw [PMF.bind_map]
-  change sampleBit.bind _ = sampleBit.bind (fun bit => PMF.pure (finish input bit, if bit then 4 else 3))
+  change sampleBit.bind _ = sampleBit.bind (fun bit =>
+    PMF.pure (finish input bit, if bit then 4 else 3))
   congr 1
   funext bit
   cases bit <;> simp [runToBoundary, stepPMF, Machine.next, Instruction.next,

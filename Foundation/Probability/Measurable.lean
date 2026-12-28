@@ -1,9 +1,17 @@
-import Foundation.Probability.Category
-import Mathlib.Probability.Kernel.Category.Stoch
+module
 
-/-! Relate the discrete PMF model to mathlib's category of Markov kernels
+public import Foundation.Probability.Category
+public import Mathlib.Probability.Kernel.Category.Stoch
+
+/-!
+# From discrete distributions to measurable Markov kernels
+
+Relate the discrete PMF model to mathlib's category of Markov kernels
 on measurable spaces. The functor is faithful for all carriers. For a
-countable output carrier we obtain a bijection on arrows. -/
+countable output carrier we obtain a bijection on arrows.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 
@@ -41,7 +49,6 @@ end Kernel
 
 namespace Stoch
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 /-- Give a type its full sigma algebra. No ambient measurable-space instance
 is assumed or changed. -/
@@ -59,12 +66,12 @@ def asKernel (f : X ⟶ Y) : ProbabilityTheory.Kernel (space X) (space Y) where
   measurable' := Measurable.of_discrete
 
 instance asKernel_markov (f : X ⟶ Y) : ProbabilityTheory.IsMarkovKernel (asKernel f) where
-  isProbabilityMeasure x := by
-    change IsProbabilityMeasure (@PMF.toMeasure (space Y) _ (f x))
-    infer_instance
+  isProbabilityMeasure x :=
+    PMF.toMeasure.isProbabilityMeasure (α := (space Y).carrier) (f x)
 
 def asHom (f : X ⟶ Y) : discrete X ⟶ discrete Y :=
-  ⟨⟨asKernel f, inferInstance⟩, show ProbabilityTheory.IsMarkovKernel (asKernel f) from inferInstance⟩
+  ⟨⟨asKernel f, inferInstance⟩, show ProbabilityTheory.IsMarkovKernel
+    (asKernel f) from inferInstance⟩
 
 theorem lintegral_map (f : X ⟶ Y) (x : carrier X) (q : carrier Y → ℝ≥0∞) :
     ∫⁻ y, q y ∂(asKernel f x) = Kernel.wp f q x :=
@@ -106,13 +113,14 @@ instance : measurable.Faithful where
     apply PMF.toMeasure_injective (α := (space Y).carrier)
     exact congrArg (fun k : discrete X ⟶ discrete Y => k.hom.hom x) h
 
-private theorem law (k : discrete X ⟶ discrete Y) (x : carrier X) :
+/-- A discrete Markov kernel gives a probability measure at every input. -/
+theorem isProbabilityMeasure_apply (k : discrete X ⟶ discrete Y) (x : carrier X) :
     IsProbabilityMeasure (k.hom.hom x) :=
   @ProbabilityTheory.IsMarkovKernel.isProbabilityMeasure _ _ _ _ k.hom.hom k.property x
 
 def fromHom [Countable (carrier Y)] (k : discrete X ⟶ discrete Y) : X ⟶ Y := fun x => by
   letI : Countable (space Y).carrier := ‹Countable (carrier Y)›
-  letI := law k x
+  letI := isProbabilityMeasure_apply k x
   exact (k.hom.hom x).toPMF
 
 theorem asHom_fromHom [Countable (carrier Y)] (k : discrete X ⟶ discrete Y) :
@@ -122,7 +130,7 @@ theorem asHom_fromHom [Countable (carrier Y)] (k : discrete X ⟶ discrete Y) :
   apply ProbabilityTheory.Kernel.ext
   intro x
   let : Countable (space Y).carrier := ‹Countable (carrier Y)›
-  let := law k x
+  let := isProbabilityMeasure_apply k x
   exact Measure.toPMF_toMeasure (k.hom.hom x)
 
 /-- The countability restriction is on the output only. -/

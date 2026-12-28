@@ -1,11 +1,24 @@
-import Foundation.Crypto.Semantics.Oracle.SharedReferenceSwitch
-import Foundation.Crypto.Semantics.Oracle.SharedReferenceCache
-import Foundation.Examples.RandomFunctionMACStructuralTransport
+module
 
-/-! Wire aliases at the actual first-response cut, then resume the ORIGINAL
+public import Foundation.Examples.RandomFunctionMACStructuralTransport
+public import Foundation.Oracle.SharedReferenceCache
+public import Foundation.Oracle.SharedReferenceSwitch
+
+meta import Foundation.Examples.RandomFunctionMACStructuralTransport
+meta import Foundation.Oracle.SharedReferenceCache
+meta import Foundation.Oracle.SharedReferenceSwitch
+
+/-!
+# Aliases at the first MAC response
+
+Wire aliases at the actual first-response cut, then resume the ORIGINAL
 remaining adaptive MAC program through a single live recoded cache. This is
 not postprocessing two completed runs. No native pointer implementation or CPU
-bound for routing is claimed. The public physical transcript is unchanged. -/
+bound for routing is claimed. The public physical transcript is unchanged.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACSharedReferences
 open Foundation.Probability Foundation.Logic.Polygraph.StructuralTransport
 open CryptoOracle CryptoOracle.RandomOracle
@@ -34,7 +47,8 @@ noncomputable def game : PMF (Aliases × Changed) :=
   Representation.SharedSwitch.wired oldCodec codecs choose view inputs route 1 target []
 
 noncomputable def simpleGame : PMF (Aliases × Changed) :=
-  Representation.SharedSwitch.wired oldCodec codecs choose (.copy recordShape) inputs route 1 target []
+  Representation.SharedSwitch.wired oldCodec codecs choose (.copy recordShape)
+    inputs route 1 target []
 
 theorem diagram_game : game = simpleGame :=
   Representation.SharedSwitch.cell_joint viewCell oldCodec codecs choose inputs route 1 target []
@@ -43,17 +57,20 @@ theorem same_actual_game : game.map Prod.snd = repairedGame :=
   Representation.SharedSwitch.forget_view oldCodec codecs choose aliases route 1 target []
 
 theorem same_declared_game : game.map Prod.snd =
-    Representation.GeneratedEdit.rawJoint localDeclaration oldCodec RandomFunctionMACNativeCaller.Backend.tagEquiv
+    Representation.GeneratedEdit.rawJoint localDeclaration oldCodec
+      RandomFunctionMACNativeCaller.Backend.tagEquiv
       choose 1 target [] := same_actual_game.trans RandomFunctionMACScopedEdit.local_repair_sound.1
 
-theorem decoded_joint : game.map (fun pair => (pair.1, Representation.Switch.decode oldCodec codecs pair.2)) =
+theorem decoded_joint : game.map (fun pair =>
+    (pair.1, Representation.Switch.decode oldCodec codecs pair.2)) =
     RandomFunctionMACRepresentationSwitch.original.map (fun record => (aliases record.1, record)) :=
   Representation.SharedSwitch.decoded_joint oldCodec codecs choose aliases route 1 target []
 
 theorem final_game :
     game.map (fun pair => (Representation.Switch.decode oldCodec codecs pair.2).2.2) =
       target.run RandomOracle.oracle [] := by
-  have law := Representation.SharedSwitch.final_game oldCodec codecs choose aliases route 1 target []
+  have law := Representation.SharedSwitch.final_game oldCodec codecs choose
+    aliases route 1 target []
   change game.map (fun pair => (Representation.Switch.decode oldCodec codecs pair.2).2.2) =
     target.run (Representation.oracle oldCodec) [] at law
   rw [old_oracle] at law
@@ -72,11 +89,13 @@ theorem physical_query_bound (out : Aliases × Changed) (supported : out ∈ gam
 
 /-- Either alias reads the actual recoded old cache entry. No per-alias
 cache is allocated, and no new random response is drawn on this hit. -/
-theorem alias_cache_hit (reference : SharedReference.Ref) (mask : Bool) (input : Fin 8) (tag : Fin 256) :
+theorem alias_cache_hit (reference : SharedReference.Ref) (mask : Bool)
+    (input : Fin 8) (tag : Fin 256) :
     SharedReference.service (Representation.oracle (codecs mask))
       (Representation.Switch.recode oldCodec (codecs mask) [(input, tag)]) (reference, input) =
       PMF.pure (Representation.Switch.recode oldCodec (codecs mask) [(input, tag)], tag) := by
-  simp [SharedReference.service, Representation.oracle, Representation.Switch.recode, Representation.table, oldCodec]
+  simp [SharedReference.service, Representation.oracle, Representation.Switch.recode,
+    Representation.table, oldCodec]
 
 /-- info: (true, [true, true, true]) -/
 #guard_msgs in

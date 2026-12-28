@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Framing
-import Foundation.Crypto.Semantics.ResourceGrowth
+module
 
-/-! Retained caller data is charged as part of physical component storage.
-Framing does not allocate the frame; it is an explicit entry precondition. -/
+public import Foundation.Crypto.Semantics.Framing
+public import Foundation.Crypto.Semantics.ResourceGrowth
+
+/-!
+# Storage of retained caller data
+
+Retained caller data is charged as part of physical component storage.
+Framing does not allocate the frame; it is an explicit entry precondition.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth
 universe u v
 variable {State : Type u} {Saved : Type v}
@@ -29,8 +38,10 @@ theorem framed_peak (step : State → PMF State) (size : State → Nat)
     (localBound : ∀ start next, next ∈ (step start).support → size next ≤ size start + increment)
     (horizon elapsed : Nat) (hElapsed : elapsed ≤ horizon) (start intermediate : State × Saved)
     (h : intermediate ∈ (eval (framedStep step) elapsed start).support) :
-    framedSize size savedSize intermediate ≤ framedSize size savedSize start + horizon * increment :=
+    framedSize size savedSize intermediate ≤ framedSize size savedSize start +
+      horizon * increment :=
   prefix_bound (framedStep step) (framedSize size savedSize) increment
-    (framed_local step size savedSize increment localBound) horizon elapsed hElapsed start intermediate h
+    (framed_local step size savedSize increment localBound) horizon elapsed
+      hElapsed start intermediate h
 
 end Foundation.Probability.TimedExecution.ResourceGrowth

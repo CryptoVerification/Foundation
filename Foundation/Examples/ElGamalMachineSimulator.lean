@@ -1,4 +1,12 @@
-import Foundation.Constructions.ElGamal.MachineSecurity
+module
+
+public import Foundation.ElGamal.MachineSecurity
+
+/-!
+# The ElGamal machine simulator
+-/
+
+public section
 
 namespace ElGamal.Examples.MachineSimulator
 
@@ -37,7 +45,8 @@ example (F : InstanceFamily (representedINDCPAGoal sampling X embed))
     (A : AdversaryFamily (representedINDCPAGoal sampling X embed) F)
     (source : Program) (q : Nat → Nat) (hPolynomial : PolynomiallyBounded q)
     (hSource : ∀ input, HaltsWithin source input (q input.length))
-    (hRealize : (representedINDCPAElementInterface sampling X embed M.instanceCode M.elementCode).Realizes
+    (hRealize : (representedINDCPAElementInterface sampling X embed M.instanceCode
+        M.elementCode).Realizes
       F source q A) :
     ∃ targetBudget : Nat → Nat, PolynomiallyBounded targetBudget ∧
       (representedDDHInterface sampling X embed M.instanceCode
@@ -52,7 +61,8 @@ This first check isolates semantic realization; the final check below
 also includes target machine-PPT membership. -/
 example (F : InstanceFamily (representedINDCPAGoal sampling X embed))
     (A : AdversaryFamily (representedINDCPAGoal sampling X embed) F)
-    (hA : (representedINDCPAElementPPTClass sampling X embed M.instanceCode M.elementCode).admissible F A) :
+    (hA : (representedINDCPAElementPPTClass sampling X embed M.instanceCode
+        M.elementCode).admissible F A) :
     ∃ (source : Program) (targetBudget : Nat → Nat), PolynomiallyBounded targetBudget ∧
       (representedDDHInterface sampling X embed M.instanceCode
         (fun n x => (M.elementCode n x).triple)).Realizes
@@ -75,7 +85,8 @@ example (source : Program) (q : Nat → Nat) (hPolynomial : PolynomiallyBounded 
 code, exact realization and the represented target input-size bound. -/
 example (F : InstanceFamily (representedINDCPAGoal sampling X embed))
     (A : AdversaryFamily (representedINDCPAGoal sampling X embed) F)
-    (hA : (representedINDCPAElementPPTClass sampling X embed M.instanceCode M.elementCode).admissible F A) :
+    (hA : (representedINDCPAElementPPTClass sampling X embed M.instanceCode
+        M.elementCode).admissible F A) :
     (representedDDHInterface sampling X embed M.instanceCode
       (fun n x => (M.elementCode n x).triple)).pptClass.admissible
       ((representedReduction sampling X embed).mapFamily F)

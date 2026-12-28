@@ -1,10 +1,19 @@
-import Foundation.Logic.Polygraph.FiniteWiring
-import Foundation.Logic.Polygraph.StructuralTransport
+module
 
-/-! Compositional compilation of one-sort structural product shapes to the
+public import Foundation.Logic.Polygraph.FiniteWiring
+public import Foundation.Logic.Polygraph.StructuralTransport
+
+/-!
+# Compositional compilation of structural wiring
+
+Compositional compilation of one-sort structural product shapes to the
 complete finite-product wiring calculus. Source seq/tensor nodes are retained.
 Copy/discard/symmetry/unit gates expand only into their immediate wiring.
-This is not a proof of higher coherence of the source nine-rule Cell language. -/
+This is not a proof of higher coherence of the source nine-rule Cell language.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Finite
 open Foundation.Logic.Polygraph.FiniteWiring (Circuit)
 
@@ -18,7 +27,8 @@ abbrev arity : Shape Unit → Nat
 def flatten {A : Type} : (shape : Shape Unit) → Values A shape → Fin (arity shape) → A
   | .atom _, value, _ => value
   | .unit, _, index => Fin.elim0 index
-  | .pair first second, value, index => Fin.addCases (flatten first value.1) (flatten second value.2) index
+  | .pair first second, value, index => Fin.addCases (flatten first value.1)
+    (flatten second value.2) index
 
 def unflatten {A : Type} : (shape : Shape Unit) → (Fin (arity shape) → A) → Values A shape
   | .atom _, environment => environment 0
@@ -48,8 +58,10 @@ theorem flatten_unflatten {A : Type} (shape : Shape Unit) (environment : Fin (ar
   | unit => exact Fin.elim0 index
   | pair first second one two =>
     refine Fin.addCases ?_ ?_ index
-    · intro i; simpa only [unflatten, flatten, Fin.addCases_left] using one (fun j => environment (Fin.castAdd (arity second) j)) i
-    · intro i; simpa only [unflatten, flatten, Fin.addCases_right] using two (fun j => environment (Fin.natAdd (arity first) j)) i
+    · intro i; simpa only [unflatten, flatten, Fin.addCases_left] using
+        one (fun j => environment (Fin.castAdd (arity second) j)) i
+    · intro i; simpa only [unflatten, flatten, Fin.addCases_right] using
+        two (fun j => environment (Fin.natAdd (arity first) j)) i
 
 def compile : {first last : Shape Unit} → Wire first last → Circuit (arity first) (arity last)
   | _, _, .identity _ => .identity _
@@ -77,17 +89,21 @@ def compile : {first last : Shape Unit} → Wire first last → Circuit (arity f
 
 theorem compile_correct {A : Type} {first last : Shape Unit} (wire : Wire first last)
     (value : Values A first) (index : Fin (arity last)) :
-    (compile wire).eval (flatten first value) index = flatten last (wire.eval (fun _ => A) value) index := by
+    (compile wire).eval (flatten first value) index =
+      flatten last (wire.eval (fun _ => A) value) index := by
   induction wire with
   | identity => rfl
   | seq first second one two =>
     change (compile second).eval ((compile first).eval (flatten _ value)) index = _
-    rw [show (compile first).eval (flatten _ value) = flatten _ (first.eval (fun _ => A) value) from funext (one value)]
+    rw [show (compile first).eval (flatten _ value) = flatten _ (first.eval (fun _ =>
+          A) value) from funext (one value)]
     exact two (first.eval (fun _ => A) value) index
   | tensor first second one two =>
     refine Fin.addCases ?_ ?_ index
-    · intro i; simpa only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left] using one value.1 i
-    · intro i; simpa only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right] using two value.2 i
+    · intro i; simpa only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left]
+        using one value.1 i
+    · intro i; simpa only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right]
+        using two value.2 i
   | copy =>
     refine Fin.addCases ?_ ?_ index
     · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left]
@@ -95,21 +111,25 @@ theorem compile_correct {A : Type} {first last : Shape Unit} (wire : Wire first 
   | discard => exact Fin.elim0 index
   | swap =>
     refine Fin.addCases ?_ ?_ index
-    · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left, Fin.addCases_right]
-    · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right, Fin.addCases_left]
+    · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval,
+        Fin.addCases_left, Fin.addCases_right]
+    · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval,
+        Fin.addCases_right, Fin.addCases_left]
   | assoc =>
     refine Fin.addCases ?_ ?_ index
     · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left]
     · intro rest
       refine Fin.addCases ?_ ?_ rest
-      · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left, Fin.addCases_right]
+      · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval,
+          Fin.addCases_left, Fin.addCases_right]
       · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right]
   | unassoc =>
     refine Fin.addCases ?_ ?_ index
     · intro rest
       refine Fin.addCases ?_ ?_ rest
       · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left]
-      · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_left, Fin.addCases_right]
+      · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval,
+          Fin.addCases_left, Fin.addCases_right]
     · intro i; simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right]
   | leftUnit => simp only [compile, Circuit.eval, flatten, Wire.eval, Fin.addCases_right]
   | leftUnitInv =>
@@ -125,7 +145,8 @@ theorem compile_correct {A : Type} {first last : Shape Unit} (wire : Wire first 
 theorem compiled_cell_sound {A : Type} {first last : Shape Unit} {one two : Wire first last}
     (cell : FiniteWiring.Cell (compile one) (compile two)) (value : Values A first) :
     one.eval (fun _ => A) value = two.eval (fun _ => A) value := by
-  have arrays : flatten last (one.eval (fun _ => A) value) = flatten last (two.eval (fun _ => A) value) := by
+  have arrays : flatten last (one.eval (fun _ => A) value) =
+    flatten last (two.eval (fun _ => A) value) := by
     funext index
     rw [← compile_correct, ← compile_correct]
     exact congrFun (cell.sound (flatten first value)) index
@@ -134,7 +155,8 @@ theorem compiled_cell_sound {A : Type} {first last : Shape Unit} {one two : Wire
 
 theorem complete {first last : Shape Unit} (one two : Wire first last) :
     Nonempty (FiniteWiring.Cell (compile one) (compile two)) ↔
-      ∀ (A : Type) (value : Values A first), one.eval (fun _ => A) value = two.eval (fun _ => A) value := by
+      ∀ (A : Type) (value : Values A first), one.eval (fun _ => A) value =
+        two.eval (fun _ => A) value := by
   constructor
   · rintro ⟨cell⟩ A value
     exact compiled_cell_sound cell value
@@ -142,7 +164,8 @@ theorem complete {first last : Shape Unit} (one two : Wire first last) :
     apply (FiniteWiring.all_models_iff (compile one) (compile two)).mp
     intro A environment
     funext index
-    have same := congrArg (fun value => flatten last value index) (equal A (unflatten first environment))
+    have same := congrArg (fun value => flatten last value index)
+      (equal A (unflatten first environment))
     rw [← compile_correct, ← compile_correct, flatten_unflatten] at same
     exact same
 
@@ -161,7 +184,8 @@ theorem probabilistic_complete {first last : Shape Unit} (one two : Wire first l
     intro A value
     have pureEqual := equal A (PMF.pure value)
     simp only [PMF.pure_map] at pureEqual
-    have supported : one.eval (fun _ => A) value ∈ (PMF.pure (two.eval (fun _ => A) value)).support := by
+    have supported : one.eval (fun _ => A) value ∈ (PMF.pure (two.eval (fun _ =>
+          A) value)).support := by
       rw [← pureEqual]
       exact (PMF.mem_support_pure_iff _ _).mpr rfl
     exact (PMF.mem_support_pure_iff _ _).mp supported

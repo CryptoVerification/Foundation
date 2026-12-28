@@ -1,6 +1,20 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegritySourceExecution
-import Foundation.Examples.EncryptThenMACIntegrityCallback
-import Foundation.Examples.EncryptThenMACIntegrityMachine
+module
+
+public import Foundation.Examples.EncryptThenMACIntegrityCallback
+public import Foundation.Examples.EncryptThenMACIntegrityMachine
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.SourceExecution
+
+meta import Foundation.Examples.EncryptThenMACIntegrityCallback
+meta import Foundation.Examples.EncryptThenMACIntegrityMachine
+meta import Foundation.Symmetric.EncryptThenMAC.Integrity.SourceExecution
+
+/-!
+# A source program for Encrypt-then-MAC integrity
+-/
+
+@[expose] public section
+
+variable {State : Type*}
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegritySourceExamples
 open Machine Foundation.Probability IntegrityMachine
@@ -9,7 +23,8 @@ def haltCode : SourceCode := [.native .halt]
 
 theorem halt_source (oracle : State → Bool → PMF (State × List Bool)) (key : Bool)
     (state : State) (input : List Bool) :
-    ∀ final ∈ (TimedExecution.eval (logicalStep haltCode oracle key) 1 (logicalInitial state input)).support,
+    ∀ final ∈ (TimedExecution.eval (logicalStep haltCode oracle key) 1
+      (logicalInitial state input)).support,
       CryptoOracle.Interactive.Reification.terminal final.control = true := by
   intro final hFinal
   simp [TimedExecution.eval, logicalStep, logicalInitial, haltCode,
@@ -32,7 +47,8 @@ example {width : Nat} (macKey : TableMAC.Key width) (input : List Bool) :
 -- and signing history inside its oracle, never in the source instruction
 -- selector. Its one oracle transition has the atomic experiment semantics.
 abbrev SourceState := Nat × Bool × List (Bool × List Bool)
-def sourceOracle (key : Bool) (state : SourceState) (request : List Bool) : SourceState × List Bool :=
+def sourceOracle (key : Bool) (state : SourceState) (request : List Bool) :
+    SourceState × List Bool :=
   if state.2.1 then ((state.1, true, state.2.2), [false])
   else
     let ciphertext := Bool.xor key (request.headD false)
@@ -46,12 +62,14 @@ def sourceOracle (key : Bool) (state : SourceState) (request : List Bool) : Sour
     ⟨(0, false, []), .running (Configuration.initial [true]), []⟩
   let (source, sourceUsed) := CryptoOracle.Interactive.Reification.simulate
     IntegrityMachineExamples.code (sourceOracle key) key 1000 start
-  let (target, targetUsed) := simulate IntegrityMachineExamples.code IntegrityMachineExamples.oracle key 1000 (initial 0 [true])
+  let (target, targetUsed) := simulate IntegrityMachineExamples.code IntegrityMachineExamples.oracle
+    key 1000 (initial 0 [true])
   match target.control with
   | .source targetKey used control =>
       sourceUsed == 61 && targetUsed == 172 && targetKey == key && used == source.state.2.1 &&
       control == source.control && target.sourceTrace == source.reverseTrace &&
-      target.state == source.state.1 && target.signingTrace == source.state.2.2 && terminal target.control
+      target.state == source.state.1 && target.signingTrace == source.state.2.2 &&
+        terminal target.control
   | _ => false
 
 end Foundation.Symmetric.EncryptThenMAC.IntegritySourceExamples

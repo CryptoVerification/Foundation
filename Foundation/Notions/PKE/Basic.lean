@@ -1,3 +1,11 @@
+module
+
+/-!
+# The public-key encryption interface
+-/
+
+@[expose] public section
+
 /-- The syntax of a public-key encryption scheme with an abstract computation type. -/
 structure PKE (M : Type → Type) where
   PublicKey : Type

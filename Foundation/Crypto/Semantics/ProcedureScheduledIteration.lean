@@ -1,25 +1,37 @@
-import Foundation.Crypto.Semantics.CostedIteration
-import Foundation.Crypto.Semantics.ProcedureCompletion
+module
 
-/-! Indexed adaptive composition in one unchanged physical transition system.
+public import Foundation.Crypto.Semantics.CostedIteration
+public import Foundation.Crypto.Semantics.ProcedureCompletion
+
+/-!
+# Scheduled iteration of adaptive procedures
+
+Indexed adaptive composition in one unchanged physical transition system.
 The analysis may use different contracts and bounds at each round. A round
 receives the actual preceding value; only checked physical handoffs compose.
 Round indices are proof metadata, not uncharged runtime branch instructions.
-Costs are summed jointly with results and are never replaced by the caps. -/
+Costs are summed jointly with results and are never replaced by the caps.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.CostedIteration
 universe u v
 variable {Value : Type u} {Public : Type v}
 
-noncomputable def scheduled (kernel : Nat → Value → PMF (Value × Nat)) : Nat → Nat → Value → PMF (Value × Nat)
+noncomputable def scheduled (kernel : Nat → Value → PMF (Value × Nat)) : Nat → Nat →
+    Value → PMF (Value × Nat)
   | _, 0, start => PMF.pure (start, 0)
   | index, rounds + 1, start => (kernel index start).bind fun first =>
-      (scheduled kernel (index + 1) rounds first.1).map (fun second => (second.1, first.2 + second.2))
+      (scheduled kernel (index + 1) rounds first.1).map (fun second =>
+        (second.1, first.2 + second.2))
 
 theorem scheduled_map (source : Nat → Value → PMF (Value × Nat))
     (target : Nat → Public → PMF (Public × Nat)) (view : Value → Public)
     (hRound : ∀ index start, (source index start).map (project view) = target index (view start))
     (index rounds : Nat) (start : Value) :
-    (scheduled source index rounds start).map (project view) = scheduled target index rounds (view start) := by
+    (scheduled source index rounds start).map (project view) =
+      scheduled target index rounds (view start) := by
   induction rounds generalizing index start with
   | zero => simp [scheduled, project, PMF.pure_map]
   | succ rounds ih =>
@@ -27,7 +39,8 @@ theorem scheduled_map (source : Nat → Value → PMF (Value × Nat))
       simp only [PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, project]
       congr 1
       funext first
-      have h := congrArg (fun distribution => distribution.map (fun second => (second.1, first.2 + second.2)))
+      have h := congrArg (fun distribution => distribution.map (fun second =>
+          (second.1, first.2 + second.2)))
         (ih (index + 1) first.1)
       simpa only [PMF.map_comp, Function.comp_def, project] using h
 
@@ -65,17 +78,20 @@ theorem scheduledBudget_le (cap : Nat → Nat) (bound index rounds : Nat)
 
 variable (P : Nat → Procedure step Value Value) (entry : Value → State)
     (hEntry : ∀ index input, (P index).entry input = entry input)
-    (hReturn : ∀ index input output, output ∈ ((P index).semantics input).support → (P index).exit input output = entry output)
+    (hReturn : ∀ index input output, output ∈ ((P index).semantics input).support →
+      (P index).exit input output = entry output)
     (cap : Nat → Nat) (hCap : ∀ index input, (P index).budget input ≤ cap index)
 
-noncomputable def scheduledChain : (index rounds : Nat) → Chain (step := step) entry (scheduledBudget cap index rounds)
+noncomputable def scheduledChain : (index rounds : Nat) → Chain (step := step) entry
+    (scheduledBudget cap index rounds)
   | _, 0 =>
       ⟨Procedure.ofFixed step entry (fun _ output => entry output) PMF.pure (fun _ => 0)
         (fun _ => by simp [eval, PMF.pure_map]), (fun _ => rfl), (fun _ _ => rfl), (fun _ => rfl)⟩
   | index, rounds + 1 =>
       let previous := scheduledChain (index + 1) rounds
       let first := ((P index).observe id (fun _ output => entry output)
-        (fun input output hs => (hReturn index input output hs).symm)).withBudget (fun _ => cap index) (hCap index)
+        (fun input output hs => (hReturn index input output hs).symm)).withBudget (fun _ =>
+          cap index) (hCap index)
       let both := first.seq previous.execution (fun _ middle _ => previous.entry_eq middle)
         (fun _ => scheduledBudget cap (index + 1) rounds)
         (fun _ middle _ => le_of_eq (previous.budget_eq middle))
@@ -95,7 +111,8 @@ theorem scheduled_exit (index rounds : Nat) (input output : Value) :
   (scheduledChain P entry hEntry hReturn cap hCap index rounds).exit_eq input output
 
 theorem scheduled_budget (index rounds : Nat) (input : Value) :
-    (scheduled P entry hEntry hReturn cap hCap index rounds).budget input = scheduledBudget cap index rounds :=
+    (scheduled P entry hEntry hReturn cap hCap index rounds).budget input =
+      scheduledBudget cap index rounds :=
   (scheduledChain P entry hEntry hReturn cap hCap index rounds).budget_eq input
 
 theorem scheduled_semantics_zero (index : Nat) (input : Value) :
@@ -123,7 +140,8 @@ theorem scheduled_costed (index rounds : Nat) (input : Value) :
     (scheduled P entry hEntry hReturn cap hCap index rounds).costed input =
       CostedIteration.scheduled (fun index => (P index).costed) index rounds input := by
   induction rounds generalizing index input with
-  | zero => simp [scheduled, scheduledChain, Procedure.ofFixed, CostedIteration.scheduled, PMF.pure_map]
+  | zero => simp [scheduled, scheduledChain, Procedure.ofFixed,
+    CostedIteration.scheduled, PMF.pure_map]
   | succ rounds ih =>
       rw [scheduled_costed_succ, CostedIteration.scheduled]
       congr 1
@@ -131,9 +149,11 @@ theorem scheduled_costed (index rounds : Nat) (input : Value) :
       rw [ih]
 
 theorem scheduled_public_cost (kernel : Nat → Public → PMF (Public × Nat)) (view : Value → Public)
-    (hRound : ∀ index input, ((P index).costed input).map (CostedIteration.project view) = kernel index (view input))
+    (hRound : ∀ index input, ((P index).costed input).map (CostedIteration.project view) =
+      kernel index (view input))
     (index rounds : Nat) (input : Value) :
-    ((scheduled P entry hEntry hReturn cap hCap index rounds).costed input).map (CostedIteration.project view) =
+    ((scheduled P entry hEntry hReturn cap hCap index rounds).costed input).map
+      (CostedIteration.project view) =
       CostedIteration.scheduled kernel index rounds (view input) := by
   rw [scheduled_costed]
   exact CostedIteration.scheduled_map _ _ view hRound index rounds input
@@ -141,8 +161,10 @@ theorem scheduled_public_cost (kernel : Nat → Public → PMF (Public × Nat)) 
 theorem scheduled_final_run (terminal : State → Prop)
     (hAbsorb : ∀ state, terminal state → step state = PMF.pure state)
     (index rounds : Nat) (input : Value)
-    (hComplete : ∀ output ∈ ((scheduled P entry hEntry hReturn cap hCap index rounds).semantics input).support,
-      terminal (entry output)) (horizon : Nat) (hTime : scheduledBudget cap index rounds ≤ horizon) :
+    (hComplete : ∀ output ∈ ((scheduled P entry hEntry hReturn cap hCap index
+          rounds).semantics input).support,
+      terminal (entry output)) (horizon : Nat) (hTime :
+        scheduledBudget cap index rounds ≤ horizon) :
     eval step horizon (entry input) =
       ((scheduled P entry hEntry hReturn cap hCap index rounds).semantics input).map entry := by
   have h := (scheduled P entry hEntry hReturn cap hCap index rounds).final_run input

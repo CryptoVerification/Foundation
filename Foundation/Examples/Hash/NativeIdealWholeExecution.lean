@@ -1,12 +1,20 @@
-import Foundation.Constructions.Hash.NativeIdealWholeExecutionLink
+module
 
-/-! Two interleaving examples. The first checks a response-dependent branch
+public import Foundation.Hash.Native.IdealWholeExecutionLink
+
+/-!
+# Interleaved queries in native and ideal executions
+
+Two interleaving examples. The first checks a response-dependent branch
 and a repeated key against a nonconstant capability. The second starts at a
-concrete interactive image and exercises both windows of the ideal service. -/
+concrete interactive image and exercises both windows of the ideal service.
+-/
+
+@[expose] public section
+
 namespace Foundation.Hash.Native.SimulatorUniform
 open Machine CryptoOracle CryptoOracle.Interactive Foundation.Probability TimedExecution
 open SimulatorIdealService
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 variable {n κ : Nat} {State : Type}
 namespace Dual.Examples
@@ -35,7 +43,8 @@ theorem four_rounds (prior : History) :
     dialogue.run (physical z o count) (store (⟨[], 0, prior⟩ : Journal 1 1 Nat)) =
       PMF.pure ⟨[z.toList, o.toList, o.toList, z.toList],
         ⟨Stack.rows [(key, o)], 3, events prior⟩,
-        [(.inl [z], z.toList), (.inr key, o.toList), (.inr key, o.toList), (.inl [], z.toList)]⟩ := by
+        [(.inl [z], z.toList), (.inr key, o.toList), (.inr key, o.toList),
+            (.inl [], z.toList)]⟩ := by
   rw [adaptive_joint]
   simp [dialogue, Program.run, journal, worldLaw, count, directReply, logReply, key, compressionLaw,
     compressionSimulator_eq, messagePrefix, replyFor, callsFor, terminalMessage, PMF.pure_map,
@@ -48,7 +57,8 @@ open CryptoOracle.Interactive.ServiceCompiler
 def empty : Bits 0 := fun _ => false
 
 def commands (bits : List Bool) : Code :=
-  bits.reverse.flatMap (fun b => [.native (.moveLeft .output), .native (.write .output b)]) ++ [.call]
+  bits.reverse.flatMap (fun b => [.native (.moveLeft .output),
+      .native (.write .output b)]) ++ [.call]
 
 def caller : Code :=
   commands [false, false, false] ++ commands [false, true, true, false] ++

@@ -1,10 +1,20 @@
-import Foundation.Constructions.Symmetric.OneTimePadNative
-import Foundation.Examples.PRGEncryption
+module
+
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Symmetric.OneTimePad.Native
+
+meta import Foundation.Examples.PRGEncryption
+meta import Foundation.Symmetric.OneTimePad.Native
+
+/-!
+# The one-time pad on a native machine
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.OneTimePadExamples
 open Foundation.Probability Machine
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 /-- Test interpreter uses the existing native transition function. It
 returns whole output bytes, the actual transition count and the input tape. -/
@@ -13,10 +23,11 @@ def runProgram (program : Program) (input : List Bool) (coin : Bool) (fuel : Nat
   let (out, used) := Masking.simulate (.native program) coin fuel
     (.running (Configuration.initial input))
   match out with
-  | .running c => (if c.halted then some c.outputBits else none, used, c.inputTape.bits)
+  | .running c => (c.output?, used, c.inputTape.bits)
   | _ => (none, used, [])
 
-/-- info: [(some [false, false, false], 17, [true, true, true]), (some [true, true, true], 17, [true, true, true])] -/
+/-- info: [(some [false, false, false], 17, [true, true, true]), (some [true, true, true], 17,
+[true, true, true])] -/
 #guard_msgs in
 #eval [false, true].map fun coin =>
   runProgram OneTimePad.Native.keygenCode (List.replicate 3 true) coin 17
@@ -31,7 +42,8 @@ def runProgram (program : Program) (input : List Bool) (coin : Bool) (fuel : Nat
 #eval runProgram OneTimePad.Native.decryptionCode
   (Machine.OneTimePad.pairInput [true, false, true] [false, true, true]) false 26
 
-/-- info: [(some [false, true, false], 26, [false, false, false]), (some [true, false, true], 26, [true, true, true])] -/
+/-- info: [(some [false, true, false], 26, [false, false, false]), (some [true, false, true], 26,
+[true, true, true])] -/
 #guard_msgs in
 #eval [false, true].map fun coin =>
   runProgram OneTimePad.Native.freshEncryptionCode [false, true, false] coin 26
@@ -82,7 +94,8 @@ example (length : Nat → Nat)
 
 example (length : Nat → Nat)
     (F : InstanceFamily (OneTimePad.Native.generator length).encryptionGoal) :
-    ((Generator.Logic.interpretation (OneTimePad.Native.generator length) (fun _ => 2) F).runWitnesses
+    ((Generator.Logic.interpretation (OneTimePad.Native.generator length) (fun _ =>
+          2) F).runWitnesses
         Generator.Logic.proof (fun _ _ => sampleBit)
         (CryptoLogic.General.Backends.PRG.nativeWitness (witness length F))).map
           CryptoLogic.General.CertifiedOutput.emitted =
@@ -90,7 +103,7 @@ example (length : Nat → Nat)
         .masked false [.randomBit .output, .halt]⟩),
        (0, ⟨CryptoLogic.General.Backends.Kind.masking,
         .masked true [.randomBit .output, .halt]⟩)] := by
-  rw [Crypto.Model.runWitnesses_emitted]
+  erw [Crypto.Model.runWitnesses_emitted]
   exact Generator.Logic.run _
 
 /-- Two encryptions with a reused one-bit key are perfectly distinguishable:

@@ -1,8 +1,19 @@
-import Foundation.Crypto.Semantics.Oracle.Reification
+module
 
-/-! A native random bit, one real oracle request, response transfer, and a
+public import Foundation.Oracle.Reification
+
+meta import Foundation.Oracle.Reification
+
+/-!
+# Reifying a native coin and an oracle call
+
+A native random bit, one real oracle request, response transfer, and a
 native halt. The packet semantics keeps the full output before the old
-finished-bit controller would discard it. -/
+finished-bit controller would discard it.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.Interactive.ReificationExamples
 open Reification
 
@@ -38,7 +49,8 @@ def observed (coin : Bool) (fuel : Nat) :=
     { Configuration.initial 100 [] with reverseTrace := [([true, true], [])] }
   (packet result.1.control, result.1.state, result.1.reverseTrace.reverse, result.2)
 
-example (fuel : Nat) : (packetProgram code fuel (.running (Machine.Configuration.initial []))).BoundedQueries fuel :=
+example (fuel : Nat) : (packetProgram code fuel (.running (Machine.Configuration.initial
+        []))).BoundedQueries fuel :=
   packet_program_queries code fuel _
 
 -- Fuel exhaustion at 12 steps cannot satisfy the real completion contract.
@@ -46,7 +58,8 @@ example : ¬ Reification.HaltsWithin code (fun state request => PMF.pure (oracle
     (Configuration.initial 0 []) 12 := by
   intro h
   have hm := simulate_mem_support code oracle false 12 (Configuration.initial 0 [])
-  have ht : terminal (Reification.simulate code oracle false 12 (Configuration.initial 0 [])).1.control = false := by
+  have ht : terminal (Reification.simulate code oracle false 12 (Configuration.initial 0
+      [])).1.control = false := by
     decide
   have hc := h _ hm
   rw [ht] at hc

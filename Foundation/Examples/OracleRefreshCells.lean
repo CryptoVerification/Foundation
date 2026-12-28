@@ -1,19 +1,26 @@
-import Foundation.Crypto.Logic.Polygraph.OracleRefreshCells
-import Foundation.Crypto.Logic.Polygraph.OracleRefreshGames
-import Foundation.Crypto.Meta.Polygraph.OracleRefreshCertificate
-import Foundation.Examples.RandomFunctionMACPosterior
+module
 
-/-! Selected-kernel diagrams on the same MAC's actual signing history.
+public import Foundation.Crypto.Logic.Polygraph.OracleRefreshCells
+public import Foundation.Crypto.Logic.Polygraph.OracleRefreshGames
+public import Foundation.Crypto.Meta.Polygraph.OracleRefreshCertificate
+public import Foundation.Examples.RandomFunctionMACPosterior
+
+/-!
+# Selected refresh kernels in a MAC diagram
+
+Selected-kernel diagrams on the same MAC's actual signing history.
 Message 6 and message 7 are both unqueried. Swapping their refreshes preserves
 the joint law with the original secret; replacing refresh 6 with refresh 7
 does not, despite equal game marginals and equal numbers of draws.
 -/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACRefresh
 open Foundation.Probability CryptoOracle CryptoOracle.RandomOracle
 open CryptoOracle.RandomOracle.Posterior CryptoOracle.ProofEdits
 open RandomFunctionMACPosterior
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 abbrev State := SigningOutcome × (Fin 8 → Fin 256)
 def coordinate (index : Fin 8) (_past : SigningOutcome) : Fin 8 := index
@@ -32,7 +39,8 @@ theorem six_fresh (out : SigningOutcome) (supported : out ∈ signingHistory.sup
 def swap : Refresh.Cell ([7, 6] : List (Fin 8)) [6, 7] := .exchange 7 6 []
 
 theorem swap_kernel (state : State) :
-    Refresh.run coordinate [7, 6] state = Refresh.run coordinate [6, 7] state := swap.sound coordinate state
+    Refresh.run coordinate [7, 6] state = Refresh.run coordinate [6, 7] state :=
+      swap.sound coordinate state
 
 theorem swap_joint :
     Refresh.joint signingHistory Outcome.state coordinate [7, 6] =
@@ -61,12 +69,14 @@ noncomputable def keepSix := Refresh.joint signingHistory Outcome.state coordina
 
 theorem replaced_six_agreement :
     eventProb replaceSix (fun pair => pair.1.2 6 = pair.2.2 6) = (256 : ℝ≥0∞)⁻¹ := by
-  simpa only [replaceSix, coordinate, Fintype.card_fin, Nat.cast_ofNat, List.cons_append, List.nil_append] using
+  simpa only [replaceSix, coordinate, Fintype.card_fin, Nat.cast_ofNat, List.cons_append,
+    List.nil_append] using
     Refresh.joint_last_agreement signingHistory Outcome.state coordinate [7] 6
 
 theorem kept_six_agreement :
     eventProb keepSix (fun pair => pair.1.2 6 = pair.2.2 6) = 1 := by
-  apply Refresh.joint_untouched_agreement signingHistory Outcome.state coordinate [7, 7] (fun _ => 6)
+  apply Refresh.joint_untouched_agreement signingHistory Outcome.state coordinate
+    [7, 7] (fun _ => 6)
   intro past index member
   simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at member
   subst index
@@ -122,7 +132,8 @@ theorem rejects_any_certificate (positions : List Nat) :
   exact (by decide : (6 : Fin 8) ≠ 7) impossible
 
 theorem word_fresh (word : List (Fin 8)) (valid : ∀ index ∈ word, index = 6 ∨ index = 7) :
-    ∀ index ∈ word, ∀ past ∈ signingHistory.support, past.state.lookup (coordinate index past) = none := by
+    ∀ index ∈ word, ∀ past ∈ signingHistory.support,
+      past.state.lookup (coordinate index past) = none := by
   intro index member past supported
   rcases valid index member with rfl | rfl
   · exact six_fresh past supported

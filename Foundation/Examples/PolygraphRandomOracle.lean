@@ -1,7 +1,19 @@
-import Foundation.Constructions.Hash.PolygraphLookup
+module
 
-/-! Adaptive branching, a local coin and repeated requests under one common
-exposure witness, followed by execution of the actual native lookup code. -/
+public import Foundation.Hash.PolygraphLookup
+
+meta import Foundation.Crypto.Logic.Polygraph.RandomOracle
+meta import Foundation.Hash.Native.Simulator.Lookup
+
+/-!
+# Adaptive branching and repeated random-oracle queries
+
+Adaptive branching, a local coin and repeated requests under one common
+exposure witness, followed by execution of the actual native lookup code.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.RandomOracle.PolygraphExamples
 open Foundation (Bits)
 

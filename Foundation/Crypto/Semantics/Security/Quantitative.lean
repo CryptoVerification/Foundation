@@ -1,10 +1,18 @@
-import Foundation.Crypto.Core.Relation.Equivalence
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Mathlib.Order.Category.PartOrd
+module
 
-/-! The category of quantitative goals. A morphism remembers the actual
-instance and adversary transformations and its loss. Admissibility and
-negligibility are additional structure, supplied in Security.Category. -/
+public import Foundation.Crypto.Core.Relation.Equivalence
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Mathlib.Order.Category.PartOrd
+
+/-!
+# The category of quantitative goals
+
+The category of quantitative goals. A morphism remembers the actual instance and adversary
+transformations and its loss. Admissibility and negligibility are additional structure, supplied
+in Security.Category.
+-/
+
+@[expose] public section
 
 open CategoryTheory
 open scoped ENNReal
@@ -28,6 +36,7 @@ theorem reducesTo_iff (P Q : CryptoGoal.{u}) :
 theorem equivalent_iff (P Q : CryptoGoal.{u}) :
     Equivalent P Q ↔ Nonempty (P ⟶ Q) ∧ Nonempty (Q ⟶ P) := Iff.rfl
 
+/-- The functor taking a quantitative goal to its instance families. -/
 def families : CryptoGoal.{u} ⥤ Type u where
   obj := InstanceFamily
   map R := ↾(Reduction.mapFamily R)
@@ -41,6 +50,7 @@ def experiments : CryptoGoal.{u} ⥤ Type u where
   map_id _ := rfl
   map_comp _ _ := rfl
 
+/-- Project an experiment to its instance family, naturally in the goal. -/
 def familyProjection : experiments.{u} ⟶ families.{u} where
   app _ := ↾Sigma.fst
   naturality _ _ _ := rfl

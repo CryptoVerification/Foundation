@@ -1,3 +1,11 @@
+module
+
+/-!
+# Parameters for DDH challenges
+-/
+
+@[expose] public section
+
 /-- Parameters sufficient to state DDH challenge syntax, without group laws. -/
 structure DDHParameters where
   Element : Type

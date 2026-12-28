@@ -1,17 +1,31 @@
-import Foundation.Logic.Polygraph.FiniteCompletion
-import Foundation.Examples.PolygraphCoherence
-import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
-import Foundation.Constructions.Symmetric.PRGPolygraphPaths
-import Foundation.Constructions.Symmetric.EncryptThenMAC.Polygraph
+module
 
-/-! All five critical shapes, all five variable-overlap shapes, exchange,
+public import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
+public import Foundation.Examples.PolygraphCoherence
+public import Foundation.Logic.Polygraph.FiniteCompletion
+public import Foundation.Symmetric.EncryptThenMAC.Polygraph
+public import Foundation.Symmetric.PRG.PolygraphPaths
+
+meta import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
+meta import Foundation.Examples.PolygraphCoherence
+meta import Foundation.Logic.Polygraph.FiniteCompletion
+meta import Foundation.Symmetric.EncryptThenMAC.Polygraph
+meta import Foundation.Symmetric.PRG.PolygraphPaths
+
+/-!
+# Critical shapes and variable positions in finite coherence
+
+All five critical shapes, all five variable-overlap shapes, exchange,
 context closure, reversals, and empty words. The mixed-boundary examples have
-different source and target objects, rather than just one untyped object. -/
+different source and target objects, rather than just one untyped object.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Examples.FiniteCoherence
 
 open Foundation.Logic.Polygraph.Composition
 open Composition.Finite
-set_option backward.isDefEq.respectTransparency false
 
 abbrev Edge (_ _ : Nat) := Unit
 def f : Expr Edge 0 1 := .atom ()
@@ -56,7 +70,8 @@ def kinds : List ForkKind := [
 def pentagon : Finite.Cell4 (Track.ofPath Coherence.upper) (Track.ofPath Coherence.lower) :=
   Finite.coherent _ _
 
-def pentagonGenerator : Finite.Cell4 (Track.ofPath Coherence.upper) (Track.ofPath Coherence.lower) :=
+def pentagonGenerator : Finite.Cell4 (Track.ofPath Coherence.upper)
+    (Track.ofPath Coherence.lower) :=
   .generator (.pentagon Coherence.a Coherence.b Coherence.c Coherence.d)
 
 def unitsComparison : Finite.Cell4 (Track.ofPath Coherence.unitShort)
@@ -170,13 +185,15 @@ variable {E : Encryption} {M : MAC E.Ciphertext}
 theorem witnesses (R : Operational.Realization X Y Z cE cM) (length : Nat)
     (env : Environment (Operational.lowerWitnesses R length)
       (Logic.context.map Logic.expansion.judgment)) :
-    (Diagram.denoteComposition (wrapped expression)).eval (Operational.lowerWitnesses R length) env =
+    (Diagram.denoteComposition (wrapped expression)).eval
+      (Operational.lowerWitnesses R length) env =
       Polygraph.expandedProof.eval (Operational.lowerWitnesses R length) env :=
   interpretations _ env
 
 end EncryptThenMAC
 
 #guard_msgs (drop info) in
-#check_failure (pentagon : Finite.Cell4 (Track.ofPath Coherence.upper) (Track.ofPath Coherence.upper))
+#check_failure (pentagon : Finite.Cell4 (Track.ofPath Coherence.upper)
+  (Track.ofPath Coherence.upper))
 
 end Foundation.Logic.Polygraph.Examples.FiniteCoherence

@@ -1,10 +1,17 @@
-import Foundation.Crypto.Category
-import Foundation.Logic.Representation
+module
 
-/-! An implementation of a cryptographic rule tree is fully determined by
-its natural action on environments of *all* models of the registered
-presentation. Recovering a tree also recovers its ordered compiler plan,
-loss expression, and transformation of execution witnesses. -/
+public import Foundation.Crypto.Category
+public import Foundation.Logic.Representation
+
+/-!
+# Natural representations of cryptographic proofs
+
+An implementation of a cryptographic rule tree is fully determined by its natural action on
+environments of *all* models of the registered presentation. Recovering a tree also recovers its
+ordered compiler plan, loss expression, and transformation of execution witnesses.
+-/
+
+@[expose] public section
 
 namespace Crypto
 open CryptoLogic
@@ -12,7 +19,6 @@ open CategoryTheory Foundation.Logic.Context
 open Foundation.Logic.Polygraph (Cell)
 
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L} {S : Signature.{u, v} L}
@@ -21,10 +27,12 @@ variable {K : CodeSystem} {L : Language.{a, b} K}
 abbrev NaturalProof (Γ : Crypto.Context P) (X : L.Object) (F : P.Family X) :=
   environments Γ ⟶ environments (singleton (T := presentation P) ⟨X, F⟩)
 
+/-- Identify a proof arrow with its natural action on environments in all models. -/
 def proofEquiv (Γ : Crypto.Context P) (X : L.Object) (F : P.Family X) :
     Arrow Γ X F ≃ NaturalProof Γ X F :=
   representation _ _
 
+/-- Identify an interpreted rule tree with its natural action on environments. -/
 def naturalEquiv (Γ : General.Context S) (X : L.Object) (F : InstanceFamily (S.interpret X).goal) :
     General.Tree S Γ X F ≃ NaturalProof (quoteContext Γ) X F :=
   (treeEquiv Γ X F).trans (proofEquiv _ _ _)

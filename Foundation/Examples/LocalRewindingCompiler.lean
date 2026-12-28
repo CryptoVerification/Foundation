@@ -1,13 +1,25 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic
+module
 
-/-! Algebra of a generated two-stage rewinding proposal.
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Fintype.BigOperators
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+
+/-!
+# A local two-stage rewinding compiler
+
+Algebra of a generated two-stage rewinding proposal.
 
 The continuation's challenge-class masses determine its proposal. The finite
 sum normalization and the pointwise balance are checked here. Executable
 sampling, regenerative stopping semantics, and the complete Schnorr output
 law are separate obligations; this is not a generic ZK compiler theorem.
 -/
+
+@[expose] public section
 
 namespace Foundation.Examples.LocalRewindingCompiler
 

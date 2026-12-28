@@ -1,21 +1,34 @@
-import Foundation.Crypto.Semantics.Security.Category
+module
 
-/-! Transport of admissibility, security and advantage bounds along a pair of
-adversary maps. These lemmas apply before choosing a machine or encoding. -/
+public import Foundation.Crypto.Semantics.Security.Category
+
+/-!
+# Semantic transformations of adversary families
+
+Transport of admissibility, security and advantage bounds along a pair of adversary maps. These
+lemmas apply before choosing a machine or encoding.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic
 
 universe u
 
 /-- An adversary transformation without a single-target advantage inequality. -/
 structure AdversaryTransform (P Q : CryptoGoal.{u}) where
+  /-- Translate a public instance without changing its security parameter. -/
   mapInstance : ∀ {n}, P.Instance n → Q.Instance n
+  /-- Translate an adversary for the source instance to one for its image. -/
   reduce : ∀ {n} (I : P.Instance n), P.Adversary n I → Q.Adversary n (mapInstance I)
 
 namespace AdversaryTransform
 
+/-- Apply the transformation's instance map at each security parameter. -/
 abbrev mapFamily {P Q} (t : AdversaryTransform P Q) (F : InstanceFamily P) : InstanceFamily Q :=
   fun n => t.mapInstance (F n)
 
+/-- Transform the adversary at each parameter for the corresponding mapped instance. -/
 def mapAdversaryFamily {P Q} (t : AdversaryTransform P Q) (F : InstanceFamily P)
     (A : AdversaryFamily P F) : AdversaryFamily Q (t.mapFamily F) :=
   fun n => t.reduce (F n) (A n)

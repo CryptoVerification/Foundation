@@ -1,38 +1,49 @@
-import Foundation.Crypto.Logic.General.FirstArrivalObservedBackend
-import Foundation.Crypto.Logic.General.Backends
-import Foundation.Crypto.Semantics.Oracle.FreshMaskAdaptivePublicSecurity
-import Foundation.Crypto.Semantics.Oracle.FreshMaskAdaptiveResources
+module
 
-/-! Inhabited first-arrival registration of actual repeated native masking.
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Logic.General.FirstArrivalObservedBackend
+public import Foundation.Oracle.FreshMaskAdaptivePublicSecurity
+public import Foundation.Oracle.FreshMaskAdaptiveResources
+
+/-!
+# First arrival in adaptive masking with fresh randomness
+
+Inhabited first-arrival registration of actual repeated native masking.
 The fixed native component and the finite caller code are both counted.
 Observation is a semantic public event; no implementation or running-time
-bound for an arbitrary observer program is asserted. -/
+bound for an arbitrary observer program is asserted.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.FreshMaskAdaptiveFirstArrivalBackend
 open Foundation (Bits)
 open Foundation.Probability TimedExecution
 open CryptoOracle.Interactive
 open FirstArrivalObservedBackend
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 structure Context (State : Type v) where
   state : State
   rounds : Nat
   request : List Bool
 
-noncomputable def runtime (State : Type v) (observer : CryptoOracle.Interactive.Control × Nat → Bool) :
+noncomputable def runtime (State : Type v)
+    (observer : CryptoOracle.Interactive.Control × Nat → Bool) :
     Runtime Backends.system .interactive where
   Context := Context State
   State := PacketResponseSource.Control Machine.NativePacketService.Control State Unit
   step := fun code _ => PacketResponseSource.step FreshMaskCallerService.componentStep
-    FreshMaskCallerService.begin FreshMaskCallerService.ready code FreshMaskAdaptiveResources.idleOracle
+    FreshMaskCallerService.begin FreshMaskCallerService.ready code
+      FreshMaskAdaptiveResources.idleOracle
   initial := fun _ context => .source ()
     (AdaptiveBitstringLoop.frame context.state context.rounds [] context.request [])
   terminal := fun _ _ => PacketResponseSource.terminal
   absorb := fun code _ target ht => PacketResponseSource.terminal_absorbing
     FreshMaskCallerService.componentStep FreshMaskCallerService.begin FreshMaskCallerService.ready
     code FreshMaskAdaptiveResources.idleOracle target ht
-  observe := fun _ _ result => observer (FreshMaskAdaptiveExecution.publicControl result.1, result.2)
+  observe := fun _ _ result =>
+    observer (FreshMaskAdaptiveExecution.publicControl result.1, result.2)
 
 variable {State : Type v} (observer : CryptoOracle.Interactive.Control × Nat → Bool)
     (P : CryptoGoal.{u}) (rounds width : Nat → Nat) (state : Nat → State)
@@ -42,7 +53,8 @@ noncomputable def profile : Profile P (runtime State observer) where
   context := fun n instanceValue side => ⟨state n, rounds n, (messages n instanceValue side).toList⟩
   horizon := fun n => FreshMaskAdaptiveExecution.timeBound (rounds n) (width n)
   jointLaw := fun _ n instanceValue side =>
-    (FreshMaskAdaptiveExecution.law (rounds n) (state n) [] (messages n instanceValue side).toList []).map
+    (FreshMaskAdaptiveExecution.law (rounds n) (state n) []
+      (messages n instanceValue side).toList []).map
       (fun frame => (PacketResponseSource.Control.source () frame,
         FreshMaskAdaptiveExecution.timeBound (rounds n) (width n)))
 
@@ -67,8 +79,10 @@ theorem executes (hRounds : PolynomiallyBounded rounds) (hWidth : PolynomiallyBo
     exact (FreshMaskAdaptiveExecution.law_support (rounds n) (state n) []
       (messages n (F n) side).toList [] frame hf).1
 
-noncomputable def measure (E : Machine.FiniteBitEncoding State) (code : CryptoOracle.Interactive.Code)
-    (_ : Context State) (target : PacketResponseSource.Control Machine.NativePacketService.Control State Unit) : Nat :=
+noncomputable def measure (E : Machine.FiniteBitEncoding State)
+    (code : CryptoOracle.Interactive.Code)
+    (_ : Context State) (target : PacketResponseSource.Control Machine.NativePacketService.Control
+      State Unit) : Nat :=
   ((PacketResponseEncoding.completeEncoding Machine.NativePacketService.Resources.encoding E
     FreshMaskAdaptiveResources.unitEncoding).encode
       (code, FreshMaskAdaptiveResources.native, target)).length
@@ -86,7 +100,8 @@ theorem peak (E : Machine.FiniteBitEncoding State) (stateSize : State → Nat)
     (PolynomiallyBounded.const 0) hRounds hWidth, ?_⟩
   intro n side elapsed he target ht
   have h := FreshMaskAdaptiveResources.peak_closed E stateSize hState (state n) (rounds n)
-    (messages n (F n) side).toList elapsed (by simpa only [profile, Bits.length_toList] using he) target ht
+    (messages n (F n) side).toList elapsed (by simpa only [profile, Bits.length_toList]
+      using he) target ht
   simpa only [measure, bitCap, Bits.length_toList] using h
 
 theorem logicalGame_equal (hPositive : ∀ n, 0 < rounds n) (n : Nat) (instanceValue : P.Instance n) :
@@ -111,11 +126,13 @@ variable (modelGame : ∀ F : InstanceFamily P, AdversaryFamily P F → Nat → 
     (A : AdversaryFamily P F)
 
 /-- Construct the logic's execution witness from the proved physical runtime. -/
-noncomputable def witness (hRounds : PolynomiallyBounded rounds) (hWidth : PolynomiallyBounded width)
+noncomputable def witness (hRounds : PolynomiallyBounded rounds)
+    (hWidth : PolynomiallyBounded width)
     (hLogical : ∀ n side,
       (profile observer P rounds width state messages).logicalGame (runtime State observer)
         AdaptiveBitstringLoop.code n (F n) side = modelGame F A n side) :
-    (FirstArrivalObservedBackend.registration (runtime State observer) modelGame hAdvantage).object.Witness F A :=
+    (FirstArrivalObservedBackend.registration (runtime State observer) modelGame
+      hAdvantage).object.Witness F A :=
   FirstArrivalObservedBackend.witness (runtime State observer) modelGame hAdvantage F A
     AdaptiveBitstringLoop.code (profile observer P rounds width state messages)
     (executes observer rounds width state messages F hRounds hWidth) hLogical

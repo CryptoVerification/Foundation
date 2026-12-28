@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.ResourceEnvelope
-import Foundation.Crypto.Semantics.Framing
+module
 
-/-! Reuse any monotone resource envelope while retaining arbitrary saved
+public import Foundation.Crypto.Semantics.Framing
+public import Foundation.Crypto.Semantics.ResourceEnvelope
+
+/-!
+# Resource envelopes for framed execution
+
+Reuse any monotone resource envelope while retaining arbitrary saved
 caller data. Physical saved data is charged, and framing is an entry
-precondition rather than an uncharged construction or copy operation. -/
+precondition rather than an uncharged construction or copy operation.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.ResourceGrowth.Envelope
 universe u v
 variable {State : Type u} {Saved : Type v} {step : State → PMF State}

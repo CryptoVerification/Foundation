@@ -1,22 +1,34 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProductTriangleCoherence
-import Foundation.Logic.Polygraph.StructuralCartesianCategoryPeaks
+module
 
-/-! Constructive resolutions for four explicitly typed beta/eta overlap
+public import Foundation.Logic.Polygraph.StructuralCartesianCategoryPeaks
+public import Foundation.Logic.Polygraph.StructuralCartesianProductTriangleCoherence
+
+/-!
+# Resolving local peaks of the product laws
+
+Constructive resolutions for four explicitly typed beta/eta overlap
 sites, and their reversals. These are actual Cartesian.Step boundaries;
-arbitrary coinitial eighteen-rule steps are not classified by this interface. -/
+arbitrary coinitial eighteen-rule steps are not classified by this interface.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 inductive Peak : {a b : Shape Atom} → Wire a b → Wire a b → Wire a b → Type where
   | fst {a b c} (p : Wire a (.pair b c)) :
-      Peak (.seq (fork (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.snd b c))) (Cartesian.fst b c)) (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.fst b c))
+      Peak (.seq (fork (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.snd b c)))
+        (Cartesian.fst b c)) (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.fst b c))
   | snd {a b c} (p : Wire a (.pair b c)) :
-      Peak (.seq (fork (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.snd b c))) (Cartesian.snd b c)) (.seq p (Cartesian.snd b c)) (.seq p (Cartesian.snd b c))
+      Peak (.seq (fork (.seq p (Cartesian.fst b c)) (.seq p (Cartesian.snd b c)))
+        (Cartesian.snd b c)) (.seq p (Cartesian.snd b c)) (.seq p (Cartesian.snd b c))
   | forkFirst {a b c} (p : Wire a b) (q : Wire a c) :
-      Peak (fork (.seq (fork p q) (Cartesian.fst b c)) (.seq (fork p q) (Cartesian.snd b c))) (fork p q) (fork p (.seq (fork p q) (Cartesian.snd b c)))
+      Peak (fork (.seq (fork p q) (Cartesian.fst b c)) (.seq (fork p q) (Cartesian.snd b c)))
+        (fork p q) (fork p (.seq (fork p q) (Cartesian.snd b c)))
   | forkLast {a b c} (p : Wire a b) (q : Wire a c) :
-      Peak (fork (.seq (fork p q) (Cartesian.fst b c)) (.seq (fork p q) (Cartesian.snd b c))) (fork p q) (fork (.seq (fork p q) (Cartesian.fst b c)) q)
+      Peak (fork (.seq (fork p q) (Cartesian.fst b c)) (.seq (fork p q) (Cartesian.snd b c)))
+        (fork p q) (fork (.seq (fork p q) (Cartesian.fst b c)) q)
   | swap {a b} {p q r : Wire a b} (child : Peak p q r) : Peak p r q
 
 def Peak.steps {a b : Shape Atom} {p q r : Wire a b} : Peak p q r → Step p q × Step p r
@@ -26,7 +38,8 @@ def Peak.steps {a b : Shape Atom} {p q r : Wire a b} : Peak p q r → Step p q �
       .root (.betaSnd (.seq p (Cartesian.fst _ _)) (.seq p (Cartesian.snd _ _)))⟩
   | .forkFirst p q => ⟨.root (.eta (fork p q)), ProductCritical.forkFirst p q⟩
   | .forkLast p q => ⟨.root (.eta (fork p q)),
-      .seqRight (.copy _) (.tensorRight (.seq (fork p q) (Cartesian.fst _ _)) (.root (.betaSnd p q)))⟩
+      .seqRight (.copy _) (.tensorRight (.seq (fork p q) (Cartesian.fst _ _))
+        (.root (.betaSnd p q)))⟩
   | .swap child => ⟨child.steps.2, child.steps.1⟩
 
 def Peak.first {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r) : Step p q := peak.steps.1
@@ -62,7 +75,8 @@ def resolve {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r) : Resoluti
   | .swap child =>
       let result := resolve child
       exact ⟨result.target, result.secondTail, result.firstTail, result.family,
-        result.second_bound, result.first_bound, result.second_forward, result.first_forward, result.cell.symm⟩
+        result.second_bound, result.first_bound, result.second_forward,
+          result.first_forward, result.cell.symm⟩
 
 theorem resolve_bounded {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r) :
     stepCount (.comp (.step peak.first) (resolve peak).firstTail) ≤ 2 ∧
@@ -70,7 +84,8 @@ theorem resolve_bounded {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r
   ⟨(resolve peak).first_bound, (resolve peak).second_bound⟩
 
 theorem resolve_forward {a b : Shape Atom} {p q r : Wire a b} (peak : Peak p q r) :
-    CategoryCritical.Forward (resolve peak).firstTail ∧ CategoryCritical.Forward (resolve peak).secondTail :=
+    CategoryCritical.Forward (resolve peak).firstTail ∧
+      CategoryCritical.Forward (resolve peak).secondTail :=
   ⟨(resolve peak).first_forward, (resolve peak).second_forward⟩
 
 end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductCritical

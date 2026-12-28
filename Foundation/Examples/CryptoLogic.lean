@@ -1,16 +1,28 @@
-import Foundation.Crypto.Meta.General.RegisteredPaths
-import Foundation.Examples.MachineProgramTransformation
-import Foundation.Constructions.ElGamal.PrimeOrderLogic
+module
 
-/-! A proof with an unused assumption, an observable compiler order and
-a guard added by cut. Executable code is computed from the diagram alone. -/
+public import Foundation.Crypto.Meta.General.RegisteredPaths
+public import Foundation.ElGamal.PrimeOrderLogic
+public import Foundation.Examples.MachineProgramTransformation
+
+meta import Foundation.Crypto.Meta.General.RegisteredPaths
+meta import Foundation.ElGamal.PrimeOrderLogic
+meta import Foundation.Examples.MachineProgramTransformation
+
+/-!
+# Compiler order and guards in a proof with cut
+
+A proof with an unused assumption, an observable compiler order and
+a guard added by cut. Executable code is computed from the diagram alone.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Examples
 
 open Machine Machine.Examples
 open General.Backends (Kind system nativeObject)
 open CategoryTheory
 
-set_option backward.isDefEq.respectTransparency false
 
 inductive Object where
   | source | middle | target
@@ -91,7 +103,7 @@ noncomputable def sourceWitness : (signature.interpret .source).Witness bitFamil
 theorem emitted :
     (interpretation.runWitnesses proof _ sourceWitness).map General.CertifiedOutput.emitted =
       [(1, ⟨Kind.native, haltImmediately⟩)] := by
-  rw [Crypto.Model.runWitnesses_emitted]
+  erw [Crypto.Model.runWitnesses_emitted]
   rfl
 
 theorem budget (m : Nat) :
@@ -138,9 +150,10 @@ theorem cut_budget (m : Nat) :
       [GuardedCompiler.rawTraceBudget (fun _ => 1) m] := rfl
 
 theorem cut_emitted :
-    (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).map General.CertifiedOutput.emitted =
+    (interpretation.runWitnesses (cut.forest 0) _ sourceWitness).map
+      General.CertifiedOutput.emitted =
       [(0, ⟨Kind.native, GuardedCompiler.rawCompile haltImmediately⟩)] := by
-  rw [Crypto.Model.runWitnesses_emitted]
+  erw [Crypto.Model.runWitnesses_emitted]
   rfl
 
 example (h : (signature.interpret .target).Secure bitFamily) :
@@ -177,11 +190,13 @@ def evaluate {Δ : Crypto.Context parameters} {X} (d : Crypto.Proof Δ X ())
 
 /-- info: true -/
 #guard_msgs in
-#eval ((ElGamal.Logic.reductionExpr [.halt] [.halt]).compiler.run ([] : Program) : Program).length == 1900
+#eval ((ElGamal.Logic.reductionExpr [.halt] [.halt]).compiler.run
+  ([] : Program) : Program).length == 1900
 
 example (source : Program) :
     Crypto.Proof.run ElGamal.PrimeOrderRepresentation.logicDerivation source =
-      [(0, ⟨Kind.native, ElGamal.PrimeOrderRepresentation.chooseNormalizer.simulatorCode source⟩)] :=
+      [(0, ⟨Kind.native,
+            ElGamal.PrimeOrderRepresentation.chooseNormalizer.simulatorCode source⟩)] :=
   ElGamal.PrimeOrderRepresentation.logicDerivation_compiler source
 
 end CryptoLogic.Examples

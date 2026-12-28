@@ -1,11 +1,22 @@
-import Foundation.Logic.Polygraph.Interpretation
-import Foundation.Logic.Polygraph.Occurrences
+module
 
-/-! Executable and negative examples of the logical diagram interface. All
-rules and models here are synthetic; no cryptographic claim is assumed. -/
+public import Foundation.Logic.Polygraph.Interpretation
+public import Foundation.Logic.Polygraph.Occurrences
+
+meta import Foundation.Logic.Polygraph.Interpretation
+meta import Foundation.Logic.Polygraph.Occurrences
+
+/-!
+# Executable checks of polygraphic inference
+
+Executable and negative examples of the logical diagram interface. All
+rules and models here are synthetic; no cryptographic claim is assumed.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Examples
 
-set_option backward.isDefEq.respectTransparency false
 
 inductive Rule where
   | closed | unary | alternative | binary | triple
@@ -82,7 +93,8 @@ def swap : Diagram theory two two := .wiring ⟨Fin.rev, fun _ => rfl⟩
 #eval List.ofFn (swap.eval numeric (Fin.cases 3 (fun _ => 8)))
 
 def independent : Diagram theory (Context.append one one) (Context.append one one) :=
-  .tensor (Diagram.generator (T := theory) Rule.unary) (Diagram.generator (T := theory) Rule.alternative)
+  .tensor (Diagram.generator (T := theory) Rule.unary) (Diagram.generator (T :=
+      theory) Rule.alternative)
 
 /-- info: [4, 10] -/
 #guard_msgs in

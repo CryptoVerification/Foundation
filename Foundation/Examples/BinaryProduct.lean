@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryProductSemantics
+module
+
+public import Foundation.Machine.Binary.ProductSemantics
+
+/-!
+# Binary multiplication
+-/
+
+public section
 
 namespace Machine.Examples.BinaryProduct
 
@@ -23,7 +31,8 @@ example : PolynomialTime BinaryProductProgram.program := BinaryProductProgram.po
 
 example : ∃ output : List Bool, output.length = 4 ∧
     evalWithin BinaryProductProgram.program (BinaryModularAddition.interleave columns)
-      (BinaryProductProgram.budget (BinaryModularAddition.interleave columns).length) = PMF.pure (some output) :=
+      (BinaryProductProgram.budget (BinaryModularAddition.interleave columns).length) =
+        PMF.pure (some output) :=
   BinaryProductSemantics.complete_output columns
 
 end Machine.Examples.BinaryProduct

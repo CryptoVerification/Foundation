@@ -1,9 +1,18 @@
-import Foundation.Crypto.Diagram.Normalize
-import Foundation.Constructions.Symmetric.PRGPolygraph
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
 
-/-! Tests for the distinction between shared and per-branch charges. -/
+public import Foundation.Crypto.Diagram.Normalize
+public import Foundation.Symmetric.PRG.Polygraph
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+
+/-!
+# Shared charges and per-branch charges
+
+Tests for the distinction between shared and per-branch charges.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.LossRefinement
 
 open CryptoLogic

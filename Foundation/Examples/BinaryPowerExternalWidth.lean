@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.BinaryPowerExternalWidth
+module
+
+public import Foundation.Machine.Binary.PowerExternalWidth
+
+/-!
+# External width of a binary power
+-/
+
+public section
 
 namespace Machine.Examples.BinaryPowerExternalWidth
 

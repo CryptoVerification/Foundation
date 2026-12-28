@@ -1,17 +1,25 @@
-import Foundation.Examples.GameCoherence
-import Foundation.Examples.ScheduleCertificate
+module
 
-/-! Apply the stochastic interpretation to an adaptive MAC attack. Exact
+public import Foundation.Examples.GameCoherence
+public import Foundation.Examples.ScheduleCertificate
+
+/-!
+# Stochastic coherence for MAC games
+
+Apply the stochastic interpretation to an adaptive MAC attack. Exact
 schedule changes retain the secret function, applied set, full oracle trace
 and verification result. Eliminating a forgery is a distinct statistical step
-with positive error, certified by the existing ideal-MAC theorem. -/
+with positive error, certified by the existing ideal-MAC theorem.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Examples.MAC
 open Foundation.Probability Foundation.Logic.Polygraph
 open Foundation.Logic.Polygraph.ScheduleCertificate
 open Foundation.Symmetric.RandomFunctionMACSchedules
 open CryptoOracle.RandomOracle
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 abbrev FullOutcome := CryptoOracle.Outcome (Fin 8) (Fin 256) Bool
@@ -29,16 +37,19 @@ theorem full_law_eq (first second : Schedule 8) : fullLaw first = fullLaw second
   unfold fullLaw
   simp_rw [scheduled_state]
 
-theorem full_security (schedule : Schedule 8) : (fullGame schedule).probability ≤ (256 : ℝ≥0∞)⁻¹ := by
+theorem full_security (schedule : Schedule 8) : (fullGame schedule).probability ≤
+    (256 : ℝ≥0∞)⁻¹ := by
   have projected := Foundation.Symmetric.RandomFunctionMACSchedules.Examples.forgery_bound schedule
   rw [scheduledGame, ← PMF.map_bind, eventProb_map] at projected
   exact projected
 
 def schedulePath (first second : Schedule 8) : Path (fullGame first) (fullGame second) :=
-  .step (Step.exact (.step (.distribution (full_law_eq first second))) (fun out => out.result = true))
+  .step (Step.exact (.step (.distribution (full_law_eq first second))) (fun out =>
+      out.result = true))
 
-theorem schedule_kernel (first second : Schedule 8) (state : FullOutcome) :
-    (schedulePath first second).kernel state = PMF.pure state := rfl
+theorem schedule_kernel (first second : Schedule 8) (state : (fullGame first).Outcome) :
+    (schedulePath first second).kernel state = PMF.pure (α := (fullGame second).Outcome) state :=
+  rfl
 
 theorem schedule_loss (first second : Schedule 8) : (schedulePath first second).loss = 0 := rfl
 
@@ -48,7 +59,9 @@ def scheduleTriangle (first middle last : Schedule 8) : Cell4
     (.seq (schedulePath first middle) (schedulePath middle last)) (schedulePath first last) :=
   .generator ⟨by
     intro state
-    simp only [Path.kernel, schedule_kernel, PMF.pure_bind], by
+    simp only [Path.kernel, schedule_kernel]
+    exact (PMF.pure_bind (state : (fullGame middle).Outcome)
+      (schedulePath middle last).kernel).trans (schedule_kernel middle last state), by
     simp only [Path.loss, schedule_loss, add_zero]⟩
 
 def noForgery : Observed := ⟨Unit, .pure (), fun _ => False⟩

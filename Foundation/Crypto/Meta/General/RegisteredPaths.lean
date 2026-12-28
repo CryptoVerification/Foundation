@@ -1,10 +1,18 @@
-import Foundation.Crypto.Category
-import Foundation.Crypto.Meta.General.CompilerCategory
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
 
-/-! Registered paths for arbitrary machine-indexed languages. A path
-forgets parentheses and identities. Its interpretation keeps the actual
-code, the execution witness with its own resources, and the loss. -/
+public import Foundation.Crypto.Category
+public import Foundation.Crypto.Meta.General.CompilerCategory
+public import Mathlib.CategoryTheory.PathCategory.Basic
+
+/-!
+# Paths of registered compiler steps
+
+Registered paths for arbitrary machine-indexed languages. A path forgets parentheses and
+identities. Its interpretation keeps the actual code, the execution witness with its own
+resources, and the loss.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem Language Plan Route Signature)
 
@@ -13,26 +21,30 @@ namespace CryptoLogic.General.Registered
 open CategoryTheory
 open scoped ENNReal
 universe a b u v
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem}
 
-structure Vertex (L : Language.{a,b} K) where
+/-- A language object as a vertex of the quiver of registered unary rules. -/
+structure Vertex (L : Language.{a, b} K) where
+  /-- The language object labelling this vertex. -/
   name : L.Object
 
-instance (L : Language.{a,b} K) : Quiver.{b} (Vertex L) where
+instance (L : Language.{a, b} K) : Quiver.{b} (Vertex L) where
   Hom X Y := L.Unary X.name Y.name
 
-def vertex (L : Language.{a,b} K) (X : L.Object) : Paths (Vertex L) :=
+/-- The object of the free path category corresponding to `X`. -/
+def vertex (L : Language.{a, b} K) (X : L.Object) : Paths (Vertex L) :=
   (Paths.of _).obj ⟨X⟩
 
-variable {L : Language.{a,b} K} {X Y : L.Object}
+variable {L : Language.{a, b} K} {X Y : L.Object}
 
+/-- Read the primitive steps of a route as a morphism of the path category. -/
 def path {X Y : L.Object} : Route L X Y → (vertex L X ⟶ vertex L Y)
   | .identity _ => 𝟙 _
   | .primitive e => (Paths.of (Vertex L)).map (X := ⟨_⟩) (Y := ⟨_⟩) e
   | .seq f g => path f ≫ path g
 
+/-- Turn a quiver path back into a route with the same endpoints. -/
 def reify {x y : Vertex L} : Quiver.Path x y → Route L x.name y.name
   | .nil => .identity _
   | .cons p e => .seq (reify p) (.primitive e)
@@ -50,7 +62,8 @@ theorem path_surjective (p : vertex L X ⟶ vertex L Y) :
   ⟨reify (x := (⟨X⟩ : Vertex L)) (y := ⟨Y⟩) p,
     path_reify (x := (⟨X⟩ : Vertex L)) (y := ⟨Y⟩) p⟩
 
-def programs (L : Language.{a,b} K) : Paths (Vertex L) ⥤ Type :=
+/-- Interpret paths as functions on machine code. -/
+def programs (L : Language.{a, b} K) : Paths (Vertex L) ⥤ Type :=
   Paths.lift {
     obj := fun x : Vertex L => K.Code (L.machine x.name)
     map := fun e => ↾(L.unaryCompiler e).run
@@ -65,10 +78,10 @@ theorem path_program (r : Route L X Y) :
     rw [path, Functor.map_comp, hf, hg]
     rfl
 
-variable (S : Signature.{u,v} L)
+variable (S : Signature.{u, v} L)
 
 /-- One interpretation determines all the semantic projections. -/
-def certificates : Paths (Vertex L) ⥤ CertifiedObject.{u,v} K :=
+def certificates : Paths (Vertex L) ⥤ CertifiedObject.{u, v} K :=
   Paths.lift {
     obj := fun x : Vertex L => CertifiedObject.of (S.interpret x.name)
     map := fun e => (S.unary e).arrow
@@ -83,7 +96,10 @@ theorem path_certificate (r : Route L X Y) :
     rw [path, Functor.map_comp, hf, hg]
     rfl
 
+/-- Interpret paths as quantitative reductions between security problems. -/
 def problems := certificates S ⋙ CertifiedObject.problems K
+
+/-- Interpret paths by their action on execution witnesses. -/
 def witnesses := certificates S ⋙ CertifiedObject.executions K ⋙ ExecutionObject.witnesses K
 
 theorem path_problem (r : Route L X Y) :
@@ -113,7 +129,7 @@ def emitted : witnesses S ⟶ programs L ⋙ uliftFunctor.{max u v, 0} where
     rintro ⟨F, A, W⟩
     change ULift.up (((witnesses S).map (path r) ⟨F, A, W⟩).2.2.code) =
       ULift.up ((programs L).map (path r) W.code)
-    rw [path_witness, path_program]
+    erw [path_witness, path_program]
     exact congrArg ULift.up ((r.eval S).code_eq F A W |>.trans
       (congrArg (fun c => c.run W.code) (r.eval_compiler S)))
 
@@ -123,9 +139,8 @@ namespace CryptoLogic.General
 universe a b u v p
 open CategoryTheory
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
-variable {K : CodeSystem} {L : Language.{a,b} K} {S : Signature.{u,v} L}
+variable {K : CodeSystem} {L : Language.{a, b} K} {S : Signature.{u, v} L}
   {Γ : Context S} {X : L.Object} {F : InstanceFamily (S.interpret X).goal}
 
 /-- A single leaf forces all rules on the way to it to be unary. No
@@ -181,7 +196,8 @@ theorem single_iff_path :
     obtain ⟨t, ht⟩ := hn
     refine ⟨Crypto.treeEquiv Γ X F (.transport r F t), ?_⟩
     rw [Crypto.treeEquiv_plan]
-    simpa only [Tree.plan, Plan.paths_unary, List.length_map] using ht
+    erw [Tree.plan, Plan.paths_unary, List.length_map]
+    exact ht
 
 end Registered
 end CryptoLogic.General
@@ -191,10 +207,9 @@ open CryptoLogic
 open General General.Registered
 open scoped ENNReal
 universe a b u v p
-set_option backward.isDefEq.respectTransparency false
 
-variable {K : CodeSystem} {L : Crypto.Language.{a,b} K} {P : Params.{a,b,p} L}
-  {S : Crypto.Signature.{u,v} L} {Γ : Crypto.Context P} {X : L.Object} {F : P.Family X}
+variable {K : CodeSystem} {L : Crypto.Language.{a, b} K} {P : Params.{a, b, p} L}
+  {S : Crypto.Signature.{u, v} L} {Γ : Crypto.Context P} {X : L.Object} {F : P.Family X}
 
 /-- One path accounts simultaneously for the assumption position, the
 emitted program, the whole execution witness, and the numerical loss.
@@ -212,7 +227,7 @@ theorem single_output (M : Model P S) (d : Crypto.Proof Γ X F)
   obtain ⟨i, r, e, _, ht, hl⟩ := (M.tree d).single_path (by rw [M.tree_plan]; exact h)
   refine ⟨i, r, e, ?_, ?_, hl⟩
   · intro code
-    rw [← M.extract_emitted, ht, path_program]
+    erw [← M.extract_emitted, ht, path_program]
     simp only [List.map_cons, List.map_nil, General.BranchLeaf.emitted]
     change [(i.val, (⟨_, (r.eval S).compiler.run code⟩ : Sigma K.Code))] = _
     rw [r.eval_compiler S]

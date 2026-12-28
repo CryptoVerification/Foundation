@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitTetrahedralBoundary
-import Foundation.ThirdParty.Brouwer.Brouwer
+module
 
-/-! Concrete zero-forcing for the tetrahedral boundary, using the previously
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitTetrahedralBoundary
+public import Foundation.ThirdParty.Brouwer.Brouwer
+
+/-!
+# A Brouwer argument for the tetrahedral boundary
+
+Concrete zero-forcing for the tetrahedral boundary, using the previously
 formalized Brouwer theorem (MIT, Math_XMUM). No boundary-nonnullity premise
 occurs in `sharp_normalized_extension_forces_zero`. This does not itself
-construct a nullhomotopy-to-extension bridge for the boundary map. -/
+construct a nullhomotopy-to-extension bridge for the boundary map.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 
 open scoped BigOperators
@@ -90,7 +99,8 @@ theorem sharp_normalized_extension_forces_zero (F : C(TetrahedralSimplex, Fin 4 
       have hFpos : 0 < F x i := by
         simpa only [lt_max_iff, lt_self_iff_false, or_false] using hmaxpos
       have hquot : 0 < sharpAffine x i / mass (sharpAffine x) := by
-        rw [← show F x i / mass (F x) = sharpAffine x i / mass (sharpAffine x) from congrFun hnorm i]
+        rw [← show F x i / mass (F x) = sharpAffine x i /
+          mass (sharpAffine x) from congrFun hnorm i]
         exact div_pos hFpos hmF
       have hApos : 0 < sharpAffine x i := by
         have hp := mul_pos hquot hmA
@@ -135,7 +145,8 @@ def sharpAffineMap : C(TetrahedralSimplex, Fin 4 → ℝ) where
   continuous_toFun := by
     apply continuous_pi
     intro i
-    exact continuous_const.sub (continuous_const.mul ((continuous_apply i).comp continuous_subtype_val))
+    exact continuous_const.sub (continuous_const.mul
+      ((continuous_apply i).comp continuous_subtype_val))
 
 theorem sharpAffine_bias (x : TetrahedralSimplex) : bias (sharpAffine x) = 0 := by
   have htotal : (∑ i : Fin 4, x.val i) = 1 := x.property.2
@@ -186,7 +197,8 @@ theorem sharp_parameterized_approximate_edge {Vertex : Type*} [Fintype Vertex]
   let F := (interpolate K (fun v => repair (signedContrast (c v)))).comp weights
   obtain ⟨x, hx⟩ := sharp_normalized_extension_forces_zero F
     (fun x => interpolate_bias K _ hbias (weights x)) hboundary
-  obtain ⟨cell, hcell, hmem⟩ := interpolate_cover K (fun v => repair (signedContrast (c v))) (weights x)
+  obtain ⟨cell, hcell, hmem⟩ := interpolate_cover K (fun v =>
+    repair (signedContrast (c v))) (weights x)
   change interpolate K (fun v => repair (signedContrast (c v))) (weights x) = 0 at hx
   rw [hx] at hmem
   obtain ⟨u, _, v, _, huv, hdist⟩ := approximate_cell_edge_jump c cell (faceEdge K) hcell

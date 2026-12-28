@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
-import Foundation.Crypto.Semantics.Probability.FiniteVariationWitness
+module
 
-/-! Replace the semantic real-mass likelihood test by exact integer counts.
-This supplies a computable finite predicate, without a native runtime claim. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitObserverBound
+public import Foundation.Crypto.Semantics.Probability.FiniteVariationWitness
+
+/-!
+# An integer count test for eight-bit experiments
+
+Replace the semantic real-mass likelihood test by exact integer counts.
+This supplies a computable finite predicate, without a native runtime claim.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open Foundation.Probability
 open scoped ENNReal
@@ -12,7 +21,8 @@ def tableAtomCount (v : OrderedGridVertex 32) (message : Bool) (result : Fin 5 �
 
 theorem table_atom_real_count (v : OrderedGridVertex 32) (message : Bool) (result : Fin 5 × Bool) :
     (tableEightBitLaw v message result).toReal = (tableAtomCount v message result : ℝ) / 256 := by
-  have hw : (tableFiveCipher v).toCipher.weight result.1 = (tableNaturalCounts v result.1 : ℝ) / 256 := by
+  have hw : (tableFiveCipher v).toCipher.weight result.1 =
+    (tableNaturalCounts v result.1 : ℝ) / 256 := by
     rw [← tableSampleEightBits_cipher_weight v result.1, tableSampleEightBits_probability]
     simp [ENNReal.toReal_div]
   rw [tableEightBitLaw_mass, tableEightBitLaw_atom, tableEncryptBit_atom_factor, hw]

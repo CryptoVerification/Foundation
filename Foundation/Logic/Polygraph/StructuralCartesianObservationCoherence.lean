@@ -1,35 +1,42 @@
-import Foundation.Logic.Polygraph.StructuralCartesianProductTracks
+module
 
-/-! Proof-path comparison by output observations. Product comparison is
+public import Foundation.Logic.Polygraph.StructuralCartesianProductTracks
+
+/-!
+# Comparing proof paths by output observation
+
+Proof-path comparison by output observations. Product comparison is
 reconstructed using the existing eta argument diagram. Unit-valued paths are
 compared using existing terminality, exchange, and groupoid diagrams. Atomic
-observations remain explicit proof obligations; global coherence is not assumed. -/
+observations remain explicit proof obligations; global coherence is not assumed.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ObservationCoherence
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
-private theorem mapIdentity {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
-    path.map (fun w => w) (fun e => e) = path := by
-  induction path <;> simp_all only [Track.map]
-
-private def rightStep {a b : Shape Atom} {p q : Wire a b} (change : Step p q) :
+def rightStep {a b : Shape Atom} {p q : Wire a b} (change : Step p q) :
     Homotopy (.comp (.step (.seqLeft change (.identity b))) (.step (.root (.rightId q))))
       (.comp (.step (.root (.rightId p))) (.step change)) :=
-  (Four.comp ((CategoryCritical.Context.seqLeft .hole (.identity b)).changeCell change).symm (.refl _)).trans
+  (Four.comp ((CategoryCritical.Context.seqLeft .hole (.identity b)).changeCell change).symm
+    (.refl _)).trans
     (argumentCell (.rightId a b) change)
 
-private def rightTrack {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
+def rightTrack {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
     Homotopy (.comp (seqLeftTrack (.identity b) path) (.step (.root (.rightId q))))
       (.comp (.step (.root (.rightId p))) path) := by
   have result := FourNaturality.natural (fun w : Wire a b => Wire.seq w (.identity b)) (fun w => w)
     (fun e => Step.seqLeft e (.identity b)) (fun e => e)
     (fun w => Track.step (Step.root (Root.rightId w))) (fun e => rightStep e) path
-  simpa only [mapIdentity, seqLeftTrack] using result
+  simpa only [Track.map_id, seqLeftTrack] using result
 
-private def unitExchange {a : Shape Atom} {p q : Wire a .unit} (path : ProofTrack p q) :
-    Homotopy (.comp (seqLeftTrack (.identity .unit) path) (.step (.seqRight q (.root .unitIdentity))))
+def unitExchange {a : Shape Atom} {p q : Wire a .unit} (path : ProofTrack p q) :
+    Homotopy (.comp (seqLeftTrack (.identity .unit) path)
+      (.step (.seqRight q (.root .unitIdentity))))
       (.comp (.step (.seqRight p (.root .unitIdentity))) (seqLeftTrack (.discard .unit) path)) :=
-  FourNaturality.natural _ _ (fun e => Step.seqLeft e (.identity .unit)) (fun e => Step.seqLeft e (.discard .unit))
+  FourNaturality.natural _ _ (fun e => Step.seqLeft e (.identity .unit)) (fun e =>
+    Step.seqLeft e (.discard .unit))
     (fun w => Track.step (Step.seqRight w (Step.root Root.unitIdentity)))
     (fun e => Four.generator (Generator.seqExchange e (.root .unitIdentity))) path
 
@@ -43,7 +50,8 @@ def terminalContract {a : Shape Atom} {p q : Wire a .unit} (path : ProofTrack p 
       (.comp path (.inv (.step (.root (.rightId q)))) )
       (.comp (.inv (.step (.root (.rightId p)))) (seqLeftTrack (.identity .unit) path)) :=
     (FourNaturality.invertSquare (.step (.root (.rightId p))) path
-      (seqLeftTrack (.identity .unit) path) (.step (.root (.rightId q))) (rightTrack path).symm).symm
+      (seqLeftTrack (.identity .unit) path) (.step (.root (.rightId q)))
+        (rightTrack path).symm).symm
   have afterUnit : Homotopy
       (.comp (seqLeftTrack (.identity .unit) path)
         (.comp (.step (.seqRight q (.root .unitIdentity))) (.step (.root (.discardAfter q)))))
@@ -57,7 +65,8 @@ def terminalContract {a : Shape Atom} {p q : Wire a .unit} (path : ProofTrack p 
 
 /-- Proof comparison into the terminal output, not cancellation of a wire or
 of stochastic observations. The cancelled suffix is a common proof track. -/
-def terminalParallel {a : Shape Atom} {p q : Wire a .unit} (first second : ProofTrack p q) : Homotopy first second :=
+def terminalParallel {a : Shape Atom} {p q : Wire a .unit} (first second : ProofTrack p q) :
+    Homotopy first second :=
   Homotopy.cancelRight (terminal q) ((terminalContract first).trans (terminalContract second).symm)
 
 /-- A certificate supplies only the atomic output comparisons. Product nodes
@@ -67,8 +76,10 @@ def AtomicCertificate {a : Shape Atom} : {b : Shape Atom} → {p q : Wire a b} �
   | .atom _, _, _, first, second => Homotopy first second
   | .unit, _, _, _, _ => PUnit
   | .pair _ _, _, _, first, second =>
-      AtomicCertificate (ProductTracks.firstProjection first) (ProductTracks.firstProjection second) ×
-      AtomicCertificate (ProductTracks.secondProjection first) (ProductTracks.secondProjection second)
+      AtomicCertificate (ProductTracks.firstProjection first)
+        (ProductTracks.firstProjection second) ×
+      AtomicCertificate (ProductTracks.secondProjection first)
+        (ProductTracks.secondProjection second)
 
 def reconstruct {a : Shape Atom} : {b : Shape Atom} → {p q : Wire a b} →
     (first second : ProofTrack p q) → AtomicCertificate first second → Homotopy first second
@@ -99,10 +110,12 @@ def certificateLeaves {a : Shape Atom} : {b : Shape Atom} → {p q : Wire a b} �
     {first second : ProofTrack p q} → AtomicCertificate first second → Nat
   | .atom _, _, _, _, _, _ => 1
   | .unit, _, _, _, _, _ => 0
-  | .pair _ _, _, _, _, _, certificate => certificateLeaves certificate.1 + certificateLeaves certificate.2
+  | .pair _ _, _, _, _, _, certificate => certificateLeaves certificate.1 +
+    certificateLeaves certificate.2
 
 theorem certificateLeaves_eq {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (certificate : AtomicCertificate first second) : certificateLeaves certificate = atomCount b := by
+    (certificate : AtomicCertificate first second) :
+      certificateLeaves certificate = atomCount b := by
   induction b with
   | atom => rfl
   | unit => rfl
@@ -118,8 +131,10 @@ def terminalCertificate {a : Shape Atom} : {b : Shape Atom} → {p q : Wire a b}
   | .atom _, _, _, _, _, impossible => False.elim impossible
   | .unit, _, _, _, _, _ => PUnit.unit
   | .pair _ _, _, _, first, second, empty =>
-      (terminalCertificate (ProductTracks.firstProjection first) (ProductTracks.firstProjection second) empty.1,
-        terminalCertificate (ProductTracks.secondProjection first) (ProductTracks.secondProjection second) empty.2)
+      (terminalCertificate (ProductTracks.firstProjection first)
+        (ProductTracks.firstProjection second) empty.1,
+        terminalCertificate (ProductTracks.secondProjection first)
+          (ProductTracks.secondProjection second) empty.2)
 
 def noAtomsCoherent {a b : Shape Atom} {p q : Wire a b} (first second : ProofTrack p q)
     (empty : NoAtoms b) : Homotopy first second :=

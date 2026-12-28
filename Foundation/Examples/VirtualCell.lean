@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.VirtualCell
-import Foundation.Crypto.Semantics.Machine.SubroutineSimulation
+module
+
+public import Foundation.Machine.SubroutineSimulation
+public import Foundation.Machine.VirtualCell
+
+/-!
+# Representing a virtual tape cell
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 
@@ -35,14 +43,14 @@ example : (VirtualCell.finish .input none virtualCellInput savedCallerTape).outp
 
 example (which : TapeId) (cell : Option Bool) (input output : Tape) :
     ((VirtualCell.finish which cell input output).tape which).left =
-      ((VirtualCell.start input output).tape which).left ∧
+      ((Configuration.ofTapes input output).tape which).left ∧
     ((VirtualCell.finish which cell input output).tape which).right.tail =
-      ((VirtualCell.start input output).tape which).right.tail :=
+      ((Configuration.ofTapes input output).tape which).right.tail :=
   VirtualCell.finish_preserves_surroundings which cell input output
 
 example (bit : Bool) :
     RunsFor (VirtualCell.randomCell .input)
-      (VirtualCell.start virtualCellInput savedCallerTape)
+      (Configuration.ofTapes virtualCellInput savedCallerTape)
       (VirtualCell.finish .input (some bit) virtualCellInput savedCallerTape) 5 :=
   VirtualCell.randomCell_runs _ _ _ _
 
@@ -51,13 +59,13 @@ return state contains the same saved data; no fresh tape is substituted. -/
 example (cell : Option Bool) :
     ∃ used, used ≤ 5 ∧
       RunsFor (Program.withSubroutine [] (VirtualCell.writeCell .input cell)
-        [.halt] 6) (VirtualCell.start virtualCellInput savedCallerTape)
+        [.halt] 6) (Configuration.ofTapes virtualCellInput savedCallerTape)
         ((VirtualCell.finish .input cell virtualCellInput savedCallerTape).resumeAt 6)
         used := by
   simpa only [Configuration.rebasePc, List.length_nil, Nat.zero_add]
     using (VirtualCell.writeCell_runs .input cell virtualCellInput
       savedCallerTape).withSubroutine_halted [] (VirtualCell.writeCell .input cell)
-        [.halt] 6 (by simp [VirtualCell.start]) rfl rfl
+        [.halt] 6 (by simp [Configuration.ofTapes]) rfl rfl
 
 example : PolynomialTime (VirtualCell.writeCell .input none) :=
   VirtualCell.writeCell_polynomialTime _ _
@@ -69,7 +77,7 @@ example : PolynomialTime (VirtualCell.randomCell .output) :=
 with arbitrary preserved prefix/suffix and a separate saved caller tape. -/
 example (input output : Tape) :
     eventProb
-      (evalConfigWithin (VirtualCell.randomCell .output) (VirtualCell.start input output) 5)
+      (evalConfigWithin (VirtualCell.randomCell .output) (Configuration.ofTapes input output) 5)
       (fun c => c.outputTape.right.head? = some (some true)) = 1 / 2 := by
   rw [VirtualCell.randomCell_eval]
   unfold eventProb
@@ -78,7 +86,7 @@ example (input output : Tape) :
       ((fun bit => VirtualCell.finish .output (some bit) input output) ⁻¹'
         {c : Configuration | c.outputTape.right.head? = some (some true)}) = {true} := by
     ext bit
-    cases bit <;> simp [VirtualCell.finish, VirtualCell.start, VirtualCell.replacePair,
+    cases bit <;> simp [VirtualCell.finish, Configuration.ofTapes, VirtualCell.replacePair,
       VirtualCell.code, Configuration.updateTape]
   rw [hpre]
   simp [sampleBit, uniform]
@@ -112,7 +120,7 @@ example (before after : List (Option Bool)) (other : Tape) :
 prefix behind the old cell remain intact, and the other tape is untouched. -/
 example :
     RunsFor (VirtualCell.moveRightCell .input)
-      (VirtualCell.start virtualCellInput savedCallerTape)
+      (Configuration.ofTapes virtualCellInput savedCallerTape)
       { pc := 3,
         inputTape :=
           { left := [some false, some false, some true, some false, some true],
@@ -129,7 +137,7 @@ def virtualCellFrontier : Tape :=
 
 example :
     RunsFor (VirtualCell.moveRightCell .input)
-      (VirtualCell.start virtualCellFrontier savedCallerTape)
+      (Configuration.ofTapes virtualCellFrontier savedCallerTape)
       { pc := 8,
         inputTape :=
           { left := [some true, some true, some true, some false, some true],
@@ -152,7 +160,7 @@ example (cell nextCell : Option Bool) (before after : List (Option Bool)) :
 
 example (which : TapeId) (input output : Tape) (final : Configuration)
     (run : PaddedRunsFor (VirtualCell.moveRightCell which)
-      (VirtualCell.start input output) final 8) : final.halted = true :=
+      (Configuration.ofTapes input output) final 8) : final.halted = true :=
   VirtualCell.moveRightCell_halts_from which input output final run
 
 example : PolynomialTime (VirtualCell.moveRightCell .input) :=
@@ -181,8 +189,8 @@ and selects the caller's growth continuation. It does not cross the guard
 or pretend that insertion of a new cell has already occurred. -/
 example :
     RunsFor (VirtualCell.moveLeftCell .input 50 80 90)
-      (VirtualCell.start virtualCellFrontier savedCallerTape)
-      ({ VirtualCell.start virtualCellFrontier savedCallerTape with pc := 80 } :
+      (Configuration.ofTapes virtualCellFrontier savedCallerTape)
+      ({ Configuration.ofTapes virtualCellFrontier savedCallerTape with pc := 80 } :
         Configuration) 9 :=
   VirtualCell.moveLeftCell_runs .input (VirtualCell.code (some true))
     VirtualCell.boundary [some true] [] savedCallerTape 50 80 90

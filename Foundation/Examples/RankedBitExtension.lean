@@ -1,16 +1,24 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.RankedExpander
-import Foundation.Crypto.Semantics.Machine.OutputAppend
-import Foundation.Probability.Bits
-import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorResources
+module
 
-/-! A genuine arbitrary-width stretching execution with an intentionally
+public import Foundation.Machine.OutputAppend
+public import Foundation.Probability.Bits
+public import Foundation.Symmetric.EncryptThenMAC.RankedExpander
+public import Foundation.Symmetric.EncryptThenMAC.SeededGeneratorResources
+
+/-!
+# A ranked bit extension of arbitrary width
+
+A genuine arbitrary-width stretching execution with an intentionally
 insecure generator: append a public fixed bit to the sampled seed. Local
 assertions and ranks derive the expander contract; an exact distinguishing
-law prevents mistaking implementation correctness for pseudorandomness. -/
+law prevents mistaking implementation correctness for pseudorandomness.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.RankedBitExtension
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution
 open Foundation.Symmetric.EncryptThenMAC SeededGeneratorImplementation
-set_option backward.isDefEq.respectTransparency false
 
 def generator (bit : Bool) : Generator where
   seedLength := id
@@ -32,7 +40,8 @@ noncomputable def ranked (bit : Bool) : RankedExpander (generator bit) where
   verified := fun _ seed => OutputAppend.verified seed.toList _ bit
   ranking := fun _ seed => OutputAppend.ranking seed.toList _ bit
   initial := fun width seed => by
-    change (OutputAppend.assertions seed.toList (seedEntry (generator bit) width seed).inputTape bit).Holds
+    change (OutputAppend.assertions seed.toList (seedEntry (generator bit) width
+        seed).inputTape bit).Holds
       (OutputAppend.initial seed.toList (seedEntry (generator bit) width seed).inputTape)
     exact OutputAppend.initial_valid _ _ _
   cap := fun _ => 3
@@ -44,7 +53,8 @@ noncomputable def ranked (bit : Bool) : RankedExpander (generator bit) where
 noncomputable def implementation (bit : Bool) : Expander (generator bit) := (ranked bit).toExpander
 
 theorem fixed_code (bit : Bool) :
-    (implementation bit).projected.code = Machine.OneTimePad.keygen.followedBy (OutputAppend.code bit) := rfl
+    (implementation bit).projected.code = Machine.OneTimePad.keygen.followedBy
+      (OutputAppend.code bit) := rfl
 
 theorem code_length (bit : Bool) : (implementation bit).projected.code.length = 12 := by
   rw [fixed_code]
@@ -101,13 +111,15 @@ theorem resource_profiles (bit : Bool) (observer : Machine.Program) (observerCap
     PolynomiallyBounded (implementation bit).generatorBitBound ∧
     PolynomiallyBounded ((implementation bit).encryptionHorizon observerCap) ∧
     PolynomiallyBounded ((implementation bit).encryptionBitBound observer observerCap) ∧
-    PolynomiallyBounded (NativeMaskReductionSpaceBackend.bitCap (generator bit) observer observerCap) :=
+    PolynomiallyBounded (NativeMaskReductionSpaceBackend.bitCap
+      (generator bit) observer observerCap) :=
   (implementation bit).resource_profiles observer observerCap PolynomiallyBounded.id
     (PolynomiallyBounded.const 3)
     (PolynomiallyBounded.id.add (PolynomiallyBounded.const 1)) hObserver
 
 /-- Even at width zero the real and ideal experiments have different laws. -/
-theorem real_ne_ideal (bit : Bool) (width : Nat) : (generator bit).real width ≠ (generator bit).ideal width := by
+theorem real_ne_ideal (bit : Bool) (width : Nat) : (generator bit).real width ≠
+    (generator bit).ideal width := by
   intro h
   have hm := congrArg (fun distribution => distribution.map (fun bits => bits (Fin.last width))) h
   rw [real_last, ideal_last] at hm

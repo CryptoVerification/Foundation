@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.DelimitedWidthCheck
+module
+
+public import Foundation.Machine.Delimited.WidthCheck
+
+/-!
+# Checking the width of a delimited field
+-/
+
+public section
 
 namespace Foundation.Examples.DelimitedWidthCheck
 

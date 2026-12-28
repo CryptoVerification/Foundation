@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Machine.RejectionSamplingSemantics
+module
+
+public import Foundation.Machine.Rejection.SamplingSemantics
+
+/-!
+# Rejection sampling on a machine
+-/
+
+public section
 
 set_option maxRecDepth 4096
 

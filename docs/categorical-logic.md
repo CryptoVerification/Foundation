@@ -150,7 +150,9 @@ $$
 
 ## 4. 確率核と三つの述語変換
 
-[`Kernel X Y`](../Foundation/Probability/Kernel.lean) は `X → PMF Y` である。固定した宇宙で [`Stoch`](../Foundation/Probability/Category.lean) を mathlib の [`KleisliCat PMF`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/Category/KleisliCat.html) として使う。合成は [`PMF.bind`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/ProbabilityMassFunction/Monad.html) に計算される。離散分布は高々可算の台を持つ。型自体は有限でも可算でもよいし、それより大きくてもよい。`uniform` による一様抽出には有限性と非空性が必要である。
+[`Kernel X Y`](../Foundation/Probability/Kernel.lean) は `X → PMF Y` である。[`Stoch`](../Foundation/Probability/Category.lean) の対象 `Stoch.of X` は標本空間 `X` を持ち、`Stoch.of X ⟶ Stoch.of Y` は `Kernel X Y` である。合成は [`PMF.bind`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/ProbabilityMassFunction/Monad.html) に計算される。離散分布は高々可算の台を持つ。型自体は有限でも可算でもよいし、それより大きくてもよい。`uniform` による一様抽出には有限性と非空性が必要である。
+
+`Stoch.kleisliCatEquivalence` は mathlib の [`KleisliCat PMF`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/Category/KleisliCat.html) との圏同値である。順方向は対象から標本空間を取り出し、逆方向は `Stoch.of` で対象を作る。射はいずれの方向にも同じ確率核を使う。`Stoch.kleisliEquivalence` でモナドの圏論的な Kleisli 構成へも移れる。
 
 [`Markov`](../Foundation/Probability/Markov.lean) では独立な二つの抽出をテンソル積とし、各対象で値の複製と破棄を定め、mathlib の [`MarkovCategory`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/CategoryTheory/MarkovCategory/Basic.html) を構成した。[Fritz の確率核の公理化](https://arxiv.org/abs/1908.07021) に沿って読むと、値の複製と乱択をもう一度実行する操作の差が明確になる。
 
@@ -179,18 +181,33 @@ $$
 
 [`Stoch.support`](../Foundation/Probability/Predicate.lean) は確率核を到達可能性の関係に送る関手である。$S_K=\{(x,y)\mid K(x)(y)>0\}$ とし、二つの射影を $l,r$ とすれば、$[K]P=\forall_l r^*P$、$\langle K\rangle P=\exists_l r^*P$ となる。離散分布ではそれぞれ、$P$ の確率が1であること、正であることと同値になる。決定的な核では両方が通常の `Pred.pull` に戻る。
 
+### 中間値を残すと何が分かるか
+
+$p : X \to Y$ のあとに $f, g : Y \to Z$ を実行する。各入力 $x$ について、$p(x)$ の台にある $y$ で $f(y) = g(y)$ が成り立てば、合成した射も等しい。[`Stoch.comp_congr_of_support`](../Foundation/Probability/Category.lean) がこの向きを与える。機械の実行証明では、同じ原理を [`bind_congr_of_support` と `map_congr_of_support`](../Foundation/Probability/Discrete.lean) で使える。
+
+中間値 $y$ をコピーして出力と一緒に残すと、逆向きも成り立つ。[`Stoch.copy_comp_eq_iff`](../Foundation/Probability/Markov.lean) は次の同値を与える。
+
+$$
+(\mathrm{id}_Y\otimes f)\circ\Delta_Y\circ p
+= (\mathrm{id}_Y\otimes g)\circ\Delta_Y\circ p
+\quad\Longleftrightarrow\quad
+\forall x,\ \forall y\in\operatorname{supp}(p(x)),\ f(y)=g(y).
+$$
+
+例えば公平なビットを引き、そのまま返す場合と反転して返す場合を比べる。出力だけなら両方とも一様分布になる。元のビットも残すと、前者は必ず同じ値の組を返し、後者は必ず違う値の組を返す。この違いを [`flip_changes_joint`](../Foundation/Examples/Categorical.lean) で検査している。
+
 ### 完全秘匿性の例
 
 [`InputIndependent f`](../Foundation/Probability/Secrecy.lean) はある状態 $σ:I\to Y$ が存在して、$f:X\to Y$ が入力を捨てる射 $X\to I$ と $σ$ に分解できることを表す。任意の後処理で保存される。`withReference` では参照値 $R$ と入力が相関していても、二つの初期状態で $R$ の周辺分布が同じなら処理後の $R$ と出力の結合分布が一致する。
 
-[ワンタイムパッド](../Foundation/Constructions/Symmetric/OneTimePad.lean) では固定した平文との XOR が全単射なので、一様に引いた鍵をこの全単射で送っても一様である。ここから `independent` と `perfect_secrecy` を得る。[実機版](../Foundation/Constructions/Symmetric/OneTimePadNative.lean) は `Option (List Bool)` という実際の出力について同じ分解を使う。この証明で扱うのは毎回新しい一様鍵を使う場合である。
+[ワンタイムパッド](../Foundation/Symmetric/OneTimePad/Basic.lean) では固定した平文との XOR が全単射なので、一様に引いた鍵をこの全単射で送っても一様である。ここから `independent` と `perfect_secrecy` を得る。[実機版](../Foundation/Symmetric/OneTimePad/Native.lean) は `Option (List Bool)` という実際の出力について同じ分解を使う。この証明で扱うのは毎回新しい一様鍵を使う場合である。
 
 ### カップリングと関係の持ち上げ
 
-[`Coupling p q`](../Foundation/Crypto/Semantics/Probability/Relational.lean) は周辺分布の等式を備えた結合分布である。`RelLift R p q` は、あるカップリングで関係 $R$ が確率1で成立することと同値である。`RelLift.bind` は、到達可能で $R$ を満たす組についての継続の証明から合成後の関係を得る。`RelationObject` の射は左右の核とこの保存条件を持つ。両側の確率実行への射影は関手になる。[オラクルの二つの実行](../Foundation/Crypto/Semantics/Oracle/CoupledRun.lean) にも同じ規則を使える。この構成の背景には [Barthe ほかの確率的カップリングによる関係推論](https://arxiv.org/abs/1509.03476) がある。
+[`Coupling p q`](../Foundation/Probability/Coupling.lean) は周辺分布の等式を備えた結合分布である。`RelLift R p q` は、あるカップリングで関係 $R$ が確率1で成立することと同値である。`RelLift.bind` は、到達可能で $R$ を満たす組についての継続の証明から合成後の関係を得る。`RelationObject` の射は左右の核とこの保存条件を持つ。両側の確率実行への射影は関手になる。[オラクルの二つの実行](../Foundation/Oracle/CoupledRun.lean) にも同じ規則を使える。この構成の背景には [Barthe ほかの確率的カップリングによる関係推論](https://arxiv.org/abs/1509.03476) がある。
 
 
-[関係合成の定理](../Foundation/Crypto/Semantics/Probability/RelationalComposition.lean) は、共通の像を持つ二つの分布を、対応する像が一致するように結合する。条件付き分布は、質量が0のファイバーでは元の分布で全域に延長する。`Kernel.conditional_mass` と `Kernel.bind_conditional` が示すように、この選択は元の分布の復元に影響しない。
+[関係合成の定理](../Foundation/Probability/Relation.lean) は、共通の像を持つ二つの分布を、対応する像が一致するように結合する。[条件付き分布](../Foundation/Probability/Conditional.lean)は、質量が0のファイバーでは元の分布で全域に延長する。`Kernel.conditional_mass` と `Kernel.bind_conditional` が示すように、この選択は元の分布の復元に影響しない。
 
 `RelLift.comp_iff` は、合成した関係で両端を結合できることと、ある中間分布を介して左右をそれぞれ結合できることの同値を与える。これによって `RelLift.functor` は関係の圏からそれ自身への忠実な関手になる。型全体の可算性や、正の質量を持つ中間値の事前指定は要らない。
 
@@ -257,7 +274,7 @@ PR #17 の [`GeneralInfiniteCorrelatedRecovery`](../Foundation/Crypto/Logic/Poly
 
 ## 7. 問い合わせと実測時間
 
-[オラクル](../Foundation/Crypto/Semantics/Oracle/Category.lean) は、型付きプログラムの合成を実行結果、問答の履歴、秘密状態を持つ核の合成に送る。`Within.comp` は問い合わせの上限 $q,r$ を $q+r$ にする。各問い合わせを最大 $r$ 回の問い合わせを行う実装で置換すると、`Within.expand` が $qr$ を与える。`expand_result` の等式の対象は結果と最終秘密状態である。実装の内側の問い合わせまで記録した履歴が外側の履歴と一致するとは限らない。
+[オラクル](../Foundation/Oracle/Category.lean) は、型付きプログラムの合成を実行結果、問答の履歴、秘密状態を持つ核の合成に送る。`Within.comp` は問い合わせの上限 $q,r$ を $q+r$ にする。各問い合わせを最大 $r$ 回の問い合わせを行う実装で置換すると、`Within.expand` が $qr$ を与える。`expand_result` の等式の対象は結果と最終秘密状態である。実装の内側の問い合わせまで記録した履歴が外側の履歴と一致するとは限らない。
 
 [時間付きの核](../Foundation/Crypto/Semantics/TimedCategory.lean) は結果と実際の遷移数の**結合分布**を持つ。直列合成では、最初に得た値を次の入力に使い、経過時間を足す。`forget` は時間を忘れて普通の確率核に送る関手である。`Within.follow` は到達可能な中間値に対して後続の予算を抑える条件を使い、`Procedure.seq_bound` はさらに機械状態の受け渡しを要求する。[`TimedExecution.eval_add`](../Foundation/Crypto/Semantics/TimedExecution.lean) では、固定回数の実行を核のべきとして扱う。
 
@@ -268,13 +285,13 @@ PR #17 の [`GeneralInfiniteCorrelatedRecovery`](../Foundation/Crypto/Logic/Poly
 ### 帰着コードの観測を選ぶ
 
 [秘密接頭辞 MAC の実行](issue13.md) では、一つの帰着が三つの圏に現れる。
-[証明図の射](../Foundation/Constructions/Symmetric/SecretPrefixMACLogic.lean) は `programs_run` で生成コードを決める。
-[安全性と確率の解釈](../Foundation/Constructions/Symmetric/SecretPrefixMACCategory.lean) の
+[証明図の射](../Foundation/Symmetric/SecretPrefixMAC/Logic.lean) は `programs_run` で生成コードを決める。
+[安全性と確率の解釈](../Foundation/Symmetric/SecretPrefixMAC/Category.lean) の
 `Semantics.arrow` は許容性と無視可能性を保つ安全性問題の射で、`pull_bound` と `pull_secure` が結論を引き戻す。
 `Semantics.timed` はその生成コードの実行を時間上限付きの核とする。
 `observe_clock` は全記録の任意の決定的な観測を合成しても、観測と経過時間の同時分布を保持する。
 時間を忘れ、検証の成功を表す指示関数を引き戻すと、`expectation` により
-[実際の成功確率](../Foundation/Constructions/Symmetric/SecretPrefixMACEndToEnd.lean) が得られる。
+[実際の成功確率](../Foundation/Symmetric/SecretPrefixMAC/EndToEnd.lean) が得られる。
 この観測に限定した確率差の上界から、時間を含む識別差の上界を結論することはできない。
 
 ## 8. 新しい規則を追加するとき

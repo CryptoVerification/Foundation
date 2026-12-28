@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Machine.GuessBodyPreparation
-import Foundation.Constructions.ElGamal.MachineRepresented
+module
+
+public import Foundation.ElGamal.MachineRepresented
+public import Foundation.Machine.Guess.BodyPreparation
+
+/-!
+# Preparing the body of a guess request
+-/
+
+public section
 
 namespace Machine.Examples
 
@@ -10,7 +18,8 @@ example {α : Type} (E : FiniteBitEncoding α) (y product : α)
     (instanceBits first last reply message₀ message₁ state selected : List Bool) :
     (prepareGuessBodyFinish before padding beforeOutput n instanceBits first (E.encode y) last reply
       message₀ message₁ state selected (E.encode product)).outputTape.left =
-      ((ElGamal.requestCodeOfElement E).encode (.inr (state, (y, product)))).reverse.map some ++ none :: beforeOutput := by
+      ((ElGamal.requestCodeOfElement E).encode (.inr (state, (y, product)))).reverse.map some ++
+        none :: beforeOutput := by
   rw [prepareGuessBodyFinish_output]
   simp [ElGamal.requestCodeOfElement, FiniteBitEncoding.sum, FiniteBitEncoding.prod,
     FiniteBitEncoding.bitstring, List.append_assoc]
@@ -31,7 +40,8 @@ example (beforeInput beforeOutput tail : List (Option Bool)) :
     evalConfigWithin writeDelimited
       (writeDelimitedContextStart beforeInput beforeOutput (none :: tail) [false, true] 6)
       (writeDelimitedSteps [false, true]) =
-      PMF.pure (writeDelimitedContextFinish beforeInput beforeOutput (none :: tail) [false, true] 6) :=
+      PMF.pure (writeDelimitedContextFinish beforeInput beforeOutput
+        (none :: tail) [false, true] 6) :=
   writeDelimitedContext_eval _ _ _ _ _
 
 /-- The complete finite continuation runs from the physical post-arithmetic
@@ -47,11 +57,13 @@ example (before padding beforeOutput : List (Option Bool)) :
         [false] [true, false] [false, true] [false, false, true] [true, false] [false, true]) :=
   prepareGuessBody_eval _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-example (n : Nat) (instanceBits first second last reply message₀ message₁ state selected product : List Bool) :
-    prepareGuessBodySteps n instanceBits first second last reply message₀ message₁ state selected product ≤
-      5*n + 14*instanceBits.length + 18*first.length + 24*second.length + 10*last.length +
-        5*reply.length + 18*(message₀.length + message₁.length) + 15*state.length +
-        5*selected.length + 8*product.length + 127 :=
+example (n : Nat) (instanceBits first second last reply message₀ message₁ state
+    selected product : List Bool) :
+    prepareGuessBodySteps n instanceBits first second last reply message₀ message₁
+      state selected product ≤
+      5 * n + 14 * instanceBits.length + 18 * first.length + 24 * second.length + 10 * last.length +
+        5 * reply.length + 18 * (message₀.length + message₁.length) + 15 * state.length +
+        5 * selected.length + 8 * product.length + 127 :=
   prepareGuessBody_steps_le _ _ _ _ _ _ _ _ _ _ _
 
 example : prepareGuessBody.length = 174 := prepareGuessBody_length

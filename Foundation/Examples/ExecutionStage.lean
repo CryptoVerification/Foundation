@@ -1,5 +1,16 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.PrivacySourceObservation
-import Foundation.Examples.EncryptThenMACRepeatedCallback
+module
+
+public import Foundation.Examples.EncryptThenMACRepeatedCallback
+public import Foundation.Symmetric.EncryptThenMAC.Privacy.SourceObservation
+
+meta import Foundation.Examples.EncryptThenMACRepeatedCallback
+meta import Foundation.Symmetric.EncryptThenMAC.Privacy.SourceObservation
+
+/-!
+# Stages of a machine execution
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability.TimedExecution.StageExamples
 
@@ -17,7 +28,8 @@ noncomputable def stage : (source : Bool) → Stage targetStep embed source
   | false =>
     { budget := 2
       outcome := PMF.pure (true, 2)
-      bounded := by intro result h; simp only [PMF.mem_support_pure_iff] at h; subst result; exact Nat.le_refl _
+      bounded := by
+        intro result h; simp only [PMF.mem_support_pure_iff] at h; subst result; exact Nat.le_refl _
       law := by
         intro horizon hh
         cases horizon with
@@ -27,7 +39,8 @@ noncomputable def stage : (source : Bool) → Stage targetStep embed source
             | zero => omega
             | succ horizon => simp [eval, targetStep, embed, PMF.pure_bind] }
 
-theorem cap (source : Bool) : (stage source).budget ≤ 2 := by cases source <;> simp [stage, Stage.identity]
+theorem cap (source : Bool) : (stage source).budget ≤
+    2 := by cases source <;> simp [stage, Stage.identity]
 theorem distribution (source : Bool) : (stage source).outcome.map Prod.fst = sourceStep source := by
   cases source <;> simp [stage, Stage.identity, sourceStep, PMF.pure_map]
 
@@ -52,10 +65,12 @@ namespace Foundation.Symmetric.EncryptThenMAC.SourceExecutionExamples
 open Machine PrivacyMachine Foundation.Probability
 
 def haltCode : Source.Code := [.native .halt]
-noncomputable def oracle (state : Nat) (_ : List Bool) : PMF (Nat × List Bool) := PMF.pure (state + 1, [])
+noncomputable def oracle (state : Nat) (_ : List Bool) : PMF (Nat × List Bool) :=
+  PMF.pure (state + 1, [])
 
 theorem halt_source {width : Nat} (key : TableMAC.Key width) (input : List Bool) :
-    ∀ final ∈ (TimedExecution.eval (logicalStep haltCode oracle key) 1 (logicalInitial 17 input)).support,
+    ∀ final ∈ (TimedExecution.eval (logicalStep haltCode oracle key) 1
+      (logicalInitial 17 input)).support,
       CryptoOracle.Interactive.Reification.terminal final.control = true := by
   intro final hFinal
   simp [TimedExecution.eval, logicalStep, logicalInitial, haltCode,
@@ -65,7 +80,8 @@ theorem halt_source {width : Nat} (key : TableMAC.Key width) (input : List Bool)
   rfl
 
 example (input : List Bool) :
-    HaltsWithin haltCode oracle (initial 17 [true, true, true, true] input) (executionBudget 2 1) := by
+    HaltsWithin haltCode oracle (initial 17 [true, true, true, true] input)
+      (executionBudget 2 1) := by
   exact initialized_source_haltsWithin haltCode oracle (fun _ => 2) 0 1 17 input
     (fun key _ => halt_source key input)
 
@@ -74,7 +90,8 @@ def sourceOracle (key : TableMAC.Key 2)
     (Nat × List (List Bool × List Bool)) × List Bool :=
   let answer := RepeatedCallbackExamples.oracle state.1 request
   ((answer.1, (request, answer.2) :: state.2),
-    AuthenticateResponse.encode ((decodeCiphertext answer.2).map (fun bit => (bit, TableMAC.sign key bit))))
+    AuthenticateResponse.encode ((decodeCiphertext answer.2).map (fun bit =>
+        (bit, TableMAC.sign key bit))))
 
 -- Compare the existing source-machine evaluator with the real whole
 -- reduction, including both transcript views and the external state.
@@ -84,11 +101,13 @@ def sourceOracle (key : TableMAC.Key 2)
     ⟨(0, []), .running (Configuration.initial []), []⟩
   let (source, sourceUsed) := CryptoOracle.Interactive.Reification.simulate
     RepeatedCallbackExamples.code (sourceOracle key) coin 1000 start
-  let (target, targetUsed) := simulate RepeatedCallbackExamples.code RepeatedCallbackExamples.oracle coin 2000
+  let (target, targetUsed) := simulate RepeatedCallbackExamples.code
+    RepeatedCallbackExamples.oracle coin 2000
     (initial 0 [true, true, true, true] [])
   match sourceView target with
   | some observed => sourceUsed == 66 && targetUsed == 359 &&
-      (observed.state, observed.control, observed.reverseTrace) == (source.state, source.control, source.reverseTrace) &&
+      (observed.state, observed.control, observed.reverseTrace) == (source.state, source.control,
+        source.reverseTrace) &&
       CryptoOracle.Interactive.Reification.terminal source.control
   | none => false
 

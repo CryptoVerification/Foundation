@@ -1,4 +1,12 @@
-import Foundation.Constructions.ElGamal.Concrete
+module
+
+public import Foundation.ElGamal.Concrete
+
+/-!
+# Concrete ElGamal encryption
+-/
+
+@[expose] public section
 
 namespace ElGamal.ConcreteExamples
 

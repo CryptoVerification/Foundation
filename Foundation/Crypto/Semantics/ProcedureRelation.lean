@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.ProcedureInvariant
+module
 
-/-! Input-dependent postconditions for probabilistic execution contracts.
+public import Foundation.Crypto.Semantics.ProcedureInvariant
+
+/-!
+# Relating procedure results to their inputs
+
+Input-dependent postconditions for probabilistic execution contracts.
 The certified result retains the original input as proof metadata. Erasure
-preserves the joint output/time law; no input is copied into machine memory. -/
+preserves the joint output/time law; no input is copied into machine memory.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w
 variable {State : Type u} {Input : Type v} {Output : Type w}
@@ -25,7 +34,7 @@ private theorem remembered_relation : ∀ input result,
 
 noncomputable def certifyRelation : Procedure step Input (RelatedResult relation) :=
   P.remember.certify (fun result => relation result.1 result.2)
-    (remembered_relation P relation hRelation)
+    (by exact remembered_relation P relation hRelation)
 
 theorem certifyRelation_budget (input : Input) :
     (P.certifyRelation relation hRelation).budget input = P.budget input := rfl
@@ -34,7 +43,8 @@ theorem certifyRelation_entry (input : Input) :
     (P.certifyRelation relation hRelation).entry input = P.entry input := rfl
 
 theorem certifyRelation_exit (input : Input) (result : RelatedResult relation) :
-    (P.certifyRelation relation hRelation).exit input result = P.exit result.val.1 result.val.2 := rfl
+    (P.certifyRelation relation hRelation).exit input result =
+      P.exit result.val.1 result.val.2 := rfl
 
 /-- Input tags are proof metadata, and erasing them preserves time correlations. -/
 theorem certifyRelation_costed (input : Input) :

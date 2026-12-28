@@ -1,8 +1,17 @@
-import Mathlib.Data.Option.Basic
+module
 
-/-! Faithful semantic representations with explicit malformed-input failure.
+public import Mathlib.Data.Option.Basic
+
+/-!
+# Faithful encodings with explicit sizes
+
+Faithful semantic representations with explicit malformed-input failure.
 Encoding and decoding are observations; execution costs require a separate
-implementation certificate. -/
+implementation certificate.
+-/
+
+@[expose] public section
+
 namespace Foundation
 universe u v w x
 
@@ -39,7 +48,8 @@ def option (codec : Encoding A B) : Encoding (Option A) (Option B) where
   roundtrip := by intro value; cases value <;> simp [codec.roundtrip]
 
 /-- A legitimate failure response is distinct from malformed bytes. -/
-@[simp] theorem option_decode_none (codec : Encoding A B) : codec.option.decode none = some none := rfl
+@[simp] theorem option_decode_none (codec : Encoding A B) :
+    codec.option.decode none = some none := rfl
 
 /-- Total observations may choose a default, while the faithful partial
 codec keeps invalid encodings explicit. -/

@@ -1,12 +1,23 @@
-import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
-import Foundation.Examples.FinitePolygraphCoherence
+module
 
-/-! Full-syntax finite coherence examples, including genuinely different
+public import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
+public import Foundation.Examples.FinitePolygraphCoherence
+
+meta import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
+meta import Foundation.Examples.FinitePolygraphCoherence
+
+/-!
+# Examples of finite cartesian coherence
+
+Full-syntax finite coherence examples, including genuinely different
 routes under tensor, copy/delete, a selected shared output, empty outputs,
-and preservation of concrete cryptographic interpretations. -/
+and preservation of concrete cryptographic interpretations.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Examples.CartesianCoherence
 open Cartesian
-set_option backward.isDefEq.respectTransparency false
 
 universe j r
 variable {T : Logic.Presentation.{j, r}}
@@ -73,8 +84,10 @@ def schemaCodes : List Nat := [
   (Generator.normalLoop (Diagram.identity (T := theory) one).toForest).code.val,
   (Generator.contextReconstruct (.seqLeft (.identity one)) shared.toForest ⟨shared, rfl⟩).code.val,
   (Generator.contextReconstruct (.seqRight (.identity one)) shared.toForest ⟨shared, rfl⟩).code.val,
-  (Generator.contextReconstruct (.tensorLeft (.identity one)) shared.toForest ⟨shared, rfl⟩).code.val,
-  (Generator.contextReconstruct (.tensorRight (.identity one)) shared.toForest ⟨shared, rfl⟩).code.val,
+  (Generator.contextReconstruct (.tensorLeft (.identity one)) shared.toForest
+    ⟨shared, rfl⟩).code.val,
+  (Generator.contextReconstruct (.tensorRight (.identity one)) shared.toForest
+    ⟨shared, rfl⟩).code.val,
   (Generator.contextReconstruct (.tupleAt (Δ := one) (fun _ => shared) 0)
     shared.toForest ⟨shared, rfl⟩).code.val]
 
@@ -90,7 +103,8 @@ def schemaCodes : List Nat := [
 #guard_msgs in
 #eval List.ofFn ((Diagram.seq shared (.wiring (Wiring.discard one))).eval numeric (fun _ => 3))
 
-example : Cartesian.Cell4 (tensorFirst shared shared) (tensorSecond shared shared) := tensorExchange _ _
+example : Cartesian.Cell4 (tensorFirst shared shared) (tensorSecond shared shared) :=
+  tensorExchange _ _
 example : Cartesian.Cell4 (copyDeleteFirst shared) (copyDeleteSecond shared) := copyDelete _
 example : Cartesian.Cell4 (outputFirst (Δ := two) (fun _ => shared) 1)
     (outputSecond (Δ := two) (fun _ => shared) 1) := outputComparison _ _

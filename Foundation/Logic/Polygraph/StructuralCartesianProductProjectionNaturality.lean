@@ -1,16 +1,27 @@
-import Foundation.Logic.Polygraph.StructuralCartesianOneHole
+module
 
-/-! Four projection argument diagrams with bookkeeping removed. These use
+public import Foundation.Logic.Polygraph.StructuralCartesianOneHole
+
+/-!
+# Naturality of projection arguments
+
+Four projection argument diagrams with bookkeeping removed. These use
 only the existing single-step argument naturality and groupoid laws, including
-the two erased argument sites. No new product critical generator is needed. -/
-namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductProjectionNaturality
-variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
+the two erased argument sites. No new product critical generator is needed.
+-/
 
-def forkLeft {a b c : Shape Atom} {p p' : Wire a b} (change : Step p p') (q : Wire a c) : Step (fork p q) (fork p' q) :=
+@[expose] public section
+
+namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
+namespace ProductProjectionNaturality
+variable {Atom : Type}
+
+def forkLeft {a b c : Shape Atom} {p p' : Wire a b} (change : Step p p') (q : Wire a c) :
+    Step (fork p q) (fork p' q) :=
   .seqRight (.copy a) (.tensorLeft change q)
 
-def forkRight {a b c : Shape Atom} (p : Wire a b) {q q' : Wire a c} (change : Step q q') : Step (fork p q) (fork p q') :=
+def forkRight {a b c : Shape Atom} (p : Wire a b) {q q' : Wire a c} (change : Step q q') :
+    Step (fork p q) (fork p q') :=
   .seqRight (.copy a) (.tensorRight p change)
 
 def fstLeft {a b c : Shape Atom} {p p' : Wire a b} (change : Step p p') (q : Wire a c) :
@@ -45,4 +56,5 @@ def sndRight {a b c : Shape Atom} (p : Wire a b) {q q' : Wire a c} (change : Ste
     (.seqRight (.copy a) (.tensorRight p .hole)) (snd b c)).changeCell change).symm (.refl _)).trans
       (argumentCell (.betaSndLast p) change)
 
-end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.ProductProjectionNaturality
+end ProductProjectionNaturality
+end Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher

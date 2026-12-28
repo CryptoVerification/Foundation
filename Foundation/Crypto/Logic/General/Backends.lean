@@ -1,11 +1,24 @@
-import Foundation.Crypto.Semantics.Machine.BinaryReduction
-import Foundation.Crypto.Logic.General.Execution
-import Foundation.Crypto.Semantics.Machine.Masking
-import Foundation.Crypto.Semantics.Oracle.WholeRuntime
+module
 
-/-! Concrete adapters preserve the original operational predicates. Different
+public import Foundation.Crypto.Logic.General.Execution
+public import Foundation.Machine.Binary.Reduction
+public import Foundation.Machine.Masking
+public import Foundation.Oracle.WholeRuntime
+
+import all Mathlib.Tactic.DeriveEncodable
+
+/-!
+# Operational backends for cryptographic goals
+
+Concrete adapters preserve the original operational predicates. Different
 backends keep their own time units and resource profiles. The common logic
-never identifies those units or invents a simulation between machines. -/
+never identifies those units or invents a simulation between machines.
+-/
+
+@[expose] public section
+
+open scoped Machine.Encoding
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General.Backends
@@ -14,7 +27,9 @@ open Machine
 
 inductive Kind where
   | native | masking | interactive
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq, Repr
+
+derive_encodable Kind
 
 def Code : Kind → Type
   | .native => Machine.Program
@@ -84,7 +99,8 @@ def original (W : (nativeObject X).Witness F A) : X.Witness F A :=
   ⟨⟨W.code, W.resources, W.executes.1, W.executes.2⟩, W.realizes, W.admissible⟩
 
 @[simp] theorem original_witness (W : X.Witness F A) : original (witness W) = W := by cases W; rfl
-@[simp] theorem witness_original (W : (nativeObject X).Witness F A) : witness (original W) = W := by cases W; rfl
+@[simp] theorem witness_original (W : (nativeObject X).Witness F A) :
+    witness (original W) = W := by cases W; rfl
 
 def reduction (T : CryptoLogic.CertifiedReduction X Y) :
     General.CertifiedReduction (nativeObject X) (nativeObject Y) where

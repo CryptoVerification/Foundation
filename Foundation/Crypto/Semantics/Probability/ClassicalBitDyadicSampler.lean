@@ -1,8 +1,17 @@
-import Foundation.Probability.Events
-import Mathlib.Algebra.BigOperators.Fin
+module
 
-/-! A computable finite-interval decoder for integer-weight distributions.
-The probability law is semantic: no machine runtime claim is made here. -/
+public import Foundation.Probability.Events
+public import Mathlib.Algebra.BigOperators.Fin
+
+/-!
+# Finite-interval sampling of dyadic laws
+
+A computable finite-interval decoder for integer-weight distributions.
+The probability law is semantic: no machine runtime claim is made here.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators ENNReal
 

@@ -1,16 +1,25 @@
-import Foundation.Logic.Polygraph.StateCube
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+module
 
-/-! A precise comparison with literal enumeration of all transformation orders.
+public import Foundation.Logic.Polygraph.StateCube
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+/-!
+# Schedule certificates and explicit order enumeration
+
+A precise comparison with literal enumeration of all transformation orders.
 The size is a number of certificate slots / listed path nodes, not bytes of a
 Lean proof term and not a lower bound on arbitrary proof systems. Local slots
 are state-parametric statements; their proof payloads are not charged here.
-The generic reconstruction theorem is shared by every instance. -/
+The generic reconstruction theorem is shared by every instance.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.ScheduleCertificate
 
 universe u

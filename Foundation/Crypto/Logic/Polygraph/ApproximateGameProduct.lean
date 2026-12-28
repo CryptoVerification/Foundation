@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
-import Foundation.Crypto.Semantics.Probability.FiniteKernelFrames
+module
 
-/-! Independent product contexts and parallel composition for approximate
+public import Foundation.Crypto.Logic.Polygraph.ApproximateDiagramEdits
+public import Foundation.Crypto.Semantics.Probability.FiniteKernelFrames
+
+/-!
+# Independent products of approximate game paths
+
+Independent product contexts and parallel composition for approximate
 four-cells and annotated diagram edits. Each source is sampled once.
-This product does not interpret copying a sampled state as resampling it. -/
+This product does not interpret copying a sampled state as resampling it.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment
 open Foundation.Probability
 open GameCoherence
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 local instance productFintype (a b : Observed) [Fintype a.Outcome] [Fintype b.Outcome] :

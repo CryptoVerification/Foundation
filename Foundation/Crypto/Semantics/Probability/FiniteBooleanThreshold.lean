@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
-import Mathlib.Data.Fintype.Card
+module
 
-/-! A single finite uniform draw couples two integer-count Boolean laws.
+public import Foundation.Crypto.Semantics.Probability.FiniteObserverVariation
+public import Mathlib.Data.Fintype.Card
+
+/-!
+# Coupling Boolean thresholds with one uniform draw
+
+A single finite uniform draw couples two integer-count Boolean laws.
 The mismatch event is the interval between their thresholds. These semantic
-coupling certificates do not prescribe or compile a native sampler. -/
+coupling certificates do not prescribe or compile a native sampler.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.FiniteBooleanThreshold
 open scoped BigOperators ENNReal
 
@@ -73,7 +82,8 @@ theorem interval_probability (a b : ℕ) (hab : a ≤ b) (hb : b ≤ 256) :
   simp only [Fintype.card_fin]
   have hc : Fintype.card ↑{draw : Fin 256 | a ≤ draw.val ∧ draw.val < b} = b - a := by
     calc
-      _ = Fintype.card {draw : Fin 256 // a ≤ draw.val ∧ draw.val < b} := Fintype.card_congr (Equiv.refl _)
+      _ = Fintype.card {draw : Fin 256 // a ≤ draw.val ∧ draw.val < b} :=
+        Fintype.card_congr (Equiv.refl _)
       _ = b - a := interval_card a b hab hb
   rw [hc]
   norm_num

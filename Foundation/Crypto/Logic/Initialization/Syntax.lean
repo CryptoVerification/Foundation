@@ -1,7 +1,16 @@
-import Foundation.Logic.Category
+module
 
-/-! A pure initialization rule. Syntax contains neither machines nor
-probability distributions; its interpretation supplies executable contracts. -/
+public import Foundation.Logic.Category
+
+/-!
+# The syntax of initialization
+
+A pure initialization rule. Syntax contains neither machines nor
+probability distributions; its interpretation supplies executable contracts.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Initialization
 open Foundation.Logic
 

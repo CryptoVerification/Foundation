@@ -38,20 +38,19 @@ Diagram.Model ──→ Diagram
 - [`CodeSystem`](../Foundation/Crypto/Code.lean) はコードの型と基本コンパイラを与え、[`Language`](../Foundation/Crypto/Language.lean) は規則とコンパイラを対応させます。`Proof` と `Diagram` からのコード生成は、この情報だけで決まります。
 - [`Signature`](../Foundation/Crypto/Signature.lean) は各目標に安全性の意味を与えます。各規則には証明付きの帰着を登録し、そのコンパイラが `Language` の指定と一致することを示します。`Model` は公開パラメータを実際のインスタンス族に写し、規則に沿った引き戻しと可換になることを保証します。
 - [`Foundation.Notions`](../Foundation/Notions.lean) と [`Foundation.Assumptions`](../Foundation/Assumptions.lean) には、安全性の定義と仮定があります。[`Foundation.Resources`](../Foundation/Resources.lean) では、特定の機械を選ぶ前に実行時間や手続きの合成を扱えます。
-- [`Foundation.Backends`](../Foundation/Backends.lean) が帰着規則と実行モデルを結びます。[`Foundation.Machine`](../Foundation/Machine.lean) と [`Foundation.Oracle`](../Foundation/Oracle.lean) は具体的な実行を扱います。方式固有の接続は [`Constructions`](../Foundation/Constructions) に置きます。たとえば [PRG の実行との接続](../Foundation/Constructions/Symmetric/PRGBackend.lean) は [共通の実行モデル](../Foundation/Crypto/Logic/General/Backends.lean) を利用します。
+- [`Foundation.Backends`](../Foundation/Backends.lean) が帰着規則と実行モデルを結びます。[`Foundation.Machine`](../Foundation/Machine.lean) と [`Foundation.Oracle`](../Foundation/Oracle.lean) は具体的な実行を扱います。方式の証明は [`Foundation.Hash`](../Foundation/Hash)、[`Foundation.Symmetric`](../Foundation/Symmetric)、[`Foundation.ElGamal`](../Foundation/ElGamal) に置きます。たとえば [PRG の実行との接続](../Foundation/Symmetric/PRG/Backend.lean) は [共通の実行モデル](../Foundation/Crypto/Logic/General/Backends.lean) を利用します。
 
-## 既存の証明を移す
+### 必要な定義だけを読む
 
-旧名の別名は残していません。`P` は文脈 `Γ` から推論されます。仮定番号は 0 から始まります。
+[PRG 暗号の定義](../Foundation/Symmetric/PRG/Encryption.lean) は `import Foundation.Symmetric.PRG.Encryption` で読めます。[方式全体](../Foundation/Symmetric/PRG.lean) を使う場合は `import Foundation.Symmetric.PRG` と書きます。実行モデルにも `Foundation.Machine.Binary`、`Foundation.Machine.Native`、`Foundation.Oracle.OneUse` などの入口があります。
 
-| 以前の表記 | 現在の表記 |
-|---|---|
-| `CryptoLogic.Presented.Derivation P Γ X F` | `Crypto.Proof Γ X F` |
-| `CryptoLogic.Presented.Proof Γ X F` | `Crypto.Arrow Γ X F` |
-| `CryptoLogic.Polygraph.Derivation P Γ X F` | `Crypto.Diagram Γ X F` |
-| `CryptoLogic.Presented.Parameters` | `Crypto.Params` |
-| `CryptoLogic.Presented.Interpretation` | `Crypto.Model` |
-| `CryptoLogic.General.ReductionExpr` | `Crypto.Route` |
+依存先を決めるときは、定理の仮定に必要な層を確認します。たとえば確率差の三角不等式 `probabilityGap.triangle` は [離散確率](../Foundation/Probability/Discrete.lean) にあります。この定理だけを使うファイルは機械の実行モデルを読み込む必要がありません。
+
+次のコマンドで、指定したモジュールとそこから読み込むプロジェクト内の全ファイルを `local_sources` に出力できます。
+
+```sh
+python3 scripts/check_public_imports.py --sources-for Foundation.Symmetric.PRG.Encryption
+```
 
 ## 証明を追加する
 
@@ -61,14 +60,26 @@ Diagram.Model ──→ Diagram
 
 ## モジュールを追加する
 
-再利用する定理はその概念を定義する層に置き、用途別の入口から import します。たとえば共通鍵方式の定理は [`Foundation.Symmetric`](../Foundation/Symmetric.lean) から [`Foundation.All`](../Foundation/All.lean) に届くようにします。使用例や失敗例は [`Foundation.Examples`](../Foundation/Examples.lean) から到達できるようにします。ライブラリは使用例に依存しません。
+再利用する定理はその概念を定義する層に置き、用途別の入口から `public import` します。たとえば共通鍵方式の定理は [`Foundation.Symmetric`](../Foundation/Symmetric.lean) から [`Foundation.All`](../Foundation/All.lean) に届くようにします。使用例や失敗例は [`Foundation.Examples`](../Foundation/Examples.lean) から到達できるようにします。ライブラリは使用例に依存しません。
+
+依存関係の検査では、`Foundation.Crypto.Semantics` から機械やオラクルへの依存、機械からオラクルへの依存、ハッシュから共通鍵方式への依存を禁止しています。たとえばハッシュ関数を使う MAC の接続定理は共通鍵方式の側に置きます。
+
+### Lean の書き方
+
+- ファイルの先頭に `module` と書きます。[Lake](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/) の `requiresModuleSystem` を有効にしているため、`module` のないファイルからこのライブラリを読み込むと警告が出ます。利用者にも必要な依存先には `public import`、このファイルの証明にだけ使う依存先には `import` を使います。同じ種類の import は名前順に並べます。[Lean のモジュールと公開範囲](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) に詳しい説明があります。
+- 公開する定義の本体を利用側の計算や `rfl` でも使うときは `@[expose] public section` を使います。ファイル内だけで使う補題は `private theorem` にします。[標準入口](../Foundation.lean) と [証明の定義](../Foundation/Crypto/Proof.lean) が例です。
+- [mathlib の命名規則](https://mathlib.org/contribute/naming.html) に合わせ、型は `CodeSystem`、値や関数は `runWitnesses`、定理は `run_contract` のように書きます。仮定の番号は 0 から始め、文脈 `Γ` から推論できる引数は省略します。
+- [mathlib の文書規約](https://mathlib.org/contribute/doc.html) を参考に、import の後に `/-!` で始まる見出しと概要を置きます。公開定義の直前に `/-- … -/` で意味や使い方を書くと、エディタで名前にカーソルを合わせたときに読めます。本文は [スタイルガイド](https://mathlib.org/contribute/style.html) に沿って原則 1 行 100 文字までに収めます。
+
+機械の命令のように、引数を持たない帰納型に `Encodable` を付ける場合は [`Machine.Basic`](../Foundation/Machine/Basic.lean) の例を参照してください。[mathlib 4.33 の導出処理](https://github.com/leanprover-community/mathlib4/blob/v4.33.0/Mathlib/Tactic/DeriveEncodable.lean) は非公開の木を経由します。型を定義するファイルで `import all Mathlib.Tactic.DeriveEncodable` と `open scoped Machine.Encoding` を指定し、型の定義後に `derive_encodable 型名` と書きます。補助定義はファイル内に留め、公開するインスタンスは `opaque` にしています。利用側では通常の import で符号化と復号を実行でき、往復の証明には `Encodable.encodek` を使えます。[命令を復号するテスト](../Foundation/Examples/BitMachine.lean) もあります。
 
 [依存関係の検査](../scripts/check_public_imports.py) は Lean のパーサで各 import を読みます。実装を追加したら、次の順で確認できます。
 
 ```sh
 python3 scripts/check_public_imports.py
 lake build Foundation.Examples.Start
-lake build Foundation.All Foundation.Examples
+lake --wfail test
+lake --wfail lint Foundation.All Foundation.Examples
 ```
 
 標準入口を使う例、README のコード、公理依存をまとめて確認する方法は [検証ガイド](verification.md) にあります。

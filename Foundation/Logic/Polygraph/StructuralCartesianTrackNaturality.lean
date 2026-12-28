@@ -1,17 +1,30 @@
-import Foundation.Logic.Polygraph.StructuralCartesianLocalHigher
-import Foundation.Logic.Polygraph.FourPathNaturality
+module
 
-/-! Extend the existing sixteen argument squares to actual proof tracks.
+public import Foundation.Logic.Polygraph.FourPathNaturality
+public import Foundation.Logic.Polygraph.StructuralCartesianLocalHigher
+
+/-!
+# Extending argument naturality to tracks
+
+Extend the existing sixteen argument squares to actual proof tracks.
 Template substitution changes every occurrence of the same argument, including
-zero/two occurrences, without adding a whole-track generator. -/
+zero/two occurrences, without adding a whole-track generator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 def Template.track {u v a b : Shape Atom} (template : Template u v a b)
     {p q : Wire u v} (path : ProofTrack p q) :
     ProofTrack (template.apply p) (template.apply q) :=
   FourPathNaturality.replace template.apply (fun change => template.change change) path
+
+theorem Template.hole_track {a b : Shape Atom} {p q : Wire a b} (path : ProofTrack p q) :
+    (Template.hole : Template a b a b).track path = path := by
+  induction path <;> simp_all only [Template.track, FourPathNaturality.replace,
+    Template.change, Template.apply]
 
 theorem Template.track_count {u v a b : Shape Atom} (template : Template u v a b)
     {p q : Wire u v} (path : ProofTrack p q) :
@@ -49,9 +62,10 @@ theorem argumentTrack_generatorCount {u v a b : Shape Atom} (variation : Variati
   | refl => rfl
   | step change => rfl
   | comp one two ih₁ ih₂ =>
-      simp only [FourPathNaturality.natural, Homotopy.generatorCount, ih₁, ih₂,
+      simp only [FourPathNaturality.natural, Homotopy.generatorCount,
         stepCount, Nat.zero_add, Nat.add_zero]
-      omega
+      erw [ih₁, ih₂]
+      exact Nat.add_comm _ _
   | inv child ih =>
       exact (Homotopy.invertSquare_generatorCount _ _ _ _ _).trans ih
 

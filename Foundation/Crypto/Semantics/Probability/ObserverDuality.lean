@@ -1,9 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.Observation
+module
 
-/-! Dual characterization of total variation on discrete laws. The
+public import Foundation.Crypto.Semantics.Probability.Observation
+
+/-!
+# The observer characterization of total variation
+
+Dual characterization of total variation on discrete laws. The
 positive part of the mass difference determines a maximizing event.
 Absolute summability follows from total mass, with no finiteness assumption
-on the carrier. This is a statement about unrestricted semantic tests. -/
+on the carrier. This is a statement about unrestricted semantic tests.
+-/
+
+@[expose] public section
 
 namespace Foundation.Probability
 open scoped ENNReal

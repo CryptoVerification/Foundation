@@ -1,12 +1,21 @@
-import Foundation.Crypto.Semantics.Machine.NativeSingleChallengeResources
-import Foundation.Crypto.Semantics.Machine.NativeSerializedObservation
-import Foundation.Crypto.Logic.General.CountedContractObservedBackend
-import Foundation.Crypto.Logic.General.Backends
+module
 
-/-! A reusable operational backend for a raw challenge port followed by
+public import Foundation.Crypto.Logic.General.Backends
+public import Foundation.Crypto.Logic.General.CountedContractObservedBackend
+public import Foundation.Machine.Native.SerializedObservation
+public import Foundation.Machine.Native.SingleChallengeResources
+
+/-!
+# Native execution with a single challenge
+
+A reusable operational backend for a raw challenge port followed by
 fixed native code. Contexts contain the public input and external reply law.
 Goal-specific registrations must constrain these to their intended experiment.
-The finite native code is interpreted with the explicit port controller. -/
+The finite native code is interpreted with the explicit port controller.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.General.NativeSingleChallengeBackend
 open Machine Foundation.Probability TimedExecution ContractObservedBackend
 

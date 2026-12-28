@@ -1,17 +1,26 @@
-import Foundation.Crypto.Logic.General.ObservedExecution
-import Foundation.Crypto.Semantics.ProcedureCompletion
+module
 
-/-! Machine-independent registration from genuine completed execution
+public import Foundation.Crypto.Logic.General.ObservedExecution
+public import Foundation.Crypto.Semantics.ProcedureCompletion
+
+/-!
+# Observations of completed execution contracts
+
+Machine-independent registration from genuine completed execution
 contracts. The runtime fixes the concrete step relation, initial state,
 terminal predicate and observation for the exact finite code. Profiles supply
-instance-dependent contexts and real horizons; no cost is invented here. -/
+instance-dependent contexts and real horizons; no cost is invented here.
+-/
+
+@[expose] public section
+
 open Crypto (CodeSystem)
 
 namespace CryptoLogic.General.ContractObservedBackend
 open Foundation.Probability TimedExecution
 universe u v w
-set_option backward.isDefEq.respectTransparency false
 
+-- Contexts and run states may live in different universes.
 set_option linter.checkUnivs false in
 structure Runtime (K : CodeSystem) (m : K.Machine) where
   Context : Type v
@@ -23,14 +32,15 @@ structure Runtime (K : CodeSystem) (m : K.Machine) where
     step code context state = PMF.pure state
   observe : K.Code m → Context → State → Bool
 
-structure Profile {K : CodeSystem} {m : K.Machine} (P : CryptoGoal.{u}) (R : Runtime.{v,w} K m) where
+structure Profile {K : CodeSystem} {m : K.Machine} (P : CryptoGoal.{u})
+    (R : Runtime.{v, w} K m) where
   context : ∀ n, P.Instance n → Bool → R.Context
   horizon : Nat → Nat
   logicalGame : K.Code m → ∀ n, P.Instance n → Bool → PMF Bool
 
 namespace Profile
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (R : Runtime.{v,w} K m) (r : Profile P R)
+    (R : Runtime.{v, w} K m) (r : Profile P R)
 
 def ExecutesWithin (F : InstanceFamily P) (code : K.Code m) : Prop :=
   PolynomiallyBounded r.horizon ∧ ∀ n side,
@@ -40,7 +50,8 @@ def ExecutesWithin (F : InstanceFamily P) (code : K.Code m) : Prop :=
       (C.execution.semantics ()).map (R.observe code (r.context n (F n) side)) =
         r.logicalGame code n (F n) side
 
-noncomputable def nativeGame (F : InstanceFamily P) (code : K.Code m) (n : Nat) (side : Bool) : PMF Bool :=
+noncomputable def nativeGame (F : InstanceFamily P) (code : K.Code m) (n : Nat)
+    (side : Bool) : PMF Bool :=
   (TimedExecution.eval (R.step code (r.context n (F n) side)) (r.horizon n)
     (R.initial code (r.context n (F n) side))).map (R.observe code (r.context n (F n) side))
 
@@ -63,7 +74,7 @@ def WithinPeak (measure : K.Code m → R.Context → R.State → Nat) (cap : Nat
 end Profile
 
 variable {K : CodeSystem} {m : K.Machine} {P : CryptoGoal.{u}}
-    (R : Runtime.{v,w} K m)
+    (R : Runtime.{v, w} K m)
     (modelGame : ∀ F : InstanceFamily P, AdversaryFamily P F → Nat → Bool → PMF Bool)
     (hAdvantage : ∀ F A n, advantageProfile P F A n =
       probabilityGap (eventProb (modelGame F A n false) (· = true))
@@ -104,7 +115,8 @@ The backend must identify the measure and prove it bounds real states. -/
 noncomputable def peakRegistration (measure : K.Code m → R.Context → R.State → Nat) :
     ObservedExecution K m P where
   Resources := Profile P R × (Nat → Nat)
-  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧ r.1.WithinPeak R measure r.2 F code
+  ExecutesWithin := fun F code r => r.1.ExecutesWithin R F code ∧
+    r.1.WithinPeak R measure r.2 F code
   game := fun F code r => r.1.nativeGame R F code
   modelGame := modelGame
   advantage_eq := hAdvantage

@@ -1,18 +1,29 @@
-import Foundation.Logic.Polygraph.StructuralCartesianCategoryCritical
+module
 
-/-! Single-hole typed wire contexts remove only groupoid-unit bookkeeping
+public import Foundation.Logic.Polygraph.StructuralCartesianCategoryCritical
+
+/-!
+# Single-hole contexts for typed wires
+
+Single-hole typed wire contexts remove only groupoid-unit bookkeeping
 from template substitution. They introduce no additional higher generators.
-The resulting argument squares use the existing one-step naturality roots. -/
+The resulting argument squares use the existing one-step naturality roots.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.Higher.CategoryCritical
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 
 inductive Context (input output : Shape Atom) : Shape Atom → Shape Atom → Type where
   | hole : Context input output input output
   | seqLeft {a b c} (child : Context input output a b) (fixed : Wire b c) : Context input output a c
-  | seqRight {a b c} (fixed : Wire a b) (child : Context input output b c) : Context input output a c
-  | tensorLeft {a b c d} (child : Context input output a b) (fixed : Wire c d) : Context input output (.pair a c) (.pair b d)
-  | tensorRight {a b c d} (fixed : Wire a b) (child : Context input output c d) : Context input output (.pair a c) (.pair b d)
+  | seqRight {a b c} (fixed : Wire a b) (child : Context input output b c) :
+    Context input output a c
+  | tensorLeft {a b c d} (child : Context input output a b) (fixed : Wire c d) :
+    Context input output (.pair a c) (.pair b d)
+  | tensorRight {a b c d} (fixed : Wire a b) (child : Context input output c d) :
+    Context input output (.pair a c) (.pair b d)
 
 def Context.template {u v : Shape Atom} : {a b : Shape Atom} → Context u v a b → Template u v a b
   | _, _, .hole => .hole
@@ -32,7 +43,8 @@ def Context.step {u v : Shape Atom} {p q : Wire u v} (change : Step p q) :
   | _, _, .tensorLeft child fixed => .tensorLeft (child.step change) fixed
   | _, _, .tensorRight fixed child => .tensorRight fixed (child.step change)
 
-theorem Context.holes {u v a b : Shape Atom} (context : Context u v a b) : context.template.holes = 1 := by
+theorem Context.holes {u v a b : Shape Atom} (context : Context u v a b) :
+    context.template.holes = 1 := by
   induction context <;> simp_all only [Context.template, Template.holes, Nat.add_zero, Nat.zero_add]
 
 def Context.changeCell {u v : Shape Atom} {p q : Wire u v} (change : Step p q) :
@@ -40,16 +52,21 @@ def Context.changeCell {u v : Shape Atom} {p q : Wire u v} (change : Step p q) :
       Cartesian.Higher.Homotopy (context.template.change change) (.step (context.step change))
   | _, _, .hole => .refl _
   | _, _, .seqLeft child fixed =>
-      (Four.comp ((child.changeCell change).whisker (.seqLeft fixed)) (.refl _)).trans (Four.rightUnit _)
+      (Four.comp ((child.changeCell change).whisker (.seqLeft fixed)) (.refl _)).trans
+        (Four.rightUnit _)
   | _, _, .seqRight fixed child =>
-      (Four.comp (.refl _) ((child.changeCell change).whisker (.seqRight fixed))).trans (Four.leftUnit _)
+      (Four.comp (.refl _) ((child.changeCell change).whisker (.seqRight fixed))).trans
+        (Four.leftUnit _)
   | _, _, .tensorLeft child fixed =>
-      (Four.comp ((child.changeCell change).whisker (.tensorLeft fixed)) (.refl _)).trans (Four.rightUnit _)
+      (Four.comp ((child.changeCell change).whisker (.tensorLeft fixed)) (.refl _)).trans
+        (Four.rightUnit _)
   | _, _, .tensorRight fixed child =>
-      (Four.comp (.refl _) ((child.changeCell change).whisker (.tensorRight fixed))).trans (Four.leftUnit _)
+      (Four.comp (.refl _) ((child.changeCell change).whisker (.tensorRight fixed))).trans
+        (Four.leftUnit _)
 
 def oldLift {a b : Shape Atom} {p q : Wire a b} {first second : ProofTrack p q}
-    (cell : Cartesian.Higher.Homotopy first second) : Cell first second := embed (UnitCritical.embed cell)
+    (cell : Cartesian.Higher.Homotopy first second) : Cell first second :=
+      embed (UnitCritical.embed cell)
 
 def argumentFrom {a b : Shape Atom} {p q r s : Wire a b}
     (leftStep : Step p q) (rightStep : Step r s) (beforeRoot : Step p r) (afterRoot : Step q s)
@@ -66,8 +83,10 @@ def Context.argument {u v a b : Shape Atom} {p q : Wire u v} (change : Step p q)
     (left right : Context u v a b) (beforeRoot : Step (left.apply p) (right.apply p))
     (afterRoot : Step (left.apply q) (right.apply q))
     (diagram : Cartesian.Higher.Homotopy
-      (.comp (left.template.change change) (.step afterRoot)) (.comp (.step beforeRoot) (right.template.change change))) :
-    Cell (.comp (.step beforeRoot) (.step (right.step change))) (.comp (.step (left.step change)) (.step afterRoot)) :=
+      (.comp (left.template.change change) (.step afterRoot)) (.comp (.step beforeRoot)
+          (right.template.change change))) :
+    Cell (.comp (.step beforeRoot) (.step (right.step change)))
+      (.comp (.step (left.step change)) (.step afterRoot)) :=
   argumentFrom (left.step change) (right.step change) beforeRoot afterRoot
     (left.changeCell change) (right.changeCell change) diagram
 

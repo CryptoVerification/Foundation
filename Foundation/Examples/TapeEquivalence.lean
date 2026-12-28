@@ -1,6 +1,14 @@
-import Foundation.Crypto.Semantics.Machine.TapeEquivalence
-import Foundation.Crypto.Semantics.Machine.BitstringCopy
-import Foundation.Examples.BitMachineExecution
+module
+
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Machine.BitstringCopy
+public import Foundation.Machine.TapeEquivalence
+
+/-!
+# Equivalence of tape representations
+-/
+
+@[expose] public section
 
 namespace Machine.Examples
 
@@ -87,8 +95,7 @@ example : (evalReturnWithin
 /-- The observation theorem covers timeouts too, not only successful runs. -/
 example (p : Program) (input : List Bool) (steps : Nat) :
     evalWithin p input steps =
-      (evalConfigWithin p (headRestoredInput input) steps).map
-        (fun c => if c.halted then some c.outputBits else none) :=
+      (evalConfigWithin p (headRestoredInput input) steps).map Machine.Configuration.output? :=
   (headRestoredInput_equivalent input).evalOutput p steps
 
 end Machine.Examples

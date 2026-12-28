@@ -1,4 +1,15 @@
-import Foundation.Crypto.Core.SecurityBound
+module
+
+public import Foundation.Crypto.Core.SecurityBound
+
+/-!
+# Bounded security judgments
+
+Express quantitative bounds as predicates on instance families quantified over admissible
+adversaries and transport them through unary and binary reductions.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

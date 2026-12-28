@@ -1,10 +1,19 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
 
-/-! Typed structural circuits on already sampled values. All constructors
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+
+/-!
+# Structural circuits over typed objects
+
+Typed structural circuits on already sampled values. All constructors
 commute with deterministic changes of atomic representation, even on correlated
 input laws. The local cell language has nine root schemata, but completeness
 or higher coherence of that basis is NOT asserted. There is no reconstruction
-rule or arbitrary semantic-equality generator. -/
+rule or arbitrary semantic-equality generator.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport
 
 inductive Shape (Atom : Type) where
@@ -33,8 +42,10 @@ inductive Wire : Shape Atom → Shape Atom → Type where
   | copy (shape) : Wire shape (.pair shape shape)
   | discard (shape) : Wire shape .unit
   | swap (first second) : Wire (.pair first second) (.pair second first)
-  | assoc (first second third) : Wire (.pair (.pair first second) third) (.pair first (.pair second third))
-  | unassoc (first second third) : Wire (.pair first (.pair second third)) (.pair (.pair first second) third)
+  | assoc (first second third) : Wire (.pair (.pair first second) third)
+    (.pair first (.pair second third))
+  | unassoc (first second third) : Wire (.pair first (.pair second third))
+    (.pair (.pair first second) third)
   | leftUnit (shape) : Wire (.pair .unit shape) shape
   | leftUnitInv (shape) : Wire shape (.pair .unit shape)
   | rightUnit (shape) : Wire (.pair shape .unit) shape
@@ -74,7 +85,8 @@ theorem Wire.naturality {Old New : Atom → Type} (maps : ∀ atom, Old atom →
 
 theorem Wire.transport {Old New : Atom → Type} (maps : ∀ atom, Old atom → New atom)
     {first last : Shape Atom} (wire : Wire first last) (law : PMF (first.Value Old)) :
-    (law.map (wire.eval Old)).map (last.map maps) = (law.map (first.map maps)).map (wire.eval New) := by
+    (law.map (wire.eval Old)).map (last.map maps) =
+      (law.map (first.map maps)).map (wire.eval New) := by
   simp only [PMF.map_comp]
   apply congrArg (fun function => law.map function)
   funext value
@@ -85,8 +97,10 @@ both components of each sampled input; it does not resample independent runs. -/
 theorem Wire.transport_joint {Old New : Atom → Type} {Context : Type}
     (maps : ∀ atom, Old atom → New atom) {first last : Shape Atom} (wire : Wire first last)
     (law : PMF (Context × first.Value Old)) :
-    (law.map (fun value => (value.1, wire.eval Old value.2))).map (fun value => (value.1, last.map maps value.2)) =
-      (law.map (fun value => (value.1, first.map maps value.2))).map (fun value => (value.1, wire.eval New value.2)) := by
+    (law.map (fun value => (value.1, wire.eval Old value.2))).map (fun value =>
+      (value.1, last.map maps value.2)) =
+      (law.map (fun value => (value.1, first.map maps value.2))).map (fun value =>
+        (value.1, wire.eval New value.2)) := by
   simp only [PMF.map_comp, Function.comp_def]
   apply congrArg (fun function => law.map function)
   funext value
@@ -95,7 +109,8 @@ theorem Wire.transport_joint {Old New : Atom → Type} {Context : Type}
 inductive Cell : {first last : Shape Atom} → Wire first last → Wire first last → Type where
   | refl {first last} (wire : Wire first last) : Cell wire wire
   | symm {first last} {one two : Wire first last} : Cell one two → Cell two one
-  | trans {first last} {one two three : Wire first last} : Cell one two → Cell two three → Cell one three
+  | trans {first last} {one two three : Wire first last} : Cell one two →
+    Cell two three → Cell one three
   | seq {first middle last} {one one' : Wire first middle} {two two' : Wire middle last} :
       Cell one one' → Cell two two' → Cell (.seq one two) (.seq one' two')
   | tensor {first last first' last'} {one one' : Wire first last} {two two' : Wire first' last'} :
@@ -104,17 +119,22 @@ inductive Cell : {first last : Shape Atom} → Wire first last → Wire first la
       Cell (.seq (.seq one two) three) (.seq one (.seq two three))
   | seqLeftUnit {a b} (wire : Wire a b) : Cell (.seq (.identity a) wire) wire
   | seqRightUnit {a b} (wire : Wire a b) : Cell (.seq wire (.identity b)) wire
-  | tensorIdentity (first second) : Cell (.tensor (.identity first) (.identity second)) (.identity (.pair first second))
-  | interchange {a b c a' b' c'} (one : Wire a b) (two : Wire b c) (one' : Wire a' b') (two' : Wire b' c') :
+  | tensorIdentity (first second) : Cell (.tensor (.identity first) (.identity second))
+    (.identity (.pair first second))
+  | interchange {a b c a' b' c'} (one : Wire a b) (two : Wire b c) (one' : Wire a' b')
+    (two' : Wire b' c') :
       Cell (.seq (.tensor one one') (.tensor two two')) (.tensor (.seq one two) (.seq one' two'))
   | copyAssoc (shape) :
-      Cell (.seq (.seq (.copy shape) (.tensor (.copy shape) (.identity shape))) (.assoc shape shape shape))
+      Cell (.seq (.seq (.copy shape) (.tensor (.copy shape) (.identity shape)))
+        (.assoc shape shape shape))
         (.seq (.copy shape) (.tensor (.identity shape) (.copy shape)))
   | copySwap (shape) : Cell (.seq (.copy shape) (.swap shape shape)) (.copy shape)
   | copyDiscardLeft (shape) :
-      Cell (.seq (.seq (.copy shape) (.tensor (.discard shape) (.identity shape))) (.leftUnit shape)) (.identity shape)
+      Cell (.seq (.seq (.copy shape) (.tensor (.discard shape) (.identity shape)))
+        (.leftUnit shape)) (.identity shape)
   | copyDiscardRight (shape) :
-      Cell (.seq (.seq (.copy shape) (.tensor (.identity shape) (.discard shape))) (.rightUnit shape)) (.identity shape)
+      Cell (.seq (.seq (.copy shape) (.tensor (.identity shape) (.discard shape)))
+        (.rightUnit shape)) (.identity shape)
 
 theorem Cell.sound {first last : Shape Atom} {one two : Wire first last}
     (cell : Cell one two) (family : Atom → Type) (value : first.Value family) :

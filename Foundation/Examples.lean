@@ -1,176 +1,427 @@
-import Foundation.Examples.AdaptiveRejectionInitialization
-import Foundation.Examples.AssertedBitGeneration
-import Foundation.Examples.BalancedRewindingResources
-import Foundation.Examples.BinaryArithmetic
-import Foundation.Examples.BinaryPower
-import Foundation.Examples.BinaryPowerExternalWidth
-import Foundation.Examples.BinaryPowerIsOne
-import Foundation.Examples.BinaryProduct
-import Foundation.Examples.BinaryProductExternalWidth
-import Foundation.Examples.BinaryProductPadded
-import Foundation.Examples.BinaryProductWorkspace
-import Foundation.Examples.BitMachineSubroutine
-import Foundation.Examples.BitstringCopy
-import Foundation.Examples.BitstringRewind
-import Foundation.Examples.BoundedRejectionSampling
-import Foundation.Examples.Categorical
-import Foundation.Examples.CategoricalFrames
-import Foundation.Examples.CheckedResponse
-import Foundation.Examples.ChooseChallengeCompletion
-import Foundation.Examples.ChooseCheckContinuation
-import Foundation.Examples.ChooseResponseParser
-import Foundation.Examples.ChooseTwoFields
-import Foundation.Examples.CompactProgram
-import Foundation.Examples.ContextualGameHop
-import Foundation.Examples.CopyContracts
-import Foundation.Examples.CountedLoop
-import Foundation.Examples.CountedRejectionStorage
-import Foundation.Examples.CrossingRewindingCost
-import Foundation.Examples.DDH.Concrete
-import Foundation.Examples.DDH.Structured
-import Foundation.Examples.DelimitedProtocol
-import Foundation.Examples.DelimitedTripleWidthCheck
-import Foundation.Examples.DelimitedWidthCheck
-import Foundation.Examples.ElGamal.ConcreteSecurity
-import Foundation.Examples.ElGamal.Correctness
-import Foundation.Examples.ElGamal.Reduction
-import Foundation.Examples.ElGamal.UnrestrictedDDH
-import Foundation.Examples.ElGamalCompactProgram
-import Foundation.Examples.ElGamalMachineNormalization
-import Foundation.Examples.ElGamalMachinePrimitives
-import Foundation.Examples.ElGamalMachineSimulator
-import Foundation.Examples.EncryptThenMACCallback
-import Foundation.Examples.EncryptThenMACConcreteSecurity
-import Foundation.Examples.EncryptThenMACEncodedClasses
-import Foundation.Examples.EncryptThenMACFramedStorage
-import Foundation.Examples.EncryptThenMACInitialization
-import Foundation.Examples.EncryptThenMACIntegrityResponse
-import Foundation.Examples.EncryptThenMACIntegritySource
-import Foundation.Examples.EncryptThenMACOutputLayout
-import Foundation.Examples.EncryptThenMACPrivacyMachine
-import Foundation.Examples.EncryptThenMACPrivateCopy
-import Foundation.Examples.EncryptThenMACPrivateKeyGeneration
-import Foundation.Examples.EncryptThenMACResponse
-import Foundation.Examples.EncryptThenMACResponseHandoff
-import Foundation.Examples.EncryptThenMACTable
-import Foundation.Examples.EncryptThenMACTranslation
-import Foundation.Examples.ExactClockRejection
-import Foundation.Examples.ExecutionStage
-import Foundation.Examples.ExpectedExecution
-import Foundation.Examples.FailureCallback
-import Foundation.Examples.FiniteHybrid
-import Foundation.Examples.FiniteProgram
-import Foundation.Examples.FiniteRandomness
-import Foundation.Examples.FirstAcceptance
-import Foundation.Examples.FlaggedBlockXor
-import Foundation.Examples.FramedInput
-import Foundation.Examples.FramedScalarPreparation
-import Foundation.Examples.FramedScalarSampler
-import Foundation.Examples.FreshMaskAdaptiveRegisteredSecurity
-import Foundation.Examples.GeneralNormalization
-import Foundation.Examples.GeneratedBlockMaskNativeObserver
-import Foundation.Examples.GeneratedEncryptionLayoutCheck
-import Foundation.Examples.GuardedCompilerExecution
-import Foundation.Examples.GuardedExecution
-import Foundation.Examples.GuardedGuess
-import Foundation.Examples.GuardedInput
-import Foundation.Examples.GuardedOutput
-import Foundation.Examples.GuardedResult
-import Foundation.Examples.GuardedRewind
-import Foundation.Examples.GuardedTrace
-import Foundation.Examples.GuardedTransfer
-import Foundation.Examples.GuessBodyPreparation
-import Foundation.Examples.GuessInputPreparation
-import Foundation.Examples.GuessPreparation
-import Foundation.Examples.Hash.NativeIdealWholeExecution
-import Foundation.Examples.HeterogeneousWholeOracleAttack
-import Foundation.Examples.HigherMarginalObstruction
-import Foundation.Examples.InputRejectionExperiment
-import Foundation.Examples.IntegralFillingExtraction
-import Foundation.Examples.InteractiveStructuredCodeEncoding
-import Foundation.Examples.LimitExecution
-import Foundation.Examples.LossRefinement
-import Foundation.Examples.MachineINDCPAReachability
-import Foundation.Examples.MachineResourceReduction
-import Foundation.Examples.MachineSecurity
-import Foundation.Examples.MessageSelection
-import Foundation.Examples.MultiplyGuessCompletion
-import Foundation.Examples.MultiplyPreparation
-import Foundation.Examples.NativeCompositionCertificates
-import Foundation.Examples.NativeCompositionContract
-import Foundation.Examples.NativeEncryption
-import Foundation.Examples.NativeKeygen
-import Foundation.Examples.NativeMaskReduction
-import Foundation.Examples.NativeMaskReductionSpace
-import Foundation.Examples.NativeMaskedLastBit
-import Foundation.Examples.NativeScalarPower
-import Foundation.Examples.NativeSimulatorIdealService
-import Foundation.Examples.NativeStorage
-import Foundation.Examples.NativeVariableTimeLink
-import Foundation.Examples.Negligible
-import Foundation.Examples.NestedRewindingCost
-import Foundation.Examples.NormalizationPreparation
-import Foundation.Examples.NormalizedGuessCompletion
-import Foundation.Examples.OneUseAdaptiveEchoEncoding
-import Foundation.Examples.OneUseAdaptiveEchoResources
-import Foundation.Examples.OneUseExperiment
-import Foundation.Examples.OneUseInitializedRandomRequest
-import Foundation.Examples.OneUseIteration
-import Foundation.Examples.OracleQueryMap
-import Foundation.Examples.OracleReification
-import Foundation.Examples.PKE.INDCPAConcrete
-import Foundation.Examples.PRFCounter
-import Foundation.Examples.PairPreparation
-import Foundation.Examples.PolygraphAudit
-import Foundation.Examples.PolynomialAdvantage
-import Foundation.Examples.PolynomiallyBounded
-import Foundation.Examples.PrimeOrderGroup
-import Foundation.Examples.Probability
-import Foundation.Examples.ProbeRewindingCorrection
-import Foundation.Examples.ProcedureComposition
-import Foundation.Examples.ProgramAssertions
-import Foundation.Examples.ProgramResourceReductionComposition
-import Foundation.Examples.ProofModels
-import Foundation.Examples.ProtocolPreparation
-import Foundation.Examples.QueryTransfer
-import Foundation.Examples.RandomFunctionMACLocalRealization
-import Foundation.Examples.RankedBitExtension
-import Foundation.Examples.RankedSamplerFrame
-import Foundation.Examples.ReductionComposition
-import Foundation.Examples.ReductionResources
-import Foundation.Examples.RegisteredPaths
-import Foundation.Examples.RejectionKeyDistribution
-import Foundation.Examples.RejectionSampling
-import Foundation.Examples.RejectionThenRequest
-import Foundation.Examples.RelocatedInputRejection
-import Foundation.Examples.RepresentationLeakage
-import Foundation.Examples.ResourceMeasure
-import Foundation.Examples.ResourceReductionComposition
-import Foundation.Examples.RetainedResponseCallbackResources
-import Foundation.Examples.ReusableResponseInitializedEncodedBackend
-import Foundation.Examples.RewindingExitLaw
-import Foundation.Examples.SavedCaller
-import Foundation.Examples.SavedFramedScalarSampler
-import Foundation.Examples.ScalarSamplerContinuation
-import Foundation.Examples.ScalarWidth
-import Foundation.Examples.SecretPrefixMACWholeReduction
-import Foundation.Examples.SecureOnWithin
-import Foundation.Examples.SeededGeneratorResources
-import Foundation.Examples.SelectedRejectionReuse
-import Foundation.Examples.SourceCallback
-import Foundation.Examples.SourceStorage
-import Foundation.Examples.SpentSource
-import Foundation.Examples.Start
-import Foundation.Examples.StoredGuessCompletion
-import Foundation.Examples.TaggedGuess
-import Foundation.Examples.TapeEquivalence
-import Foundation.Examples.TerminalSecurity
-import Foundation.Examples.TheoryTranslation
-import Foundation.Examples.ThreeNativeComponents
-import Foundation.Examples.TimeObservation
-import Foundation.Examples.TimedExecution
-import Foundation.Examples.Trace
-import Foundation.Examples.UniformPolynomialAdversary
-import Foundation.Examples.VirtualRegion
+module
 
-/-! Executable examples and regression checks. Checked separately from the library. -/
+public import Foundation.Examples.AdaptiveRejectionInitialization
+public import Foundation.Examples.AdaptiveRejectionLoop
+public import Foundation.Examples.AdversaryFamily
+public import Foundation.Examples.AffineTransportCertificate
+public import Foundation.Examples.AssertedBitGeneration
+public import Foundation.Examples.AsymptoticReduction
+public import Foundation.Examples.BalancedRewindingResources
+public import Foundation.Examples.BinaryArithmetic
+public import Foundation.Examples.BinaryPower
+public import Foundation.Examples.BinaryPowerExternalWidth
+public import Foundation.Examples.BinaryPowerIsOne
+public import Foundation.Examples.BinaryProduct
+public import Foundation.Examples.BinaryProductExternalWidth
+public import Foundation.Examples.BinaryProductPadded
+public import Foundation.Examples.BinaryProductWorkspace
+public import Foundation.Examples.BitMachine
+public import Foundation.Examples.BitMachineExecution
+public import Foundation.Examples.BitMachineSubroutine
+public import Foundation.Examples.BitstringCopy
+public import Foundation.Examples.BitstringRewind
+public import Foundation.Examples.BoundedRejectionSampling
+public import Foundation.Examples.CartesianLocalHigher
+public import Foundation.Examples.CartesianPolygraphCoherence
+public import Foundation.Examples.Categorical
+public import Foundation.Examples.CategoricalFrames
+public import Foundation.Examples.CausalCouplingRepair
+public import Foundation.Examples.CertifiedPipeline
+public import Foundation.Examples.CheckedResponse
+public import Foundation.Examples.ChooseChallengeCompletion
+public import Foundation.Examples.ChooseCheckContinuation
+public import Foundation.Examples.ChooseResponseParser
+public import Foundation.Examples.ChooseTwoFields
+public import Foundation.Examples.CompactProgram
+public import Foundation.Examples.ComputationalOrientationBoundary
+public import Foundation.Examples.ContextualGameHop
+public import Foundation.Examples.CopyContracts
+public import Foundation.Examples.CountedCallerNormal
+public import Foundation.Examples.CountedLoop
+public import Foundation.Examples.CountedRejectionExperiment
+public import Foundation.Examples.CountedRejectionStorage
+public import Foundation.Examples.CountedRejectionThenEncrypt
+public import Foundation.Examples.CounterMasking
+public import Foundation.Examples.CounterWhole
+public import Foundation.Examples.CrossingRewindingCost
+public import Foundation.Examples.CryptoLogic
+public import Foundation.Examples.DDH.Basic
+public import Foundation.Examples.DDH.Concrete
+public import Foundation.Examples.DDH.Structured
+public import Foundation.Examples.DelimitedProtocol
+public import Foundation.Examples.DelimitedTripleWidthCheck
+public import Foundation.Examples.DelimitedWidthCheck
+public import Foundation.Examples.ElGamal.Basic
+public import Foundation.Examples.ElGamal.Concrete
+public import Foundation.Examples.ElGamal.ConcreteReduction
+public import Foundation.Examples.ElGamal.ConcreteSecurity
+public import Foundation.Examples.ElGamal.Correctness
+public import Foundation.Examples.ElGamal.Reduction
+public import Foundation.Examples.ElGamal.Relation
+public import Foundation.Examples.ElGamal.UnrestrictedDDH
+public import Foundation.Examples.ElGamalCompactProgram
+public import Foundation.Examples.ElGamalMachineNormalization
+public import Foundation.Examples.ElGamalMachinePrimitives
+public import Foundation.Examples.ElGamalMachineSimulator
+public import Foundation.Examples.EncryptThenMACCallback
+public import Foundation.Examples.EncryptThenMACConcreteOperational
+public import Foundation.Examples.EncryptThenMACConcreteSecurity
+public import Foundation.Examples.EncryptThenMACEncodedClasses
+public import Foundation.Examples.EncryptThenMACFramedStorage
+public import Foundation.Examples.EncryptThenMACInitialization
+public import Foundation.Examples.EncryptThenMACIntegrityBackend
+public import Foundation.Examples.EncryptThenMACIntegrityCallback
+public import Foundation.Examples.EncryptThenMACIntegrityGame
+public import Foundation.Examples.EncryptThenMACIntegrityMachine
+public import Foundation.Examples.EncryptThenMACIntegrityResponse
+public import Foundation.Examples.EncryptThenMACIntegritySource
+public import Foundation.Examples.EncryptThenMACNativeGame
+public import Foundation.Examples.EncryptThenMACOutputLayout
+public import Foundation.Examples.EncryptThenMACPrivacyBackend
+public import Foundation.Examples.EncryptThenMACPrivacyMachine
+public import Foundation.Examples.EncryptThenMACPrivateCopy
+public import Foundation.Examples.EncryptThenMACPrivateKeyGeneration
+public import Foundation.Examples.EncryptThenMACRepeatedCallback
+public import Foundation.Examples.EncryptThenMACResponse
+public import Foundation.Examples.EncryptThenMACResponseHandoff
+public import Foundation.Examples.EncryptThenMACTable
+public import Foundation.Examples.EncryptThenMACTranslation
+public import Foundation.Examples.ExactClockRejection
+public import Foundation.Examples.ExecutionStage
+public import Foundation.Examples.ExpectedExecution
+public import Foundation.Examples.FailureCallback
+public import Foundation.Examples.FiniteHybrid
+public import Foundation.Examples.FinitePolygraphCoherence
+public import Foundation.Examples.FiniteProgram
+public import Foundation.Examples.FiniteRandomness
+public import Foundation.Examples.FirstAcceptance
+public import Foundation.Examples.FlaggedBlockXor
+public import Foundation.Examples.FramedInput
+public import Foundation.Examples.FramedScalarPreparation
+public import Foundation.Examples.FramedScalarSampler
+public import Foundation.Examples.FreshMaskAdaptiveRegisteredSecurity
+public import Foundation.Examples.GameCoherence
+public import Foundation.Examples.GameCoherenceMAC
+public import Foundation.Examples.GameProofBudgetBoundary
+public import Foundation.Examples.GameProofComputationalLossBoundary
+public import Foundation.Examples.GameProofGeneratedSharedMAC
+public import Foundation.Examples.GameProofHigherRequirements
+public import Foundation.Examples.GameProofMACNativeQuantitative
+public import Foundation.Examples.GameProofMACNormalization
+public import Foundation.Examples.GameProofMACRequirements
+public import Foundation.Examples.GameProofNormalizationBoundary
+public import Foundation.Examples.GameProofOrdinaryMAC
+public import Foundation.Examples.GameProofPRGComputational
+public import Foundation.Examples.GameProofSharedMAC
+public import Foundation.Examples.GeneralExecution
+public import Foundation.Examples.GeneralNormalization
+public import Foundation.Examples.GeneralResources
+public import Foundation.Examples.GeneratedBlockMask
+public import Foundation.Examples.GeneratedBlockMaskNativeObserver
+public import Foundation.Examples.GeneratedEncryptionLayoutCheck
+public import Foundation.Examples.GuardedCompiler
+public import Foundation.Examples.GuardedCompilerExecution
+public import Foundation.Examples.GuardedExecution
+public import Foundation.Examples.GuardedGuess
+public import Foundation.Examples.GuardedInput
+public import Foundation.Examples.GuardedOutput
+public import Foundation.Examples.GuardedResult
+public import Foundation.Examples.GuardedRewind
+public import Foundation.Examples.GuardedTape
+public import Foundation.Examples.GuardedTrace
+public import Foundation.Examples.GuardedTransfer
+public import Foundation.Examples.GuessBodyPreparation
+public import Foundation.Examples.GuessCompletion
+public import Foundation.Examples.GuessInputPreparation
+public import Foundation.Examples.GuessPreparation
+public import Foundation.Examples.Hash.NativeIdealWholeExecution
+public import Foundation.Examples.HeterogeneousWholeOracleAttack
+public import Foundation.Examples.HigherMarginalObstruction
+public import Foundation.Examples.InformationSchedule
+public import Foundation.Examples.InformationScheduleBaseline
+public import Foundation.Examples.InformationScheduleCellCompilation
+public import Foundation.Examples.InformationScheduleLocalRepair
+public import Foundation.Examples.InformationScheduleLocalRepairComparison
+public import Foundation.Examples.InputRejectionExperiment
+public import Foundation.Examples.InputRejectionThenEncrypt
+public import Foundation.Examples.IntegralFillingExtraction
+public import Foundation.Examples.InteractiveStructuredCodeEncoding
+public import Foundation.Examples.LimitExecution
+public import Foundation.Examples.LocalRewindingCompiler
+public import Foundation.Examples.LogicAudit
+public import Foundation.Examples.LossRefinement
+public import Foundation.Examples.MachineAdversary
+public import Foundation.Examples.MachineINDCPAReachability
+public import Foundation.Examples.MachinePPT
+public import Foundation.Examples.MachinePolynomialTime
+public import Foundation.Examples.MachineProgramTransformation
+public import Foundation.Examples.MachineResourceReduction
+public import Foundation.Examples.MachineSecurity
+public import Foundation.Examples.MessageSelection
+public import Foundation.Examples.MixedCircuitCategoryWirePass
+public import Foundation.Examples.MixedCircuitDistributionCriticalWirePass
+public import Foundation.Examples.MixedCircuitErasedWirePath
+public import Foundation.Examples.MixedCircuitExpansionAnnotationProfile
+public import Foundation.Examples.MixedCircuitExpansionCriticalWirePass
+public import Foundation.Examples.MixedCircuitExpansionLoop
+public import Foundation.Examples.MixedCircuitFusionCompletion
+public import Foundation.Examples.MixedCircuitFusionExamples
+public import Foundation.Examples.MixedCircuitFusionHigher
+public import Foundation.Examples.MixedCircuitFusionObstruction
+public import Foundation.Examples.MixedCircuitFusionPathResidual
+public import Foundation.Examples.MixedCircuitFusionProjection
+public import Foundation.Examples.MixedCircuitFusionRepair
+public import Foundation.Examples.MixedCircuitIdentityProjection
+public import Foundation.Examples.MixedCircuitLegacyCategoryCoherence
+public import Foundation.Examples.MixedCircuitLegacyWireBasis
+public import Foundation.Examples.MixedCircuitLegacyWireRepair
+public import Foundation.Examples.MixedCircuitLiftSelection
+public import Foundation.Examples.MixedCircuitMAC
+public import Foundation.Examples.MixedCircuitMACAnalysisCompilation
+public import Foundation.Examples.MixedCircuitMACAnalysisNative
+public import Foundation.Examples.MixedCircuitMACGuardedNormalization
+public import Foundation.Examples.MixedCircuitMACHigher
+public import Foundation.Examples.MixedCircuitMACLinkedExecution
+public import Foundation.Examples.MixedCircuitMACLinkedGame
+public import Foundation.Examples.MixedCircuitMACLinkedPrefix
+public import Foundation.Examples.MixedCircuitMACNativeContinuation
+public import Foundation.Examples.MixedCircuitMACNativeContinuationGame
+public import Foundation.Examples.MixedCircuitMACNativeReduction
+public import Foundation.Examples.MixedCircuitMACNativeRepair
+public import Foundation.Examples.MixedCircuitMACNativeRepairExample
+public import Foundation.Examples.MixedCircuitMACNormalization
+public import Foundation.Examples.MixedCircuitMACRoots
+public import Foundation.Examples.MixedCircuitMACWirePass
+public import Foundation.Examples.MixedCircuitNativeContinuation
+public import Foundation.Examples.MixedCircuitNativeMACGame
+public import Foundation.Examples.MixedCircuitOldWireDefinitions
+public import Foundation.Examples.MixedCircuitOldWireElimination
+public import Foundation.Examples.MixedCircuitPresentedWirePass
+public import Foundation.Examples.MixedCircuitProductCriticalWirePass
+public import Foundation.Examples.MixedCircuitRootWireDefinitions
+public import Foundation.Examples.MixedCircuitRootWireElimination
+public import Foundation.Examples.MixedCircuitSequentialFusionWirePass
+public import Foundation.Examples.MixedCircuitSharedState
+public import Foundation.Examples.MixedCircuitStatefulStructural
+public import Foundation.Examples.MixedCircuitStatefulWiringHigher
+public import Foundation.Examples.MixedCircuitStructuralBranching
+public import Foundation.Examples.MixedCircuitStructuralCompletion
+public import Foundation.Examples.MixedCircuitStructuralContext
+public import Foundation.Examples.MixedCircuitStructuralDiagrams
+public import Foundation.Examples.MixedCircuitStructuralFork
+public import Foundation.Examples.MixedCircuitStructuralOverlap
+public import Foundation.Examples.MixedCircuitStructuralRules
+public import Foundation.Examples.MixedCircuitSubstitutionAssociativity
+public import Foundation.Examples.MixedCircuitSubstitutionRightUnit
+public import Foundation.Examples.MixedCircuitSubstitutionUnit
+public import Foundation.Examples.MixedCircuitSuffixOverlap
+public import Foundation.Examples.MixedCircuitTensorNormalizationObstruction
+public import Foundation.Examples.MixedCircuitTensorObservation
+public import Foundation.Examples.MixedCircuitUnifiedAssociationBasis
+public import Foundation.Examples.MixedCircuitUnifiedAssociationContracts
+public import Foundation.Examples.MixedCircuitUnifiedAssociationDiagrams
+public import Foundation.Examples.MixedCircuitUnifiedAssociationResolution
+public import Foundation.Examples.MixedCircuitUnifiedContextOverlap
+public import Foundation.Examples.MixedCircuitUnifiedFusionResolution
+public import Foundation.Examples.MixedCircuitUnifiedOverlap
+public import Foundation.Examples.MixedCircuitWireFrameNaturality
+public import Foundation.Examples.MixedCircuitWireFusionResidual
+public import Foundation.Examples.MixedCircuitWireFusionTrackNaturality
+public import Foundation.Examples.MultiAssumption
+public import Foundation.Examples.MultiplyGuessCompletion
+public import Foundation.Examples.MultiplyPreparation
+public import Foundation.Examples.NativeCallback
+public import Foundation.Examples.NativeCompositionCertificates
+public import Foundation.Examples.NativeCompositionContract
+public import Foundation.Examples.NativeEncryption
+public import Foundation.Examples.NativeFirstArrival
+public import Foundation.Examples.NativeKeygen
+public import Foundation.Examples.NativeMaskReduction
+public import Foundation.Examples.NativeMaskReductionSpace
+public import Foundation.Examples.NativeMaskedLastBit
+public import Foundation.Examples.NativeOracleExecution
+public import Foundation.Examples.NativeOraclePolicy
+public import Foundation.Examples.NativeScalarPower
+public import Foundation.Examples.NativeSequence
+public import Foundation.Examples.NativeSimulatorIdealService
+public import Foundation.Examples.NativeStorage
+public import Foundation.Examples.NativeVariableTimeLink
+public import Foundation.Examples.Negligible
+public import Foundation.Examples.NestedRewindingCost
+public import Foundation.Examples.NormalizationGuessCompletion
+public import Foundation.Examples.NormalizationPreparation
+public import Foundation.Examples.NormalizedGuessCompletion
+public import Foundation.Examples.OneTimePadNative
+public import Foundation.Examples.OneUseAdaptiveEcho
+public import Foundation.Examples.OneUseAdaptiveEchoEncoding
+public import Foundation.Examples.OneUseAdaptiveEchoResources
+public import Foundation.Examples.OneUseAdaptiveSecrecy
+public import Foundation.Examples.OneUseExperiment
+public import Foundation.Examples.OneUseInitializedRandomRequest
+public import Foundation.Examples.OneUseIteration
+public import Foundation.Examples.OneUseRandomRequest
+public import Foundation.Examples.OneUseRejection
+public import Foundation.Examples.OneUseSource
+public import Foundation.Examples.OracleInteractionAdaptiveEncoding
+public import Foundation.Examples.OracleInteractionBaseline
+public import Foundation.Examples.OracleInteractionEncodingBaseline
+public import Foundation.Examples.OracleInteractionEncodingComparison
+public import Foundation.Examples.OracleInteractionMAC
+public import Foundation.Examples.OracleInteractionReplayBaseline
+public import Foundation.Examples.OracleInteractionReplayComparison
+public import Foundation.Examples.OraclePosteriorBaseline
+public import Foundation.Examples.OraclePosteriorCells
+public import Foundation.Examples.OracleProofEdits
+public import Foundation.Examples.OracleProofEditsBaseline
+public import Foundation.Examples.OracleQueries
+public import Foundation.Examples.OracleQueryMap
+public import Foundation.Examples.OracleRefreshBaseline
+public import Foundation.Examples.OracleRefreshCells
+public import Foundation.Examples.OracleReification
+public import Foundation.Examples.PKE.INDCCA2
+public import Foundation.Examples.PKE.INDCPA
+public import Foundation.Examples.PKE.INDCPAConcrete
+public import Foundation.Examples.PKE.Relation
+public import Foundation.Examples.PRFCounter
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Examples.PRGLogic
+public import Foundation.Examples.PRGOptimized
+public import Foundation.Examples.PRGPolygraph
+public import Foundation.Examples.PairPreparation
+public import Foundation.Examples.PolygraphCoherence
+public import Foundation.Examples.PolygraphExperiments
+public import Foundation.Examples.PolygraphLogic
+public import Foundation.Examples.PolygraphOracle
+public import Foundation.Examples.PolygraphRandomOracle
+public import Foundation.Examples.PolygraphResourceImprovement
+public import Foundation.Examples.PolynomialAdvantage
+public import Foundation.Examples.PolynomiallyBounded
+public import Foundation.Examples.PreparedCallback
+public import Foundation.Examples.PrimeOrderGroup
+public import Foundation.Examples.Probability
+public import Foundation.Examples.ProbeRewindingCorrection
+public import Foundation.Examples.ProcedureCall
+public import Foundation.Examples.ProcedureComposition
+public import Foundation.Examples.ProgramAssertions
+public import Foundation.Examples.ProgramResource
+public import Foundation.Examples.ProgramResourceReduction
+public import Foundation.Examples.ProgramResourceReductionComposition
+public import Foundation.Examples.ProofModels
+public import Foundation.Examples.ProtocolPreparation
+public import Foundation.Examples.PureLogic
+public import Foundation.Examples.QueryTransfer
+public import Foundation.Examples.RandomFunctionMACAutomaticEdit
+public import Foundation.Examples.RandomFunctionMACCausalRepair
+public import Foundation.Examples.RandomFunctionMACCellCompilation
+public import Foundation.Examples.RandomFunctionMACChangeFrontier
+public import Foundation.Examples.RandomFunctionMACCouplingRepair
+public import Foundation.Examples.RandomFunctionMACEncodedEventBudget
+public import Foundation.Examples.RandomFunctionMACFiniteWiring
+public import Foundation.Examples.RandomFunctionMACGeneratedEdit
+public import Foundation.Examples.RandomFunctionMACIncrementalEdit
+public import Foundation.Examples.RandomFunctionMACInformationSchedule
+public import Foundation.Examples.RandomFunctionMACLocalRealization
+public import Foundation.Examples.RandomFunctionMACNativeBackend
+public import Foundation.Examples.RandomFunctionMACNativeBackendSecurity
+public import Foundation.Examples.RandomFunctionMACNativeCaller
+public import Foundation.Examples.RandomFunctionMACNativeOptimization
+public import Foundation.Examples.RandomFunctionMACNativeOptimizationTransport
+public import Foundation.Examples.RandomFunctionMACPosterior
+public import Foundation.Examples.RandomFunctionMACQueryFootprint
+public import Foundation.Examples.RandomFunctionMACRepairGame
+public import Foundation.Examples.RandomFunctionMACRepairNative
+public import Foundation.Examples.RandomFunctionMACRepairSearch
+public import Foundation.Examples.RandomFunctionMACRepresentationGame
+public import Foundation.Examples.RandomFunctionMACRepresentationRepair
+public import Foundation.Examples.RandomFunctionMACRepresentationSwitch
+public import Foundation.Examples.RandomFunctionMACScopedEdit
+public import Foundation.Examples.RandomFunctionMACSharedEventBudget
+public import Foundation.Examples.RandomFunctionMACSharedReferences
+public import Foundation.Examples.RandomFunctionMACStatefulDiagram
+public import Foundation.Examples.RandomFunctionMACStructuralTransport
+public import Foundation.Examples.RandomFunctionMACWiringCoherence
+public import Foundation.Examples.RankedBitExtension
+public import Foundation.Examples.RankedSamplerFrame
+public import Foundation.Examples.RankedVariableTime
+public import Foundation.Examples.ReductionComposition
+public import Foundation.Examples.ReductionResources
+public import Foundation.Examples.RegisteredPaths
+public import Foundation.Examples.RejectionKeyDistribution
+public import Foundation.Examples.RejectionSampling
+public import Foundation.Examples.RejectionThenRequest
+public import Foundation.Examples.RejectionTiming
+public import Foundation.Examples.Relations
+public import Foundation.Examples.RelocatedInputRejection
+public import Foundation.Examples.RepresentationLeakage
+public import Foundation.Examples.ResourceMeasure
+public import Foundation.Examples.ResourceReduction
+public import Foundation.Examples.ResourceReductionComposition
+public import Foundation.Examples.ResourceSecurity
+public import Foundation.Examples.ResponseExport
+public import Foundation.Examples.RetainedResponseCallback
+public import Foundation.Examples.RetainedResponseCallbackResources
+public import Foundation.Examples.ReusableResponseContractBackend
+public import Foundation.Examples.ReusableResponseInitializedBackend
+public import Foundation.Examples.ReusableResponseInitializedEncodedBackend
+public import Foundation.Examples.ReusableResponseInitializedTwoQueries
+public import Foundation.Examples.ReusableResponseTwoQueries
+public import Foundation.Examples.ReusableResponseTwoQueriesPotential
+public import Foundation.Examples.ReusableResponseTwoQueriesResources
+public import Foundation.Examples.RewindingExitLaw
+public import Foundation.Examples.RootedTransport
+public import Foundation.Examples.SavedCaller
+public import Foundation.Examples.SavedFramedScalarSampler
+public import Foundation.Examples.ScalarSamplerContinuation
+public import Foundation.Examples.ScalarWidth
+public import Foundation.Examples.ScheduleCertificate
+public import Foundation.Examples.SecretPrefixMACWholeReduction
+public import Foundation.Examples.SecureOnWithin
+public import Foundation.Examples.SeededGeneratorAssembly
+public import Foundation.Examples.SeededGeneratorResources
+public import Foundation.Examples.SelectedCouplingRepair
+public import Foundation.Examples.SelectedCouplingRepairCertificate
+public import Foundation.Examples.SelectedCouplingSearch
+public import Foundation.Examples.SelectedRejection
+public import Foundation.Examples.SelectedRejectionReuse
+public import Foundation.Examples.ServiceCaller
+public import Foundation.Examples.SharedEventBudgetIndependence
+public import Foundation.Examples.Signature.EUFCMA
+public import Foundation.Examples.Signature.Relation
+public import Foundation.Examples.Signature.StrongEUFCMA
+public import Foundation.Examples.SourceCallback
+public import Foundation.Examples.SourceEntry
+public import Foundation.Examples.SourcePrefix
+public import Foundation.Examples.SourceStorage
+public import Foundation.Examples.SpentSource
+public import Foundation.Examples.Start
+public import Foundation.Examples.StateCube
+public import Foundation.Examples.StatefulDiagramAnalysisTransport
+public import Foundation.Examples.StatefulDiagramCanonical
+public import Foundation.Examples.StatefulDiagramCoherent
+public import Foundation.Examples.StatefulDiagramHorizontal
+public import Foundation.Examples.StatefulDiagramNormalizationBoundary
+public import Foundation.Examples.StoredGuessCompletion
+public import Foundation.Examples.TaggedGuess
+public import Foundation.Examples.TapeEquivalence
+public import Foundation.Examples.TerminalSecurity
+public import Foundation.Examples.TheoryTranslation
+public import Foundation.Examples.ThreeNativeComponents
+public import Foundation.Examples.TimeObservation
+public import Foundation.Examples.TimedExecution
+public import Foundation.Examples.Trace
+public import Foundation.Examples.TypedCartesianWiring
+public import Foundation.Examples.TypedSeedPrecondition
+public import Foundation.Examples.UniformAdversary
+public import Foundation.Examples.UniformPolynomialAdversary
+public import Foundation.Examples.UniformReduction
+public import Foundation.Examples.UniformResourceReduction
+public import Foundation.Examples.VirtualCell
+public import Foundation.Examples.VirtualRegion
+public import Foundation.Examples.WholeOracleAttack
+
+/-!
+# Executable examples and regression tests
+
+`lake test` checks these modules alongside the complete library. The separate axiom audit
+checks the declarations listed in `docs/axiom-audit-targets.txt`.
+-/

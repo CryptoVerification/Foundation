@@ -1,5 +1,16 @@
-import Foundation.Constructions.Symmetric.PRGLogic
-import Foundation.Examples.PRGEncryption
+module
+
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Symmetric.PRG.Logic
+
+meta import Foundation.Examples.PRGEncryption
+meta import Foundation.Symmetric.PRG.Logic
+
+/-!
+# Proof rules for pseudorandom generators
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.LogicExamples
 
@@ -7,7 +18,6 @@ open CryptoLogic.General CryptoLogic.General.Backends
 open Foundation.Probability Machine Generator
 open scoped ENNReal
 
-set_option backward.isDefEq.respectTransparency false
 
 abbrev G := Examples.testGenerator
 def time : Nat → Nat := fun _ => 14

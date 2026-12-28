@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Resource.ProgramMeasure
-import Foundation.Examples.UniformAdversary
+module
+
+public import Foundation.Crypto.Semantics.Resource.ProgramMeasure
+public import Foundation.Examples.UniformAdversary
+
+/-!
+# Measuring the resources of a program
+-/
+
+@[expose] public section
 
 namespace Foundation.Examples.ProgramResource
 

@@ -1,17 +1,25 @@
-import Foundation.Examples.TypedSeedPrecondition
-import Foundation.Constructions.Symmetric.EncryptThenMAC.SeededGeneratorResources
-import Foundation.Crypto.Semantics.Machine.NativeObservers
+module
 
-/-! Whole-prefix encoded storage for the guarded arbitrary-width native seed
+public import Foundation.Examples.TypedSeedPrecondition
+public import Foundation.Machine.Native.Observers
+public import Foundation.Symmetric.EncryptThenMAC.SeededGeneratorResources
+
+/-!
+# Encoded storage for a seeded generator
+
+Whole-prefix encoded storage for the guarded arbitrary-width native seed
 component, real masking and either finite observer. The component need not
-terminate on malformed layouts. Its identity output is not a stretching PRG. -/
+terminate on malformed layouts. Its identity output is not a stretching PRG.
+-/
+
+public section
+
 namespace Foundation.Examples.SeededGeneratorResources
 open Machine Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 open Foundation.Symmetric.EncryptThenMAC
 open Foundation.Symmetric.EncryptThenMAC.ReusableBlockPad.NativeObserver
   (RuntimeState boundary publicMachine)
 open TypedSeedPrecondition (generator expander)
-set_option backward.isDefEq.respectTransparency false
 
 theorem generator_space_polynomial : PolynomiallyBounded expander.generatorBitBound :=
   expander.generatorBitBound_polynomial PolynomiallyBounded.id (PolynomiallyBounded.const 2)
@@ -41,8 +49,10 @@ theorem peak (width : Nat) (message : Bits width) (observer : Machine.Program)
         (ProjectedGeneratedBlockMask.step (expander.projected.native width)
           ReusableBlockPadEncodedBackend.unitOracle () [] message)
         boundary publicMachine observer) elapsed
-      (.producing (ProjectedGeneratedBlockMask.Resources.initial (expander.projected.native width) ()))).support) :
-    ((ProjectedGeneratedBlockMask.NativeObserver.Resources.completeEncoding () [] message FiniteBitEncoding.unit).encode
+      (.producing (ProjectedGeneratedBlockMask.Resources.initial
+            (expander.projected.native width) ()))).support) :
+    ((ProjectedGeneratedBlockMask.NativeObserver.Resources.completeEncoding ()
+        [] message FiniteBitEncoding.unit).encode
       (OneTimePad.keygen.followedBy TypedSeedPrecondition.code, Machine.RetainedCopy.code,
         FlaggedBlockXor.code, ReusableBlockPad.code, (observer, target))).length ≤
       expander.encryptionBitBound observer observerCap width := by

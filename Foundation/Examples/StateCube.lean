@@ -1,7 +1,18 @@
-import Foundation.Crypto.Logic.Polygraph.StateCube
+module
 
-/-! Executable commuting updates, a shared bad event of probability 1/2,
-and a square whose individually valid couplings have no common realization. -/
+public import Foundation.Crypto.Logic.Polygraph.StateCube
+
+meta import Foundation.Crypto.Logic.Polygraph.StateCube
+
+/-!
+# Commuting state updates on a common probability space
+
+Executable commuting updates, a shared bad event of probability 1/2,
+and a square whose individually valid couplings have no common realization.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.Examples.StateCube
 
 open Foundation.Probability

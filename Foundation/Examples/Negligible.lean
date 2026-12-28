@@ -1,4 +1,12 @@
-import Foundation.Crypto.Semantics.Asymptotic.Negligible
+module
+
+public import Foundation.Crypto.Semantics.Asymptotic.Negligible
+
+/-!
+# Negligible functions
+-/
+
+public section
 
 open scoped ENNReal
 open Filter

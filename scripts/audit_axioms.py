@@ -14,12 +14,12 @@ import re
 import subprocess
 import sys
 
-from check_public_imports import additional_targets
+from check_public_imports import IDENTIFIER, sources
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = frozenset({"propext", "Classical.choice", "Quot.sound"})
 MANIFEST = ROOT / "docs/axiom-audit-targets.txt"
-NAME = r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*"
+NAME = rf"{IDENTIFIER}(?:\.{IDENTIFIER})*"
 RECORD = re.compile(
     rf"'(?P<name>{NAME})' (?:does not depend on any axioms|"
     r"depends on axioms:\s*\[(?P<axioms>[^\[\]]+)\])"
@@ -49,7 +49,7 @@ def cross_duplicates(groups, label):
 
 
 def check_probe(source: str, expected: list[str]) -> list[str]:
-    """Only imports and direct queries of library declarations are allowed.
+    """A module header, imports and direct queries of library declarations.
 
     This deliberately tiny format permits blank lines and whole-line Lean
     comments. In particular the probe cannot introduce a local declaration
@@ -58,16 +58,21 @@ def check_probe(source: str, expected: list[str]) -> list[str]:
     """
     errors = []
     imports, queries = [], []
+    header = False
     for number, line in enumerate(source.splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("--"):
             continue
-        if not queries and re.fullmatch(rf"import Foundation(?:\.{NAME})?", line):
+        if not header and line == "module":
+            header = True
+        elif header and not queries and re.fullmatch(rf"import Foundation(?:\.{NAME})?", line):
             imports.append(line)
-        elif match := re.fullmatch(rf"#print axioms ({NAME})", line):
+        elif imports and (match := re.fullmatch(rf"#print axioms ({NAME})", line)):
             queries.append(match[1])
         else:
             errors.append(f"Unexpected audit command on line {number}: {line!r}")
+    if not header:
+        errors.append("Missing module header")
     if not imports:
         errors.append("No Foundation imports")
     errors.extend(compare(expected, queries, "probe"))
@@ -138,11 +143,12 @@ def analyse(expected: list[str], stdout: str, status: int) -> dict:
             "unique": len(deps), "errors": errors, "axioms": deps}
 
 
-def module_probe(roots: list[str]) -> str:
+def module_probe(modules: list[str]) -> str:
     """Visit every local declaration, including private lemmas and generated helpers."""
-    imports = "".join(f"import {root}\n" for root in roots)
+    # Public imports do not load private proofs in transitive dependencies.
+    imports = "".join(f"import all {name}\n" for name in modules)
     allowed = ", ".join("`" + name for name in sorted(ALLOWED))
-    return imports + "import Lean\nopen Lean\n" + """
+    return "module\n\nimport Lean\n" + imports + "\nopen Lean\n" + """
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
@@ -225,10 +231,8 @@ def main() -> int:
     unique = len({n for names in actual.values() for n in names})
     print(f"{unique} distinct declarations in {len(reports)} audit files", flush=True)
     probe = args.logs / "all-modules.lean"
-    probe.write_text(module_probe(["Foundation", *additional_targets()]), encoding="utf-8")
-    expected = ["Foundation"] + sorted(
-        ".".join(p.relative_to(ROOT).with_suffix("").parts)
-        for p in (ROOT / "Foundation").rglob("*.lean"))
+    expected = list(sources())
+    probe.write_text(module_probe(expected), encoding="utf-8")
     modules = check_file(probe, expected, args.logs, parser=analyse_modules)
     errors.extend(modules["errors"])
     print(f"{modules['declarations']} declarations in {len(modules['counts'])} modules "

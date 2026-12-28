@@ -1,11 +1,19 @@
-import Foundation.Examples.SelectedCouplingRepair
-import Foundation.Crypto.Semantics.Probability.SelectedCouplingCertificate
+module
 
-/-! A generated minimum repair certificate for the fan of n triangles.
-All definitions are executable; n is not fixed by the soundness theorem. -/
+public import Foundation.Crypto.Semantics.Probability.SelectedCouplingCertificate
+public import Foundation.Examples.SelectedCouplingRepair
+
+/-!
+# Generating a certificate of minimum coupling repair
+
+A generated minimum repair certificate for the fan of n triangles.
+All definitions are executable; n is not fixed by the soundness theorem.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.SelectedCouplingGraph.Fan.Checked
 open Graph
-set_option backward.isDefEq.respectTransparency false
 
 def original {n : Nat} : Fan.Vertex n → Bool := fun _ => false
 
@@ -24,7 +32,8 @@ theorem generated_labels (n : Nat) :
 theorem cut_cost (n : Nat) : (Fan.graph n).cutCost Fan.weight (certificate n).cut = n := by
   have price := (Fan.graph n).shifted_cost Fan.weight original Fan.potential
   rw [shifted_original, ← Fan.repaired_boundary] at price
-  change Graph.repairCost Fan.weight ((Fan.graph n).boundary (fun _ => false)) Fan.repair = _ at price
+  change Graph.repairCost Fan.weight ((Fan.graph n).boundary (fun _ =>
+      false)) Fan.repair = _ at price
   rw [← Fan.initial_boundary, Fan.repair_cost] at price
   exact price.symm
 
@@ -44,11 +53,13 @@ theorem minimum (n : Nat) :
       (Certificate.repaired (Fan.graph n) original (certificate n)) = n ∧
     ∀ (other : Certificate.Repair (Fan.Vertex n)) (budget : Nat),
       Certificate.validates (Fan.graph n) Fan.weight none budget other = true →
-      n ≤ Graph.repairCost Fan.weight Fan.initial (Certificate.repaired (Fan.graph n) original other) := by
+      n ≤ Graph.repairCost Fan.weight Fan.initial (Certificate.repaired
+        (Fan.graph n) original other) := by
   refine ⟨?_, ?_⟩
   · rw [generated_labels, Fan.repair_cost]
   · intro other budget accepted
-    obtain ⟨joint, changed, _⟩ := Certificate.sound (Fan.graph n) 7 original Fan.weight none budget other accepted
+    obtain ⟨joint, changed, _⟩ := Certificate.sound (Fan.graph n) 7 original Fan.weight
+      none budget other accepted
     apply Fan.repair_lower_bound n _
       ((tag_selected_joint_iff (Fan.graph n) 7 _).mp joint)
     have originalFalse : (Fan.graph n).boundary original none = false := rfl

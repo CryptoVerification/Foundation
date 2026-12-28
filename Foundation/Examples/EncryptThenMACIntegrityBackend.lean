@@ -1,5 +1,13 @@
-import Foundation.Constructions.Symmetric.EncryptThenMAC.IntegrityBackend
-import Foundation.Examples.EncryptThenMACIntegrityGame
+module
+
+public import Foundation.Examples.EncryptThenMACIntegrityGame
+public import Foundation.Symmetric.EncryptThenMAC.Integrity.Backend
+
+/-!
+# An execution model for Encrypt-then-MAC integrity
+-/
+
+@[expose] public section
 
 namespace Foundation.Symmetric.EncryptThenMAC.IntegrityBackendExamples
 open CryptoLogic.General CryptoOracle IntegrityBackend IntegrityGameCodec

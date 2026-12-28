@@ -1,16 +1,24 @@
-import Foundation.Constructions.ElGamal.ToDDHReduction
-import Foundation.Examples.ElGamal.Basic
+module
+
+public import Foundation.ElGamal.ToDDHReduction
+public import Foundation.Examples.ElGamal.Basic
+
+/-!
+# Relating the ElGamal and DDH goals
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
-namespace Foundation.Constructions.ElGamal.Relations
+namespace Foundation.Examples.ElGamal.Relations
 
-open Foundation.Constructions.ElGamal.Examples (dummyInstance)
+open Foundation.Examples.ElGamal (dummyInstance)
 
 def chooseBit : Id Bool := pure true
 
 def Sind : INDCPASemantics Id :=
-  Foundation.Constructions.ElGamal.Examples.dummySemantics
+  Foundation.Examples.ElGamal.dummySemantics
 
 def Sddh : DDHSemantics Id :=
   Foundation.Assumptions.DDH.Examples.dummySemantics
@@ -35,7 +43,7 @@ example : R.mapFamily Ifam = (fun n => (Ifam n).params) := by
   rfl
 
 example : R.mapFamily Ifam =
-    Foundation.Constructions.ElGamal.Examples.ddhFamily := by
+    Foundation.Examples.ElGamal.ddhFamily := by
   rfl
 
 theorem boundOnElGamal (ε : Nat → ℝ≥0∞)
@@ -54,4 +62,4 @@ example : BoundedByOn (INDCPA Id Sind)
   apply boundOnPKEFamily
   exact Foundation.Assumptions.DDH.Examples.dummyFamilyBound
 
-end Foundation.Constructions.ElGamal.Relations
+end Foundation.Examples.ElGamal.Relations

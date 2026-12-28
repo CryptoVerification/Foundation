@@ -1,9 +1,17 @@
-import Foundation.Crypto.Meta.LossTree
-import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
+module
 
-/-! A preorder on loss expressions. Different syntax may evaluate to the
-same function. Both the expression and every argument to substitution
-are monotone in this order. -/
+public import Foundation.Crypto.Meta.LossTree
+public import Foundation.Crypto.Semantics.Asymptotic.AdvantageBoundOrder
+
+/-!
+# Ordering and combining loss expressions
+
+A preorder on loss expressions. Different syntax may evaluate to the same function. Both the
+expression and every argument to substitution are monotone in this order.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.LossTree
 open scoped ENNReal
 
@@ -21,6 +29,7 @@ instance : Preorder (LossTree k) := Preorder.lift eval
 theorem le_iff (p q : LossTree k) :
     p ≤ q ↔ ∀ ε n, p.eval ε n ≤ q.eval ε n := Iff.rfl
 
+/-- The trees give equal bounds for every assignment of input profiles and every parameter. -/
 def sameBounds (p q : LossTree k) : Prop := ∀ ε n, p.eval ε n = q.eval ε n
 
 theorem sameBounds_iff (p q : LossTree k) : p.sameBounds q ↔ p ≤ q ∧ q ≤ p := by
@@ -50,6 +59,7 @@ def plug (f : Fin k → LossTree m) : LossTree k →o LossTree m where
   toFun p := p.substitute f
   monotone' := fun _ _ h => substitute_mono h le_rfl
 
+/-- Add the two bounds without applying an extra loss to either branch. -/
 def sum (p q : LossTree k) := binary AdvantageBound.id AdvantageBound.id p q
 
 theorem shared_le_separate {f : AdvantageBound} (h : f.Subadditive) (p q : LossTree k) :

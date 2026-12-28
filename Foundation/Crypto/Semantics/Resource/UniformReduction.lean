@@ -1,5 +1,13 @@
-import Foundation.Crypto.Semantics.Resource.Reduction
-import Foundation.Crypto.Semantics.Resource.Uniformity
+module
+
+public import Foundation.Crypto.Semantics.Resource.Reduction
+public import Foundation.Crypto.Semantics.Resource.Uniformity
+
+/-!
+# Uniform reductions with resource bounds
+-/
+
+@[expose] public section
 
 universe u v w a b c
 

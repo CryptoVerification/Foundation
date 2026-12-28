@@ -1,18 +1,28 @@
-import Foundation.Logic.Polygraph.StructuralCartesianRewriting
+module
 
-/-! Explicit product-law derivations of the old eleven roots. Wire arguments
+public import Foundation.Logic.Polygraph.StructuralCartesianRewriting
+
+/-!
+# Deriving eleven wiring laws from the product laws
+
+Explicit product-law derivations of the old eleven roots. Wire arguments
 are opaque parameters; no whole-wire normalizer or semantic equality oracle
-is used. These are first-level macro expansions, not higher coherence. -/
+is used. These are first-level macro expansions, not higher coherence.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Cartesian.BoundedOld
 variable {Atom : Type}
-set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 3000000
 set_option maxRecDepth 10000
 
-def post {a b c : Shape Atom} {p q : Wire a b} (proof : Cell p q) (r : Wire b c) : Cell (.seq p r) (.seq q r) :=
+def post {a b c : Shape Atom} {p q : Wire a b} (proof : Cell p q) (r : Wire b c) :
+    Cell (.seq p r) (.seq q r) :=
   .seq proof (.refl r)
 
-def pre {a b c : Shape Atom} (p : Wire a b) {q r : Wire b c} (proof : Cell q r) : Cell (.seq p q) (.seq p r) :=
+def pre {a b c : Shape Atom} (p : Wire a b) {q r : Wire b c} (proof : Cell q r) :
+    Cell (.seq p q) (.seq p r) :=
   .seq (.refl p) proof
 
 def ext {a b c : Shape Atom} {p q : Wire a (.pair b c)}
@@ -69,26 +79,30 @@ def forkUnassoc {x a b c : Shape Atom} (p : Wire x a) (q : Wire x b) (r : Wire x
             ((forkThenSnd p (fork q r) (fst b c)).trans (Cell.root (.betaFst q r)))))
         ((forkThenSnd p (fork q r) (snd b c)).trans (Cell.root (.betaSnd q r)))))
 
-def tensorIdentity (a b : Shape Atom) : Cell (.tensor (.identity a) (.identity b)) (.identity (.pair a b)) :=
+def tensorIdentity (a b : Shape Atom) : Cell (.tensor (.identity a) (.identity b))
+    (.identity (.pair a b)) :=
   ext ((tensorFst _ _).trans ((Cell.root (.rightId _)).trans (Cell.root (.leftId _)).symm))
     ((tensorSnd _ _).trans ((Cell.root (.rightId _)).trans (Cell.root (.leftId _)).symm))
 
 /-- Projection calculation for the interchange square. -/
-def interchangeFst {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c) (p' : Wire a' b') (q' : Wire b' c') :
+def interchangeFst {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c)
+    (p' : Wire a' b') (q' : Wire b' c') :
     Cell (.seq (.seq (.tensor p p') (.tensor q q')) (fst c c')) (.seq (fst a a') (.seq p q)) :=
   (Cell.root (.assoc _ _ _)).trans
     ((pre _ (tensorFst q q')).trans
       ((Cell.root (.assoc _ _ _)).symm.trans
         ((post (tensorFst p p') q).trans (Cell.root (.assoc _ _ _)))))
 
-def interchangeSnd {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c) (p' : Wire a' b') (q' : Wire b' c') :
+def interchangeSnd {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c)
+    (p' : Wire a' b') (q' : Wire b' c') :
     Cell (.seq (.seq (.tensor p p') (.tensor q q')) (snd c c')) (.seq (snd a a') (.seq p' q')) :=
   (Cell.root (.assoc _ _ _)).trans
     ((pre _ (tensorSnd q q')).trans
       ((Cell.root (.assoc _ _ _)).symm.trans
         ((post (tensorSnd p p') q').trans (Cell.root (.assoc _ _ _)))))
 
-def interchange {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c) (p' : Wire a' b') (q' : Wire b' c') :
+def interchange {a b c a' b' c' : Shape Atom} (p : Wire a b) (q : Wire b c)
+    (p' : Wire a' b') (q' : Wire b' c') :
     Cell (.seq (.tensor p p') (.tensor q q')) (.tensor (.seq p q) (.seq p' q')) :=
   ext ((interchangeFst p q p' q').trans (tensorFst _ _).symm)
     ((interchangeSnd p q p' q').trans (tensorSnd _ _).symm)
@@ -110,7 +124,8 @@ def copyDiscardLeft (a : Shape Atom) :
   (pre _ (Cell.root (.leftUnitExpand a))).trans (Cell.root (.betaSnd _ _))
 
 def copyDiscardRight (a : Shape Atom) :
-    Cell (.seq (.seq (.copy a) (.tensor (.identity a) (.discard a))) (.rightUnit a)) (.identity a) :=
+    Cell (.seq (.seq (.copy a) (.tensor (.identity a) (.discard a)))
+      (.rightUnit a)) (.identity a) :=
   (pre _ (Cell.root (.rightUnitExpand a))).trans (Cell.root (.betaFst _ _))
 
 def assocUnassoc (a b c : Shape Atom) :
@@ -142,14 +157,16 @@ def expandRoot {a b : Shape Atom} {p q : Wire a b} (root : Rewrite.Root p q) : C
 def constructors : {a b : Shape Atom} → {p q : Wire a b} → Cell p q → Nat
   | _, _, _, _, .refl _ | _, _, _, _, .root _ => 1
   | _, _, _, _, .symm child => 1 + constructors child
-  | _, _, _, _, .trans first second | _, _, _, _, .seq first second | _, _, _, _, .tensor first second =>
+  | _, _, _, _, .trans first second | _, _, _, _, .seq first second | _, _, _,
+    _, .tensor first second =>
       1 + constructors first + constructors second
 
 def roots : {a b : Shape Atom} → {p q : Wire a b} → Cell p q → Nat
   | _, _, _, _, .refl _ => 0
   | _, _, _, _, .root _ => 1
   | _, _, _, _, .symm child => roots child
-  | _, _, _, _, .trans first second | _, _, _, _, .seq first second | _, _, _, _, .tensor first second => roots first + roots second
+  | _, _, _, _, .trans first second | _, _, _, _, .seq first second | _, _, _, _,
+    .tensor first second => roots first + roots second
 
 /-- Tables are indexed by the existing eleven root codes. -/
 def constructorProfile (tag : Fin 11) : Nat :=

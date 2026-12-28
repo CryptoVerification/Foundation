@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Probability.ClassicalBitDyadicSampler
-import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
+module
 
-/-! The concrete table's exact key law from eight independent fair bits.
-This does not yet compile the decoder to a bounded Foundation machine run. -/
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitDyadicSampler
+public import Foundation.Crypto.Semantics.Probability.ClassicalBitEightBitBoundary
+
+/-!
+# The exact key law of the eight-bit sampler
+
+The concrete table's exact key law from eight independent fair bits.
+This does not yet compile the decoder to a bounded Foundation machine run.
+-/
+
+@[expose] public section
+
 namespace Foundation.Crypto.Semantics.Probability.ClassicalBitRepair
 open scoped BigOperators ENNReal
 

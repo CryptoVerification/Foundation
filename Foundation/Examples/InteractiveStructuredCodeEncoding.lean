@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Oracle.StructuredPrivateStorage
-import Foundation.Constructions.Hash.StructuredHashStorage
+module
 
-/-! Executable checks of the mixed tags, framing, absolute addressing
-and the additional bits introduced by a linked prefix. -/
+public import Foundation.Hash.StructuredHashStorage
+public import Foundation.Oracle.StructuredPrivateStorage
+
+/-!
+# Checking tags in a structural encoding of interactive code
+
+Executable checks of the mixed tags, framing, absolute addressing
+and the additional bits introduced by a linked prefix.
+-/
+
+@[expose] public section
+
 namespace CryptoOracle.Interactive.Examples.Structured
 open StructuredCodeStorage
 set_option maxRecDepth 6000
@@ -37,14 +46,14 @@ theorem linked :
 
 /-- Small code can still contain a large out-of-range jump. -/
 theorem single_jump (target : Nat) :
-    (codeEncoding.encode [.native (.jump target)]).length = 4*target+51 := by
+    (codeEncoding.encode [.native (.jump target)]).length = 4 * target + 51 := by
   change (instruction.list.encode (.native (.jump target) :: [])).length = _
   rw [Machine.FiniteBitEncoding.list_encode_cons_length, jump_length]
-  change 2*(2*target+24)+2+1 = _
+  change 2 * (2 * target + 24) + 2 + 1 = _
   omega
 
 theorem jumps (n : Nat) : (codeEncoding.encode (List.replicate n (.native (.jump n)))).length =
-    n*(4*n+50)+1 := by
+    n * (4 * n + 50) + 1 := by
   change (Machine.FiniteBitEncoding.encodeList instruction _).length = _
   rw [Machine.FiniteBitEncoding.encodeList_length, List.map_replicate, List.length_replicate,
     List.sum_replicate, jump_length, smul_eq_mul]

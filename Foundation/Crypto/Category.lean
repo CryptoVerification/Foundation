@@ -1,11 +1,19 @@
-import Foundation.Crypto.Meta.LossTreeOrder
-import Foundation.Crypto.Compile
-import Foundation.Crypto.Translation
-import Foundation.Logic.Products
+module
 
-/-! The actual proof category for cryptographic signatures. A morphism has
-separate interpretations as a tuple of machine-typed plans, a monotone
-map on concrete advantages and a map on proofs of security. -/
+public import Foundation.Crypto.Compile
+public import Foundation.Crypto.Meta.LossTreeOrder
+public import Foundation.Crypto.Translation
+public import Foundation.Logic.Products
+
+/-!
+# Cryptographic proof morphisms
+
+The actual proof category for cryptographic signatures. A morphism has separate interpretations
+as a tuple of machine-typed plans, a monotone map on concrete advantages and a map on proofs of
+security.
+-/
+
+@[expose] public section
 
 namespace Crypto
 open CryptoLogic
@@ -15,8 +23,6 @@ open Foundation.Logic.Polygraph (Cell)
 open scoped ENNReal
 
 universe u v a b p
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {K : CodeSystem} {L : Language.{a, b} K}
   {P : Params.{a, b, p} L} {S : Signature.{u, v} L}
@@ -36,7 +42,8 @@ namespace Model
 def bounds (M : Model P S) : Crypto.Context P ⥤ PartOrd.{0} where
   obj Γ := PartOrd.of (Fin Γ.length → Nat → ℝ≥0∞)
   map f := PartOrd.ofHom
-    ⟨fun ε i n => (M.loss (f.forest i)).eval ε n, fun _ _ h i n => (M.loss (f.forest i)).eval_mono h n⟩
+    ⟨fun ε i n => (M.loss (f.forest i)).eval ε n,
+     fun _ _ h i n => (M.loss (f.forest i)).eval_mono h n⟩
   map_id _ := rfl
   map_comp f g := by
     apply ConcreteCategory.hom_ext
@@ -89,8 +96,8 @@ theorem treeEquiv_cut (t : General.Tree S Γ X F)
       (show quoteContext Δ ⟶ quoteContext Γ from Cell.ofForest fun i => quote (r i)) ≫
         treeEquiv Γ X F t := by
   apply Cell.ext
-  rw [Foundation.Logic.Context.forest_comp, treeEquiv_forest, Cell.forest_ofForest,
-    treeEquiv_forest, quote_substitute]
+  rw [Foundation.Logic.Context.forest_comp, treeEquiv_forest, treeEquiv_forest]
+  erw [Cell.forest_ofForest, quote_substitute]
 
 theorem treeEquiv_plan (t : General.Tree S Γ X F) :
     (compile (Params.ofSignature S)).map (treeEquiv Γ X F t) (0 : Fin 1) = t.plan := by

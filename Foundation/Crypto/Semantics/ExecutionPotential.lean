@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.ExecutionStage
+module
 
-/-! Adaptive composition with a state-dependent remaining budget. Each
+public import Foundation.Crypto.Semantics.ExecutionStage
+
+/-!
+# State-dependent potentials for adaptive composition
+
+Adaptive composition with a state-dependent remaining budget. Each
 supported stage exit must leave enough certified budget for the continuation.
-The potential is an upper bound, not a runtime counter or padding schedule. -/
+The potential is an upper bound, not a runtime counter or padding schedule.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Stage.Potential
 universe u v
 variable {Source : Type u} {Target : Type v} {step : Target → PMF Target}
@@ -42,7 +51,8 @@ theorem iterate_budget (count : Nat) (start : Source) :
 theorem iterate_distribution (sourceStep : Source → PMF Source)
     (hStep : ∀ source, (next source).outcome.map Prod.fst = sourceStep source)
     (count : Nat) (start : Source) :
-    (iterate next potential hConsume count start).outcome.map Prod.fst = eval sourceStep count start := by
+    (iterate next potential hConsume count start).outcome.map Prod.fst =
+      eval sourceStep count start := by
   induction count generalizing start with
   | zero => simp [iterate, iterateAux, Stage.identity, Stage.resize, eval, PMF.pure_map]
   | succ count ih =>

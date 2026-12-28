@@ -1,14 +1,22 @@
-import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigher
-import Foundation.Logic.Polygraph.FourNaturality
+module
 
-/-! Exchange of a single actual rewrite with an arbitrary proof track in the
+public import Foundation.Crypto.Logic.Polygraph.MixedCircuitHigher
+public import Foundation.Logic.Polygraph.FourNaturality
+
+/-!
+# Exchanging a single rewrite with a proof track
+
+Exchange of a single actual rewrite with an arbitrary proof track in the
 other factor. Derived from separated single-step squares and groupoid laws;
-no whole-track exchange generator is added. Inverse is proof reversal only. -/
+no whole-track exchange generator is added. Inverse is proof reversal only.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.TrackExchange
 open Foundation.Logic.Polygraph
 variable {Box Requirement Budget Rule : Type} [DecidableEq Requirement]
 variable {signature : Signature Box Requirement Budget} {relators : Rule → Relator signature}
-set_option backward.isDefEq.respectTransparency false
 
 def separated {a b} {p q r : Circuit signature a b}
     {first : Step relators p q} {second : Step relators p r} (apart : Separated first second) :

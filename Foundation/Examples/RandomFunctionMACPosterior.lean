@@ -1,16 +1,23 @@
-import Foundation.Crypto.Semantics.Oracle.PosteriorCoupling
-import Foundation.Examples.ScheduleCertificate
+module
 
-/-! A concrete obstruction to identifying two chosen eager/lazy couplings.
+public import Foundation.Examples.ScheduleCertificate
+public import Foundation.Oracle.PosteriorCoupling
+
+/-!
+# A limitation of posterior identification for a MAC
+
+A concrete obstruction to identifying two chosen eager/lazy couplings.
 This is the same three-query adaptive MAC attack, before final verification.
 Both reconstructions have the correct full eager marginal. They do not share
 the same future answer at the unqueried forgery message with probability one.
 -/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.RandomFunctionMACPosterior
 open Foundation.Probability CryptoOracle CryptoOracle.RandomOracle
 open CryptoOracle.RandomOracle.Posterior
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 def Avoids {Input Tag Result : Type} (message : Input) : Program Input Tag Result → Prop
   | .done _ => True

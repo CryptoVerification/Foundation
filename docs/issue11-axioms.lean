@@ -1,3 +1,5 @@
+module
+
 import Foundation.Examples.TerminalSecurity
 
 #print axioms Crypto.Plan.run_ne_nil
@@ -16,7 +18,7 @@ import Foundation.Examples.TerminalSecurity
 #print axioms Crypto.Terminal.ordinary_loss
 #print axioms Crypto.Terminal.ordinary_endpoints
 #print axioms Crypto.Terminal.ordinary_run_ne_nil
-#print axioms Crypto.Terminal.ordinary_extend_realized
+#print axioms Crypto.Terminal.realizeExtension
 #print axioms Crypto.Terminal.Exact.zero
 #print axioms Crypto.Terminal.Exact.secure
 #print axioms Crypto.Terminal.Experiment.Realization.equal

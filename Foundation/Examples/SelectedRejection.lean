@@ -1,16 +1,24 @@
-import Foundation.Crypto.Semantics.ProcedureDispatch
-import Foundation.Crypto.Semantics.ProcedureIteration
-import Foundation.Crypto.Semantics.Oracle.RejectionTiming
-import Foundation.Examples.SourcePrefix
-import Foundation.Constructions.Symmetric.OneTimePad
+module
 
-/-! Real probabilistic request selection composes with physical rejection.
+public import Foundation.Crypto.Semantics.ProcedureDispatch
+public import Foundation.Crypto.Semantics.ProcedureIteration
+public import Foundation.Examples.SourcePrefix
+public import Foundation.Oracle.RejectionTiming
+public import Foundation.Symmetric.OneTimePad.Basic
+
+/-!
+# Rejection after probabilistic request selection
+
+Real probabilistic request selection composes with physical rejection.
 The key width and request width are arbitrary and unequal; native code is
-unrestricted. Runtime resumes the same caller after returning the failure. -/
+unrestricted. Runtime resumes the same caller after returning the failure.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.SelectedRejection
 open Foundation.Probability Foundation.Symmetric TimedExecution CryptoOracle.Interactive
 universe u
-set_option backward.isDefEq.respectTransparency false
 
 abbrev RejectionOutput := Unit × ((Unit × Unit) × (List Bool × Unit))
 variable {State : Type u} {width : Nat} (native : Machine.Program) (oracle : BitOracle State)
@@ -20,7 +28,8 @@ variable {State : Type u} {width : Nat} (native : Machine.Program) (oracle : Bit
 def input (bit : Bool) : Machine.PreparationCheck.FailureInput :=
   ⟨key.toList, bit :: rest, [], tail, by simpa [Nat.add_comm] using hMismatch⟩
 
-noncomputable def choose : Procedure (OneUseSource.step native SourcePrefixExamples.code oracle) Unit Bool :=
+noncomputable def choose : Procedure
+    (OneUseSource.step native SourcePrefixExamples.code oracle) Unit Bool :=
   Procedure.ofFixed _
     (fun _ => .source false (Machine.PairPreparation.operand [] key.toList [])
       ⟨state, .running (SourcePrefixExamples.initialMachine rest tail), trace⟩)
@@ -34,12 +43,17 @@ noncomputable def choose : Procedure (OneUseSource.step native SourcePrefixExamp
       rw [h, PMF.map_comp]
       rfl)
 
-theorem selected_active (bit : Bool) : (SourcePrefixExamples.selectedMachine rest tail bit).halted = false := rfl
-theorem selected_call (bit : Bool) : SourcePrefixExamples.code[(SourcePrefixExamples.selectedMachine rest tail bit).pc]? = some .call := rfl
-theorem selected_tape (bit : Bool) : (SourcePrefixExamples.selectedMachine rest tail bit).outputTape =
-    RequestExport.packetTape [] (input key rest tail hMismatch bit).secondTail (input key rest tail hMismatch bit).second := rfl
+theorem selected_active (bit : Bool) :
+    (SourcePrefixExamples.selectedMachine rest tail bit).halted = false := rfl
+theorem selected_call (bit : Bool) : SourcePrefixExamples.code[(SourcePrefixExamples.selectedMachine
+      rest tail bit).pc]? = some .call := rfl
+theorem selected_tape (bit : Bool) :
+    (SourcePrefixExamples.selectedMachine rest tail bit).outputTape =
+    Machine.Tape.ofPacket (input key rest tail hMismatch bit).second []
+      (input key rest tail hMismatch bit).secondTail := rfl
 
-noncomputable def reject (bit : Bool) : Procedure (OneUseSource.step native SourcePrefixExamples.code oracle) Unit RejectionOutput :=
+noncomputable def reject (bit : Bool) :
+    Procedure (OneUseSource.step native SourcePrefixExamples.code oracle) Unit RejectionOutput :=
   OneUseSource.rejectedInvocation native SourcePrefixExamples.code oracle
     (SourcePrefixExamples.selectedMachine rest tail bit) state trace
     (selected_active rest tail bit) (selected_call rest tail bit)
@@ -62,13 +76,16 @@ theorem budget : (round native oracle state trace key rest tail hMismatch).budge
 
 noncomputable def publicRound :=
   ((round native oracle state trace key rest tail hMismatch).costed ()).map (fun result =>
-    (RejectionTiming.publicExit ((round native oracle state trace key rest tail hMismatch).exit () result.1), result.2))
+    (RejectionTiming.publicExit ((round native oracle state trace key rest tail hMismatch).exit
+        () result.1), result.2))
 
 theorem public_round : publicRound native oracle state trace key rest tail hMismatch =
     sampleBit.bind (fun bit =>
-      (RejectionTiming.costs (12 * Machine.PreparationCheck.consumed (input key rest tail hMismatch bit) + 10)
+      (RejectionTiming.costs (12 * Machine.PreparationCheck.consumed
+          (input key rest tail hMismatch bit) + 10)
         (RejectionTiming.initial (input key rest tail hMismatch bit))).map
-          (fun result => (some (NativeCallback.resumed (SourcePrefixExamples.selectedMachine rest tail bit).advance
+          (fun result => (some (NativeCallback.resumed
+                (SourcePrefixExamples.selectedMachine rest tail bit).advance
             state trace (bit :: rest) [false]), 2 * (rest.length + 1) + result.2 + 20))) := by
   simp only [publicRound, round, choose, Procedure.seq, Procedure.dispatch, Procedure.ofFixed,
     PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def]
@@ -76,8 +93,10 @@ theorem public_round : publicRound native oracle state trace key rest tail hMism
   funext bit
   have h := congrArg (fun distribution => distribution.map (fun result => (result.1, 1 + result.2)))
     (RejectionTiming.rejected_invocation_costs native SourcePrefixExamples.code oracle
-      (SourcePrefixExamples.selectedMachine rest tail bit) state trace (selected_active rest tail bit)
-      (selected_call rest tail bit) (input key rest tail hMismatch bit) (selected_tape key rest tail hMismatch bit))
+      (SourcePrefixExamples.selectedMachine rest tail bit) state trace
+        (selected_active rest tail bit)
+      (selected_call rest tail bit) (input key rest tail hMismatch bit)
+        (selected_tape key rest tail hMismatch bit))
   simp only [reject, PMF.map_comp, Function.comp_def, input, List.length_cons,
     Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] at h ⊢
   rw [h]
@@ -86,7 +105,8 @@ theorem public_round : publicRound native oracle state trace key rest tail hMism
   congr 1
   omega
 
-theorem key_independence (firstNative secondNative : Machine.Program) (firstKey secondKey : Bits width) :
+theorem key_independence (firstNative secondNative : Machine.Program)
+    (firstKey secondKey : Bits width) :
     publicRound firstNative oracle state trace firstKey rest tail hMismatch =
       publicRound secondNative oracle state trace secondKey rest tail hMismatch := by
   rw [public_round, public_round]
@@ -94,7 +114,8 @@ theorem key_independence (firstNative secondNative : Machine.Program) (firstKey 
   funext bit
   have hp := RejectionTiming.preparation_cost_independence firstNative secondNative
     SourcePrefixExamples.code SourcePrefixExamples.code oracle oracle
-    (SourcePrefixExamples.selectedMachine rest tail bit).advance (SourcePrefixExamples.selectedMachine rest tail bit).advance
+    (SourcePrefixExamples.selectedMachine rest tail bit).advance
+      (SourcePrefixExamples.selectedMachine rest tail bit).advance
     state state trace trace (bit :: rest) (bit :: rest)
     (input firstKey rest tail hMismatch bit) (input secondKey rest tail hMismatch bit)
     (by simp [input]) rfl rfl rfl

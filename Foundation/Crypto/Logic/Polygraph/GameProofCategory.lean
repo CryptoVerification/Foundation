@@ -1,11 +1,19 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofHigher
-import Foundation.Crypto.Logic.Polygraph.GameCategory
-import Foundation.Logic.PredicateFunctor
+module
 
-/-! Directed game proofs indexed by the current validity of their named
+public import Foundation.Crypto.Logic.Polygraph.GameCategory
+public import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+public import Foundation.Logic.PredicateFunctor
+
+/-!
+# The category of directed game proofs
+
+Directed game proofs indexed by the current validity of their named
 requirements. Only a cell with all of its own requirements discharged may
 identify two checked paths. Its conditions may include internal obligations
-absent from both endpoints. Repeated charges remain a multiset. -/
+absent from both endpoints. Repeated charges remain a multiset.
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements
 
@@ -13,7 +21,6 @@ open CategoryTheory
 open scoped ENNReal
 
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 variable {Vertex Atom Req Budget Idx : Type} [DecidableEq Req]
   {L : Layout Vertex Atom Req Budget} {R : Idx → Relator L}

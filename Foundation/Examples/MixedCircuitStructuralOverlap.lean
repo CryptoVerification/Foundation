@@ -1,24 +1,38 @@
-import Foundation.Examples.MixedCircuitStructuralContext
+module
 
-/-! Exhaustive typed views for primitives and competitors of mixed
+public import Foundation.Examples.MixedCircuitStructuralContext
+
+/-!
+# Typed views of structural overlaps
+
+Exhaustive typed views for primitives and competitors of mixed
 association. This classifies real rewrite data, not only diagram tags.
-Resolution of all resulting cases and pure-wire coherence remain obligations. -/
+Resolution of all resulting cases and pure-wire coherence remain obligations.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MixedCircuit.Examples.MAC.Structural
 open Foundation.Logic.Polygraph
 open CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples
-set_option backward.isDefEq.respectTransparency false
 
 inductive RootView : {a b : Port signature} → {p q : Circuit signature a b} →
     Primitive (@rules true) p q → Type where
   | crypto (stage : Nat) : RootView (.rule (Rule.crypto stage))
-  | assoc {a b c d} (p : Circuit signature a b) (q : Circuit signature b c) (r : Circuit signature c d) :
+  | assoc {a b c d} (p : Circuit signature a b) (q : Circuit signature b c)
+    (r : Circuit signature c d) :
       RootView (.rule (Rule.assoc p q r))
-  | wire {a b} {p q : Wiring signature a b} (change : WireEdit p q) : RootView (.rule (Rule.wire change))
-  | fuseSeq {a b c} (p : Wiring signature a b) (q : Wiring signature b c) : RootView (.rule (Rule.fuseSeq p q))
-  | fuseTensor {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) : RootView (.rule (Rule.fuseTensor p q))
-  | suffix (stage : Nat) {target} (tail : Circuit signature finish target) : RootView (.rule (Rule.suffix rfl stage tail))
+  | wire {a b} {p q : Wiring signature a b} (change : WireEdit p q) :
+    RootView (.rule (Rule.wire change))
+  | fuseSeq {a b c} (p : Wiring signature a b) (q : Wiring signature b c) :
+    RootView (.rule (Rule.fuseSeq p q))
+  | fuseTensor {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) :
+    RootView (.rule (Rule.fuseTensor p q))
+  | suffix (stage : Nat) {target} (tail : Circuit signature finish target) :
+    RootView (.rule (Rule.suffix rfl stage tail))
 
-def rootView {a b} {p q : Circuit signature a b} (primitive : Primitive (@rules true) p q) : RootView primitive := by
+def rootView {a b} {p q : Circuit signature a b} (primitive : Primitive (@rules true) p q) :
+    RootView primitive := by
   cases primitive with
   | rule label =>
       cases label with
@@ -32,27 +46,36 @@ def rootView {a b} {p q : Circuit signature a b} (primitive : Primitive (@rules 
 inductive AssocCase : {a b c d : Port signature} → (p : Circuit signature a b) →
     (q : Circuit signature b c) → (r : Circuit signature c d) → {target : Circuit signature a d} →
     Step (@rules true) (.seq (.seq p q) r) target → Type where
-  | same {a b c d} (p : Circuit signature a b) (q : Circuit signature b c) (r : Circuit signature c d) :
+  | same {a b c d} (p : Circuit signature a b) (q : Circuit signature b c)
+    (r : Circuit signature c d) :
       AssocCase p q r (associate p q r)
   | leftCrypto (stage : Nat) {target} (r : Circuit signature finish target) :
-      AssocCase (.box (MACNormalization.Atom.schedule stage)) (.box (MACNormalization.Atom.eliminate stage)) r
+      AssocCase (.box (MACNormalization.Atom.schedule stage))
+        (.box (MACNormalization.Atom.eliminate stage)) r
         (tailCrypto true stage r)
   | leftAssoc {a b c d e} (p : Circuit signature a b) (q : Circuit signature b c)
       (r : Circuit signature c d) (s : Circuit signature d e) :
       AssocCase (.seq p q) r s (.seqLeft (associate p q r) s)
-  | leftFusion {a b c d} (p : Wiring signature a b) (q : Wiring signature b c) (r : Circuit signature c d) :
+  | leftFusion {a b c d} (p : Wiring signature a b) (q : Wiring signature b c)
+    (r : Circuit signature c d) :
       AssocCase (.wire p) (.wire q) r (.seqLeft (seqFusion p q) r)
-  | leftSuffix (stage : Nat) {target output} (tail : Circuit signature finish target) (r : Circuit signature target output) :
-      AssocCase (.box (MACNormalization.Atom.schedule stage)) (.seq (.box (MACNormalization.Atom.eliminate stage)) tail) r
+  | leftSuffix (stage : Nat) {target output} (tail : Circuit signature finish target)
+    (r : Circuit signature target output) :
+      AssocCase (.box (MACNormalization.Atom.schedule stage))
+        (.seq (.box (MACNormalization.Atom.eliminate stage)) tail) r
         (.seqLeft (tailSuffix stage tail) r)
   | first {a b c d} {p p' : Circuit signature a b} (change : Step (@rules true) p p')
-      (q : Circuit signature b c) (r : Circuit signature c d) : AssocCase p q r (.seqLeft (.seqLeft change q) r)
+      (q : Circuit signature b c) (r : Circuit signature c d) :
+        AssocCase p q r (.seqLeft (.seqLeft change q) r)
   | middle {a b c d} (p : Circuit signature a b) {q q' : Circuit signature b c}
-      (change : Step (@rules true) q q') (r : Circuit signature c d) : AssocCase p q r (.seqLeft (.seqRight p change) r)
+      (change : Step (@rules true) q q') (r : Circuit signature c d) :
+        AssocCase p q r (.seqLeft (.seqRight p change) r)
   | last {a b c d} (p : Circuit signature a b) (q : Circuit signature b c)
-      {r r' : Circuit signature c d} (change : Step (@rules true) r r') : AssocCase p q r (.seqRight (.seq p q) change)
+      {r r' : Circuit signature c d} (change : Step (@rules true) r r') :
+        AssocCase p q r (.seqRight (.seq p q) change)
 
-def classifyAssoc {a b c d} (p : Circuit signature a b) (q : Circuit signature b c) (r : Circuit signature c d)
+def classifyAssoc {a b c d} (p : Circuit signature a b) (q : Circuit signature b c)
+    (r : Circuit signature c d)
     {target} (change : Step (@rules true) (.seq (.seq p q) r) target) : AssocCase p q r change := by
   cases change with
   | root primitive =>
@@ -75,11 +98,13 @@ theorem noMixedBoxStep (label : MACNormalization.Atom) {target}
   cases label <;> cases change with
   | root primitive => cases rootView primitive
 
-inductive WireCase : {a b : Port signature} → (p : Wiring signature a b) → {target : Circuit signature a b} →
+inductive WireCase : {a b : Port signature} → (p : Wiring signature a b) →
+    {target : Circuit signature a b} →
     Step (@rules true) (.wire p) target → Type where
   | wire {a b} {p q : Wiring signature a b} (change : WireEdit p q) : WireCase p (wireChange change)
 
-def classifyWire {a b} (p : Wiring signature a b) {target} (change : Step (@rules true) (.wire p) target) : WireCase p change := by
+def classifyWire {a b} (p : Wiring signature a b) {target} (change : Step (@rules true)
+    (.wire p) target) : WireCase p change := by
   cases change with
   | root primitive =>
       cases rootView primitive with
@@ -89,7 +114,8 @@ inductive CryptoCase (stage : Nat) : {target : Circuit signature (source (stage 
     Step (@rules true) (before stage) target → Type where
   | same : CryptoCase stage (.root (.rule (Rule.crypto stage)))
 
-def classifyCrypto (stage : Nat) {target} (change : Step (@rules true) (before stage) target) : CryptoCase stage change := by
+def classifyCrypto (stage : Nat) {target} (change : Step (@rules true) (before stage) target) :
+    CryptoCase stage change := by
   cases change with
   | root primitive =>
       cases rootView primitive with
@@ -97,12 +123,16 @@ def classifyCrypto (stage : Nat) {target} (change : Step (@rules true) (before s
   | seqLeft child fixed => exact False.elim (noMixedBoxStep _ child)
   | seqRight fixed child => exact False.elim (noMixedBoxStep _ child)
 
-inductive SeqFusionCase : {a b c : Port signature} → (p : Wiring signature a b) → (q : Wiring signature b c) →
-    {target : Circuit signature a c} → Step (@rules true) (.seq (.wire p) (.wire q)) target → Type where
-  | same {a b c} (p : Wiring signature a b) (q : Wiring signature b c) : SeqFusionCase p q (seqFusion p q)
+inductive SeqFusionCase : {a b c : Port signature} → (p : Wiring signature a b) →
+    (q : Wiring signature b c) →
+    {target : Circuit signature a c} →
+      Step (@rules true) (.seq (.wire p) (.wire q)) target → Type where
+  | same {a b c} (p : Wiring signature a b) (q : Wiring signature b c) :
+    SeqFusionCase p q (seqFusion p q)
   | left {a b c} {p p' : Wiring signature a b} (change : WireEdit p p') (q : Wiring signature b c) :
       SeqFusionCase p q (.seqLeft (wireChange change) (.wire q))
-  | right {a b c} (p : Wiring signature a b) {q q' : Wiring signature b c} (change : WireEdit q q') :
+  | right {a b c} (p : Wiring signature a b) {q q' : Wiring signature b c}
+    (change : WireEdit q q') :
       SeqFusionCase p q (.seqRight (.wire p) (wireChange change))
 
 def classifySeqFusion {a b c} (p : Wiring signature a b) (q : Wiring signature b c) {target}
@@ -118,16 +148,22 @@ def classifySeqFusion {a b c} (p : Wiring signature a b) (q : Wiring signature b
       cases classifyWire q child with
       | wire change => exact .right p change
 
-inductive TensorFusionCase : {a b c d : Port signature} → (p : Wiring signature a b) → (q : Wiring signature c d) →
-    {target : Circuit signature (.pair a c) (.pair b d)} → Step (@rules true) (.tensor (.wire p) (.wire q)) target → Type where
-  | same {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) : TensorFusionCase p q (tensorFusion p q)
-  | left {a b c d} {p p' : Wiring signature a b} (change : WireEdit p p') (q : Wiring signature c d) :
+inductive TensorFusionCase : {a b c d : Port signature} → (p : Wiring signature a b) →
+    (q : Wiring signature c d) →
+    {target : Circuit signature (.pair a c) (.pair b d)} →
+      Step (@rules true) (.tensor (.wire p) (.wire q)) target → Type where
+  | same {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) :
+    TensorFusionCase p q (tensorFusion p q)
+  | left {a b c d} {p p' : Wiring signature a b} (change : WireEdit p p')
+    (q : Wiring signature c d) :
       TensorFusionCase p q (.tensorLeft (wireChange change) (.wire q))
-  | right {a b c d} (p : Wiring signature a b) {q q' : Wiring signature c d} (change : WireEdit q q') :
+  | right {a b c d} (p : Wiring signature a b) {q q' : Wiring signature c d}
+    (change : WireEdit q q') :
       TensorFusionCase p q (.tensorRight (.wire p) (wireChange change))
 
 def classifyTensorFusion {a b c d} (p : Wiring signature a b) (q : Wiring signature c d) {target}
-    (change : Step (@rules true) (.tensor (.wire p) (.wire q)) target) : TensorFusionCase p q change := by
+    (change : Step (@rules true) (.tensor (.wire p) (.wire q)) target) :
+      TensorFusionCase p q change := by
   cases change with
   | root primitive =>
       cases rootView primitive with
@@ -149,7 +185,8 @@ inductive SuffixCase (stage : Nat) : {a : Port signature} → (tail : Circuit si
 
 def classifySuffix (stage : Nat) {a} (tail : Circuit signature finish a) {target}
     (change : Step (@rules true) (.seq (.box (MACNormalization.Atom.schedule stage))
-      (.seq (.box (MACNormalization.Atom.eliminate stage)) tail)) target) : SuffixCase stage tail change := by
+      (.seq (.box (MACNormalization.Atom.eliminate stage)) tail)) target) :
+        SuffixCase stage tail change := by
   cases change with
   | root primitive =>
       cases rootView primitive with

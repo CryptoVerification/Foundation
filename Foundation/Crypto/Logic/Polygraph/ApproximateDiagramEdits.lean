@@ -1,15 +1,23 @@
-import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
-import Foundation.Crypto.Logic.Polygraph.ApproximateRecovery
+module
 
-/-! Error-annotated edits of closed inference diagrams. Structural cells and
+public import Foundation.Crypto.Logic.Polygraph.ApproximateRecovery
+public import Foundation.Crypto.Logic.Polygraph.GameCoherenceDiagram
+
+/-!
+# Diagram edits with error bounds
+
+Error-annotated edits of closed inference diagrams. Structural cells and
 strict edits cost zero; approximate game edits carry conditional variation.
 Composition adds error, without changing the allocated game-path loss.
 Copying a proof certificate does not mean independently sampling its program.
-No machine runtime is assigned to these semantic diagram operations. -/
+No machine runtime is assigned to these semantic diagram operations.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.ApproximateDiagramEdits
 open Foundation.Probability
 open GameCoherence.DiagramBridge
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 inductive Edit {a b : Observed} [Fintype a.Outcome] [Fintype b.Outcome] :
@@ -83,7 +91,8 @@ theorem game_bound {a b : Observed} [Fintype a.Outcome] [Fintype b.Outcome]
 
 end Edit
 
-local instance sourceFintype (event : Fin 5 → Prop) : Fintype (RecoveryRigidity.sourceGame event).Outcome :=
+local instance sourceFintype (event : Fin 5 → Prop) :
+    Fintype (RecoveryRigidity.sourceGame event).Outcome :=
   inferInstanceAs (Fintype (Fin 5))
 
 /-- The positive-error recovery example is an annotated diagram edit,

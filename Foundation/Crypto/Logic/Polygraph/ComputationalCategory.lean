@@ -1,9 +1,17 @@
-import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
-import Foundation.Crypto.Meta.General.ComparisonCategory
+module
 
-/-! A computational experiment path gives a certified execution arrow.
+public import Foundation.Crypto.Logic.Polygraph.ExperimentSyntax
+public import Foundation.Crypto.Meta.General.ComparisonCategory
+
+/-!
+# The category of computational experiments
+
+A computational experiment path gives a certified execution arrow.
 After observing the four components of the registered comparison, its
-image consists exactly of the quantitative arrows preserving negligibility. -/
+image consists exactly of the quantitative arrows preserving negligibility.
+-/
+
+@[expose] public section
 
 open Crypto (CodeSystem)
 
@@ -11,7 +19,6 @@ namespace CryptoLogic.Polygraph.Experiment.ComputationalPath
 open CategoryTheory General
 
 universe u v
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : CodeSystem} {m n k : K.Machine}
 
@@ -78,7 +85,8 @@ def comparison (X : General.SecurityObject.{0, 0} K m) (Y : General.SecurityObje
     fun {p q r} h k => (observed_eq_iff p r).mp
       (((observed_eq_iff p q).mpr h).trans ((observed_eq_iff q r).mpr k))⟩
 
-noncomputable def quotientEquiv (X : General.SecurityObject.{0, 0} K m) (Y : General.SecurityObject.{0, 0} K n) :
+noncomputable def quotientEquiv (X : General.SecurityObject.{0, 0} K m)
+    (Y : General.SecurityObject.{0, 0} K n) :
     Quotient (comparison X Y) ≃
       {f : QuantitativeObject.of X ⟶ QuantitativeObject.of Y // f.loss.PreservesNegligible} := by
   let map : Quotient (comparison X Y) →

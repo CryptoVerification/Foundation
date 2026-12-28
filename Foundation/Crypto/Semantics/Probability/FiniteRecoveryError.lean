@@ -1,9 +1,18 @@
-import Foundation.Crypto.Semantics.Probability.FiniteVariationWitness
-import Foundation.Crypto.Semantics.Probability.FiniteMaximalKernel
+module
 
-/-! Quantitative recovery for finite stochastic kernels. Randomized reverse
+public import Foundation.Crypto.Semantics.Probability.FiniteMaximalKernel
+public import Foundation.Crypto.Semantics.Probability.FiniteVariationWitness
+
+/-!
+# Quantitative recovery through finite kernels
+
+Quantitative recovery for finite stochastic kernels. Randomized reverse
 kernels cannot beat the best deterministic decoder for a fixed joint law.
-Row and column capacities then give a bound uniform over all forward kernels. -/
+Row and column capacities then give a bound uniform over all forward kernels.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.FiniteRecoveryError
 open scoped BigOperators ENNReal
 noncomputable section
@@ -18,10 +27,11 @@ theorem deterministic_dominates (mass : A → B → ℝ) (reverse : B → A → 
     ∃ decoder : B → A, (∑ a, ∑ b, mass a b * reverse b a) ≤ ∑ b, mass (decoder b) b := by
   classical
   have maxima (b : B) : ∃ a, ∀ x, mass x b ≤ mass a b := by
-    obtain ⟨a,_,ha⟩ := Finset.exists_max_image Finset.univ (fun a => mass a b) Finset.univ_nonempty
-    exact ⟨a,fun x => ha x (Finset.mem_univ x)⟩
+    obtain ⟨a, _, ha⟩ := Finset.exists_max_image Finset.univ (fun a =>
+      mass a b) Finset.univ_nonempty
+    exact ⟨a, fun x => ha x (Finset.mem_univ x)⟩
   choose decoder best using maxima
-  refine ⟨decoder,?_⟩
+  refine ⟨decoder, ?_⟩
   rw [Finset.sum_comm]
   apply Finset.sum_le_sum
   intro b _
@@ -65,10 +75,12 @@ theorem matrix_success_bound (mass : A → B → ℝ) (p : A → ℝ) (q : B →
     (reverse_nonneg : ∀ b a, 0 ≤ reverse b a) (reverse_sum : ∀ b, ∑ a, reverse b a = 1)
     (bound : ℝ) (all_decoders : ∀ decoder, capacity p q decoder ≤ bound) :
     (∑ a, ∑ b, mass a b * reverse b a) ≤ bound := by
-  obtain ⟨decoder,dominated⟩ := deterministic_dominates mass reverse reverse_nonneg reverse_sum
-  exact dominated.trans ((deterministic_capacity mass p q nonneg rows cols decoder).trans (all_decoders decoder))
+  obtain ⟨decoder, dominated⟩ := deterministic_dominates mass reverse reverse_nonneg reverse_sum
+  exact dominated.trans ((deterministic_capacity mass p q nonneg rows cols decoder).trans
+    (all_decoders decoder))
 
-theorem singleton {C : Type} (p : PMF C) (a : C) : eventProb p (· = a) = p a := PMF.toOuterMeasure_apply_singleton p a
+theorem singleton {C : Type} (p : PMF C) (a : C) : eventProb p (· = a) = p a :=
+  PMF.toOuterMeasure_apply_singleton p a
 
 omit [Nonempty A] [Fintype B] in
 theorem bind_real (p : PMF A) (forward : A → PMF B) (b : B) :
@@ -80,7 +92,8 @@ def failure (p : PMF A) (forward : A → PMF B) (reverse : B → PMF A) : ℝ :=
   ∑ a, (p a).toReal * (eventProb ((forward a).bind reverse) (· ≠ a)).toReal
 
 omit [Nonempty A] in
-theorem different_probability (p : PMF A) (a : A) : (eventProb p (· ≠ a)).toReal = 1 - (p a).toReal := by
+theorem different_probability (p : PMF A) (a : A) : (eventProb p (· ≠ a)).toReal =
+    1 - (p a).toReal := by
   classical
   rw [event_real_sum]
   calc
@@ -92,7 +105,8 @@ theorem different_probability (p : PMF A) (a : A) : (eventProb p (· ≠ a)).toR
 
 omit [Nonempty A] in
 theorem failure_eq_one_sub_success (p : PMF A) (forward : A → PMF B) (reverse : B → PMF A) :
-    failure p forward reverse = 1 - ∑ a, ∑ b, ((p a).toReal * (forward a b).toReal) * (reverse b a).toReal := by
+    failure p forward reverse = 1 - ∑ a, ∑ b, ((p a).toReal * (forward a b).toReal) *
+      (reverse b a).toReal := by
   unfold failure
   simp_rw [event_bind_real, different_probability, mul_sub, mul_one]
   simp only [Finset.sum_sub_distrib, sum_real_mass, mul_sub, mul_one, Finset.mul_sum]
@@ -100,7 +114,8 @@ theorem failure_eq_one_sub_success (p : PMF A) (forward : A → PMF B) (reverse 
 
 theorem failure_lower (p : PMF A) (q : PMF B) (forward : A → PMF B) (reverse : B → PMF A)
     (preserve : p.bind forward = q) (bound : ℝ)
-    (all_decoders : ∀ decoder, capacity (fun a => (p a).toReal) (fun b => (q b).toReal) decoder ≤ bound) :
+    (all_decoders : ∀ decoder, capacity (fun a => (p a).toReal) (fun b =>
+        (q b).toReal) decoder ≤ bound) :
     1 - bound ≤ failure p forward reverse := by
   have h := matrix_success_bound (fun a b => (p a).toReal * (forward a b).toReal)
     (fun a => (p a).toReal) (fun b => (q b).toReal) (fun b a => (reverse b a).toReal)
@@ -114,7 +129,8 @@ theorem failure_lower (p : PMF A) (q : PMF B) (forward : A → PMF B) (reverse :
 omit [Nonempty A] in
 theorem failure_identity_joint (p : PMF A) (forward : A → PMF A) :
     failure p forward (fun a => PMF.pure a) =
-      (eventProb (p.bind fun a => (forward a).map fun b => (a,b)) (fun pair => pair.1 ≠ pair.2)).toReal := by
+      (eventProb (p.bind fun a => (forward a).map fun b => (a, b)) (fun pair =>
+          pair.1 ≠ pair.2)).toReal := by
   rw [event_bind_real]
   simp only [failure, PMF.bind_pure, eventProb_map]
   simp only [ne_comm]

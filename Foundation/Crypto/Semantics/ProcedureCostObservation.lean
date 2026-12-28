@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! A constant reported cost yields the logical view/cost joint law.
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# Observing constant procedure costs
+
+A constant reported cost yields the logical view/cost joint law.
 The support hypothesis is an equality of costs, not merely a common upper
-bound. Physical arrival at this cost is a separate Operational obligation. -/
+bound. Physical arrival at this cost is a separate Operational obligation.
+-/
+
+public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w x
 variable {State : Type u} {Input : Type v} {Output : Type w} {Value : Type x}
@@ -14,16 +23,15 @@ theorem costed_view_of_fixed_time (view : Input → Output → Value) (input : I
       ((P.semantics input).map (view input)).map (fun value => (value, duration)) := by
   calc
     _ = (P.costed input).map (fun result => (view input result.1, duration)) := by
-      rw [PMF.map, PMF.map, ← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-      congr 1
-      funext result hResult
-      change PMF.pure (view input result.1, result.2) = PMF.pure (view input result.1, duration)
+      apply Foundation.Probability.map_congr_of_support
+      intro result hResult
       rw [fixed result hResult]
     _ = _ := by
       rw [← P.correct, PMF.map_comp, PMF.map_comp]
       rfl
 
-theorem costed_view_eq_of_fixed_time (view : Input → Output → Value) (left right : Input) (duration : Nat)
+theorem costed_view_eq_of_fixed_time (view : Input → Output → Value)
+    (left right : Input) (duration : Nat)
     (fixedLeft : ∀ result, result ∈ (P.costed left).support → result.2 = duration)
     (fixedRight : ∀ result, result ∈ (P.costed right).support → result.2 = duration)
     (sameView : (P.semantics left).map (view left) = (P.semantics right).map (view right)) :

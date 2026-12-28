@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.CorrelatedGameFrames
-import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameProduct
+module
 
-/-! Approximate transport along correlated frames on arbitrary state types.
+public import Foundation.Crypto.Logic.Polygraph.CorrelatedGameFrames
+public import Foundation.Crypto.Logic.Polygraph.GeneralApproximateGameProduct
+
+/-!
+# Approximate transport in correlated game frames
+
+Approximate transport along correlated frames on arbitrary state types.
 Whole-joint preservation remains explicit. Local equality of conditional side
-information constructs that preservation without assuming independence. -/
+information constructs that preservation without assuming independence.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GeneralCorrelatedGameFrames
 open Foundation.Probability GameCoherence CorrelatedGameFrames
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 theorem lift_distance {a b : Observed} {C : Type}
@@ -25,7 +33,8 @@ def liftCell {a b : Observed} {C : Type}
     (source : Frame a C) (target : Frame b C) (test : C → Prop)
     {p q : GameCoherence.Path a b} {δ} (cell : GeneralApproximateGameCoherence.Cell4 p q δ)
     (hp : Compatible source target p) (hq : Compatible source target q) :
-    GeneralApproximateGameCoherence.Cell4 (lift source target test p hp) (lift source target test q hq) δ :=
+    GeneralApproximateGameCoherence.Cell4 (lift source target test p hp)
+      (lift source target test q hq) δ :=
   .generator ⟨by rw [lift_distance]; exact cell.sound.kernel_bound, cell.sound.loss_eq⟩
 
 def liftEdit {a b : Observed} {C : Type}
@@ -53,22 +62,23 @@ def liftSeq {a b c : Observed} {C : Type}
   .exact (CorrelatedGameFrames.liftSeq source middle target test p q hp hq)
 
 def stochasticTagged (game : Observed) {C : Type} (tag : game.Outcome → PMF C) : Frame game C where
-  law := game.program.eval.bind (fun x => (tag x).map (fun c => (x,c)))
+  law := game.program.eval.bind (fun x => (tag x).map (fun c => (x, c)))
   marginal := by
-    simp only [PMF.map_bind,PMF.map_comp,Function.comp_def]
+    simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
     change game.program.eval.bind (fun x => (tag x).map (Function.const C x)) = _
-    simp only [PMF.map_const,PMF.bind_pure]
+    simp only [PMF.map_const, PMF.bind_pure]
 
 theorem compatible_stochasticTagged {a b : Observed} {C : Type}
     (sourceTag : a.Outcome → PMF C) (targetTag : b.Outcome → PMF C) (path : GameCoherence.Path a b)
-    (invariant : ∀ x ∈ a.program.eval.support, ∀ y ∈ (path.kernel x).support, targetTag y = sourceTag x) :
+    (invariant : ∀ x ∈ a.program.eval.support, ∀ y ∈ (path.kernel x).support,
+      targetTag y = sourceTag x) :
     Compatible (stochasticTagged a sourceTag) (stochasticTagged b targetTag) path := by
   unfold Compatible stochasticTagged framedKernel
-  simp only [PMF.bind_bind,PMF.bind_map,Function.comp_def]
-  rw [← path.preserve,PMF.bind_bind]
+  simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def]
+  rw [← path.preserve, PMF.bind_bind]
   apply bind_congr_of_support
   intro x supported
-  change (sourceTag x).bind (fun c => (path.kernel x).bind (fun y => PMF.pure (y,c))) = _
+  change (sourceTag x).bind (fun c => (path.kernel x).bind (fun y => PMF.pure (y, c))) = _
   rw [PMF.bind_comm]
   apply bind_congr_of_support
   intro y reached

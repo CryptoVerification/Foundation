@@ -1,25 +1,37 @@
-import Foundation.Crypto.Logic.Polygraph.RootedTransport
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
 
-/-! A fixed four-edge diagram with individually perfect marginal laws.
+public import Foundation.Crypto.Logic.Polygraph.RootedTransport
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+
+/-!
+# Deterministic witnesses in a four-edge transport diagram
+
+A fixed four-edge diagram with individually perfect marginal laws.
 Its global deterministic-witness obstruction can encode any finite predicate.
 The right branch forgets the input after adding its predicate to a uniform
 mask. This is an obstruction of specified correspondences, not a claim that
-the public marginal distributions are distinguishable. -/
+the public marginal distributions are distinguishable.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.MaskedTransport
 
 open Foundation.Probability RootedTransport
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 abbrev Bit := ZMod 2
 
 inductive Vertex where
   | root | left | right | tip
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Vertex where
+  elems := {.root, .left, .right, .tip}
+  complete v := by cases v <;> simp
 
 def State (Input : Type) : Vertex → Type
   | .root => Input × Bit
@@ -104,14 +116,17 @@ theorem compatible_iff (predicate : Input → Bit) (state : Input × Bit) :
     (model predicate).Compatible ((model predicate).canonical state) ↔ predicate state.1 = 0 := by
   constructor
   · intro compatible
-    have h := compatible .right .tip .rightTip
-    have he : state.2 = state.2 + predicate state.1 := by
-      simpa only [model, Model.canonical, route, move, Path.run, State, id_eq] using h
+    have edge := compatible .right .tip .rightTip
+    simp only [model, Model.canonical, route, Path.run_snoc, Path.run_nil] at edge
+    have he : state.2 = state.2 + predicate state.1 := edge
     have cancel : state.2 + 0 = state.2 + predicate state.1 := by
       simpa only [add_zero] using he
     exact (add_left_cancel cancel).symm
   · intro zero source target edge
-    cases edge <;> simp [model, Model.canonical, route, move, zero]
+    cases edge <;> simp only [model, Model.canonical, route, Path.run_snoc, Path.run_nil] <;>
+      try rfl
+    change state.2 = state.2 + predicate state.1
+    rw [zero, add_zero]
 
 theorem bad_iff (predicate : Input → Bit) (state : Input × Bit) :
     (model predicate).Bad state ↔ predicate state.1 ≠ 0 :=
@@ -155,7 +170,7 @@ theorem compatible_joint_iff (predicate : Input → Bit) :
       exact PMF.mem_support_uniformOfFintype _)
     exact not_not.mp (by simpa only [bad_iff] using h)
   · intro zero state _
-    simp only [bad_iff, zero state.1, ne_eq, not_true_eq_false, not_false_eq_true]
+    exact fun bad => (bad_iff predicate state).mp bad (zero _)
 
 theorem same_vertex_laws (left right : Input → Bit) : (model left).law = (model right).law := rfl
 

@@ -1,13 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.RootedTransport
+module
 
-/-! An irreversible diamond: the root retains two independent fair bits,
+public import Foundation.Crypto.Logic.Polygraph.RootedTransport
+
+/-!
+# Transport around an irreversible diamond
+
+An irreversible diamond: the root retains two independent fair bits,
 while its two projections forget different bits. Every edge preserves the
 correct vertex law, but preserving all four correspondences at once has an
-unavoidable failure probability exactly one half. -/
+unavoidable failure probability exactly one half.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.RootedTransport.Examples
 open Foundation.Probability
 open scoped ENNReal
-set_option backward.isDefEq.respectTransparency false
 
 inductive Vertex where
   | root | left | right | tip
@@ -42,7 +50,8 @@ theorem preserve {source target : Vertex} (edge : Edge source target) :
       change (uniform (Bool × Bool)).map Prod.fst = uniform Bool
       rw [← uniform_pair]
       simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
-      change ((uniform Bool).bind (fun a => (uniform Bool).map (Function.const Bool a))) = uniform Bool
+      change ((uniform Bool).bind (fun a => (uniform Bool).map (Function.const Bool a))) =
+        uniform Bool
       simp only [PMF.map_const, PMF.bind_pure]
   | toRight =>
       change (uniform (Bool × Bool)).map Prod.snd = uniform Bool
@@ -78,9 +87,11 @@ theorem compatible_iff (state : Bool × Bool) :
   constructor
   · intro h
     have edge := h .right .tip .rightTip
-    simpa [model, Model.canonical, route, move, Path.run] using edge
+    simp only [model, Model.canonical, route, Path.run_snoc, Path.run_nil] at edge
+    exact edge
   · intro same source target edge
-    cases edge <;> simp [model, Model.canonical, route, move, same]
+    cases edge <;> simp only [model, Model.canonical, route, Path.run_snoc, Path.run_nil] <;>
+      first | rfl | exact same
 
 theorem bad_probability : eventProb (model.law model.root) model.Bad = 1 / 2 := by
   have bad : model.Bad = (fun state : Bool × Bool => state.1 ≠ state.2) := by
@@ -99,7 +110,8 @@ theorem bad_probability : eventProb (model.law model.root) model.Bad = 1 / 2 := 
   simp only [conditional, ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
 
 /-- The optimum is achieved by a coupling with all correct vertex laws. -/
-theorem optimal_failure : eventProb model.joint (fun assignment => ¬model.Compatible assignment) = 1 / 2 := by
+theorem optimal_failure : eventProb model.joint (fun assignment =>
+    ¬model.Compatible assignment) = 1 / 2 := by
   rw [model.joint_failure, bad_probability]
 
 /-- Every alternative coupling, even with arbitrary correlations, must pay
@@ -113,6 +125,7 @@ theorem unavoidable_failure (candidate : PMF (Model.Assignment (State := State))
 /-- The bound concerns simultaneous witness compatibility. It is not a
 positive distinguishing advantage: each individual edge has its exact law. -/
 theorem every_vertex_correct (vertex : Vertex) :
-    model.joint.map (fun assignment => assignment vertex) = law vertex := model.joint_marginal vertex
+    model.joint.map (fun assignment => assignment vertex) = law vertex :=
+      model.joint_marginal vertex
 
 end CryptoLogic.Polygraph.RootedTransport.Examples

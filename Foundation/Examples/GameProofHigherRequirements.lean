@@ -1,9 +1,21 @@
-import Foundation.Crypto.Logic.Polygraph.GameProofHigher
-import Foundation.Examples.GameCoherence
+module
 
-/-! A higher diagram can depend on a comparison condition absent from both
+public import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+public import Foundation.Examples.GameCoherence
+
+meta import Foundation.Crypto.Logic.Polygraph.GameProofHigher
+meta import Foundation.Examples.GameCoherence
+
+/-!
+# Additional requirements of higher game diagrams
+
+A higher diagram can depend on a comparison condition absent from both
 outer plans. After an identity map changes to a fair-bit flip, endpoint laws
-still agree but the interior conditional-kernel comparison is impossible. -/
+still agree but the interior conditional-kernel comparison is impossible.
+-/
+
+@[expose] public section
+
 namespace CryptoLogic.Polygraph.Experiment.GameCoherence.Requirements.Examples.Interior
 open Foundation.Probability
 open scoped ENNReal
@@ -49,12 +61,15 @@ theorem diagram_check_rejects : roundTrip.checkReuse layout relators {()} = fals
 
 theorem alternative_check_accepts : alternative.checkReuse layout relators {()} = true := by decide
 
-noncomputable def baseModel (flip : Bool) : Model layout (condition flip) (fun _ => (0 : ℝ≥0∞)) where
+noncomputable def baseModel (flip : Bool) : Model layout (condition flip)
+    (fun _ => (0 : ℝ≥0∞)) where
   game _ := GameCoherence.Examples.fairState
-  atom _ _ := if flip then .step GameCoherence.Examples.flipBit else .identity GameCoherence.Examples.fairState
+  atom _ _ := if flip then .step GameCoherence.Examples.flipBit else
+    .identity GameCoherence.Examples.fairState
   atom_loss := by intro label proof; cases flip <;> rfl
 
-noncomputable def model (flip : Bool) : HigherModel layout relators (condition flip) (fun _ => (0 : ℝ≥0∞)) where
+noncomputable def model (flip : Bool) : HigherModel layout relators (condition flip)
+    (fun _ => (0 : ℝ≥0∞)) where
   base := baseModel flip
   comparison := by
     intro label left right proof
@@ -65,8 +80,10 @@ noncomputable def model (flip : Bool) : HigherModel layout relators (condition f
 /-- The rejection corresponds to an actually invalid interior local rule,
 not merely a changed annotation or unequal endpoint marginal. -/
 theorem new_local_rule_impossible : ¬ Nonempty
-    (Cell4 (evaluate (baseModel true) identityPlan (fun _ member => False.elim (Finset.notMem_empty _ member)))
-      (evaluate (baseModel true) mapPlan (fun _ member => False.elim (Finset.notMem_empty _ member)))) := by
+    (Cell4 (evaluate (baseModel true) identityPlan (fun _ member =>
+          False.elim (Finset.notMem_empty _ member)))
+      (evaluate (baseModel true) mapPlan (fun _ member =>
+            False.elim (Finset.notMem_empty _ member)))) := by
   simpa only [evaluate, baseModel, identityPlan, mapPlan, Bool.true_eq, ↓reduceIte] using
     GameCoherence.Examples.no_identity_flip_comparison
 

@@ -1,6 +1,17 @@
-import Foundation.Crypto.Semantics.Resource.Measure
-import Foundation.Crypto.Semantics.Resource.PolynomialBound
-import Foundation.Crypto.Core.Reduction
+module
+
+public import Foundation.Crypto.Core.Reduction
+public import Foundation.Crypto.Semantics.Resource.Measure
+public import Foundation.Crypto.Semantics.Resource.PolynomialBound
+
+/-!
+# Resource preservation by reductions
+
+Track the image of an adversary family and express when it stays within a specified target
+class.
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -32,6 +43,7 @@ the property is separate from the quantitative `Reduction` structure. -/
 structure PreservesAdmissibility {P : CryptoGoal.{u}} {Q : CryptoGoal.{v}}
     (R : Reduction P Q) (CP : AdversaryClass P)
     (CQ : AdversaryClass Q) : Prop where
+  /-- Reducing an admissible adversary yields an admissible target adversary. -/
   preserves : ∀ (F : InstanceFamily P) (A : AdversaryFamily P F),
     CP.admissible F A →
       CQ.admissible (R.mapFamily F) (R.mapAdversaryFamily F A)
@@ -89,9 +101,13 @@ adversary family. The coefficients and degrees are retained as data. -/
 structure ResourceBound {P : CryptoGoal.{u}} {Q : CryptoGoal.{v}}
     (R : Reduction P Q) (RP : ResourceMeasure P)
     (RQ : ResourceMeasure Q) where
+  /-- Constant factor in the bound on the reduced adversary's resources. -/
   coefficient : Nat
+  /-- Exponent of the security parameter incremented by one. -/
   securityDegree : Nat
+  /-- Exponent of the source resource usage incremented by one. -/
   sourceDegree : Nat
+  /-- The target resource profile satisfies the stated polynomial estimate pointwise. -/
   bound : ∀ (F : InstanceFamily P) (A : AdversaryFamily P F) (n : Nat),
     RQ.profile (R.mapFamily F) (R.mapAdversaryFamily F A) n ≤
       coefficient * (n + 1) ^ securityDegree *

@@ -1,5 +1,13 @@
-import Foundation.Crypto.Core.SecurityBound
-import Foundation.Crypto.Core.Relation.Equivalence
+module
+
+public import Foundation.Crypto.Core.Relation.Equivalence
+public import Foundation.Crypto.Core.SecurityBound
+
+/-!
+# Relations between security goals
+-/
+
+@[expose] public section
 
 open scoped ENNReal
 

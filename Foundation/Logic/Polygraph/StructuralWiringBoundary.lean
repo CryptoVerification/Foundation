@@ -1,8 +1,17 @@
-import Foundation.Logic.Polygraph.StructuralWiringCompilation
+module
 
-/-! A verified limitation of the previous nine-root Cell language: no root
+public import Foundation.Logic.Polygraph.StructuralWiringCompilation
+
+/-!
+# A limit of the nine-rule wiring presentation
+
+A verified limitation of the previous nine-root Cell language: no root
 changes the number of unassoc gates. Hence even associator inverse cancellation
-was missing there. The new complete compiled calculus certifies it. -/
+was missing there. The new complete compiled calculus certifies it.
+-/
+
+@[expose] public section
+
 namespace Foundation.Logic.Polygraph.StructuralTransport.Boundary
 
 variable {Atom : Type}
@@ -40,12 +49,14 @@ theorem old_inverse_missing (first second third : Shape Atom) :
 
 theorem inverse_evaluations_equal (first second third : Shape Atom) (family : Atom → Type)
     (value : (Shape.pair (.pair first second) third).Value family) :
-    (Wire.seq (.assoc first second third) (.unassoc first second third)).eval family value = value := rfl
+    (Wire.seq (.assoc first second third) (.unassoc first second third)).eval
+      family value = value := rfl
 
 /-- A concrete compiled witness for one-atom inverse cancellation. The
 normalizer constructs it from the finite primitive schemata. -/
 def inverse_cell (first second third : Shape Unit) :
-    FiniteWiring.Cell (Finite.compile (.seq (.assoc first second third) (.unassoc first second third)))
+    FiniteWiring.Cell (Finite.compile (.seq (.assoc first second third)
+        (.unassoc first second third)))
       (Finite.compile (.identity (.pair (.pair first second) third))) := by
   apply FiniteWiring.connect
   apply (FiniteWiring.complete _ _).mp

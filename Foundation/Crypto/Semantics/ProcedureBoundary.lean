@@ -1,8 +1,17 @@
-import Foundation.Crypto.Semantics.Procedure
+module
 
-/-! Lift a proved component into a continuing caller. Only steps before the
+public import Foundation.Crypto.Semantics.Procedure
+
+/-!
+# Lifting a procedure to a boundary of its caller
+
+Lift a proved component into a continuing caller. Only steps before the
 component boundary must simulate; returning to the caller remains charged.
-Readers below are semantic observations of full physical configurations. -/
+Readers below are semantic observations of full physical configurations.
+-/
+
+@[expose] public section
+
 namespace Foundation.Probability.TimedExecution.Procedure
 universe u v w x
 variable {Source : Type u} {Input : Type v} {Output : Type w} {Target : Type x}
@@ -36,9 +45,11 @@ theorem stopped_reader (P : Procedure sourceStep Input Output) (input : Input)
     (hAbsorb : ∀ state, boundary state = true → sourceStep state = PMF.pure state)
     (read : Source → Output) (hRead : ∀ output, read (P.exit input output) = output)
     (result : Source × Nat)
-    (hResult : result ∈ (runToBoundary sourceStep boundary (P.budget input) (P.entry input)).support) :
+    (hResult : result ∈ (runToBoundary sourceStep boundary (P.budget input)
+        (P.entry input)).support) :
     P.exit input (read result.1) = result.1 := by
-  have hFrame : result.1 ∈ ((runToBoundary sourceStep boundary (P.budget input) (P.entry input)).map Prod.fst).support := by
+  have hFrame : result.1 ∈ ((runToBoundary sourceStep boundary (P.budget input) (P.entry input)).map
+    Prod.fst).support := by
     rw [PMF.mem_support_map_iff]
     exact ⟨result, hResult, rfl⟩
   rw [P.stopped_frames input boundary hExit hAbsorb, PMF.mem_support_map_iff] at hFrame
@@ -52,11 +63,13 @@ noncomputable def liftBoundary (P : Procedure sourceStep Input Output)
     (hExit : ∀ input output, output ∈ (P.semantics input).support →
       sourceBoundary (P.exit input output) = true)
     (hAbsorb : ∀ state, sourceBoundary state = true → sourceStep state = PMF.pure state)
-    (read : Input → Source → Output) (hRead : ∀ input output, read input (P.exit input output) = output)
+    (read : Input → Source → Output) (hRead : ∀ input output,
+      read input (P.exit input output) = output)
     (targetStep : Target → PMF Target) (targetBoundary : Target → Bool) (embed : Source → Target)
     (hBoundary : ∀ state, targetBoundary (embed state) = sourceBoundary state)
     (hStep : ∀ state, sourceBoundary state = false →
-      targetStep (embed state) = (sourceStep state).map embed) : Procedure targetStep Input Output where
+      targetStep (embed state) = (sourceStep state).map embed) :
+        Procedure targetStep Input Output where
   entry := fun input => embed (P.entry input)
   exit := fun input output => embed (P.exit input output)
   semantics := P.semantics
@@ -82,12 +95,13 @@ noncomputable def liftBoundary (P : Procedure sourceStep Input Output)
     intro input horizon hBudget
     have h := runToBoundary_law targetStep targetBoundary (P.budget input) horizon
       (embed (P.entry input)) hBudget
-    rw [runToBoundary_map sourceStep targetStep sourceBoundary targetBoundary embed hBoundary hStep] at h
+    rw [runToBoundary_map sourceStep targetStep sourceBoundary targetBoundary
+      embed hBoundary hStep] at h
     simp only [PMF.bind_map, Function.comp_def] at h ⊢
     rw [h]
-    rw [← PMF.bindOnSupport_eq_bind, ← PMF.bindOnSupport_eq_bind]
-    congr 1
-    funext result hResult
-    rw [P.stopped_reader input sourceBoundary (hExit input) hAbsorb (read input) (hRead input) result hResult]
+    apply Foundation.Probability.bind_congr_of_support
+    intro result hResult
+    rw [P.stopped_reader input sourceBoundary (hExit input) hAbsorb (read input)
+      (hRead input) result hResult]
 
 end Foundation.Probability.TimedExecution.Procedure

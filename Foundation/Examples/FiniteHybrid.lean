@@ -1,9 +1,18 @@
-import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
+module
+
+public import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
+
+meta import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
+
+/-!
+# A finite hybrid argument
+-/
+
+@[expose] public section
 
 namespace CryptoLogic.General.FiniteHybridExamples
 
 open Backends Foundation.Probability
-set_option backward.isDefEq.respectTransparency false
 open scoped ENNReal
 
 noncomputable def games (i : Nat) : ThreeGames.Game :=
@@ -60,7 +69,7 @@ example (A)
     ((Crypto.Diagram.runWitnesses (FiniteHybrid.interpretation games)
       (Crypto.Diagram.normalize (Polygraph.FiniteHybrid.proof 3)) A W).map
       (fun out => out.witness.resources size)).sum = 4 * W.resources size := by
-  rw [Crypto.Diagram.normalize_witnesses, Polygraph.FiniteHybrid.proof,
+  erw [Crypto.Diagram.normalize_witnesses, Polygraph.FiniteHybrid.proof,
     Crypto.Diagram.runWitnesses_ofProof]
   exact FiniteHybrid.witnesses_budget games 3 A W size
 

@@ -1,14 +1,26 @@
-import Foundation.Constructions.Symmetric.PRGPolygraph
-import Foundation.Crypto.Diagram.Translation
-import Foundation.Examples.PRGEncryption
+module
 
-/-! Execute the local-rule PRG diagram without interpreting security, then
-connect the same emitted programs to the existing finite masking machine. -/
+public import Foundation.Crypto.Diagram.Translation
+public import Foundation.Examples.PRGEncryption
+public import Foundation.Symmetric.PRG.Polygraph
+
+meta import Foundation.Crypto.Diagram.Translation
+meta import Foundation.Examples.PRGEncryption
+meta import Foundation.Symmetric.PRG.Polygraph
+
+/-!
+# Executing the PRG diagram by local rules
+
+Execute the local-rule PRG diagram without interpreting security, then
+connect the same emitted programs to the existing finite masking machine.
+-/
+
+@[expose] public section
+
 namespace Foundation.Symmetric.PolygraphExamples
 
 open Machine CryptoLogic.General CryptoLogic.General.Backends
 open Generator
-set_option backward.isDefEq.respectTransparency false
 
 def programs (output : List (Nat × Sigma system.Code)) : List (Nat × Masking.Code) :=
   output.filterMap fun (i, code) => match code with

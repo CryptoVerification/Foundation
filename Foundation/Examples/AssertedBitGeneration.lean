@@ -1,10 +1,19 @@
-import Foundation.Crypto.Semantics.Machine.AssertedProcedure
-import Foundation.Crypto.Semantics.Machine.PrivateBitGeneration
-import Foundation.Crypto.Semantics.Machine.TapeObservationAssertions
+module
 
-/-! Derive an input-dependent typed contract for the actual arbitrary-width
+public import Foundation.Machine.AssertedProcedure
+public import Foundation.Machine.PrivateBitGeneration
+public import Foundation.Machine.TapeObservationAssertions
+
+/-!
+# A typed bit generation contract from local assertions
+
+Derive an input-dependent typed contract for the actual arbitrary-width
 native sampler using local instruction assertions. All prefixes preserve the
-marker bit sequence; physical head motion is still present and charged. -/
+marker bit sequence; physical head motion is still present and charged.
+-/
+
+@[expose] public section
+
 namespace Foundation.Examples.AssertedBitGeneration
 open Machine Foundation.Probability TimedExecution
 
@@ -42,7 +51,8 @@ theorem sampler_prefix (width elapsed : Nat) (target : Configuration)
     (hTarget : target ∈ (evalConfigWithin OneTimePad.keygen
       (Configuration.initial (List.replicate width true)) elapsed).support) :
     target.inputTape.bits = List.replicate width true := by
-  have h := (verified (List.replicate width true)).prefix _ _ (initial_valid width ()) elapsed hTarget
+  have h := (verified (List.replicate width true)).prefix _ _
+    (initial_valid width ()) elapsed hTarget
   cases hh : target.halted <;>
     simpa only [Program.Assertions.Holds, hh, Bool.false_eq_true, ↓reduceIte, assertions] using h
 
