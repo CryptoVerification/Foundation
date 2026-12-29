@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Isogeny.SQIsign.Arithmetic
+public import Foundation.Isogeny.SQIsign.Factors
 public import Foundation.Isogeny.SQIsign.Encoding
 public import Foundation.Isogeny.SQIsign.Wire
 
@@ -22,5 +22,13 @@ theorem bytes_correct {S : Suite} (R : Arithmetic S) (I : Wire.Interface S)
     ((S.sign k.1 k.2 m >>= fun σ =>
       I.verifyBytes (I.key k.1) m (I.encode σ)).run H) = PMF.pure true :=
   I.verifyBytes_correct (R.correct split sample) k hk m H
+
+/-- Version with local tower and polarization obligations in place of factor recovery. -/
+theorem verify_chain {S : Suite} (R : Arithmetic S) (I : Wire.Interface S)
+    (B : R.Backend) (sample : R.Generates) (k : S.Key × S.Secret)
+    (hk : k ∈ S.keygen.support) {M : Type} (m : M) (H : S.Curve × M → S.Challenge) :
+    ((S.sign k.1 k.2 m >>= fun σ =>
+      I.verifyBytes (I.key k.1) m (I.encode σ)).run H) = PMF.pure true :=
+  R.bytes_correct I B.splitting sample k hk m H
 
 end SQIsign.Arithmetic

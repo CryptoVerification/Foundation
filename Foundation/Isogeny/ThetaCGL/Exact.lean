@@ -1,5 +1,6 @@
 module
 
+public import Foundation.Isogeny.CGL.Exceptional
 public import Foundation.Isogeny.ThetaCGL.QuarticSecurity
 
 /-!
@@ -213,3 +214,82 @@ theorem secure {K : Nat → Type} [∀ j, Field (K j)] [∀ j, DecidableEq (K j)
   Negligible.mono (fun j => probability _ (param j) (valid j) (A j)) (hard _ (closed A h))
 
 end ThetaCGL.Quartic.Exact
+
+namespace ThetaCGL
+
+open CGL (Curve Format Valid)
+open Foundation.Probability
+
+variable {F M D : Type} [Field F] [Fintype F] [DecidableEq F]
+
+/-- No exception term is needed in this congruence class. -/
+theorem Legal.clean {E : Curve F} {rs : List F} (h : Legal E rs) (v : Valid E)
+    (modulus : ringChar F % 12 = 1) (hq : Fintype.card F = ringChar F ^ 2) :
+    Clean E rs := by
+  induction rs generalizing E with
+  | nil => trivial
+  | cons r rs ih =>
+    exact ⟨v.generic modulus hq, ih h.2.2 (valid_move (by omega) v h.2.1)⟩
+
+namespace Exact
+
+theorem standard (fmt : Format F M D) {sqrt : F → F} {t : Point F}
+    (P : Parameters sqrt) (ok : State t 1) (modulus : ringChar F % 12 = 1)
+    (A : PMF (M × M)) :
+    eventProb A (Collision fmt sqrt t) ≤
+      eventProb (A.map (darts fmt sqrt t)) (CGL.Diamond (start t).digest fmt.low fmt.high) := by
+  have h : Exceptional fmt sqrt t = fun _ => False := by
+    funext z
+    apply propext
+    exact iff_false_intro fun e => e
+      ⟨(legal P ok _).clean ok.2.2 modulus P.quadratic,
+        (legal P ok _).clean ok.2.2 modulus P.quadratic⟩
+  simpa only [h, eventProb_false, add_zero] using standard_bound fmt sqrt t P ok A
+
+/-- Security from the ordinary CGL assumption at identical lengths. -/
+theorem standard_secure {K X Y : Nat → Type} [∀ n, Field (K n)] [∀ n, Fintype (K n)]
+    [∀ n, DecidableEq (K n)] (format : ∀ n, Format (K n) (X n) (Y n))
+    (root : ∀ n, K n → K n) (init : ∀ n, Point (K n))
+    (param : ∀ n, Parameters (root n)) (valid : ∀ n, State (init n) 1)
+    (modulus : ∀ n, ringChar (K n) % 12 = 1)
+    (admissible : (∀ n, PMF (X n × X n)) → Prop)
+    (efficient : (∀ n, PMF (List (K n) × List (K n))) → Prop)
+    (closed : ∀ A, admissible A → efficient fun n =>
+      (A n).map (darts (format n) (root n) (init n)))
+    (hard : ∀ B, efficient B → Negligible fun n =>
+      eventProb (B n) (CGL.Diamond (start (init n)).digest (format n).low (format n).high))
+    (A : ∀ n, PMF (X n × X n)) (h : admissible A) :
+    Negligible fun n => eventProb (A n) (Collision (format n) (root n) (init n)) :=
+  Negligible.mono (fun n => standard _ (param n) (valid n) (modulus n) (A n)) (hard _ (closed A h))
+
+end Exact
+
+theorem Quartic.Exact.standard {root : F → F} {i : F} {t : Point F} (n : Nat)
+    (Q : Quartic.Parameters root i) (ok : State t 1) (modulus : ringChar F % 12 = 1)
+    (A : PMF (BitVec (2 * n) × BitVec (2 * n))) :
+    eventProb A (Quartic.Collision root i t n) ≤
+      eventProb (A.map (Exact.darts (Quartic.format Q ok n) (Quartic.square root) t))
+        (CGL.Diamond (start t).digest (2 * n) (2 * n)) := by
+  apply le_trans _ (ThetaCGL.Exact.standard (Quartic.format Q ok n) Q.binary ok modulus A)
+  exact eventProb_mono _ fun z => (Quartic.equivalent n Q ok z).mp
+
+/-- Degree-four security from the ordinary CGL assumption at two edges per block. -/
+theorem Quartic.Exact.standard_secure {K : Nat → Type} [∀ j, Field (K j)]
+    [∀ j, DecidableEq (K j)] [∀ j, Fintype (K j)] (size : Nat → Nat)
+    (fourth : ∀ j, K j → K j) (imag : ∀ j, K j) (init : ∀ j, Point (K j))
+    (param : ∀ j, Quartic.Parameters (fourth j) (imag j))
+    (valid : ∀ j, State (init j) 1) (modulus : ∀ j, ringChar (K j) % 12 = 1)
+    (admissible : (∀ j, PMF (BitVec (2 * size j) × BitVec (2 * size j))) → Prop)
+    (efficient : (∀ j, PMF (List (K j) × List (K j))) → Prop)
+    (closed : ∀ A, admissible A → efficient fun j =>
+      (A j).map (Exact.darts (Quartic.format (param j) (valid j) (size j))
+        (Quartic.square (fourth j)) (init j)))
+    (hard : ∀ B, efficient B → Negligible fun j =>
+      eventProb (B j) (CGL.Diamond (start (init j)).digest (2 * size j) (2 * size j)))
+    (A : ∀ j, PMF (BitVec (2 * size j) × BitVec (2 * size j))) (h : admissible A) :
+    Negligible fun j => eventProb (A j)
+      (Quartic.Collision (fourth j) (imag j) (init j) (size j)) :=
+  Negligible.mono (fun j => standard _ (param j) (valid j) (modulus j) (A j))
+    (hard _ (closed A h))
+
+end ThetaCGL

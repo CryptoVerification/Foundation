@@ -114,3 +114,24 @@ $j$ 不変量がハッシュ出力だけで決まるので、終点の一致も�
   $2n$ 歩に帰着します。
 
 対応する歩数での `TwoWalks` に関する仮定と、公開評価の計算量クラスに関する仮定を使います。
+
+## CGL の仮定を共有できる場合
+
+[Splitting](../Foundation/Isogeny/ThetaCGL/Splitting.lean) では、3 個の根がすべて体上にある
+有効な方程式で、非零の根による商が再び同じ体上で分解すると仮定します。
+`Splitting.of_cgl` はこの条件を `CGL.Parameters` から導きます。
+
+Legendre 係数を $u$、スケールを $s$ とします。最初の商の判別式は $16s^2(1-u)$ なので、
+分解すれば $r^2=1-u$ となる $r$ があります。商の二つの非零根は $s(1\pm r)^2$ です。
+このうち $s(1+r)^2$ でさらに商を取ると、判別式は $64s^2(1+r)^2r$ となり、
+$r$ 自身も平方元と分かります。`Splitting.fourth` はこの議論で $1-u$ の四乗根の存在を示します。
+最初の theta 遷移直後の $u=(b/a)^4$ に適用すると、$a^4-b^4$ の四乗根が得られます。
+
+`of_splitting` と `Quartic.of_splitting` は公開の体の列挙を使って、
+それぞれ次数 2 と 4 の算術条件を満たす関数を作ります。列挙は存在証明用です。
+具体的な実装を使う場合は、その平方根・四乗根関数の正当性と計算量を別途示す必要があります。
+
+さらに $p\equiv1\pmod{12}$ なら、[CGL の例外点排除](../Foundation/Isogeny/CGL/Exceptional.lean)により
+`Exact.standard` と `Quartic.Exact.standard` から例外項を含まない上界が得られます。
+`Exact.standard_secure` と `Quartic.Exact.standard_secure` は通常の `CGL.Diamond` が同じ歩数で無視可能との仮定と、
+計算量クラスがこの公開評価で閉じることを使う条件付きの衝突耐性定理です。
