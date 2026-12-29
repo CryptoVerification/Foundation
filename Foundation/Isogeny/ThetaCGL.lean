@@ -1,0 +1,12 @@
+module
+
+public import Foundation.Isogeny.ThetaCGL.QuarticExample
+
+/-!
+# Theta-CGL in dimension one with radical two- and four-isogenies
+
+`ThetaCGL.Parameters.quotient` proves the Legendre transition.
+`ThetaCGL.probability` and `ThetaCGL.standard_bound` give the two graph
+reductions. `ThetaCGL.Quartic.Parameters.refinement` connects Algorithm 5 to two
+steps of Algorithm 1. `ThetaCGL.Example` verifies both in characteristic seven.
+-/

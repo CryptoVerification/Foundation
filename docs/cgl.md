@@ -40,6 +40,8 @@ Lean で検証しています。小さな体に対する安全性の主張はあ
 |---|---|
 | `Curve.elliptic`, `Curve.j_eq` | 非特異性と mathlib の j 不変量との一致 |
 | `Curve.image_on_curve`, `Curve.image_root` | 核を除くアフィン点が商曲線上に移り、残りの 2 捩れ点が双対の核に入る |
+| `Curve.push_valid`, `Curve.kernel`, `Curve.double_x`, `Curve.double_y` | 無限遠点と核を扱う全域写像の正しさ。2 捩れ点を除くと連続する二つの商が座標を戻した後に接線による倍算と一致 |
+| `Parameters.denominators` | 任意長の有効な実行で出力計算の二つの分母は非零 |
 | `Curve.quotient_trace`, `Curve.mark_trace` | 有限体での有理点数を二次指標で数え、商と座標移動がトレースを保存 |
 | `trace_norm`, `Valid.nonexceptional` | 標数を法とするトレースは Hasse 係数のノルム。$p\equiv1\pmod{12}$ では対象の j は 0, 1728 と異なる |
 | `valid_iff`, `of_darts` | 根の選択の検査を次数 $(p-1)/4$ の一変数多項式の零点に限定できる |

@@ -6,11 +6,15 @@
 
 | 方式と詳細 | `Foundation.Isogeny.` に続く名前 | 主な結果 | 方式ごとの前提 |
 |---|---|---|---|
+| [CRS](crs.md) | `CRS` | 通常曲線での鍵一致、受動識別、DKS パラメータ | 類群と曲線の対応、IWD と CGA-DDH |
 | [CSIDH](csidh.md) | `CSIDH` | 鍵一致、受動鍵識別、512 の法と次数 | 幾何学的対応、群作用 DDH、短い秘密の分布 |
 | [CSI-FiSh](csifish.md) | `CSIFish` | simple 版と Merkle 版の古典 ROM EUF-CMA | twisted MT-GAIP、Merkle 版では衝突耐性 |
 | [CGL](cgl.md) | `CGL` | 次数 2 の歩道とハッシュの対応、衝突確率の等式 | 同じ両端を結ぶ異なる非後戻り歩道についての仮定 |
+| [Theta-CGL](theta-cgl.md) | `ThetaCGL` | 次元 1、次数 2 と 4 の遷移、衝突確率の帰着 | 根の規約とグラフ仮定、例外項 |
 | [CSIDH-ECIES-KEM](hashed.md) | `ECIES`、`GAHEG` | 不正係数の拒否、鍵一致、量子 ROM IND-CCA | 対応する秘密分布での判定オラクル付き計算仮定 |
 | [GA-HDH](hashed.md) | `GAHDH` | 鍵一致、参加者の区分を固定した複数利用者の量子 ROM 鍵識別 | 両側の判定オラクル付き計算仮定 |
+
+**歴史的な方式** の [SIDH と SIKE](sidh.md) は機能的正当性のみを扱います。[公式仕様の警告](https://sike.org/files/SIDH-spec.pdf#page=4) に従い、実用には使用しないでください。
 
 [SQIsign](sqisign.md) の入口は `Foundation.SQIsign` です。
 監査対象は [Lean の公理照会](isogeny-axioms.lean) と [宣言一覧](axiom-audit-targets.txt) で管理します。

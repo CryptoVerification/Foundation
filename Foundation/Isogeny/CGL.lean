@@ -1,5 +1,6 @@
 module
 
+public import Foundation.Isogeny.CGL.Affine
 public import Foundation.Isogeny.CGL.Example
 
 /-!
