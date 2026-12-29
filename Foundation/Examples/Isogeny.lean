@@ -1,6 +1,8 @@
 module
 
 import Foundation.Isogeny.SQIsign.Wire
+import Foundation.Isogeny.SQIsign.Key
+import Foundation.Isogeny.SQIsign.Base.Count
 import Foundation.Isogeny.SQIsign.Matrix
 
 meta import Foundation.Isogeny.SQIsign.Matrix
@@ -54,4 +56,46 @@ private def matrixCheck (e : Nat) : Bool :=
 #guard matrixCheck 304
 #guard matrixCheck 402
 
+-- A full high byte is valid at 304 bits. The two other widths have unused bits.
+#guard ((word 304).decode (List.replicate 37 0 ++ [0x80])).map BitVec.toNat ==
+  some (2 ^ 303)
+#guard ((word 198).decode (List.replicate 24 0 ++ [0x40])).isNone
+#guard ((word 402).decode (List.replicate 50 0 ++ [4])).isNone
+
+section Small
+
+open SQIsign.Hints SQIsign.Hints.Example
+open scoped Isogeny.Modulus
+
+-- The order-64 example tests the public key bytes and both challenge words.
+-- These parameters are for the arithmetic check only.
+private abbrev small : Parameters := ⟨1, 7, 1⟩
+
+private theorem ss : 7 ∣ affineCount A := by
+  have h := maximal.size
+  rw [Base.count_eq A maximal.regular] at h
+  omega
+
+private def point : Field.Curve 7 := ⟨A, maximal.regular, ss⟩
+
+example : ∃ U, SQIsign.Key.read small [1, 0, 5] = some (point, U) ∧
+    ∃ B : SIDH.Basis (Points A) 8, Encodes U B ∧
+      ∀ c : BitVec 1, addOrderOf (Challenge.generator B c) = 2 ∧
+        X (Challenge.generator B c) ≠ 0 := by
+  have run : toHint A 3 0 = some (raw A 3 (candidate A true 2), unpack 5) := by
+    simp only [toHint, show search A = some 2 by decide +kernel,
+      show flag A = true by decide +kernel]
+    rfl
+  obtain ⟨key, B, enc, h⟩ :=
+    SQIsign.Key.correct small point maximal (by change A ≠ 0; decide +kernel) le_rfl
+      (by decide) run
+  have bytes : (publicKey small).write ((Field.representation small).put point, unpack 5) =
+      [1, 0, 5] := by rfl
+  rw [bytes] at key
+  refine ⟨_, key, B, enc, fun c => ?_⟩
+  have ok := h c
+  simp only [small, Nat.sub_self, pow_zero, one_smul] at ok
+  exact ok
+
+end Small
 end Foundation.Examples.Isogeny
