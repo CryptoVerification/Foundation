@@ -7,6 +7,7 @@ import Foundation.Crypto.Meta.Polygraph.UniformHybrid
 import Foundation.Crypto.Semantics.ProcedureInvariant
 import Foundation.ElGamal.PrimeOrderLogic
 import Foundation.FiatShamir
+import Foundation.SQIsign
 import Foundation.Logic.Polygraph.FiniteConfluence
 import Foundation.Machine.AdvanceInputByOutput
 import Foundation.Machine.BlankPadding
@@ -155,6 +156,42 @@ import Foundation.UC
 #print axioms FiatShamir.Sigma.hinted_sq
 #print axioms FiatShamir.Sigma.bound
 #print axioms FiatShamir.secure
+#print axioms SQIsign.normalize_neg
+#print axioms SQIsign.normalize_idem
+#print axioms SQIsign.discriminant
+#print axioms SQIsign.Coordinates.elliptic
+#print axioms SQIsign.Coordinates.trace
+#print axioms SQIsign.Suite.recover_pack
+#print axioms SQIsign.Suite.accepts
+#print axioms SQIsign.Suite.knowledgeError
+#print axioms SQIsign.Suite.sign_correct
+#print axioms SQIsign.Suite.play_eq
+#print axioms SQIsign.Suite.game_eq
+#print axioms SQIsign.Geometry.missing
+#print axioms SQIsign.Geometry.hsim_valid
+#print axioms SQIsign.Geometry.sound
+#print axioms SQIsign.Close.copies
+#print axioms SQIsign.Close.point
+#print axioms SQIsign.Geometry.hint_close
+#print axioms SQIsign.Geometry.simulation_gap
+#print axioms SQIsign.Geometry.gap
+#print axioms SQIsign.Geometry.spread
+#print axioms SQIsign.Encoding.Implements.budget
+#print axioms SQIsign.Encoding.bounded
+#print axioms SQIsign.challenge_negligible
+#print axioms SQIsign.Geometry.bound
+#print axioms SQIsign.secure
+#print axioms SQIsign.PPT.exact_runs
+#print axioms SQIsign.PPT.secure
+#print axioms QROM.xor_twice
+#print axioms QROM.oracle_twice
+#print axioms QROM.read
+#print axioms QROM.measurement
+#print axioms QROM.Program.score_le
+#print axioms QROM.Program.score_fetch
+#print axioms SQIsign.Suite.quantumWin_le_one
+#print axioms SQIsign.Suite.embed_score
+#print axioms SQIsign.Suite.classical_eq
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.terminating
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin

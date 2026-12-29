@@ -390,6 +390,7 @@ public import Foundation.Examples.SharedEventBudgetIndependence
 public import Foundation.Examples.Signature.EUFCMA
 public import Foundation.Examples.Signature.FiatShamir
 public import Foundation.Examples.Signature.Relation
+public import Foundation.Examples.Signature.SQIsign
 public import Foundation.Examples.Signature.StrongEUFCMA
 public import Foundation.Examples.SourceCallback
 public import Foundation.Examples.SourceEntry

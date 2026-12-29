@@ -44,6 +44,8 @@ Diagram.Model ──→ Diagram
 
 [Fiat–Shamir 署名の証明](fiat-shamir.md) は `Foundation.FiatShamir` に置きます。`Sigma` が対話記録の分布、`Game` が署名・検証と共有オラクルを定めます。`Reduction` と `Soundness` で有限の評価を証明し、`Security` で攻撃者クラスに対する安全性へ持ち上げます。
 
+[SQIsign v3.0](sqisign.md) の圧縮署名は `Foundation.SQIsign.Game` で一般ゲームに接続します。`Foundation.SQIsign.PPT` は CHK と共通の命令列を使います。量子オラクルと部分測定は方式に依存しない `Foundation.QROM` に置き、`Foundation.SQIsign.Quantum` で古典ゲームとの一致を証明します。
+
 [IND-CCA2 の証明](ind-cca2.md) では、`Foundation.Probability.Query` が適応的な要求と乱択を表し、`Foundation.Notions` がゲームの規則を定めます。`Foundation.CHK` が方式を構成し、二つの帰着と安全性を証明します。[`Foundation.CHK.PPT`](chk-ppt.md) が有限プログラムの実行時間を証明し、二つの帰着を `Crypto.Proof` の規則として解釈します。既存のオラクルプログラムからの変換は [`Foundation.Oracle.Query.Stateless`](../Foundation/Oracle/Query/Stateless.lean) に置いています。
 
 [PRG 暗号の定義](../Foundation/Symmetric/PRG/Encryption.lean) は `import Foundation.Symmetric.PRG.Encryption` で読めます。[方式全体](../Foundation/Symmetric/PRG.lean) を使う場合は `import Foundation.Symmetric.PRG` と書きます。実行モデルにも `Foundation.Machine.Binary`、`Foundation.Machine.Native`、`Foundation.Oracle.OneUse` などの入口があります。

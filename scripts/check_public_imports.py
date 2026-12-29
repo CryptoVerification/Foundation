@@ -50,6 +50,9 @@ LAYERS = {
     "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
     "Foundation.FiatShamir": (*SEMANTICS, "Foundation.Crypto.Logic.Polygraph",
                               "Foundation.Oracle.RandomOracle", "Foundation.FiatShamir"),
+    "Foundation.QROM": (*BASIC, "Foundation.FiatShamir.Expectation", "Foundation.QROM"),
+    "Foundation.SQIsign": (*SEMANTICS, "Foundation.FiatShamir", "Foundation.CHK.PPT.Time",
+                           "Foundation.QROM", "Foundation.SQIsign"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
     "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic", "Foundation.UC"),
@@ -82,6 +85,8 @@ SUBJECTS = {
     "Foundation.CHK.PPT": ("Foundation.CHK.PPT",),
     "Foundation.ElGamal": ("Foundation.ElGamal",),
     "Foundation.FiatShamir": ("Foundation.FiatShamir",),
+    "Foundation.QROM": ("Foundation.QROM",),
+    "Foundation.SQIsign": ("Foundation.SQIsign",),
     "Foundation.Hash": ("Foundation.Hash",),
     "Foundation.UC": ("Foundation.UC",),
 }
@@ -89,6 +94,7 @@ SUBJECTS = {
 OPTIONAL = (
     "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
     "Foundation.Symmetric", "Foundation.CHK", "Foundation.Assumptions", "Foundation.Notions",
+    "Foundation.QROM", "Foundation.SQIsign",
     "Foundation.FiatShamir", "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
 )
 
