@@ -50,6 +50,7 @@ LAYERS = {
     "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
+    "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic", "Foundation.UC"),
 }
 
 # Each subject must be usable on its own, even when All reaches some of its
@@ -79,12 +80,13 @@ SUBJECTS = {
     "Foundation.CHK.PPT": ("Foundation.CHK.PPT",),
     "Foundation.ElGamal": ("Foundation.ElGamal",),
     "Foundation.Hash": ("Foundation.Hash",),
+    "Foundation.UC": ("Foundation.UC",),
 }
 
 OPTIONAL = (
     "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
     "Foundation.Symmetric", "Foundation.CHK", "Foundation.Assumptions", "Foundation.Notions",
-    "Foundation.Probability.Measurable", LIBRARY,
+    "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
 )
 
 

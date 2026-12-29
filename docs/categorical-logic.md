@@ -311,7 +311,7 @@ PR #17 の [`GeneralInfiniteCorrelatedRecovery`](../Foundation/Crypto/Logic/Poly
 | [Ara ほかのポリグラフ](https://arxiv.org/abs/2312.00429)、[Guiraud・Malbos の高次正規化](https://arxiv.org/abs/1011.0558) | PR の型付き推論図、生成関係、指定された比較セルを利用する。一般の任意次元の自由高次圏を構成する定理は含めていない |
 | [Jacobs の確率モナドと effectus](https://www.cs.ru.nl/B.Jacobs/PAPERS/probability-monads.pdf) | 事象の指示関数と非負期待値を使う。effectus の公理全体や量子計算の意味論は証明していない |
 | [Markov 圏の台と絶対連続性](https://arxiv.org/abs/2308.00651) | 個々の入力における離散分布の台から関係を構成する。抽象的な台の表現可能性は前提にしない |
-| [Broadbent・Karvonen の合成可能な暗号](https://arxiv.org/abs/2208.13232) | 独立な並列合成、完全秘匿性の因子分解、条件つきの相関保持を扱う。任意の環境とシミュレータに関する UC 安全性は、別の定義と証明を要する |
+| [Broadbent・Karvonen の合成可能な暗号](https://arxiv.org/abs/2208.13232) | 独立な並列合成、完全秘匿性の因子分解、条件つきの相関保持を扱う。[統計的 UC 安全性](uc.md) は、対話の型、環境、シミュレータを定めた別のモデルで証明する |
 | [VCVio](https://github.com/Verified-zkEVM/VCVio) と [HOPSCOTCH](https://arxiv.org/abs/2608.06261) | Lean におけるオラクル実行とゲーム変形の比較対象。既存の機械、実行証拠、ポリグラフをこの開発で使い続け、他ライブラリとの意味保存変換は仮定しない |
 
 論理と確率の共通部分を圏論で組み立てても、具体的な全単射の構成、和の評価、コードの実行、各方式固有の正当性や仮定の証明は必要である。Lean の型理論と mathlib が基礎にあり、既存の `Prop`、`PMF`、証明木、実行可能なプログラムは引き続き利用できる。特定の暗号仮定の真偽や困難性はこの構成から導かれない。

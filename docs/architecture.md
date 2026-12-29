@@ -46,6 +46,8 @@ Diagram.Model ──→ Diagram
 
 [PRG 暗号の定義](../Foundation/Symmetric/PRG/Encryption.lean) は `import Foundation.Symmetric.PRG.Encryption` で読めます。[方式全体](../Foundation/Symmetric/PRG.lean) を使う場合は `import Foundation.Symmetric.PRG` と書きます。実行モデルにも `Foundation.Machine.Binary`、`Foundation.Machine.Native`、`Foundation.Oracle.OneUse` などの入口があります。
 
+[プロトコルの合成](uc.md) は `import Foundation.UC` で使えます。`Foundation.UC.Security` が有限の誤差を扱い、`Foundation.UC.Family` が無視可能性へ持ち上げます。`Foundation.UC.Category` は統計的実現を射として扱います。実行モデルを制限する場合の閉性条件は `Foundation.UC.Restricted` に分離しています。
+
 依存先を決めるときは、定理の仮定に必要な層を確認します。たとえば確率差の三角不等式 `probabilityGap.triangle` は [離散確率](../Foundation/Probability/Discrete.lean) にあります。この定理だけを使うファイルは機械の実行モデルを読み込む必要がありません。
 
 次のコマンドで、指定したモジュールとそこから読み込むプロジェクト内の全ファイルを `local_sources` に出力できます。

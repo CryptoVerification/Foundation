@@ -28,6 +28,7 @@ import Foundation.Symmetric.EncryptThenMAC.Polygraph
 import Foundation.Symmetric.PRG.Logic
 import Foundation.Symmetric.PRG.Polygraph
 import Foundation.Symmetric.PRG.Resource
+import Foundation.UC
 
 -- Representative end-to-end consequences and the proof transformations
 -- that justify preserving or weakening their guarantees.
@@ -36,6 +37,47 @@ import Foundation.Symmetric.PRG.Resource
 #print axioms Foundation.Probability.Query.run_handle
 #print axioms Foundation.Probability.Query.Bounded.handle
 #print axioms Foundation.Probability.Query.gap_le_monitor
+#print axioms UC.Script.run_inline
+#print axioms UC.World.exec_eq
+#print axioms UC.World.exec_extend
+#print axioms UC.World.exec_copy
+#print axioms UC.World.exec_seq
+#print axioms UC.World.exec_par_right
+#print axioms UC.World.exec_par_left
+#print axioms UC.World.Near.par
+#print axioms UC.World.exec_par_plug
+#print axioms UC.World.exec_wrap_plug
+#print axioms UC.World.exec_kernel
+#print axioms UC.Simulates.of_kernel
+#print axioms UC.Simulates.against
+#print axioms UC.Simulates.realizes
+#print axioms UC.Simulates.trans
+#print axioms UC.Simulates.par
+#print axioms UC.Simulates.wrap
+#print axioms UC.Realizes.dummy
+#print axioms UC.Realizes.refl
+#print axioms UC.Realizes.trans
+#print axioms UC.Realizes.par
+#print axioms UC.Realizes.wrap
+#print axioms UC.Realizes.compose
+#print axioms UC.Realizes.copies
+#print axioms UC.Statistical.trans
+#print axioms UC.Statistical.par
+#print axioms UC.Statistical.wrap
+#print axioms UC.Statistical.copies
+#print axioms UC.Resource.arrow_iff
+#print axioms UC.Resource.parallel
+#print axioms UC.Resource.wrap
+#print axioms UC.Resource.sessions
+#print axioms UC.RealizesIn.dummy
+#print axioms UC.RealizesIn.of_simulates
+#print axioms UC.RealizesIn.trans
+#print axioms UC.RealizesIn.par
+#print axioms UC.RealizesIn.wrap
+#print axioms UC.Statistical.unrestricted
+#print axioms UC.Channel.simulation
+#print axioms UC.Channel.secure
+#print axioms UC.Channel.statistical
 #print axioms CryptoOracle.Program.run_toQuery
 #print axioms CryptoOracle.Program.bounded_toQuery_iff
 #print axioms INDCCA2.reject
