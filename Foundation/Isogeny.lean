@@ -15,6 +15,7 @@ public import Foundation.Isogeny.SIKE.Public
 public import Foundation.Isogeny.SQIsign
 public import Foundation.Isogeny.SeaSign
 public import Foundation.Isogeny.ThetaCGL
+public import Foundation.Isogeny.Twin
 
 /-!
 # Isogeny protocols

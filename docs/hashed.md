@@ -20,6 +20,16 @@
 - `GAHEG.ind_cca` と `ECIES.bound` は有限上界、`GAHEG.secure` と `ECIES.secure` は漸近定理です。
   二つの公開点と一方の固定秘密に対応する判定述語を使う計算仮定に帰着します。
 
+## GA-Twin-HEG
+
+[図12 の方式](https://eprint.iacr.org/2022/1230) は一つの一時秘密で、公開鍵に含まれるすべての点に作用します。
+`import Foundation.Isogeny.Twin` で利用できます。`Twin.correct` と `Twin.answer` は鍵一致と復号応答を証明します。
+`Twin.visits` は、先頭の鍵から独立に選んだ残りの秘密を手元で再現し、全成分の整合性を確かめてから
+先頭だけを残すことで、GA-HEG と同じ実験の成功確率への等式を導きます。
+
+`Twin.ind_cca` と `Twin.secure` は、量子判定述語を使える強い仮定での有限上界と漸近定理です。
+残りの鍵の同時分布は任意で、鍵数は計算量の許容条件に影響します。原論文の通常の GA-CDH のみを使う定理 6 への強化は含みません。
+
 ## GA-HDH
 
 `import Foundation.Isogeny.GAHDH` で [複数利用者のゲーム](../Foundation/Isogeny/GAHDH/Game.lean) を使います。

@@ -15,6 +15,7 @@
 | [Theta-CGL](theta-cgl.md) | `ThetaCGL` | 次元 1、次数 2 と 4 の遷移、衝突確率の帰着 | 根の規約とグラフ仮定、例外項 |
 | [CSIDH-ECIES-KEM](hashed.md) | `ECIES`、`GAHEG` | 不正係数の拒否、鍵一致、量子 ROM IND-CCA | 対応する秘密分布での判定オラクル付き計算仮定 |
 | [GA-HEG-KC](hashed.md) | `Confirmation` | 鍵確認、タグ変更の拒否、二つの量子 ROM での IND-CCA | 量子判定オラクル付き計算仮定 |
+| [GA-Twin-HEG](hashed.md) | `Twin` | ベクトル公開鍵での鍵一致と量子 ROM IND-CCA | 先頭の鍵に対する量子判定オラクル付き計算仮定 |
 | [GA-HDH](hashed.md) | `GAHDH` | 鍵一致、参加者の区分を固定した複数利用者の量子 ROM 鍵識別 | 両側の判定オラクル付き計算仮定 |
 
 **歴史的な方式** の [SIDH と SIKE](sidh.md) は機能的正当性のみを扱います。[公式仕様の警告](https://sike.org/files/SIDH-spec.pdf#page=4) に従い、実用には使用しないでください。
