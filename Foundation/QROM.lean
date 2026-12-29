@@ -1,6 +1,6 @@
 module
 
-public import Foundation.QROM.Game
+public import Foundation.QROM.Identification
 
 /-!
 # Finite-register quantum random oracles
