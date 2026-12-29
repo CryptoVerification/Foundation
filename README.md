@@ -81,6 +81,10 @@ example (p : PMF X) (q : PMF Y) (r : PMF Z) (R : X → Y → Prop) (S : Y → Z 
 mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](Foundation/Probability/Category.lean) です。
 可測空間上の Markov 核を使うときは [`Foundation.Probability.Measurable`](Foundation/Probability/Measurable.lean) を読み込みます。`Stoch.measurable` は離散空間を可測空間として扱う忠実関手です。出力型が可算なら、`Stoch.homEquiv` で二つの圏の射を相互に変換できます。
 
+## 複数のプロトコルを合成する
+
+[`Foundation.UC`](Foundation/UC.lean) では、環境が複数のセッションを交互に呼び出せるモデルで、実プロトコルが理想機能を実現することを証明します。`Realizes.compose` は二つの部品と上位プロトコルの誤差を足し合わせます。[使い方と証明の範囲](docs/uc.md) と [二つの通信路を中継する例](Foundation/Examples/UC.lean) があります。
+
 ## 適応的選択暗号文攻撃に対する安全性を証明する
 
 [`Foundation.CHK`](Foundation/CHK.lean) では、ID ベース暗号と強い一回限り署名を組み合わせた公開鍵暗号を扱います。`CHK.advantage_le` は、IND-CCA2 の優位性を選択的 ID-CPA の優位性と署名の偽造成功確率の和で抑えます。`CHK.secure` は、二つの帰着が許容する攻撃者クラスを保つときの漸近的安全性を導きます。
@@ -98,6 +102,7 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 固定長ビット列とリスト変換 | `Foundation.Bits` |
 | 確率核、期待値、Markov 圏、完全秘匿性 | `Foundation.Probability` |
 | 条件付き分布、カップリング、関係の持ち上げ | `Foundation.Probability.Conditional`、`Foundation.Probability.Coupling`、`Foundation.Probability.Relation` |
+| 対話的なプロトコルの統計的 UC 安全性と合成 | `Foundation.UC` |
 | 離散確率核と可測空間上の Markov 核の対応 | `Foundation.Probability.Measurable` |
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |

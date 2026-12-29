@@ -14,6 +14,7 @@ public import Foundation.Polygraph
 public import Foundation.Probability.Measurable
 public import Foundation.Resources
 public import Foundation.Symmetric
+public import Foundation.UC
 
 /-!
 # Complete Foundation library
