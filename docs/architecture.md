@@ -48,6 +48,8 @@ Diagram.Model ──→ Diagram
 
 [プロトコルの合成](uc.md) は `import Foundation.UC` で使えます。`Foundation.UC.Security` が有限の誤差を扱い、`Foundation.UC.Family` が無視可能性へ持ち上げます。`Foundation.UC.Category` は統計的実現を射として扱います。実行モデルを制限する場合の閉性条件は `Foundation.UC.Restricted` に分離しています。
 
+[`Foundation.UC.PPT`](uc-machines.md) は `Foundation.CHK.PPT.Time` が公開するセル機械と時間の証明を再利用し、方式固有の帰着には依存しません。`Foundation.UC.Shared` はストア更新を保つ合成、`Foundation.UC.Activation` は命令ごとの実行を担当します。三つの関係を示す定理は `Foundation.UC.Integration` にあります。
+
 依存先を決めるときは、定理の仮定に必要な層を確認します。たとえば確率差の三角不等式 `probabilityGap.triangle` は [離散確率](../Foundation/Probability/Discrete.lean) にあります。この定理だけを使うファイルは機械の実行モデルを読み込む必要がありません。
 
 次のコマンドで、指定したモジュールとそこから読み込むプロジェクト内の全ファイルを `local_sources` に出力できます。
