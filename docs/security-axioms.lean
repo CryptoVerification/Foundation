@@ -6,6 +6,7 @@ import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 import Foundation.Crypto.Meta.Polygraph.UniformHybrid
 import Foundation.Crypto.Semantics.ProcedureInvariant
 import Foundation.ElGamal.PrimeOrderLogic
+import Foundation.FiatShamir
 import Foundation.Logic.Polygraph.FiniteConfluence
 import Foundation.Machine.AdvanceInputByOutput
 import Foundation.Machine.BlankPadding
@@ -140,6 +141,20 @@ import Foundation.UC
 #print axioms CHK.PPT.Suite.reify
 #print axioms CHK.PPT.Suite.secure_code
 #print axioms CHK.PPT.Suite.bounded_code
+#print axioms FiatShamir.Sigma.sign_correct
+#print axioms FiatShamir.Sigma.simulated_eq
+#print axioms FiatShamir.WHVZK.withHints
+#print axioms FiatShamir.ROM.eager_lazy
+#print axioms FiatShamir.Sigma.game_eager
+#print axioms FiatShamir.Sigma.programming
+#print axioms FiatShamir.Sigma.slots
+#print axioms FiatShamir.Sigma.forgery_le
+#print axioms FiatShamir.Sigma.withHints
+#print axioms FiatShamir.Sigma.pair_bound
+#print axioms FiatShamir.Sigma.batch
+#print axioms FiatShamir.Sigma.hinted_sq
+#print axioms FiatShamir.Sigma.bound
+#print axioms FiatShamir.secure
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.terminating
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin

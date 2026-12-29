@@ -48,6 +48,8 @@ LAYERS = {
     "Foundation.CHK": (*SEMANTICS, "Foundation.CHK", "Foundation.Crypto.Bounds",
                        "Foundation.Machine.DeriveEncodable"),
     "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
+    "Foundation.FiatShamir": (*SEMANTICS, "Foundation.Crypto.Logic.Polygraph",
+                              "Foundation.Oracle.RandomOracle", "Foundation.FiatShamir"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
     "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic", "Foundation.UC"),
@@ -79,6 +81,7 @@ SUBJECTS = {
     "Foundation.CHK": ("Foundation.CHK",),
     "Foundation.CHK.PPT": ("Foundation.CHK.PPT",),
     "Foundation.ElGamal": ("Foundation.ElGamal",),
+    "Foundation.FiatShamir": ("Foundation.FiatShamir",),
     "Foundation.Hash": ("Foundation.Hash",),
     "Foundation.UC": ("Foundation.UC",),
 }
@@ -86,7 +89,7 @@ SUBJECTS = {
 OPTIONAL = (
     "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
     "Foundation.Symmetric", "Foundation.CHK", "Foundation.Assumptions", "Foundation.Notions",
-    "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
+    "Foundation.FiatShamir", "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
 )
 
 

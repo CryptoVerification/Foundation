@@ -5,6 +5,7 @@ public import Foundation.Assumptions
 public import Foundation.Backends
 public import Foundation.CHK
 public import Foundation.ElGamal
+public import Foundation.FiatShamir
 public import Foundation.Games
 public import Foundation.Hash
 public import Foundation.Machine

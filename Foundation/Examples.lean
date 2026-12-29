@@ -388,6 +388,7 @@ public import Foundation.Examples.SelectedRejectionReuse
 public import Foundation.Examples.ServiceCaller
 public import Foundation.Examples.SharedEventBudgetIndependence
 public import Foundation.Examples.Signature.EUFCMA
+public import Foundation.Examples.Signature.FiatShamir
 public import Foundation.Examples.Signature.Relation
 public import Foundation.Examples.Signature.StrongEUFCMA
 public import Foundation.Examples.SourceCallback
