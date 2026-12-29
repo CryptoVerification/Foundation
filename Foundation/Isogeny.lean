@@ -4,6 +4,7 @@ public import Foundation.Isogeny.CGL
 public import Foundation.Isogeny.CRS
 public import Foundation.Isogeny.CSIDH
 public import Foundation.Isogeny.CSIFish
+public import Foundation.Isogeny.CTIDH
 public import Foundation.Isogeny.Confirmation
 public import Foundation.Isogeny.ECIES
 public import Foundation.Isogeny.GAHDH
@@ -16,6 +17,7 @@ public import Foundation.Isogeny.SQIsign
 public import Foundation.Isogeny.SeaSign
 public import Foundation.Isogeny.ThetaCGL
 public import Foundation.Isogeny.Twin
+public import Foundation.Isogeny.TwinDH
 
 /-!
 # Isogeny protocols

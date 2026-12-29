@@ -53,16 +53,24 @@ def success (p : Pair ρ) (B : Double Id X) :=
     let pk := fun t => key (c t) • x
     B pk (fun t => check (key (c t))) (some (target ρ p pk (key (c false) • pk true)))
 
-variable [Fintype X] [Fintype Id] [Fintype W] [Fintype H] [Fintype C]
-  (A : Attack ρ X W b q)
+/-- An experiment receiving all public keys and one decision predicate per user. -/
+abbrev Observe (H Id X : Type) :=
+  (H → X) → (H → X → X → Bool) → PMF (Option (Input Id X))
+
+variable [Fintype H] (obs : Observe H Id X)
+
+/-- Probability assigned to a specific pair in a full roster. -/
+def observed (p : Pair ρ) (s : H → S) :=
+  let g := key ∘ s
+  obs (publish x g) (fun i => check (g i)) (some (test ρ x g p))
 
 /-- Honest keys other than the distinguished pair are sampled independently. -/
-def pair (p : Pair ρ) : Double Id X := fun pk valid =>
+def isolate (p : Pair ρ) : Double Id X := fun pk valid =>
   (uniform (H → S)).bind fun s =>
-    measured ρ A (patch (positions ρ p) (publish x (key ∘ s)) pk)
+    obs (patch (positions ρ p) (publish x (key ∘ s)) pk)
       (patch (positions ρ p) (fun i => check (key (s i))) valid)
 
-omit [Fintype C] [Fintype Id] [Fintype X] [Fintype W] [Fintype H] [Fintype S] [Nonempty S] in
+omit [Fintype H] [Fintype S] [Nonempty S] in
 private theorem target_eq (p : Pair ρ) (s : H → S) (c : Bool → S) :
     test ρ x (key ∘ patch (positions ρ p) s c) p =
       target ρ p (fun t => key (c t) • x) (key (c false) • key (c true) • x) := by
@@ -72,26 +80,26 @@ private theorem target_eq (p : Pair ρ) (s : H → S) (c : Bool → S) :
   change (label ρ (publish x g) p, g p.val.1 • publish x g p.val.2) = _
   simp only [label, publish, g, Function.comp_apply, a, b, target]
 
-theorem pair_eq (p : Pair ρ) :
-    mean (uniform (H → S)) (hit ρ x key A p) =
-      success ρ x key p (pair ρ x key A p) := by
-  have h := refresh (positions ρ p) (fun (s : H → S) _ => hit ρ x key A p s)
+theorem isolate_eq (p : Pair ρ) :
+    mean (uniform (H → S)) (observed ρ x key obs p) =
+      success ρ x key p (isolate ρ x key obs p) := by
+  have h := refresh (positions ρ p) (fun (s : H → S) _ => observed ρ x key obs p s)
   apply h.trans
   unfold success
   have eq (s : H → S) (c : Bool → S) :
-      hit ρ x key A p (patch (positions ρ p) s c) =
-        measured ρ A (patch (positions ρ p) (publish x (key ∘ s)) (fun t => key (c t) • x))
+      observed ρ x key obs p (patch (positions ρ p) s c) =
+        obs (patch (positions ρ p) (publish x (key ∘ s)) (fun t => key (c t) • x))
           (patch (positions ρ p) (fun i => check (key (s i))) (fun t => check (key (c t))))
           (some (target ρ p (fun t => key (c t) • x) (key (c false) • key (c true) • x))) := by
-    unfold hit
+    unfold observed
     dsimp only
     rw [target_eq]
     have ep := natural (positions ρ p) s c (fun y => key y • x)
     have ev := natural (positions ρ p) s c (fun y => check (X := X) (key y))
     rw [← ev]
-    exact congrArg (fun pk => measured ρ A pk _ _) ep
+    exact congrArg (fun pk => obs pk _ _) ep
   simp_rw [eq]
-  simp only [mean, Kernel.wp, Kernel.state, pair, PMF.bind_apply, ← ENNReal.tsum_mul_left]
+  simp only [mean, Kernel.wp, Kernel.state, isolate, PMF.bind_apply, ← ENNReal.tsum_mul_left]
   rw [ENNReal.tsum_comm]
   apply tsum_congr
   intro c
@@ -99,6 +107,17 @@ theorem pair_eq (p : Pair ρ) :
   intro s
   rw [mul_left_comm]
   congr 4; exact Subsingleton.elim _ _
+
+variable [Fintype X] [Fintype Id] [Fintype W] [Fintype C]
+  (A : Attack ρ X W b q)
+
+/-- Isolate one honest pair in the measured GA-HDH game. -/
+def pair (p : Pair ρ) : Double Id X := isolate ρ x key (measured ρ A) p
+
+theorem pair_eq (p : Pair ρ) :
+    mean (uniform (H → S)) (hit ρ x key A p) =
+      success ρ x key p (pair ρ x key A p) :=
+  isolate_eq ρ x key (measured ρ A) p
 
 theorem reduction : (game ρ x key A).visits = ((q + 1 : Nat) : ℝ≥0∞) *
     ∑ p : Pair ρ, success ρ x key p (pair ρ x key A p) := by

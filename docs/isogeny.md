@@ -8,6 +8,7 @@
 |---|---|---|---|
 | [CRS](crs.md) | `CRS` | 通常曲線での鍵一致、受動識別、DKS パラメータ | 類群と曲線の対応、IWD と CGA-DDH |
 | [CSIDH](csidh.md) | `CSIDH` | 鍵一致、受動鍵識別、512 の法と次数 | 幾何学的対応、群作用 DDH、短い秘密の分布 |
+| [CTIDH](ctidh.md) | `CTIDH` | 二重棄却、11 バッチ、逐次実行と公開記録付きの受動識別 | 幾何学的対応、成功時計の法則、公開曲線の擬似ランダム性、群作用 DDH |
 | [OSIDH](osidh.md) | `OSIDH` | 降下鎖と公開ラダーの更新、受動識別 | 局所の交点条件、向き付き群作用の判定仮定 |
 | [SeaSign](seasign.md) | `SeaSign` | 棄却確率、棄却したハッシュの記録、古典 ROM EUF-CMA | 原論文の Problem 2 と幾何学的対応 |
 | [CSI-FiSh](csifish.md) | `CSIFish` | simple 版と Merkle 版の古典 ROM EUF-CMA | twisted MT-GAIP、Merkle 版では衝突耐性 |
@@ -17,6 +18,7 @@
 | [GA-HEG-KC](hashed.md) | `Confirmation` | 鍵確認、タグ変更の拒否、二つの量子 ROM での IND-CCA | 量子判定オラクル付き計算仮定 |
 | [GA-Twin-HEG](hashed.md) | `Twin` | ベクトル公開鍵での鍵一致と量子 ROM IND-CCA | 先頭の鍵に対する量子判定オラクル付き計算仮定 |
 | [GA-HDH](hashed.md) | `GAHDH` | 鍵一致、参加者の区分を固定した複数利用者の量子 ROM 鍵識別 | 両側の判定オラクル付き計算仮定 |
+| [GA-Twin-HDH](hashed.md) | `TwinDH` | 共有行列、固定した利用者集合での同時鍵識別 | 先頭の鍵に対する両側の判定オラクル付き計算仮定 |
 
 **歴史的な方式** の [SIDH と SIKE](sidh.md) は機能的正当性のみを扱います。[公式仕様の警告](https://sike.org/files/SIDH-spec.pdf#page=4) に従い、実用には使用しないでください。
 

@@ -31,6 +31,16 @@ theorem walk_eq {d l : Nat} (P : CSIDH.Action G X d) (hash : Input Id X → BitV
     derive P.base hash i j (CSIDH.classOf P.prime a) peer := by
   rw [derive, CSIDH.Action.key, CSIDH.Action.walk_eq, CSIDH.Action.walk_eq]
 
+/-- Sum a uniform estimate over the ordered representatives of honest pairs. -/
+theorem roster_le [Fintype H] {δ : ℝ≥0∞} (v : Pair ρ → ℝ≥0∞) (h : ∀ p, v p ≤ δ) :
+    ∑ p, v p ≤ (((Fintype.card H) ^ 2 : Nat) : ℝ≥0∞) * δ := by
+  have card : Fintype.card (Pair ρ) ≤ Fintype.card H ^ 2 := by
+    rw [sq, ← Fintype.card_prod]
+    exact Fintype.card_subtype_le _
+  apply (Finset.sum_le_sum (s := Finset.univ) (fun p _ => h p)).trans
+  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+  exact mul_le_mul_left (Nat.cast_le.mpr card) _
+
 variable [Fintype S] [Nonempty S] [Fintype X] [Fintype Id] [Fintype W] [Fintype H]
     [Fintype C] (x : X) (key : S → G) (A : Attack ρ X W b q)
 
@@ -40,12 +50,7 @@ theorem multi {δ : ℝ≥0∞} (h : ∀ p, success ρ x key p (pair ρ x key A 
       (((Fintype.card H) ^ 2 : Nat) : ℝ≥0∞) * δ := by
   rw [reduction, mul_assoc]
   apply mul_le_mul_right
-  have card : Fintype.card (Pair ρ) ≤ Fintype.card H ^ 2 := by
-    rw [sq, ← Fintype.card_prod]
-    exact Fintype.card_subtype_le _
-  apply (Finset.sum_le_sum (s := Finset.univ) (fun p _ => h p)).trans
-  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-  exact mul_le_mul_left (Nat.cast_le.mpr card) _
+  exact roster_le ρ _ h
 
 /-- Quantitative key indistinguishability with arbitrary corrupt public keys. -/
 theorem bound (m : Nat) (hm : 0 < m) (ε : ℝ≥0∞)
