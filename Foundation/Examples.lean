@@ -279,6 +279,7 @@ public import Foundation.Examples.OracleRefreshBaseline
 public import Foundation.Examples.OracleRefreshCells
 public import Foundation.Examples.OracleReification
 public import Foundation.Examples.PKE.CHK
+public import Foundation.Examples.PKE.CHKPPT
 public import Foundation.Examples.PKE.INDCCA2
 public import Foundation.Examples.PKE.INDCPA
 public import Foundation.Examples.PKE.INDCPAConcrete

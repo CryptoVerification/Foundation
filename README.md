@@ -85,6 +85,8 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 
 [`Foundation.CHK`](Foundation/CHK.lean) では、ID ベース暗号と強い一回限り署名を組み合わせた公開鍵暗号を扱います。`CHK.advantage_le` は、IND-CCA2 の優位性を選択的 ID-CPA の優位性と署名の偽造成功確率の和で抑えます。`CHK.secure` は、二つの帰着が許容する攻撃者クラスを保つときの漸近的安全性を導きます。
 
+[一様多項式時間の証明](docs/chk-ppt.md) では、`CHK.PPT.Suite.secure_code` で有限プログラムに対する IND-CCA2 安全性を導きます。`CHK.PPT.proof` は二つの帰着プログラムと優位性の上界を得られる `Crypto.Proof` です。
+
 [使い方と証明の範囲](docs/ind-cca2.md) では、チャレンジ暗号文の復号をゲーム側で制限する方法、優位性 0 と確率核の入力独立性の同値、追加の互換性仮定を使わない IND-CPA への含意を説明しています。[Lean の例](Foundation/Examples/PKE/CHK.lean) もあります。
 
 ## import を選ぶ
@@ -103,6 +105,7 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
 | 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
 | IND-CCA2 の合成定理と具体的な帰着 | `Foundation.CHK` |
+| CHK の多項式時間安全性と二前提の証明規則 | `Foundation.CHK.PPT` |
 | 公開鍵暗号や署名の安全性定義、DDH の仮定 | `Foundation.Notions`、`Foundation.Assumptions` |
 | 実行時間と資源の上界、手続きの合成 | `Foundation.Resources` |
 | 証明図式とゲーム比較 | `Foundation.Polygraph`、`Foundation.Games` |
