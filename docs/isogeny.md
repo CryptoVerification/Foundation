@@ -8,6 +8,8 @@
 |---|---|---|---|
 | [CRS](crs.md) | `CRS` | 通常曲線での鍵一致、受動識別、DKS パラメータ | 類群と曲線の対応、IWD と CGA-DDH |
 | [CSIDH](csidh.md) | `CSIDH` | 鍵一致、受動鍵識別、512 の法と次数 | 幾何学的対応、群作用 DDH、短い秘密の分布 |
+| [OSIDH](osidh.md) | `OSIDH` | 降下鎖と公開ラダーの更新、受動識別 | 局所の交点条件、向き付き群作用の判定仮定 |
+| [SeaSign](seasign.md) | `SeaSign` | 棄却確率、棄却したハッシュの記録、古典 ROM EUF-CMA | 原論文の Problem 2 と幾何学的対応 |
 | [CSI-FiSh](csifish.md) | `CSIFish` | simple 版と Merkle 版の古典 ROM EUF-CMA | twisted MT-GAIP、Merkle 版では衝突耐性 |
 | [CGL](cgl.md) | `CGL` | 次数 2 の歩道とハッシュの対応、衝突確率の等式 | 同じ両端を結ぶ異なる非後戻り歩道についての仮定 |
 | [Theta-CGL](theta-cgl.md) | `ThetaCGL` | 次元 1、次数 2 と 4 の遷移、衝突確率の帰着 | 根の規約とグラフ仮定、例外項 |
@@ -16,7 +18,7 @@
 
 **歴史的な方式** の [SIDH と SIKE](sidh.md) は機能的正当性のみを扱います。[公式仕様の警告](https://sike.org/files/SIDH-spec.pdf#page=4) に従い、実用には使用しないでください。
 
-[SQIsign](sqisign.md) の入口は `Foundation.SQIsign` です。
+[SQIsign](sqisign.md) の入口は `Foundation.SQIsign` です。[算術と接続する追加モジュール](sqisign-arithmetic.md) は `Foundation.Isogeny.SQIsign` です。
 監査対象は [Lean の公理照会](isogeny-axioms.lean) と [宣言一覧](axiom-audit-targets.txt) で管理します。
 暗号学的仮定は定理の引数に現れます。Lean カーネルによる公理監査だけからその仮定の成立は導けません。
 また固定したパラメータの有限上界を、具体的なビット安全性や実装のサイドチャネル耐性と同一視できません。

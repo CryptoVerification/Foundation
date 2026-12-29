@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Isogeny.CSIFish.Parameters
+public import Foundation.Isogeny.CSIFish.Montgomery
 
 /-!
 # CSI-FiSh

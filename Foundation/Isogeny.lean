@@ -7,8 +7,11 @@ public import Foundation.Isogeny.CSIFish
 public import Foundation.Isogeny.ECIES
 public import Foundation.Isogeny.GAHDH
 public import Foundation.Isogeny.GAHEG
+public import Foundation.Isogeny.OSIDH
 public import Foundation.Isogeny.SIDH
 public import Foundation.Isogeny.SIKE
+public import Foundation.Isogeny.SQIsign
+public import Foundation.Isogeny.SeaSign
 public import Foundation.Isogeny.ThetaCGL
 
 /-!
