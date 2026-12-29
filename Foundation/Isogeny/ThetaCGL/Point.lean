@@ -125,15 +125,34 @@ theorem Regular.next (h : Regular t) (odd : (2 : F) ≠ 0)
   · rw [hd]
     exact mul_ne_zero (mul_ne_zero h4 h.2.2.1) (by split <;> simp [hr])
 
+/-- The next normalized point determines the previous squared ratio. -/
+theorem Regular.back (h : Regular t) (odd : (2 : F) ≠ 0)
+    (hs : sqrt (radicand t) ^ 2 = radicand t) (b : Bool) :
+    let z := normalize (step sqrt t b)
+    2 * z / (1 + z ^ 2) = normalize t ^ 2 := by
+  let u := step sqrt t b
+  have hu : Regular u := h.next odd hs b
+  have hd : 1 + normalize u ^ 2 = plus u / u.1 ^ 2 := by
+    have := hu.1
+    rw [normalize, plus]
+    field_simp
+  have e : 2 * normalize u / (1 + normalize u ^ 2) = 2 * (u.1 * u.2) / plus u := by
+    have := hu.1
+    have := hu.2.2.1
+    rw [hd, normalize]
+    field_simp
+  obtain ⟨hp, hs', _⟩ := transformed b hs
+  have := h.1
+  have := h.2.2.1
+  change 2 * normalize u / (1 + normalize u ^ 2) = normalize t ^ 2
+  rw [e, hp, hs', normalize, show (4 : F) = 2 ^ 2 by ring]
+  field_simp
+
 /-- The target Legendre curve is independent of this step's sign. -/
 theorem Regular.next_lambda (h : Regular t) (odd : (2 : F) ≠ 0)
     (hs : sqrt (radicand t) ^ 2 = radicand t) (b : Bool) :
     lambda (step sqrt t b) = normalize t ^ 4 := by
-  obtain ⟨hp, hs', _⟩ := transformed b hs
-  have := h.1
-  have := h.2.2.1
-  rw [lambda, mul_assoc, hp, hs', normalize, show (4 : F) = 2 ^ 2 by ring]
-  field_simp
+  rw [((h.next odd hs b).chart).1, h.back odd hs b, ← pow_mul]
 
 /-- The two signs differ in the scaling of the following quotient. -/
 theorem Regular.sign (h : Regular t) (odd : (2 : F) ≠ 0)

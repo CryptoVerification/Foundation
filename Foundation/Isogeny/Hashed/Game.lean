@@ -129,6 +129,12 @@ theorem estimate : Estimate q g.real g.ideal g.visits :=
 theorem visits_le : g.visits ≤ q := (mean_mono _ fun s =>
   (g.addresses s).visits_le (g.publicCode s)).trans (mean_const _ _).le
 
+/-- No computational assumption is needed in the absence of key-hash queries. -/
+theorem zero_queries (a : Game S I D R W b 0) : a.advantage = 0 := by
+  have v : a.visits = 0 := le_bot_iff.mp (by simpa using a.visits_le)
+  have e := a.estimate.bound 1 (by decide) 0 (by simp)
+  simpa [v, advantage] using e
+
 end Game
 end
 end Isogeny.Hashed

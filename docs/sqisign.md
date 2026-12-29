@@ -5,6 +5,11 @@
 [第8.1節](https://sqisign.org/spec/sqisign-20260901.pdf#page=104) の図4の Hsim、問題 8.1.4 の経路です。
 Hunif を使う定理 8.1.7 の数値評価は含みません。
 
+`import Foundation.Isogeny.SQIsign` で [算術の検証](sqisign-arithmetic.md) と
+[公開鍵と署名のバイト表現](sqisign-wire.md) を追加できます。
+`Field.representation` は二次拡大体の係数から特異曲線と超特異性の条件を満たさない曲線を除きます。
+`Arithmetic.bytes_correct` は幾何学的な分解と応答の生成条件から、バイト列を経由した受理確率 1 を導きます。
+
 ## どの結果を使うか
 
 | 目的 | Lean での入口 | 内容 |

@@ -19,6 +19,10 @@ example (m : List Bool) :
     Legal (start initial) (kernels sqrt initial 1 m) :=
   parameters.legal valid m
 
+example {m n : List Bool} (h : hash sqrt initial m = hash sqrt initial n)
+    (w : Exact.walk sqrt initial 1 m = Exact.walk sqrt initial 1 n) : m = n :=
+  Exact.separate parameters valid h w
+
 example (m : List Quartic.Block) :
     hash (Quartic.square fourth) initial (Quartic.translate fourth imag initial 1 m) =
       Quartic.hash fourth imag initial m :=
@@ -89,3 +93,24 @@ $n$ ビットから $n+2$ 個の核座標への写像が単射であることを
 ビット列を下位から 2 ビットずつ読みます。`Quartic.equivalent` は次数 4 の実際の計算に対する
 衝突事象が変換後の次数 2 の衝突事象と一致することを示します。`Quartic.probability` と
 `Quartic.secure` は $2n+2$ 歩の同じ核座標列の問題に確率損失なく帰着します。
+
+## 入力の長さと同じ歩数での帰着
+
+[Exact](../Foundation/Isogeny/ThetaCGL/Exact.lean) では、末尾の 2 回の商を除いた
+$n$ 歩だけでも、出力が同じで入力が異なるときに必ず二つの歩道が異なることを証明します。
+空列と 1 ビットの場合も含みます。
+
+鍵となる `Regular.back` は、1 歩前の比を $z$、現在の比を $w$ とすると
+$2w/(1+w^2)=z^2$ が成り立つことを示します。したがって最終出力 $w$ と
+最後に通った核の座標 $s$ から、次のスケール $s(2/(1+z^2))^2$ が一意に定まります。
+もう一つ先のスケールも $w$ から決まります。`Exact.extension` はこの復元が
+先の $n+2$ 歩の核座標列と一致することを示し、`Exact.separate` は歩道と出力が両方一致すれば
+入力が一致すると結論します。また `Exact.endpoint` により $n$ 歩後の曲線の
+$j$ 不変量がハッシュ出力だけで決まるので、終点の一致も保たれます。
+
+- `Exact.probability` と `Exact.secure` は $n$ ビットを $n$ 歩に帰着します。
+- `Exact.standard_bound` はその $n$ 歩で通った始点だけを例外項の対象にします。
+- `Quartic.Exact.probability` と `Quartic.Exact.secure` は次数 4 の $n$ ブロックを
+  $2n$ 歩に帰着します。
+
+対応する歩数での `TwoWalks` に関する仮定と、公開評価の計算量クラスに関する仮定を使います。

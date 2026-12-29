@@ -1,5 +1,6 @@
 module
 
+public import Foundation.Isogeny.ThetaCGL.Exact
 public import Foundation.Isogeny.ThetaCGL.QuarticExample
 
 /-!
@@ -9,4 +10,6 @@ public import Foundation.Isogeny.ThetaCGL.QuarticExample
 `ThetaCGL.probability` and `ThetaCGL.standard_bound` give the two graph
 reductions. `ThetaCGL.Quartic.Parameters.refinement` connects Algorithm 5 to two
 steps of Algorithm 1. `ThetaCGL.Example` verifies both in characteristic seven.
+`ThetaCGL.Exact.secure` and `ThetaCGL.Quartic.Exact.secure` use exactly one
+binary edge per message bit, without any terminal padding.
 -/
