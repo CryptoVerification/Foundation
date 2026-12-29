@@ -124,7 +124,7 @@ theorem checked (h : T.Valid p) (hl : l = 2 ∨ l = 3) (ok : XZ.check p l k T = 
   rw [read_sub, read_mul, read_mul, sub_ne_zero] at cc
   have n := (r k).distinct (s k) ca cb cc
   exact ⟨hp, hq,
-    independent hl k hp hq ((r k).finite ca) ((s k).finite cb) n.1 n.2⟩
+    Torsion.independent hl k hp hq ((r k).finite ca) ((s k).finite cb) n.1 n.2⟩
 
 /-- A checked table supplies both points and their independence proof to SIDH. -/
 def basis (h : T.Valid p) (hl : l = 2 ∨ l = 3) (ok : XZ.check p l k T = true) :

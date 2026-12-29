@@ -1,6 +1,7 @@
 module
 
 public import Foundation.Isogeny.SQIsign.Factors
+public import Foundation.Isogeny.SQIsign.Base
 public import Foundation.Isogeny.SQIsign.Encoding
 public import Foundation.Isogeny.SQIsign.Wire
 

@@ -20,6 +20,27 @@
 CGL と共通の Hasse 係数の定理を使い、フロベニウス跡が p で割り切れることを導きました。
 `SQIsign.Field.coordinates` はこの開始曲線を含む係数の型を既存の `Coordinates` に接続します。
 
+## 第4.7節の開始基底と点数
+
+[Base](../Foundation/Isogeny/SQIsign/Base.lean) は仕様表の $x(P_0),x(Q_0),x(P_0-Q_0)$ を直接使います。
+各点の y 座標は補助の証人です。二つの曲線方程式と、点の差から得られる第3の座標を Lean が照合します。
+`SQIsign.Base.LI.verified`、`LIII.verified`、`LV.verified` で次の結果をまとめて確認できます。
+
+- [射影座標での2倍](../Foundation/Isogeny/SQIsign/Base/Double.lean) を mathlib の群法則につなぎ、
+  最後の非零な層で $[2^{f-1}]Q_0=(0,0)$、かつ $[2^{f-1}]P_0$ が別の有限点であることを検証します。
+- [独立性](../Foundation/Isogeny/Torsion/Independent.lean) と
+  [完全性](../Foundation/Isogeny/Torsion/Full.lean) から、$2^f$ 倍で消えるすべての有理点が
+  この基底で一意に表示できます。2倍写像の核は高々4点であることから、各段階の核の大きさを抑えています。
+- [精度の変更と奇数次数の写像](../Foundation/Isogeny/SQIsign/Base/Precision.lean) は、
+  双対との合成が次数倍になるという等式から独立性を導きます。
+  `Verified.challenge` は制限した像基底で作った任意のチャレンジ核の位数を証明します。
+
+`LI.card`、`LIII.card`、`LV.card` はそれぞれ $\#E_0(\mathbf F_{p^2})=(p+1)^2$ を示します。
+[点数の決定](../Foundation/Isogeny/SQIsign/Base/Count.lean) には二つの合同式を使います。
+超特異性より点数は p を法として 1、独立な基底が存在するため $2^{2f}$ を法として 0 です。
+両方の法の積は $2p^2+1$ より大きいので、各 x 座標に高々2点と無限遠点1点を数えた上限の範囲で
+値が一意に定まります。任意の公開鍵や補助曲線がこの基底の条件を満たすという主張は含みません。
+
 ## チャレンジと応答
 
 - [Challenge](../Foundation/Isogeny/SQIsign/Challenge.lean) は位数 $2^{\lambda+2}$ の独立な基底に対し、
@@ -34,6 +55,11 @@ CGL と共通の Hasse 係数の定理を使い、フロベニウス跡が p で
   [Packaging](../Foundation/Isogeny/SQIsign/Packaging.lean) は列ごとの基底変換、逆変換、
   行列の同時符号反転、余分な2ビットからの4倍を扱います。
   復元した二つの点が生成する部分群と検証写像の核が、同時符号の選択を除き一致します。
+
+[Matrix](../Foundation/Isogeny/SQIsign/Matrix.lean) は 2 冪剰余環で逆行列を計算します。
+`Kani.invert` と `Kani.undo` は行列式が奇数なら左右両方の積が単位行列になり、
+その位数で消える点に作用させても元に戻ることを証明します。
+`Kani.Packing.normalized` は Algorithm 3.9 の2回の基底変換で独立に符号が変わっても適用できます。
 
 ## 署名ゲームへの接続と残る仮定
 

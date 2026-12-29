@@ -28,7 +28,7 @@ SIKE は撤回済みです。この検証は仕様の数学的な整合性を対
    $\ell^e$ 倍で両方とも無限遠点になることを検査します。
    各判定で $X,Z$ の少なくとも一方が非零であることを要求します。
 4. $\ell=2,3$ では最後の非零の層で符号を除いて異なる 2 点は独立です。
-   [独立性を全層に持ち上げ](../Foundation/Isogeny/SIKE/Public/Basis.lean)、
+   [独立性を全層に持ち上げ](../Foundation/Isogeny/Torsion/Independent.lean)、
    $P,Q,P-Q$ の位数がすべて $\ell^e$ と分かります。
    [§1.3.3 の追加条件](../Foundation/Isogeny/SIKE/Public/Shape.lean)として、
    最後の非零の層で $P_2$ は $(-3\pm 2\sqrt{2},0)$、$Q_2$ は $(0,0)$ に移り、

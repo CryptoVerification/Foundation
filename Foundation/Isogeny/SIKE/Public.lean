@@ -29,7 +29,7 @@ theorem orders {G : Type} [AddCommGroup G] {n : Nat} [NeZero n] (B : SIDH.Basis 
 
 /-- Every point of the indicated torsion subgroup has unique coordinates. -/
 def Full {G : Type} [AddCommGroup G] {n : Nat} [NeZero n] (B : SIDH.Basis G n) : Prop :=
-  ∀ P : G, n • P = 0 → ∃! x, coordinates B x = P
+  ∀ P : G, n • P = 0 → ∃! x, Torsion.coordinates B x = P
 
 /-- The curve cardinality and both complete bases from the specification. -/
 structure Verified (s : Sizes) [Modulus s.modulus]
