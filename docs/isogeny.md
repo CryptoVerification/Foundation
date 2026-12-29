@@ -23,7 +23,8 @@
 **歴史的な方式** の [SIDH と SIKE](sidh.md) は機能的正当性のみを扱います。[公式仕様の警告](https://sike.org/files/SIDH-spec.pdf#page=4) に従い、実用には使用しないでください。
 
 [SQIsign](sqisign.md) の入口は `Foundation.SQIsign` です。[算術と接続する追加モジュール](sqisign-arithmetic.md) は `Foundation.Isogeny.SQIsign` です。
-[署名と公開鍵のバイト列](sqisign-wire.md) を通した正当性は `SQIsign.Arithmetic.bytes_correct` です。
+[署名と公開鍵のバイト列](sqisign-wire.md) とハッシュ入力を通した正当性は `SQIsign.Arithmetic.verify_bytes` です。
+[ヒント発行と基底の復元](sqisign-hints.md) は `SQIsign.Hints.correct`、古典 ROM の分布評価を含む定理は `SQIsign.Wire.walk_bound` です。
 [SIKE の公開定数](sike-public.md) の検証には `Foundation.Isogeny.SIKE.Public` を使います。
 監査対象は [Lean の公理照会](isogeny-axioms.lean) と [宣言一覧](axiom-audit-targets.txt) で管理します。
 暗号学的仮定は定理の引数に現れます。Lean カーネルによる公理監査だけからその仮定の成立は導けません。

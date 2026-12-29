@@ -133,12 +133,7 @@ theorem Backend.splitting (B : R.Backend) : R.Splitting := by
     (K.onto sum (B.divide a) (B.divide t)) tower.onto
   obtain ⟨row⟩ := B.polarized K h F geo E fac
   have lt : F.size < d := by
-    have pos : S.params.exponent ≠ 0 := by
-      intro e
-      rw [e] at short
-      simp at short
-      obtain ⟨m, hm⟩ := odd
-      omega
+    have pos := exponent_pos odd short
     have power : 2 ^ S.params.exponent = 2 ^ (S.params.exponent - 1) * 2 := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     omega

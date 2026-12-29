@@ -41,6 +41,16 @@ CGL と共通の Hasse 係数の定理を使い、フロベニウス跡が p で
 両方の法の積は $2p^2+1$ より大きいので、各 x 座標に高々2点と無限遠点1点を数えた上限の範囲で
 値が一意に定まります。任意の公開鍵や補助曲線がこの基底の条件を満たすという主張は含みません。
 
+## 鍵生成と公開ヒント
+
+[Algorithm 3.22 の後半](../Foundation/Isogeny/SQIsign/Key.lean) では、生成済みの曲線、
+輸送した基底、基底変換の等式から始めます。
+`SQIsign.Key.correct` は曲線の位数・指数などの条件と
+[ヒント発行](sqisign-hints.md) の成功から、公開鍵バイト列を読んで同じ射影座標の組を復元し、
+すべてのチャレンジに対して位数と終端の条件を満たすことを示します。
+`Key.store` は各成分を $2^\lambda$ で還元して行列を正規化します。
+`Key.kernel` により、変換と正規化でそれぞれ同時符号反転が起きても、秘密側と公開側の生成する部分群は一致します。
+
 ## チャレンジと応答
 
 - [Challenge](../Foundation/Isogeny/SQIsign/Challenge.lean) は位数 $2^{\lambda+2}$ の独立な基底に対し、
@@ -59,6 +69,9 @@ CGL と共通の Hasse 係数の定理を使い、フロベニウス跡が p で
 [Matrix](../Foundation/Isogeny/SQIsign/Matrix.lean) は 2 冪剰余環で逆行列を計算します。
 `Kani.invert` と `Kani.undo` は行列式が奇数なら左右両方の積が単位行列になり、
 その位数で消える点に作用させても元に戻ることを証明します。
+[Parity](../Foundation/Isogeny/SQIsign/Parity.lean) と `Kani.Packing.unit` により、
+最後の層で2列が非零かつ異なることから行列式の奇数性も導きます。
+元のコミットメント基底の独立性と二つの基底変換の等式が入力です。
 `Kani.Packing.normalized` は Algorithm 3.9 の2回の基底変換で独立に符号が変わっても適用できます。
 
 ## 署名ゲームへの接続と残る仮定

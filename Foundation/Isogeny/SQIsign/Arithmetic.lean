@@ -91,13 +91,21 @@ structure Response (x a : S.Curve) (r : S.Body) where
   pack : Packing K S.params.exponent (R.read x r.challengeHint)
     (R.read r.aux r.auxHint) r.matrix
 
+theorem exponent_pos {q e : Nat} (odd : Odd q) (short : q < 2 ^ (e - 1)) : 0 < e := by
+  by_contra h
+  rw [show e = 0 by omega] at short
+  simp at short
+  obtain ⟨m, hm⟩ := odd
+  omega
+
 theorem recover (split : R.Splitting) (x a : S.Curve) (r : S.Body)
     (proof : R.Response x a r) (c : S.Challenge) :
     S.kani x (S.pack c r).2 = some a := by
   rw [R.implementation]
   have ok := split x a r.aux proof.other proof.q proof.d proof.K proof.first
     proof.second proof.third proof.fourth proof.odd proof.short proof.sum
-  rcases proof.pack.normalized proof.sum proof.odd with h | h
+  have positive := exponent_pos proof.odd proof.short
+  rcases proof.pack.normalized positive proof.sum proof.odd with h | h
   · exact ok _ _ h
   · exact (R.unsigned _ _ _ _).symm.trans (ok _ _ h)
 

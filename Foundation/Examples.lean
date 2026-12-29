@@ -146,6 +146,7 @@ public import Foundation.Examples.InputRejectionExperiment
 public import Foundation.Examples.InputRejectionThenEncrypt
 public import Foundation.Examples.IntegralFillingExtraction
 public import Foundation.Examples.InteractiveStructuredCodeEncoding
+public import Foundation.Examples.Isogeny
 public import Foundation.Examples.LimitExecution
 public import Foundation.Examples.LocalRewindingCompiler
 public import Foundation.Examples.LogicAudit
