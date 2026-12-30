@@ -1,5 +1,6 @@
 module
 
+public import Foundation.Isogeny.SQIsign.Hints.Existence
 public import Foundation.Isogeny.SQIsign.Index
 public import Foundation.Isogeny.SQIsign.Frobenius
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
@@ -148,6 +149,15 @@ theorem Estimates.witness {A : K p} {ε : ℤ} (h : Estimates A ε) :
   simp only [Finset.mem_filter, counters, Finset.mem_Ico] at mem
   exact ⟨w, mem.1.1, mem.1.2, mem.2⟩
 
+/-- Only the square branch needs a residual estimate. -/
+def SearchBound (A : K p) := flag A = true → ∃ ε, Estimates A ε
+
+theorem SearchBound.witness {A : K p} (bound : SearchBound A) :
+    ∃ w, 0 < w ∧ w < p ∧ accepts A w = true := by
+  cases e : flag A with
+  | true => exact (bound e).choose_spec.witness
+  | false => exact nonsquare_witness e
+
 end SQIsign.Hints
 
 namespace SQIsign.Deuring
@@ -170,7 +180,7 @@ theorem from_proposal {s : Parameters} [Modulus s.p] {k c b n r : Nat} {T : Base
     (ker : φ.ker = kernel ρ (Quat.inert s.p n x.val (Quat.ordinate n r sign)))
     (eq : ∀ P, v.frob (φ P) = φ (u.frob P))
     (π : H →+ D) (surj : Function.Surjective π) (comm : ∀ Q, w.frob (π Q) = π (v.frob Q))
-    {ε : ℤ} (bounds : Estimates A.val ε) :
+    (bounds : SearchBound A.val) :
     let y := Quat.ordinate n r sign
     Nat.card (Quat.order s.p ⧸ (Quat.inert s.p n x.val y).toAddSubgroup) = n ^ 2 ∧
     (∀ z, z ∈ Quat.inert s.p n x.val y ↔
