@@ -417,6 +417,7 @@ public import Foundation.Examples.Trace
 public import Foundation.Examples.TypedCartesianWiring
 public import Foundation.Examples.TypedSeedPrecondition
 public import Foundation.Examples.UC
+public import Foundation.Examples.UCIntegration
 public import Foundation.Examples.UniformAdversary
 public import Foundation.Examples.UniformPolynomialAdversary
 public import Foundation.Examples.UniformReduction

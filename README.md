@@ -85,6 +85,8 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 
 [`Foundation.UC`](Foundation/UC.lean) では、環境が複数のセッションを交互に呼び出せるモデルで、実プロトコルが理想機能を実現することを証明します。`Realizes.compose` は二つの部品と上位プロトコルの誤差を足し合わせます。[使い方と証明の範囲](docs/uc.md) と [二つの通信路を中継する例](Foundation/Examples/UC.lean) があります。
 
+[セル機械と共有状態の扱い](docs/uc-machines.md) では、有限コードで与えたシミュレータを組み合わせ、一つのストアを読み書きする二つのセッションを扱います。同期的な機械実行との同値性と、一様な実装を持たない方式族の反例も解説します。
+
 ## 適応的選択暗号文攻撃に対する安全性を証明する
 
 [`Foundation.CHK`](Foundation/CHK.lean) では、ID ベース暗号と強い一回限り署名を組み合わせた公開鍵暗号を扱います。`CHK.advantage_le` は、IND-CCA2 の優位性を選択的 ID-CPA の優位性と署名の偽造成功確率の和で抑えます。`CHK.secure` は、二つの帰着が許容する攻撃者クラスを保つときの漸近的安全性を導きます。
@@ -111,6 +113,9 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 確率核、期待値、Markov 圏、完全秘匿性 | `Foundation.Probability` |
 | 条件付き分布、カップリング、関係の持ち上げ | `Foundation.Probability.Conditional`、`Foundation.Probability.Coupling`、`Foundation.Probability.Relation` |
 | 対話的なプロトコルの統計的 UC 安全性と合成 | `Foundation.UC` |
+| 一様なセル機械による攻撃者とシミュレータ | `Foundation.UC.PPT` |
+| 共有状態を保持する合成 | `Foundation.UC.Shared` |
+| 同期機械とスクリプトの相互変換 | `Foundation.UC.Activation` |
 | 離散確率核と可測空間上の Markov 核の対応 | `Foundation.Probability.Measurable` |
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |

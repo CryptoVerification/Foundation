@@ -61,7 +61,8 @@ LAYERS = {
                            "Foundation.CHK.PPT.Wiring", "Foundation.QROM", "Foundation.SQIsign"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
-    "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic", "Foundation.UC"),
+    "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic",
+                      "Foundation.CHK.PPT.Time", "Foundation.UC"),
 }
 
 # Each subject must be usable on its own, even when All reaches some of its
@@ -96,6 +97,9 @@ SUBJECTS = {
     "Foundation.Isogeny": ("Foundation.Isogeny",),
     "Foundation.Hash": ("Foundation.Hash",),
     "Foundation.UC": ("Foundation.UC",),
+    "Foundation.UC.PPT": ("Foundation.UC.PPT",),
+    "Foundation.UC.Shared": ("Foundation.UC.Shared",),
+    "Foundation.UC.Activation": ("Foundation.UC.Activation",),
 }
 
 OPTIONAL = (
