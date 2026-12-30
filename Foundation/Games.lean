@@ -34,6 +34,14 @@ public import Foundation.Crypto.Logic.Polygraph.OracleRefreshGames
 public import Foundation.Crypto.Logic.Polygraph.RandomOracle
 public import Foundation.Crypto.Logic.Polygraph.RecoverySamplingObstruction
 public import Foundation.Crypto.Logic.Polygraph.RepresentationPatches
+public import Foundation.Crypto.Logic.Polygraph.ResearchGameBound
+public import Foundation.Crypto.Logic.Polygraph.ResearchGameNormalizer
+public import Foundation.Crypto.Logic.Polygraph.ResearchGuardInteraction
+public import Foundation.Crypto.Logic.Polygraph.ResearchGuardPareto
+public import Foundation.Crypto.Logic.Polygraph.ResearchGuardWidth
+public import Foundation.Crypto.Logic.Polygraph.ResearchMixedCompletion
+public import Foundation.Crypto.Logic.Polygraph.ResearchMixedGuards
+public import Foundation.Crypto.Logic.Polygraph.ResearchMixedObstruction
 public import Foundation.Crypto.Meta.Polygraph.CartesianCoherence
 public import Foundation.Crypto.Meta.Polygraph.FiniteCoherence
 public import Foundation.Crypto.Meta.Polygraph.InformationScheduleCertificate

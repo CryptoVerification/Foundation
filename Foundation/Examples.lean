@@ -356,6 +356,17 @@ public import Foundation.Examples.RejectionTiming
 public import Foundation.Examples.Relations
 public import Foundation.Examples.RelocatedInputRejection
 public import Foundation.Examples.RepresentationLeakage
+public import Foundation.Examples.ResearchDiscovery
+public import Foundation.Examples.ResearchExecutionLaw
+public import Foundation.Examples.ResearchFullExecution
+public import Foundation.Examples.ResearchGuardPareto
+public import Foundation.Examples.ResearchGuardWidth
+public import Foundation.Examples.ResearchInteraction
+public import Foundation.Examples.ResearchMACComparison
+public import Foundation.Examples.ResearchMixedComparison
+public import Foundation.Examples.ResearchMixedCompiler
+public import Foundation.Examples.ResearchMixedCycles
+public import Foundation.Examples.ResearchResourceCompiler
 public import Foundation.Examples.ResourceMeasure
 public import Foundation.Examples.ResourceReduction
 public import Foundation.Examples.ResourceReductionComposition
