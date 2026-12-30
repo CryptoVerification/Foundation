@@ -6,6 +6,8 @@ import Foundation.Crypto.Meta.Polygraph.FiniteHybrid
 import Foundation.Crypto.Meta.Polygraph.UniformHybrid
 import Foundation.Crypto.Semantics.ProcedureInvariant
 import Foundation.ElGamal.PrimeOrderLogic
+import Foundation.FiatShamir
+import Foundation.SQIsign
 import Foundation.Logic.Polygraph.FiniteConfluence
 import Foundation.Machine.AdvanceInputByOutput
 import Foundation.Machine.BlankPadding
@@ -140,6 +142,76 @@ import Foundation.UC
 #print axioms CHK.PPT.Suite.reify
 #print axioms CHK.PPT.Suite.secure_code
 #print axioms CHK.PPT.Suite.bounded_code
+#print axioms FiatShamir.Sigma.sign_correct
+#print axioms FiatShamir.Sigma.simulated_eq
+#print axioms FiatShamir.WHVZK.withHints
+#print axioms FiatShamir.ROM.eager_lazy
+#print axioms FiatShamir.Sigma.game_eager
+#print axioms FiatShamir.Sigma.programming
+#print axioms FiatShamir.Sigma.slots
+#print axioms FiatShamir.Sigma.forgery_le
+#print axioms FiatShamir.Sigma.withHints
+#print axioms FiatShamir.Sigma.pair_bound
+#print axioms FiatShamir.Sigma.batch
+#print axioms FiatShamir.Sigma.hinted_sq
+#print axioms FiatShamir.Sigma.bound
+#print axioms FiatShamir.secure
+#print axioms SQIsign.normalize_neg
+#print axioms SQIsign.normalize_idem
+#print axioms SQIsign.discriminant
+#print axioms SQIsign.Coordinates.elliptic
+#print axioms SQIsign.Coordinates.trace
+#print axioms SQIsign.Suite.recover_pack
+#print axioms SQIsign.Suite.accepts
+#print axioms SQIsign.Suite.knowledgeError
+#print axioms SQIsign.Suite.sign_correct
+#print axioms SQIsign.Suite.play_eq
+#print axioms SQIsign.Suite.game_eq
+#print axioms SQIsign.Geometry.missing
+#print axioms SQIsign.Geometry.hsim_valid
+#print axioms SQIsign.Geometry.sound
+#print axioms SQIsign.Close.copies
+#print axioms SQIsign.Close.point
+#print axioms SQIsign.Geometry.hint_close
+#print axioms SQIsign.Geometry.simulation_gap
+#print axioms SQIsign.Geometry.gap
+#print axioms SQIsign.Geometry.spread
+#print axioms SQIsign.Encoding.Implements.budget
+#print axioms SQIsign.Encoding.bounded
+#print axioms SQIsign.challenge_negligible
+#print axioms SQIsign.Geometry.bound
+#print axioms SQIsign.secure
+#print axioms SQIsign.PPT.exact_runs
+#print axioms SQIsign.PPT.secure
+#print axioms QROM.xor_twice
+#print axioms QROM.oracle_twice
+#print axioms QROM.read
+#print axioms QROM.measurement
+#print axioms QROM.Program.score_le
+#print axioms QROM.Program.score_fetch
+#print axioms SQIsign.Suite.quantumWin_le_one
+#print axioms SQIsign.Suite.embed_score
+#print axioms SQIsign.Suite.classical_eq
+#print axioms SQIsign.Reduction.Run.seq
+#print axioms SQIsign.Reduction.Run.pair
+#print axioms SQIsign.Reduction.clock_run
+#print axioms SQIsign.Reduction.Phase.Spec.run
+#print axioms SQIsign.Reduction.Bank.run
+#print axioms SQIsign.Reduction.Backend.observer
+#print axioms SQIsign.Reduction.Backend.solver
+#print axioms SQIsign.Reduction.Compiler.closed
+#print axioms QROM.Program.quadratic
+#print axioms QROM.Program.reprogram
+#print axioms QROM.Program.signer_congr
+#print axioms QROM.Program.partition
+#print axioms QROM.Program.cuts_le
+#print axioms QROM.Program.identify_le
+#print axioms QROM.Program.reduction
+#print axioms SQIsign.Suite.identification_le_one
+#print axioms SQIsign.Suite.quantum_bound
+#print axioms SQIsign.quantum_secure
+#print axioms SQIsign.Suite.no_query
+#print axioms SQIsign.signing_only
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.terminating
 #print axioms Foundation.Logic.Polygraph.Composition.Expr.confluent
 #print axioms Foundation.Logic.Polygraph.Composition.Finite.localJoin

@@ -48,6 +48,17 @@ LAYERS = {
     "Foundation.CHK": (*SEMANTICS, "Foundation.CHK", "Foundation.Crypto.Bounds",
                        "Foundation.Machine.DeriveEncodable"),
     "Foundation.ElGamal": (*MODELS, "Foundation.ElGamal"),
+    "Foundation.FiatShamir": (*SEMANTICS, "Foundation.Crypto.Logic.Polygraph",
+                              "Foundation.Oracle.RandomOracle", "Foundation.FiatShamir"),
+    "Foundation.QROM": (*BASIC, "Foundation.FiatShamir.Expectation",
+                        "Foundation.Crypto.Semantics.Probability.FiniteFunction", "Foundation.QROM"),
+    "Foundation.Isogeny": (*SEMANTICS, "Foundation.FiatShamir", "Foundation.QROM",
+                           "Foundation.SQIsign.Protocol", "Foundation.SQIsign.Game",
+                           "Foundation.SQIsign.Curve", "Foundation.SQIsign.Bounds",
+                           "Foundation.SQIsign.Security", "Foundation.SQIsign.QuantumSecurity",
+                           "Foundation.Isogeny"),
+    "Foundation.SQIsign": (*SEMANTICS, "Foundation.FiatShamir", "Foundation.CHK.PPT.Time",
+                           "Foundation.CHK.PPT.Wiring", "Foundation.QROM", "Foundation.SQIsign"),
     "Foundation.Hash": (*MODELS, "Foundation.Hash"),
     "Foundation.Symmetric": (*MODELS, "Foundation.Hash", "Foundation.Symmetric"),
     "Foundation.UC": (*BASIC, "Foundation.Crypto.Semantics.Asymptotic", "Foundation.UC"),
@@ -79,6 +90,10 @@ SUBJECTS = {
     "Foundation.CHK": ("Foundation.CHK",),
     "Foundation.CHK.PPT": ("Foundation.CHK.PPT",),
     "Foundation.ElGamal": ("Foundation.ElGamal",),
+    "Foundation.FiatShamir": ("Foundation.FiatShamir",),
+    "Foundation.QROM": ("Foundation.QROM",),
+    "Foundation.SQIsign": ("Foundation.SQIsign",),
+    "Foundation.Isogeny": ("Foundation.Isogeny",),
     "Foundation.Hash": ("Foundation.Hash",),
     "Foundation.UC": ("Foundation.UC",),
 }
@@ -86,7 +101,8 @@ SUBJECTS = {
 OPTIONAL = (
     "Foundation.Machine", "Foundation.Oracle", "Foundation.ElGamal", "Foundation.Hash",
     "Foundation.Symmetric", "Foundation.CHK", "Foundation.Assumptions", "Foundation.Notions",
-    "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
+    "Foundation.QROM", "Foundation.SQIsign", "Foundation.Isogeny",
+    "Foundation.FiatShamir", "Foundation.UC", "Foundation.Probability.Measurable", LIBRARY,
 )
 
 

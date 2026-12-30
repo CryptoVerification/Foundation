@@ -93,6 +93,12 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 
 [使い方と証明の範囲](docs/ind-cca2.md) では、チャレンジ暗号文の復号をゲーム側で制限する方法、優位性 0 と確率核の入力独立性の同値、追加の互換性仮定を使わない IND-CPA への含意を説明しています。[Lean の例](Foundation/Examples/PKE/CHK.lean) もあります。
 
+## Fiat–Shamir 署名の偽造不能性を証明する
+
+[`Foundation.FiatShamir`](Foundation/FiatShamir.lean) は、ヒント付き wHVZK と特殊健全性を使って古典 ROM での EUF-CMA を扱います。`FiatShamir.Sigma.bound` が具体的な成功確率の上界を、`FiatShamir.secure` が攻撃者クラスごとの漸近的安全性を与えます。[前提と使い方](docs/fiat-shamir.md) と [Lean の例](Foundation/Examples/Signature/FiatShamir.lean) があります。
+
+[`Foundation.SQIsign`](Foundation/SQIsign.lean) は v3.0 の圧縮署名のゲームをこの定理に接続します。古典 ROM の帰着プログラム、量子攻撃者に対する条件付き上界とハッシュ問い合わせがない場合の無条件上界については [証明範囲と残る仮定](docs/sqisign.md) を参照してください。
+
 ## import を選ぶ
 
 ファイルの先頭に `module` と書き、使う分野を `import` します。証明に必要な論理と確率論は `import Foundation` でそろいます。具体的な機械や暗号方式もまとめて使う場合は `import Foundation.All` を選びます。
@@ -109,6 +115,10 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
 | 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
+| [同種写像暗号の検証範囲](docs/isogeny.md) | `Foundation.Isogeny` |
+| SQIsign の古典・量子 ROM 安全性と仮定 | `Foundation.SQIsign` |
+| 有限レジスタの量子ランダムオラクル | `Foundation.QROM` |
+| ヒント付き Fiat–Shamir と古典 ROM の EUF-CMA | `Foundation.FiatShamir` |
 | IND-CCA2 の合成定理と具体的な帰着 | `Foundation.CHK` |
 | CHK の多項式時間安全性と二前提の証明規則 | `Foundation.CHK.PPT` |
 | 公開鍵暗号や署名の安全性定義、DDH の仮定 | `Foundation.Notions`、`Foundation.Assumptions` |
