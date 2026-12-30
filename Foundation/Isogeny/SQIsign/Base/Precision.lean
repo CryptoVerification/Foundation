@@ -2,7 +2,7 @@ module
 
 public import Foundation.Isogeny.SQIsign.Base.Check
 public import Foundation.Isogeny.SQIsign.Challenge
-public import Foundation.Isogeny.Torsion.Full
+public import Foundation.Isogeny.Torsion.Product
 
 /-!
 # Transporting the public basis through odd degree maps
@@ -38,18 +38,8 @@ def restrict (B : SIDH.Basis G (2 ^ f)) (he : e ≤ f) : SIDH.Basis G (2 ^ e) :=
 
 /-- A dual identity suffices on rational points, with no surjectivity requirement. -/
 def transport (B : SIDH.Basis G (2 ^ e)) (φ : G →+ H) (dual : H →+ G)
-    (odd : Odd d) (eq : ∀ x, dual (φ x) = d • x) : SIDH.Basis H (2 ^ e) where
-  p := φ B.p
-  q := φ B.q
-  left := by rw [← map_nsmul, B.left, map_zero]
-  right := by rw [← map_nsmul, B.right, map_zero]
-  independent := by
-    intro a b h
-    have r := congrArg dual h
-    rw [map_add, map_nsmul, map_nsmul, map_zero, eq, eq, ← mul_smul, ← mul_smul] at r
-    have co := (Nat.coprime_two_left.mpr odd).pow_left e
-    have v := B.independent _ _ r
-    exact ⟨co.dvd_of_dvd_mul_right v.1, co.dvd_of_dvd_mul_right v.2⟩
+    (odd : Odd d) (eq : ∀ x, dual (φ x) = d • x) : SIDH.Basis H (2 ^ e) :=
+  Torsion.push B φ dual ((Nat.coprime_two_left.mpr odd).pow_left e) eq
 
 variable {p : Nat} [Modulus p] {A : K p}
 

@@ -61,8 +61,8 @@ structure Full (e : Nat) (P : X × X) : Prop where
   bounded : Bounded (e + 2) P
   /-- Generation of the full padded torsion. -/
   span : ∀ x : X, (2 ^ (e + 2) : Nat) • x = 0 → ∃ i j : ℤ, x = i • P.1 + j • P.2
-  /-- Geometric points admit division by four. -/
-  divide : Function.Surjective (fun x : X => (4 : Nat) • x)
+  /-- Only points killed by the response modulus need lifts. -/
+  divide : ∀ x : X, (2 ^ e : Nat) • x = 0 → ∃ y, (4 : Nat) • y = x
 
 namespace Full
 
@@ -92,8 +92,7 @@ theorem spans (h : Full e P) : Diamond.Spans (2 ^ e) P.1 P.2 where
     rw [← mul_smul, show (2 ^ e * 4 : Nat) = 2 ^ (e + 2) from (pow_add (2 : Nat) e 2).symm]
     exact congrArg Prod.snd h.bounded
   all x hx := by
-    obtain ⟨y, hy⟩ := h.divide x
-    change (4 : Nat) • y = x at hy
+    obtain ⟨y, hy⟩ := h.divide x hx
     have hY : (2 ^ (e + 2) : Nat) • y = 0 := by
       rw [pow_add, mul_smul, show (2 ^ 2 : Nat) = 4 by decide, hy, hx]
     obtain ⟨i, j, e⟩ := h.span _ hY

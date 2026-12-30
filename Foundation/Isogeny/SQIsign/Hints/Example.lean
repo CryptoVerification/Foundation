@@ -1,7 +1,7 @@
 module
 
 public import Foundation.Isogeny.SQIsign.Hints.Correct
-public import Foundation.Isogeny.Torsion.Count
+public import Foundation.Isogeny.Torsion.Product
 
 /-!
 # An end-to-end check over the field with 49 elements
@@ -50,57 +50,15 @@ private def other : SIDH.Basis (Other A) 8 := by
   · decide +kernel
   · apply Torsion.independent (Or.inl rfl) 2 <;> decide +kernel
 
-private theorem count {G : Type} [AddCommGroup G] [Finite G]
-    (h : Nat.card G ≤ 99) (B : SIDH.Basis G 8) :
-    Nat.card G = 64 ∧ ∀ P : G, (8 : Nat) • P = 0 := by
-  have dvd := AddSubgroup.card_dvd_of_injective _ (Torsion.coordinates_injective B)
-  rw [Nat.card_prod, Nat.card_zmod] at dvd
-  have size : Nat.card G = 64 := Nat.eq_of_dvd_of_lt_two_mul Nat.card_pos.ne' dvd (by omega)
-  have bij : Function.Bijective (Torsion.coordinates B) := by
-    refine (Nat.bijective_iff_injective_and_card _).mpr ⟨Torsion.coordinates_injective _, ?_⟩
-    rw [Nat.card_prod, Nat.card_zmod, size]
-  refine ⟨size, fun P => ?_⟩
-  obtain ⟨z, rfl⟩ := bij.surjective P
-  exact (Torsion.combination B z).property
-
-private theorem scale {x y : K 7} (h : (dual A).model.toAffine.Nonsingular x y) :
-    (curve A).Nonsingular (3 * x) (⟨0, 6⟩ * y) := by
-  have he := Dual.equation_iff.mp h.1
-  apply nonsingular reg
-  rw [mul_pow, he, show (⟨0, 6⟩ : K 7) ^ 2 = -1 by decide +kernel, rhs]
-  have h7 : (7 : K 7) = 0 := by decide +kernel
-  unfold A
-  linear_combination (-4 * x ^ 3 - x ^ 2) * h7
-
-private def inject : Other A → Points A
-  | .zero => 0
-  | .some _ _ h => .some _ _ (scale h)
-
-private theorem injective : Function.Injective inject := by
-  intro U V e
-  cases U with
-  | zero => cases V <;> first | rfl | contradiction
-  | some x y h =>
-    cases V with
-    | zero => contradiction
-    | some u v k =>
-      rw [inject, inject, Point.some.injEq] at e
-      have e1 := mul_left_cancel₀ (by decide +kernel : (3 : K 7) ≠ 0) e.1
-      have e2 := mul_left_cancel₀ (by decide +kernel : (⟨0, 6⟩ : K 7) ≠ 0) e.2
-      subst u v
-      rfl
-
 /-- All group hypotheses verified for this curve and its quotient. -/
 theorem maximal : Maximal A 2 1 := by
-  have : Finite (Points A) := Torsion.finite A
-  have : Finite (Other A) := Finite.of_injective _ injective
-  have bound : Nat.card (Points A) ≤ 99 := by
-    have h := Torsion.point_bound A
-    rw [Modulus.order] at h
-    exact h
-  obtain ⟨size, kill⟩ := count bound pair
-  have second := count ((Nat.card_le_card_of_injective _ injective).trans bound) other
-  exact ⟨reg, size, kill, second.2, rfl, ⟨0, rfl⟩, le_rfl⟩
+  have bound : Fintype.card (K 7) * 2 + 1 < 2 * 8 ^ 2 := by
+    rw [Modulus.order]
+    decide
+  have size := Torsion.card_of_basis (curve A) rfl rfl pair bound
+  have second := Torsion.card_of_basis (dual A).model.toAffine rfl rfl other bound
+  exact ⟨reg, size, (Torsion.annihilator pair size _).mpr dvd_rfl,
+    (Torsion.annihilator other second _).mpr dvd_rfl, rfl, ⟨0, rfl⟩, le_rfl⟩
 
 theorem ready : Ready A 2 1 2 :=
   ⟨maximal, by decide +kernel, by decide +kernel⟩

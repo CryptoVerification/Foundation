@@ -11,6 +11,9 @@ SIKE は撤回済みです。この検証は仕様の数学的な整合性を対
 | §1.6.5 | SIKEp610 | 305 | 192 | `P610.verified` | `P610.shape` |
 | §1.6.7 | SIKEp751 | 372 | 239 | `P751.verified` | `P751.shape` |
 
+各水準の `verified.exponent` は、すべての有理点を零にする自然数が $p+1$ の倍数であることと、
+その逆を示します。基底の合成と群の指数には SQIsign と[共通の定理](../Foundation/Isogeny/Torsion/Product.lean)を使います。
+
 ## 公開定数から群の構造まで
 
 1. [素数の証明](../Foundation/Isogeny/SIKE.lean)と `p % 4 = 3` から、
