@@ -10,6 +10,8 @@ public import Foundation.Logic.Polygraph.HigherRotation
 public import Foundation.Logic.Polygraph.Occurrences
 public import Foundation.Logic.Polygraph.RelationalInterpretation
 public import Foundation.Logic.Polygraph.ResearchBoundedBasis
+public import Foundation.Logic.Polygraph.ResearchDiscovery
+public import Foundation.Logic.Polygraph.ResearchDiscoveryCost
 public import Foundation.Logic.Polygraph.ResearchInteraction
 public import Foundation.Logic.Polygraph.ResearchNormalization
 public import Foundation.Logic.Polygraph.ResearchStructuralCompletion

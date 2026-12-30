@@ -356,6 +356,7 @@ public import Foundation.Examples.RejectionTiming
 public import Foundation.Examples.Relations
 public import Foundation.Examples.RelocatedInputRejection
 public import Foundation.Examples.RepresentationLeakage
+public import Foundation.Examples.ResearchDiscovery
 public import Foundation.Examples.ResearchExecutionLaw
 public import Foundation.Examples.ResearchFullExecution
 public import Foundation.Examples.ResearchGuardPareto

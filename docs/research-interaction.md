@@ -70,6 +70,8 @@ $$
 
 実行例では、同期した一手の展開後は四手になる。同期操作を順向きに使うと $+1$、逆向きに使うと $-1$、他は0として加算する。結合則、単位則、逆元則はこの値を保存する。元の経路では1、展開後では0になるため、これらの法則だけでは両者を比較できない（`no_free_square`）。高次の生成図式がどの相互作用を正当化するかが重要になる。
 
+[有限体系での分割探索](research-discovery.md) では、基本操作の一覧から三条件を満たす読み出しと代表を自動構成し、分割と経路を同時に選ぶ。
+
 ## 5　適用上の注意と再検証
 
 並行計算には [Joyal・Nielsen・Winskel の経路持ち上げによる双模倣](https://www.brics.dk/RS/94/7/index.html) や、[Diekert・Muscholl のトレース理論の解説](https://www2.informatik.uni-stuttgart.de/fmi/ti/veroeffentlichungen/pdffiles/DiekertMuscholl2011.pdf) がある。ここで比較するのは仮定集合と幅で制約した可逆経路の存在であり、ラベルごとの双模倣や、実装上の安全な並列実行は別途検証する。
