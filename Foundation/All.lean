@@ -8,6 +8,7 @@ public import Foundation.ElGamal
 public import Foundation.FiatShamir
 public import Foundation.Games
 public import Foundation.Hash
+public import Foundation.Isogeny
 public import Foundation.Machine
 public import Foundation.Notions
 public import Foundation.Oracle

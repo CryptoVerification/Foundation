@@ -1,0 +1,49 @@
+module
+
+public import Foundation.Isogeny.SQIsign.Base.Check
+
+/-!
+# SQIsign level I starting basis
+
+The three abscissae are from specification §4.7. The two ordinates
+are auxiliary witnesses checked against all three published values.
+-/
+
+@[expose] public section
+
+namespace SQIsign.Base.LI
+
+open Isogeny
+
+/-- Public coordinates and witnesses in real, imaginary order. -/
+def table : Data where
+  x := (words [0x0000002f, 0x5794ac8c, 0x12fd0aa9, 0xeecce1ef, 0x59c845e6, 0x44efb1d8,
+      0x3bfe12d9, 0xd1144bad, 0xb77c74f5, 0x32d79d7a, 0xf17bc4d3],
+    words [0x0000001f, 0x5213ad2a, 0x961e68b6, 0x2dd1e7a5, 0x2f8a3773, 0xa68fca0f,
+      0xd2de3847, 0x00119cca, 0xd18f9539, 0x72698987, 0x53ba602e])
+  y := (words [0x00000017, 0xff26f770, 0xaaa7aa48, 0x966aedb5, 0xef8c28b0, 0x849e0672,
+      0xca488a34, 0x84a00801, 0x9f4bf112, 0x79512257, 0xb1a6385b],
+    words [0x0000001d, 0xa20dc6de, 0x567fd2bf, 0x17e29fa4, 0xa4c8a42b, 0xef024ed5,
+      0x030c5fac, 0x90d216a6, 0x2228926f, 0xcbee6d95, 0x945b36bb])
+  z := (words [0x00000027, 0x5c77d268, 0x3d4be786, 0xffc592d1, 0x3cc15983, 0x80dff1ea,
+      0x4c43a970, 0x566b6c0c, 0xc71baa89, 0xed7b974c, 0x9fcbe0e6],
+    words [0x00000008, 0xbb9f6ef0, 0x0d5a29d4, 0x8266c794, 0x8f50f1d4, 0xad6a0284,
+      0x8ff46613, 0x4678bc02, 0xad9aedbb, 0x6514fbc5, 0xbef7a427])
+  u := (words [0x0000000e, 0xec69a76c, 0x601f937a, 0x5a9a5d12, 0x764e6da6, 0xdaa3db49,
+      0x73a6ec90, 0xbde5d73d, 0x6839b866, 0x78034184, 0x9c36b781],
+    words [0x00000020, 0x20beac63, 0x477a29e9, 0x454dc886, 0x46ef1eba, 0xbb648650,
+      0x4ccc37f0, 0x85fc3d16, 0x6596f310, 0x16c04aa0, 0x93f16ba3])
+  v := (words [0x00000028, 0xac745aa1, 0x2c11d313, 0x7754876b, 0xf44c8852, 0x15587937,
+      0x9733da3f, 0x2d4d347c, 0xc42a9cff, 0xd52210bb, 0xf7651759],
+    words [0x00000017, 0x72f898a4, 0xc10ffb0a, 0xb7b44ecd, 0x96caa52b, 0x7d333ed0,
+      0x5904c0af, 0x4dd7d8aa, 0x6e00b7b8, 0x93b02f39, 0x39422f41])
+
+set_option maxRecDepth 50000 in
+theorem checked : table.check levelI.p 323 = true := by
+  decide +kernel
+
+set_option exponentiation.threshold 1024 in
+/-- The starting basis used during honest key generation. -/
+def basis := table.basis checked
+
+end SQIsign.Base.LI

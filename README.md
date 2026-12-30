@@ -115,6 +115,7 @@ mathlib の `KleisliCat PMF` との圏同値は [`Stoch.kleisliCatEquivalence`](
 | 暗号の規則と導出だけを使う | `Foundation.Crypto.Proof` |
 | 配線と合成を含む証明図式を使う | `Foundation.Crypto.Diagram` |
 | 安全性の解釈、上界、コード生成、終端規則 | `Foundation.Crypto` |
+| [同種写像暗号の検証範囲](docs/isogeny.md) | `Foundation.Isogeny` |
 | SQIsign の古典・量子 ROM 安全性と仮定 | `Foundation.SQIsign` |
 | 有限レジスタの量子ランダムオラクル | `Foundation.QROM` |
 | ヒント付き Fiat–Shamir と古典 ROM の EUF-CMA | `Foundation.FiatShamir` |
