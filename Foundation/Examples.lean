@@ -358,6 +358,7 @@ public import Foundation.Examples.RelocatedInputRejection
 public import Foundation.Examples.RepresentationLeakage
 public import Foundation.Examples.ResearchExecutionLaw
 public import Foundation.Examples.ResearchFullExecution
+public import Foundation.Examples.ResearchGuardWidth
 public import Foundation.Examples.ResearchMACComparison
 public import Foundation.Examples.ResearchMixedComparison
 public import Foundation.Examples.ResearchMixedCompiler

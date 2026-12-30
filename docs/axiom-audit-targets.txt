@@ -3520,6 +3520,25 @@ CryptoLogic.Polygraph.MixedCircuit.Stateful.MachineCompiler.compile
 CryptoLogic.Polygraph.MixedCircuit.Stateful.MachineCompiler.Impl.returnsBy
 CryptoLogic.Polygraph.MixedCircuit.Stateful.MachineCompiler.compilePair
 
+[docs/research-guard-width-axioms.lean]
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.step_classify
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.clean_regular
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.classify
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.short_equal
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.invariant
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.rim_stats
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.lower
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.direct_stats
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.fan_width
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.triangles_width
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.triangles_support
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.necessary
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.solve
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.feasible_iff
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.separation
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.model
+CryptoLogic.Polygraph.MixedCircuit.Stateful.WiringUnion.Cycles.Wheel.spoke_iff
+
 [docs/polygraph-axioms.lean]
 Foundation.Logic.Polygraph.Diagram.toForest_ofForest
 Foundation.Logic.Polygraph.Diagram.eval_toForest
