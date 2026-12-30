@@ -1,10 +1,15 @@
 module
 
 public import Foundation.Isogeny.SQIsign.Base
+public import Foundation.Isogeny.SQIsign.Counters
 public import Foundation.Isogeny.SQIsign.Distribution
 public import Foundation.Isogeny.SQIsign.Encoding
 public import Foundation.Isogeny.SQIsign.Factors
 public import Foundation.Isogeny.SQIsign.Generate
+public import Foundation.Isogeny.SQIsign.Maximal
+public import Foundation.Isogeny.SQIsign.Montgomery
+public import Foundation.Isogeny.SQIsign.Openings
+public import Foundation.Isogeny.SQIsign.Quantum
 public import Foundation.Isogeny.SQIsign.Response
 public import Foundation.Isogeny.SQIsign.Wire
 

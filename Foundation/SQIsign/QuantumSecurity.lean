@@ -25,7 +25,7 @@ Acceptance checks the compressed response against that commitment and challenge.
 def opening (x : S.Key) (i : S.Curve × M) (c : S.Challenge) (m : M) (σ : S.Signature) :
     Bool := decide ((S.recover x σ).map (fun a => (a, m)) = some i ∧ σ.1 = c)
 
-private theorem only (x : S.Key) (i : S.Curve × M) (c : S.Challenge)
+theorem opening_message (x : S.Key) (i : S.Curve × M) (c : S.Challenge)
     (m : M) (σ : S.Signature) (h : S.opening x i c m σ = true) : m = i.2 := by
   obtain ⟨e, _⟩ := of_decide_eq_true h
   cases hr : S.recover x σ <;> simp [hr] at e
@@ -40,7 +40,7 @@ private theorem local_sign (x : S.Key) (w : S.Secret) (H H' : S.Curve × M → S
 
 variable [Fintype S.Curve] [Fintype M] [Fintype W]
 
-private theorem split (x : S.Key) (H : S.Curve × M → S.Challenge) (m : M)
+theorem opening_sum (x : S.Key) (H : S.Curve × M → S.Challenge) (m : M)
     (σ : S.Signature) :
     (∑ i, if S.opening x i (H i) m σ then (1 : ℝ≥0∞) else 0) =
       if S.verdict x H m σ then 1 else 0 := by
@@ -82,7 +82,7 @@ theorem quantum_bound (idle : S.Register M W) (A : S.Key → S.Quantum M W)
   intro k
   have r := QROM.Program.reduction (I := S.Curve × M) (b := S.params.bits) (W := W)
     (fun H m => (S.sign k.1 k.2 m).run H) (S.opening k.1) Prod.snd
-    (S.verdict k.1) (S.split k.1) (S.only k.1) (S.local_sign k.1 k.2)
+    (S.verdict k.1) (S.opening_sum k.1) (S.opening_message k.1) (S.local_sign k.1 k.2)
     (A k.1) q (budget k.1) (ket idle)
   refine le_trans ?_ r
   apply le_of_eq
