@@ -52,6 +52,83 @@ structure Row {a t u v : S.Curve}
   /-- Normalization uses the same representative for the first factor. -/
   canonical : l = 1 → u = a
 
+/-- In a group with arbitrary halves, one nonzero two-torsion point
+suffices to distinguish every natural scalar from the identity. -/
+theorem scalar_one {G : Type} [AddCommGroup G]
+    (divide : Function.Surjective fun x : G => (2 : Nat) • x)
+    (two : ∃ x : G, x ≠ 0 ∧ (2 : Nat) • x = 0)
+    (n : Nat) (h : ∀ x : G, n • x = x) : n = 1 := by
+  obtain ⟨P, ne, kill⟩ := two
+  have faithful (k : Nat) (zero : ∀ x : G, k • x = 0) : k = 0 := by
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      by_cases pos : k = 0
+      · exact pos
+      have even : Even k := by
+        by_contra no
+        obtain ⟨a, ha⟩ := Nat.not_even_iff_odd.mp no
+        have atP := zero P
+        rw [ha, add_smul, Nat.mul_comm, mul_smul, kill, smul_zero, one_smul, zero_add] at atP
+        exact ne atP
+      obtain ⟨a, ha⟩ := even
+      have az := ih a (by omega) (fun x => by
+        obtain ⟨y,rfl⟩ := divide x
+        rw [← mul_smul, mul_two, ← ha, zero])
+      omega
+  cases n with
+  | zero => exact (ne (by simpa using (h P).symm)).elim
+  | succ n =>
+    have hz := faithful n fun x => by
+      have e := h x
+      rwa [succ_nsmul, add_eq_right] at e
+    omega
+
+section Polarization
+
+variable {a t u v : S.Curve}
+
+/-- For a comparison preserving the product polarization, the inverse
+column consists of the two dual maps. Record their local degree identities. -/
+structure Polarized (E : R.Points a × R.Points t ≃+ R.Points u × R.Points v) where
+  /-- Degree of the first entry. -/
+  l : Nat
+  /-- Degree of the other entry. -/
+  r : Nat
+  /-- A nontrivial binary layer in the first output. -/
+  two : ∃ x : R.Points u, x ≠ 0 ∧ (2 : Nat) • x = 0
+  /-- Left entry composed with its dual. -/
+  left : ∀ z, (E ((E.symm (z, 0)).1, 0)).1 = l • z
+  /-- Right entry composed with its dual. -/
+  right : ∀ z, (E (0, (E.symm (z, 0)).2)).1 = r • z
+  /-- Dual of the right entry composed with the entry. -/
+  back : ∀ z, (E.symm ((E (0, z)).1, 0)).2 = r • z
+  /-- Zero degree implies the zero homomorphism. -/
+  zero : l = 0 → ∀ z, (E (z, 0)).1 = 0
+  /-- Representatives of isomorphic curves are normalized identically. -/
+  canonical : l = 1 → u = a
+
+/-- Derive the degree sum and injectivity conditions used in factor selection. -/
+def Polarized.row {E : R.Points a × R.Points t ≃+ R.Points u × R.Points v}
+    (h : R.Polarized E) (divide : Function.Surjective fun x : R.Points u => (2 : Nat) • x) :
+    R.Row E where
+  l := h.l
+  r := h.r
+  unit := by
+    apply scalar_one divide h.two
+    intro z
+    have eq : ((E.symm (z, 0)).1, (0 : R.Points t)) + (0, (E.symm (z, 0)).2) =
+        E.symm (z, 0) := by ext <;> simp
+    rw [add_smul, ← h.left, ← h.right, ← Prod.fst_add, ← map_add, eq, E.apply_symm_apply]
+  zero := h.zero
+  injective := by
+    intro hr x y same
+    have e := (h.back x).symm.trans (Eq.trans
+      (congrArg (fun z => (E.symm (z, 0)).2) same) (h.back y))
+    rwa [hr, one_smul, one_smul] at e
+  canonical := h.canonical
+
+end Polarization
+
 variable {R} {x a y t : S.Curve} {q d : Nat}
     (K : Diamond (R.Points x) (R.Points a) (R.Points y) (R.Points t) q d)
     (F : R.Product x y)
@@ -123,7 +200,7 @@ structure Backend (R : Arithmetic S) where
     (K : Diamond (R.Points x) (R.Points a) (R.Points y) (R.Points t) q d),
     Genuine K → ∀ (F : R.Product x y), geometric F →
     ∀ E : R.Points a × R.Points t ≃+ R.Points F.first × R.Points F.second,
-    (∀ z, E (K.verify z) = F.push z) → Nonempty (R.Row E)
+    (∀ z, E (K.verify z) = F.push z) → Nonempty (R.Polarized E)
 
 theorem Backend.splitting (B : R.Backend) : R.Splitting := by
   intro x a y t q d K φ ψ α β odd short sum U V present
@@ -137,7 +214,7 @@ theorem Backend.splitting (B : R.Backend) : R.Splitting := by
     have power : 2 ^ S.params.exponent = 2 ^ (S.params.exponent - 1) * 2 := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     omega
-  rw [result, ordered K F E fac row (B.degree _ α) lt]
+  rw [result, ordered K F E fac (row.row R (B.divide _)) (B.degree _ α) lt]
 
 end
 end SQIsign.Arithmetic

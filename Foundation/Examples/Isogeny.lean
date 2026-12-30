@@ -1,7 +1,6 @@
 module
 
-import Foundation.Isogeny.SQIsign.Wire
-import Foundation.Isogeny.SQIsign.Generate
+import Foundation.Isogeny.SQIsign
 
 meta import Foundation.Isogeny.SQIsign.Matrix
 meta import Foundation.Isogeny.SQIsign.Wire
@@ -75,6 +74,24 @@ section Small
 
 open SQIsign.Hints SQIsign.Hints.Example
 open scoped Isogeny.Modulus
+
+-- Distinguish all three pivots, the last-coordinate exception and a bad determinant.
+example : Theta.split (F := ZMod 7) ⟨1,2,3,6⟩ = some ((1,2),1,3) := by decide +kernel
+example : Theta.split (F := ZMod 7) ⟨0,2,0,6⟩ = some ((0,2),2,6) := by decide +kernel
+example : Theta.split (F := ZMod 7) ⟨0,0,3,6⟩ = some ((3,6),0,3) := by decide +kernel
+example : Theta.split (F := ZMod 7) ⟨0,0,0,1⟩ = none := by decide +kernel
+example : Theta.split (F := ZMod 7) ⟨1,2,3,5⟩ = none := by decide +kernel
+example : Theta.null (F := ZMod 7) ⟨0,2,0,6⟩ = none := by decide +kernel
+example : Theta.coefficient (F := ZMod 7) 1 6 = none := by decide +kernel
+
+-- Both sign choices of the odd lift and the even-root branch.
+example : Quat.ordinate 3 1 false = 0 ∧ Quat.ordinate 3 1 true = 2 ∧
+    Quat.ordinate 5 2 false = 3 ∧ Quat.ordinate 5 2 true = 1 := by decide +kernel
+
+example (s : Bool) :
+    Nat.card (Quat.order 7 ⧸ (Quat.inert 7 3 1 (Quat.ordinate 3 1 s)).toAddSubgroup) = 9 :=
+  Quat.index 7 (by decide) (Quat.proposal (by decide : Odd 3) (by decide : 1 < 3)
+    (1 : Fin 3) (by decide) s).2
 
 -- The order-64 example tests the public key bytes and both challenge words.
 -- These parameters are for the arithmetic check only.
