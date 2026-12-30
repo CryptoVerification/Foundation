@@ -360,6 +360,7 @@ public import Foundation.Examples.ResearchExecutionLaw
 public import Foundation.Examples.ResearchFullExecution
 public import Foundation.Examples.ResearchGuardPareto
 public import Foundation.Examples.ResearchGuardWidth
+public import Foundation.Examples.ResearchInteraction
 public import Foundation.Examples.ResearchMACComparison
 public import Foundation.Examples.ResearchMixedComparison
 public import Foundation.Examples.ResearchMixedCompiler
