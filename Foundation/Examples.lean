@@ -146,6 +146,7 @@ public import Foundation.Examples.InputRejectionExperiment
 public import Foundation.Examples.InputRejectionThenEncrypt
 public import Foundation.Examples.IntegralFillingExtraction
 public import Foundation.Examples.InteractiveStructuredCodeEncoding
+public import Foundation.Examples.Isogeny
 public import Foundation.Examples.LimitExecution
 public import Foundation.Examples.LocalRewindingCompiler
 public import Foundation.Examples.LogicAudit
@@ -390,6 +391,7 @@ public import Foundation.Examples.SharedEventBudgetIndependence
 public import Foundation.Examples.Signature.EUFCMA
 public import Foundation.Examples.Signature.FiatShamir
 public import Foundation.Examples.Signature.Relation
+public import Foundation.Examples.Signature.SQIsign
 public import Foundation.Examples.Signature.StrongEUFCMA
 public import Foundation.Examples.SourceCallback
 public import Foundation.Examples.SourceEntry
