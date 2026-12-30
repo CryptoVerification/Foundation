@@ -1,6 +1,7 @@
 module
 
 public import Foundation.Isogeny.SQIsign.Adaptive
+public import Foundation.Isogeny.SQIsign.Variation
 
 /-!
 # SQIsign identification with conditional hints and no secret signing key
@@ -46,10 +47,13 @@ def publicWin (G : Geometry S) (body : S.Key → G.Hint → PMF S.Body) (μ : PM
   mean (S.keygen.map Prod.fst) fun x => (A x).identify (G.publicSign body μ x)
     (S.opening x) q (ket idle)
 
-include C in
 /-- Switch the signer before the quadratic reduction so the statistical
 error only carries the number of classical signing requests. -/
-theorem Correspondence.quantum (idle : S.Register M W) (A : S.Key → S.Quantum M W)
+theorem comparison (G : Geometry S) (body : S.Key → G.Hint → PMF S.Body)
+    (μ : PMF S.Curve)
+    (close : ∀ k ∈ S.keygen.support, ∀ (H : S.Curve × M → S.Challenge) m,
+      Loss ((S.sign k.1 k.2 m).run H) (G.publicSign body μ k.1 H m) ε)
+    (idle : S.Register M W) (A : S.Key → S.Quantum M W)
     (q s : Nat) (hashes : ∀ x, (A x).Queries q) (signs : ∀ x, (A x).Signatures s) :
     S.quantumWin idle A ≤ ((2 * q + 1) ^ 2 : Nat) * G.publicWin body μ idle A q + s * ε := by
   unfold Suite.quantumWin publicWin
@@ -75,9 +79,28 @@ theorem Correspondence.quantum (idle : S.Register M W) (A : S.Key → S.Quantum 
   refine le_trans ?_ (add_le_add equal le_rfl)
   apply mean_le_loss
   intro H _
-  have step := QROM.Program.replace_signer H _ _ (S.verdict k.1 H) (C.sign k hk H)
+  have step := QROM.Program.replace_signer H _ _ (S.verdict k.1 H) (close k hk H)
     (A k.1) s (signs k.1) [] (ket idle)
   rwa [mass_ket, one_mul] at step
+
+include C in
+/-- At the actual commitment marginal only response discrepancies enter. -/
+theorem Correspondence.quantum (idle : S.Register M W) (A : S.Key → S.Quantum M W)
+    (q s : Nat) (hashes : ∀ x, (A x).Queries q) (signs : ∀ x, (A x).Signatures s) :
+    S.quantumWin idle A ≤ ((2 * q + 1) ^ 2 : Nat) * G.publicWin body μ idle A q + s * ε := by
+  exact G.comparison body μ C.sign idle A q s hashes signs
+
+include C in
+/-- Switch to stationary commitments before the identification reduction.
+The cost of mixing is linear in the number of classical signing calls. -/
+theorem Correspondence.stationary {δ : ℝ≥0∞} (mix : Close μ G.stationary δ)
+    (idle : S.Register M W) (A : S.Key → S.Quantum M W)
+    (q s : Nat) (hashes : ∀ x, (A x).Queries q) (signs : ∀ x, (A x).Signatures s) :
+    S.quantumWin idle A ≤ ((2 * q + 1) ^ 2 : Nat) *
+      G.publicWin body G.stationary idle A q + s * (ε + δ) := by
+  refine G.comparison body G.stationary ?_ idle A q s hashes signs
+  intro k hk H m
+  exact (C.sign k hk H m).trans (mix.loss.bind (fun b => G.reply body k.1 b (H (b,m))))
 
 /-- Two explicit asymptotic assumptions for a family of finite programs.
 Resource restrictions on gates remain a separate choice of family. -/

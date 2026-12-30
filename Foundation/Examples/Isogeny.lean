@@ -84,6 +84,37 @@ example : Theta.split (F := ZMod 7) ⟨1,2,3,5⟩ = none := by decide +kernel
 example : Theta.null (F := ZMod 7) ⟨0,2,0,6⟩ = none := by decide +kernel
 example : Theta.coefficient (F := ZMod 7) 1 6 = none := by decide +kernel
 
+-- First index on ties, imaginary component first, and a nonsquare coefficient.
+example : Theta.choose (p := 7) (fun _ => 0) = 0 := by decide +kernel
+example : Theta.choose (p := 7) (fun j => if j = 2 ∨ j = 4 then ⟨0,1⟩ else ⟨6,0⟩) = 2 :=
+  by decide +kernel
+example : ∃ w, search (p := 7) ⟨1,2⟩ = some w := nonsquare_search (by decide +kernel)
+
+-- β has norm 15. The conjugate generator gives the ideal of norm 5.
+example : Quat.HasNorm (Deuring.pair
+    (Quat.bar (Quat.entry 7 (Quat.lattice 3 1 0 (0,1,1,0)))) 5) 5 := by
+  have ok : Quat.valid 7 3 1 0 := by unfold Quat.valid; decide
+  exact (Quat.norms ok (Quat.sample_mem 7 3 1 0 (0,1,1,0)) (by decide) (m := 5)
+    (by decide) (by decide) (by decide +kernel)).2
+
+-- Content two, successful direct conversion, failed norm test and zero input.
+example : Quat.trial 7 3 2 (2,4,2,0) = some ((1,2,1,0),3,2,2) := by decide +kernel
+example : Quat.trial 7 3 6 (2,4,2,0) = none := by decide +kernel
+example : Quat.trial 7 3 2 (0,0,0,0) = none := by decide +kernel
+
+-- The two norms can coincide. The direct branch sends β̄ to (2,2) modulo 3.
+example (z : Quat.order 7) :
+    z ∈ Deuring.pair (Quat.bar (Quat.generator 7 1 2)) 3 ↔
+      ∃ a ∈ Quat.inert 7 3 1 2, a * Quat.bar (Quat.generator 7 1 2) = 3 • z := by
+  have h : Quat.norm 7 (Quat.generator 7 1 2).val = (3 : ℚ) * 3 := by decide +kernel
+  have e : Quat.bar (Quat.generator 7 1 2) = Quat.entry 7 (1,-2,-1,0) := by
+    apply Subtype.ext
+    ext <;> decide +kernel
+  have run : Quat.oddDirect 3 (1,-2,-1,0) = some (2,2) := by decide +kernel
+  have out := Quat.direct_output (n := 3) (m := 3) (by decide) h e run
+  exact Quat.equivalent_inert (Ideal.subset_span (Set.mem_insert _ _))
+    (by decide) (by decide) out h z
+
 -- Both sign choices of the odd lift and the even-root branch.
 example : Quat.ordinate 3 1 false = 0 ∧ Quat.ordinate 3 1 true = 2 ∧
     Quat.ordinate 5 2 false = 3 ∧ Quat.ordinate 5 2 true = 1 := by decide +kernel
