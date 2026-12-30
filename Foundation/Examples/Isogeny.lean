@@ -1,9 +1,7 @@
 module
 
 import Foundation.Isogeny.SQIsign.Wire
-import Foundation.Isogeny.SQIsign.Key
-import Foundation.Isogeny.SQIsign.Base.Count
-import Foundation.Isogeny.SQIsign.Matrix
+import Foundation.Isogeny.SQIsign.Generate
 
 meta import Foundation.Isogeny.SQIsign.Matrix
 meta import Foundation.Isogeny.SQIsign.Wire
@@ -11,7 +9,7 @@ meta import Foundation.Isogeny.SQIsign.Wire
 /-!
 # SQIsign wire and matrix regression tests
 
-These are syntactic fixtures, with no private keys or signing randomness.
+The wire tests use syntactic fixtures. The arithmetic examples check group certificates.
 The decoder accepts canonical encodings before curve membership is checked.
 -/
 
@@ -62,6 +60,17 @@ private def matrixCheck (e : Nat) : Bool :=
 #guard ((word 198).decode (List.replicate 24 0 ++ [0x40])).isNone
 #guard ((word 402).decode (List.replicate 50 0 ++ [4])).isNone
 
+-- Two copies of an order-three point cannot certify a rank-two subgroup.
+example : Base.Small.check levelI.p 3
+    ⟨Base.LI.witnesses.first, Base.LI.witnesses.first⟩ = false := by decide +kernel
+
+-- Each point is killed by nine, but the pair does not have order nine.
+example : Base.Small.check levelI.p 9 Base.LI.witnesses = false := by decide +kernel
+
+-- Falsifying an ordinate invalidates the certificate.
+example : Base.Small.check levelI.p 3
+    ⟨(Base.LI.witnesses.first.1, (0, 0)), Base.LI.witnesses.second⟩ = false := by decide +kernel
+
 section Small
 
 open SQIsign.Hints SQIsign.Hints.Example
@@ -96,6 +105,11 @@ example : ∃ U, SQIsign.Key.read small [1, 0, 5] = some (point, U) ∧
   have ok := h c
   simp only [small, Nat.sub_self, pow_zero, one_smul] at ok
   exact ok
+
+-- Derive the matrix and agreement of the stored and public kernels as well.
+example : Key.Issued small point (ready.basis (j := 2) le_rfl) :=
+  Key.issue (s := small) point maximal (by change A ≠ 0; decide +kernel) le_rfl (by decide)
+    ⟨2, by decide, by decide, by change accepts A 2 = true; decide +kernel⟩ _
 
 end Small
 end Foundation.Examples.Isogeny

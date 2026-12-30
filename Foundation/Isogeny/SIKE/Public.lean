@@ -51,6 +51,18 @@ theorem verify (s : Sizes) [Modulus s.modulus]
   exact ⟨cardinal eq cop L R, torsion eq cop L R,
     torsion ((Nat.mul_comm _ _).trans eq) cop.symm R L⟩
 
+/-- Exact annihilator of the full rational starting group at every level. -/
+theorem Verified.exponent {s : Sizes} [Modulus s.modulus]
+    {L : SIDH.Basis (Points (K s.modulus)) (2 ^ s.two)}
+    {R : SIDH.Basis (Points (K s.modulus)) (3 ^ s.three)}
+    (h : Verified s L R) (r : Nat) :
+    (∀ P : Points (K s.modulus), r • P = 0) ↔ s.modulus + 1 ∣ r := by
+  have eq : 2 ^ s.two * 3 ^ s.three = s.modulus + 1 := by
+    rw [Sizes.modulus, Nat.sub_add_cancel (show 0 < 2 ^ s.two * 3 ^ s.three by positivity)]
+  have B := Torsion.combine L R ((show Nat.Coprime 2 3 by decide).pow s.two s.three)
+  rw [eq] at B
+  exact Torsion.annihilator B h.count r
+
 theorem P434.verified : Verified p434 P434.leftBasis P434.rightBasis :=
   verify p434 P434.leftBasis P434.rightBasis
 
